@@ -6,7 +6,7 @@
   "value": {
     "Annotated & Test Methods": "3.4% (2116)",
     "C Struct Operations": "0.1% (85)",
-    "Callbacks & Closures": "2.1% (1330)",
+    "Callbacks & Closures": "2.1% (1329)",
     "Compute Cores": "10.3% (6390)",
     "Defensive Guards": "8.1% (5000)",
     "Encapsulated Accessors": "4.5% (2805)",
@@ -14,7 +14,7 @@
     "I/O & Config Routines": "15.1% (9357)",
     "Interface Declarations": "15.3% (9509)",
     "Many-Argument Workhorses": "6.6% (4106)",
-    "Parameter Forwarders": "12.8% (7953)",
+    "Parameter Forwarders": "12.8% (7955)",
     "State Mutators": "9.0% (5601)",
     "Stateful Encapsulated Methods": "4.1% (2567)",
     "Type Conversions": "3.2% (1984)"

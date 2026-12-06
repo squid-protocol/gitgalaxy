@@ -1733,10 +1733,8 @@ id = "CALL-RB-100"
 kind = "call"
 title = "construction with the dot ending the line"
 shape = "call:new+multiline+no-parens"
-status = "gap"
-issue = 10123
+status = "supported"
 expect = ["app.rb:main -> greeter.rb:initialize"]
-observed = []
 [case.files]
 "app.rb" = "require_relative \"greeter\"\n\ndef main\n  Greeter.\n    new\nend\n"
 "greeter.rb" = "class Greeter\n  def initialize(n = 0)\n    @n = n\n  end\nend\n"
@@ -2175,3 +2173,53 @@ expect = []
 [case.files]
 "app.rb" = "require_relative \"greeter\"\n\ndef main(xs)\n  xs.each do |x|\n    puts \"Greeter.new(x)\"\n  end\nend\n"
 "greeter.rb" = "class Greeter\n  def initialize(n = 0)\n    @n = n\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-134"
+kind = "call"
+title = "root-scoped construction in an instance method"
+shape = "call:new+parenthesized"
+status = "supported"
+expect = ["app.rb:copy -> app.rb:initialize"]
+[case.files]
+"app.rb" = "class Node\n  def initialize(n = 0)\n    @n = n\n  end\n\n  def copy\n    ::Node.new(@n)\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-135"
+kind = "call"
+title = "self.class.new in an instance method"
+shape = "call:self+no-parens"
+status = "supported"
+expect = ["app.rb:copy -> app.rb:initialize"]
+[case.files]
+"app.rb" = "class Node\n  def initialize(n = 0)\n    @n = n\n  end\n\n  def copy\n    self.class.new(@n)\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-136"
+kind = "call"
+title = "bare new in a singleton method"
+shape = "call:bare"
+status = "supported"
+expect = ["app.rb:build -> app.rb:initialize"]
+[case.files]
+"app.rb" = "class Node\n  def initialize(n = 0)\n    @n = n\n  end\n\n  def self.build\n    new\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-137"
+kind = "call"
+title = "bare new with arguments in a singleton method"
+shape = "call:name+parenthesized"
+status = "supported"
+expect = ["app.rb:build -> app.rb:initialize"]
+[case.files]
+"app.rb" = "class Node\n  def initialize(n = 0)\n    @n = n\n  end\n\n  def self.build(n)\n    new(n)\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-138"
+kind = "call"
+title = "new spelled in a comment and a string inside a singleton method"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "class Node\n  def initialize(n = 0)\n    @n = n\n  end\n\n  def self.build\n    # new\n    \"new\"\n  end\nend\n"

@@ -1454,3 +1454,99 @@ Import and decorator tokens with no shape: 948.
 | 792 | `use/anonymous_function_use_clause` | a closure's `use (...)` binds variables, loads no file |
 | 155 | `@/error_suppression_expression` | `@` as an operator |
 | 1 | `use/ERROR` | the grammar did not parse the statement (a syntax error in the file) |
+
+## c
+
+Source: `language-crucible@v1.9.0`, `redis/hiredis@058ebcdf36c5b05b759c613564fb958ec363c90f`, `libuv/libuv@9be264a4efa515dcb6ced36267dac7a03f308be3` (454 files).
+
+19 shapes, 11 uncovered; 45163 of 47174 occurrences (95.7%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 40390 | 0 | 0 | `call:name+in-fn` | bare-name-call | CALL-C-001, CALL-C-003, CALL-C-007 |
+| 1936 | 0 | 0 | `call:name+in-fn+multiline` | bare-name-call | CALL-C-002 |
+| 1827 | 0 | 0 | `call:name` | bare-name-call | **UNCOVERED** |
+| 1491 | 0 | 1491 | `import:include-sys` | dotted-module | IMP-C-004, IMP-C-005, IMP-C-006 |
+| 1039 | 0 | 1039 | `import:include-local` | dotted-module | IMP-C-001, IMP-C-002, IMP-C-003, IMP-C-007 |
+| 170 | 0 | 0 | `call:selector+arrow+in-fn` | receiver-qualified-call | CALL-C-005 |
+| 131 | 0 | 0 | `call:name+multiline` | bare-name-call | **UNCOVERED** |
+| 105 | 0 | 0 | `call:other+in-fn` | bare-name-call | CALL-C-006 |
+| 31 | 0 | 0 | `call:selector+dot+in-fn` | receiver-qualified-call | CALL-C-004 |
+| 15 | 0 | 0 | `call:chained+in-fn` | bare-name-call | **UNCOVERED** |
+| 15 | 0 | 0 | `call:selector+arrow+in-fn+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 9 | 0 | 0 | `call:chained` | bare-name-call | **UNCOVERED** |
+| 5 | 0 | 0 | `call:other` | bare-name-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:selector+dot+in-fn+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:selector+arrow` | chained-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:chained+in-fn+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:other+in-fn+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:selector+dot` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 1 | `import:include+dynamic` | bare-name | IMP-C-008 |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 2.
+
+| count | node structure | why |
+|---:|---|---|
+| 2 | `#include/ERROR` | the grammar did not parse the directive (a syntax error in the file) |
+
+## scheme
+
+Source: `language-crucible@v1.9.0`, `ashinn/chibi-scheme@84def8060785de272ad7dbd31b03c7aad959869b` (681 files).
+
+34 shapes, 20 uncovered; 109957 of 115828 occurrences (94.9%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 63668 | 0 | 0 | `call:name+in-define` | other-call-shape | CALL-SC-001, CALL-SC-002, CALL-SC-003, CALL-SC-005, CALL-SC-008, CALL-SC-010, CALL-SC-011 |
+| 26386 | 0 | 0 | `call:name+in-lambda` | other-call-shape | CALL-SC-006 |
+| 9494 | 0 | 0 | `call:name` | other-call-shape | CALL-SC-004 |
+| 8788 | 0 | 0 | `call:name+in-define+multiline` | other-call-shape | CALL-SC-009 |
+| 2562 | 0 | 0 | `call:name+in-lambda+multiline` | other-call-shape | **UNCOVERED** |
+| 1367 | 0 | 0 | `call:name+multiline` | other-call-shape | **UNCOVERED** |
+| 937 | 0 | 0 | `call:other+in-define` | no-name | CALL-SC-007 |
+| 549 | 0 | 0 | `call:other+in-lambda` | no-name | **UNCOVERED** |
+| 382 | 0 | 0 | `call:other+in-lambda+multiline` | no-name | **UNCOVERED** |
+| 321 | 0 | 0 | `call:other+in-define+multiline` | no-name | **UNCOVERED** |
+| 316 | 0 | 0 | `call:other+multiline` | no-name | **UNCOVERED** |
+| 274 | 0 | 0 | `call:other` | no-name | **UNCOVERED** |
+| 236 | 0 | 236 | `import:import+multiple` | bare-name | IMP-SC-006 |
+| 195 | 0 | 195 | `import:include` | dotted-module | IMP-SC-008 |
+| 192 | 0 | 192 | `import:import` | bare-name | IMP-SC-001, IMP-SC-007, IMP-SC-022, IMP-SC-023, IMP-SC-025 |
+| 42 | 0 | 42 | `import:import+only` | bare-name | IMP-SC-002 |
+| 35 | 0 | 35 | `import:import+multiple+only` | bare-name | **UNCOVERED** |
+| 22 | 0 | 22 | `import:import+except+multiple` | bare-name | **UNCOVERED** |
+| 10 | 0 | 10 | `import:import+multiple+rename` | bare-name | **UNCOVERED** |
+| 10 | 0 | 10 | `import:include+multiple` | path-with-dirs | **UNCOVERED** |
+| 9 | 0 | 9 | `import:import+multiple+only+rename` | bare-name | **UNCOVERED** |
+| 9 | 0 | 9 | `import:load+dynamic` | bare-name | IMP-SC-012 |
+| 4 | 0 | 4 | `import:import+rename` | bare-name | IMP-SC-005 |
+| 4 | 0 | 4 | `import:include+dynamic` | bare-name | **UNCOVERED** |
+| 3 | 0 | 3 | `import:import+except` | bare-name | IMP-SC-003 |
+| 3 | 0 | 3 | `import:import+except+multiple+only` | bare-name | **UNCOVERED** |
+| 2 | 0 | 2 | `import:include-library-declarations` | dotted-module | IMP-SC-009 |
+| 2 | 0 | 2 | `import:include-library-declarations+dynamic` | no-token | **UNCOVERED** |
+| 1 | 0 | 1 | `import:import+except+multiple+only+rename` | path-with-dirs | **UNCOVERED** |
+| 1 | 0 | 1 | `import:import+except+multiple+prefix` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:import+multiple+only+prefix+rename` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:import+multiple+prefix+rename` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:import+prefix` | bare-name | IMP-SC-004 |
+| 1 | 0 | 1 | `import:include-ci+dynamic` | no-token | **UNCOVERED** |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 43.
+
+| count | node structure | why |
+|---:|---|---|
+| 11 | `import/list` | `import` is a name or an argument, not a form head |
+| 11 | `load/list` | `load` is a name or an argument, not a form head |
+| 7 | `include-ci/list` | `include-ci` is a name or an argument, not a form head |
+| 6 | `include/list` | `include` is a name or an argument, not a form head |
+| 2 | `include/list` | it sits inside an export list, a syntax-rules pattern or template, or a record form: data, no call |
+| 2 | `load/list` | a signature or binding names it, it is no form |
+| 1 | `import/list` | it sits inside an export list, a syntax-rules pattern or template, or a record form: data, no call |
+| 1 | `include-library-declarations/list` | `include-library-declarations` is a name or an argument, not a form head |
+| 1 | `load/list` | it sits inside an export list, a syntax-rules pattern or template, or a record form: data, no call |
+| 1 | `load/syntax_quote` | `load` is a name or an argument, not a form head |

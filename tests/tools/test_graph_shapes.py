@@ -13,6 +13,9 @@ import graph_shape_miner as miner  # noqa: E402
 import graph_shapes as gs  # noqa: E402
 
 LANGS = sorted(gs.LANG_CODES)
+TAGGED = [
+    lang for lang in LANGS if lang in miner.TAGS_QUERIES
+]  # Scheme has no tags.scm; C's tags.scm names definitions only
 CATALOGS = {lang: gs.load_catalog(lang) for lang in LANGS}
 GRID = [(lang, case) for lang in LANGS for case in CATALOGS[lang]]
 
@@ -316,6 +319,64 @@ def test_php_keys_cover_imports_and_every_call_head():
     assert not any(name in key for key in keys for name in ("Foo", "run", "use_it"))
 
 
+def test_scheme_keys_cover_imports_and_calls_outside_quoted_data():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b"(define-library (a b)\n  (export f)\n  (import (scheme base) (only (x y) z) (prefix (p q) p:)))\n"
+        b"(import (a b))\n(use-modules ((c d) #:select (e)))\n(define-module (m)\n  #:use-module (n o))\n"
+        b'(load "x.scm")\n(include "y.scm")\n(load g)\n(require "z.scm")\n'
+        b'(define (f x)\n  (g x) \'(h 1) #;(i 2) "(j)" ; (k)\n  (let loop ((n 1)) (loop n))\n  ((get 1) 2)\n'
+        b"  (cond ((ok? x) (run\n    1)) (else (z))))\n(define w (lambda () (t)))\n(helper)\n"
+    )
+    keys = [s.key for s in miner.scheme_shapes(source)]
+    assert sorted(keys) == sorted(
+        [
+            "call:name",
+            "call:name+in-define",
+            "call:name+in-define",
+            "call:name+in-define",
+            "call:name+in-define",
+            "call:name+in-define",
+            "call:name+in-define+multiline",
+            "call:name+in-lambda",
+            "call:other+in-define",
+            "import:define-module+use-module",
+            "import:import",
+            "import:import+multiple+only+prefix",
+            "import:include",
+            "import:load",
+            "import:load+dynamic",
+            "import:require",
+            "import:use-modules+keyword",
+        ]
+    )
+    assert not any(name in key for key in keys for name in ("helper", "loop", "scheme"))
+
+
+def test_c_keys_cover_includes_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b'#include <a.h>\n#include "b.h"\n#include MAC\n#define M(x) hidden(x)\n'
+        b"int main(void) {\n  f(1); s.cb(); p->g(); h(1)(2); (*fp)(3); sizeof(int); run(\n    1);\n}\n"
+    )
+    keys = [s.key for s in miner.c_shapes(source)]
+    assert sorted(keys) == sorted(
+        [
+            "call:chained+in-fn",
+            "call:name+in-fn",
+            "call:name+in-fn",
+            "call:name+in-fn+multiline",
+            "call:other+in-fn",
+            "call:selector+arrow+in-fn",
+            "call:selector+dot+in-fn",
+            "import:include+dynamic",
+            "import:include-local",
+            "import:include-sys",
+        ]
+    )
+    assert not any(name in key for key in keys for name in ("hidden", "sizeof", "run"))
+
+
 def test_ruby_keys_cover_loads_receivers_and_bare_words():
     pytest.importorskip("tree_sitter_language_pack")
     source = (
@@ -382,6 +443,8 @@ CALL_FIXTURES = {
         b"<?php\nclass P {\n  function f() {\n    g();\n    \\a\\g();\n    $a->b();\n    $a?->b();\n    $a->b()->c();\n"
         b"    $this->g();\n    A::b();\n    self::g();\n    new G(1);\n    $f(1);\n    run(\n      1);\n  }\n}\n"
     ),
+    "scheme": b"(define (f)\n  (g)\n  ((h 1) 2)\n  (let loop ((n 1)) (loop n))\n  (run\n    1))\n(define w (lambda () (g)))\n(g)\n",
+    "c": b"int f(void) {\n  g();\n  a.b();\n  p->b();\n  h(1)(2);\n  (*fp)(3);\n  run(\n    1);\n}\n",
     "java": b"class P {\n  void f() {\n    g();\n    a.b();\n    a.b().c();\n    this.g();\n    new G(1);\n    run(\n      1);\n  }\n}\n",
     "go": b"package p\nfunc f() {\n\tg()\n\ta.b()\n\ta.b().c()\n\tgo g()\n\tdefer a.b()\n\tfunc() { g() }()\n\th[0](1)\n\trun(\n\t\t1,\n\t)\n}\n",
 }
@@ -396,7 +459,7 @@ def _paths(tmp_path, lang, sources):
     return paths
 
 
-@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize("lang", TAGGED)
 def test_every_tags_reference_has_a_shape(lang, tmp_path):
     pytest.importorskip("tree_sitter_language_pack")
     source = CALL_FIXTURES[lang]
@@ -412,7 +475,7 @@ _SLOW_TAGS = pytest.mark.slow(
 )
 
 
-@pytest.mark.parametrize("lang", [pytest.param(x, marks=_SLOW_TAGS) if x == "typescript" else x for x in LANGS])
+@pytest.mark.parametrize("lang", [pytest.param(x, marks=_SLOW_TAGS) if x == "typescript" else x for x in TAGGED])
 def test_no_catalog_fixture_holds_a_call_the_miner_does_not_see(lang, tmp_path):
     pytest.importorskip("tree_sitter_language_pack")
     suffixes = miner.EXTRACTORS[lang][0]
@@ -474,6 +537,14 @@ HEAD_FIXTURES = {
         b"<?php\nnamespace N;\nuse a\\B;\nuse a\\B as C;\nuse a\\{D, E as F};\nuse function a\\f;\nuse const a\\K;\n"
         b"use a\\G, a\\H;\nrequire_once __DIR__ . '/a.php';\nrequire 'b.php';\ninclude 'c.php';\ninclude_once $d;\n"
         b"class P {\n  use T;\n  function f() {}\n}\n"
+    ),
+    "scheme": (
+        b'(import (a b) (only (c d) e))\n(use-modules (f g))\n(define-module (h)\n  #:use-module (i j))\n(load "k.scm")\n'
+        b'(include "l.scm")\n(include-library-declarations "m.scm")\n(require "n.scm")\n(use-modules ((o p) #:select (q)))\n'
+    ),
+    "c": (
+        b'#include <a.h>\n#include <sub/a.h>\n#include "b.h"\n#include "sub/c.h"\n#include "../d.h"\n'
+        b'#include MAC\n#include <e.h>\n#include "f.h"\nint f(void) { return 0; }\n'
     ),
     "java": (
         b"import a.B;\nimport static a.B.c;\nimport a.*;\nimport static a.B.*;\nimport a.b.C;\nimport a.b.*;\n"
@@ -544,6 +615,19 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
             "use/anonymous_function_use_clause",
             "a closure's `use (...)` binds variables, loads no file",
         ),
+        (
+            "scheme",
+            b"(define (import x) x)\n",
+            "import/list",
+            "a signature or binding names it, it is no form",
+        ),
+        ("scheme", b"(map load (list 1))\n", "load/list", "`load` is a name or an argument, not a form head"),
+        (
+            "c",
+            b"int a[] = {\n#include <a.h>\n};\n",
+            "#include/ERROR",
+            "the grammar did not parse the directive (a syntax error in the file)",
+        ),
         ("rust", b"mod inline { fn q() {} }\n", "mod/mod_item", "an inline module loads no file"),
         ("rust", b'extern "C" { fn c(); }\n', "extern/extern_modifier", "`extern` ABI or block loads no crate"),
     ],
@@ -561,7 +645,12 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
         ("javascript", b"// import a\n/* @b require('c') */\nx = 'import d';\ny = `@e from f`;\n"),
         ("typescript", b"// import a\nx = \"require('b')\";\ny.import(1);\n"),
         ("ruby", b"# require 'a'\nx = \"include B\"\ny = :require\nz = { load: 1 }\n"),
+        (
+            "scheme",
+            b'; (import (a b))\n(define s "(load \\"a.scm\\")")\n#;(include "b.scm")\n(define import-count 1)\n(display \'(import (c d)))\n',
+        ),
         ("php", b"<?php\n// use a\\B;\n$s = 'use a\\B; require \"c.php\";';\n$use_it = 1;\n$require = 2;\n"),
+        ("c", b'// #include <a.h>\n/* #include "b.h" */\nconst char *s = "#include <c.h>";\n'),
         ("rust", b'// use a::B;\nfn f() { let s = "use a::B; mod m;"; let use_it = 1; let mod_count = 2; }\n'),
         ("java", b'// import a.B;\nclass P { String s = "import a.B;"; int importCount; }\n'),
         ("go", b'package p\n// import "a"\nvar x = "import \\"b\\""\nvar y = `import "c"`\nvar importPath = 1\n'),

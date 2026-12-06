@@ -4021,7 +4021,7 @@
       "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": -0.153,
       "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": 0.011,
       "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 1.27,
-      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 1.48,
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 0.677,
       "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": -0.055,
       "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": 0.0,
       "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": 0.665,
@@ -4042,7 +4042,7 @@
     },
     "ruby/rails_http_token_auth": {
       "ruby/rails_http_token_auth/MIT-LICENSE": 0.0,
-      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 2.013
+      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 1.399
     },
     "ruby/selenium_ruby": {
       "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": 2.812,

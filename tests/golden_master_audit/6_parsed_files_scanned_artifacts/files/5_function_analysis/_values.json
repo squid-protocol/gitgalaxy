@@ -608880,32 +608880,18 @@
       ],
       "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": [
         {
-          "Control Flow Branches": 6,
-          "Control Flow Ratio": "60.0%",
-          "End Line": 124,
-          "Function Name": "audit_formula",
-          "Has Header Comment": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 111,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 14,
-          "Structural Impact": 15.4
-        },
-        {
-          "Control Flow Branches": 4,
-          "Control Flow Ratio": "57.1%",
+          "Control Flow Branches": 10,
+          "Control Flow Ratio": "50.0%",
           "End Line": 167,
           "Function Name": "audit_formula",
           "Has Header Comment": 0,
           "Input Parameters": 1,
           "Is Documented": 0,
           "Is Public": 0,
-          "Lines of Code (LOC)": 33,
+          "Lines of Code (LOC)": 154,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 135,
-          "Structural Impact": 8.7
+          "Start Line": 14,
+          "Structural Impact": 23.3
         },
         {
           "Control Flow Branches": 1,
@@ -610957,15 +610943,43 @@
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
           "End Line": 249,
+          "Function Name": "encode_credentials",
+          "Has Header Comment": 0,
+          "Input Parameters": 2,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 3,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 247,
+          "Structural Impact": 1.9
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 241,
           "Function Name": "sample_request_without_token_key",
           "Has Header Comment": 0,
           "Input Parameters": 1,
           "Is Documented": 0,
           "Is Public": 0,
-          "Lines of Code (LOC)": 11,
+          "Lines of Code (LOC)": 3,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 239,
-          "Structural Impact": 2.0
+          "Structural Impact": 1.6
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 245,
+          "Function Name": "mock_authorization_request",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 3,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 243,
+          "Structural Impact": 1.6
         },
         {
           "Control Flow Branches": 0,
@@ -666826,20 +666840,6 @@
           "Structural Impact": 12.6
         },
         {
-          "Control Flow Branches": 6,
-          "Control Flow Ratio": "85.7%",
-          "End Line": 1503,
-          "Function Name": "update",
-          "Has Header Comment": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 22,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1482,
-          "Structural Impact": 11.0
-        },
-        {
           "Control Flow Branches": 5,
           "Control Flow Ratio": "83.3%",
           "End Line": 1650,
@@ -666852,6 +666852,20 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1639,
           "Structural Impact": 11.0
+        },
+        {
+          "Control Flow Branches": 6,
+          "Control Flow Ratio": "85.7%",
+          "End Line": 1500,
+          "Function Name": "update",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 19,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1482,
+          "Structural Impact": 10.8
         },
         {
           "Control Flow Branches": 3,
@@ -668158,6 +668172,20 @@
         {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
+          "End Line": 1508,
+          "Function Name": "current_revision",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 3,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1506,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
           "End Line": 76,
           "Function Name": "fetched_size",
           "Has Header Comment": 0,
@@ -668573,20 +668601,6 @@
           "Lines of Code (LOC)": 3,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1457,
-          "Structural Impact": 1.1
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 1508,
-          "Function Name": "current_revision",
-          "Has Header Comment": 0,
-          "Input Parameters": 0,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 3,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1506,
           "Structural Impact": 1.1
         },
         {

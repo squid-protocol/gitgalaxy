@@ -1,5 +1,5 @@
 {
- "commit": "84fbe0efe",
+ "commit": "621ea1cd7",
  "components": {
   "capabilities": {
    "groups": [
@@ -442,7 +442,7 @@
     "scenarios": 309
    },
    "estate_crucible": {
-    "horrors": 141,
+    "horrors": 144,
     "levels": [
      {
       "about": "JCL and batch utilities",
@@ -526,9 +526,9 @@
      {
       "about": "IBM MQ, deeper",
       "app": "MQSA",
-      "built": 20,
-      "built_pct": 87.0,
-      "constructs": 23,
+      "built": 23,
+      "built_pct": 95.8,
+      "constructs": 24,
       "first_run": {
        "date": "2026-11-21",
        "engine": "d00f3016d",
@@ -549,18 +549,16 @@
         "whole": 0
        }
       },
-      "horrors": 22,
+      "horrors": 25,
       "issues": [
        4892
       ],
       "jobs": 2,
       "name": "Warlords of the Message Seas",
       "next": [
-       "MQSTAT (no IBM page read confirms it on z/OS)",
-       "a message handle on MQPUT (MQPMO, z/OS support not yet checked)",
-       "the MQCB callback routine itself"
+       "MQSTAT (no IBM page read confirms it on z/OS)"
       ],
-      "pass": 22,
+      "pass": 25,
       "programs": 31,
       "region": 3
      },
@@ -611,8 +609,8 @@
       "region": 4
      }
     ],
-    "pass": 139,
-    "ref": "v0.10.0"
+    "pass": 142,
+    "ref": "v0.11.0"
    }
   },
   "det_mutation": {
@@ -1087,7 +1085,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-06T00:25:25Z",
+  "as_of": "2026-12-06T00:28:49Z",
   "core": {
    "closed": 271,
    "open": 11,

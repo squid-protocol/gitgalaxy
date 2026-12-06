@@ -2485,7 +2485,9 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
   and the forged batch job alike** (`jcl_flow.flow_refusal`, #10025; no step is decided, and every forged step fails by
   name without running its program): IF/THEN/ELSE/ENDIF nested past 15 levels (JCL Reference, IF/THEN/ELSE/ENDIF
   construct: "a maximum of 15 levels"), and a COND test or IF relation naming a stepname that is not unique in the job
-  (EXEC name field and COND stepname: "results might be unpredictable"). **ASSUMED:** a procedure's own IF constructs
+  (EXEC name field and COND stepname: "results might be unpredictable"). A calling stepname used twice counts as not
+  unique, so `jcl_flow` refuses `C.procstep` even when the two calls' procedures give their steps different names, and
+  `jcl_restart` refuses it as a RESTART= step; the forged job does **not** yet refuse that one form. **ASSUMED:** a procedure's own IF constructs
   count with those around its call (IBM does not say). **ASSUMED, not refused:** an IF level counts toward the 15 only
   when it encloses a step, so a 16th level holding no EXEC is accepted (the construct page, z/OS 2.5, states no rule for
   a construct without an EXEC); and a repeated stepname that nothing names runs, IBM's "unpredictable" being read as

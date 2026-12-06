@@ -1294,20 +1294,20 @@
       "csd/SOURCES.md": 3093.26
     },
     "csd/carddemo": {
-      "csd/carddemo/CARDDEMO.CSD": 8323.75,
-      "csd/carddemo/CRDDEMO2.csd": 8094.34,
-      "csd/carddemo/CRDDEMOD.csd": 8314.54,
-      "csd/carddemo/CRDDEMOM.csd": 8593.68,
-      "csd/carddemo/NOTICE": 8745.79,
-      "csd/carddemo/PROVENANCE.md": 7828.22
+      "csd/carddemo/CARDDEMO.CSD": 8323.27,
+      "csd/carddemo/CRDDEMO2.csd": 8094.8,
+      "csd/carddemo/CRDDEMOD.csd": 8313.93,
+      "csd/carddemo/CRDDEMOM.csd": 8592.44,
+      "csd/carddemo/NOTICE": 8744.72,
+      "csd/carddemo/PROVENANCE.md": 7828.43
     },
     "csd/cbsa": {
-      "csd/cbsa/BANK.csd": -8972.2,
-      "csd/cbsa/PROVENANCE.md": -9252.58
+      "csd/cbsa/BANK.csd": 8799.63,
+      "csd/cbsa/PROVENANCE.md": 8519.68
     },
     "csd/z_sms_gateway": {
-      "csd/z_sms_gateway/PROVENANCE.md": 13331.42,
-      "csd/z_sms_gateway/ZSMSCSD.csd": 13578.88
+      "csd/z_sms_gateway/PROVENANCE.md": -12557.12,
+      "csd/z_sms_gateway/ZSMSCSD.csd": -12310.37
     },
     "csharp": {
       "csharp/SOURCES.md": 13771.53
@@ -1740,7 +1740,7 @@
       "fsharp/giraffe_web/Xml.fs": -1814.49
     },
     "go": {
-      "go/SOURCES.md": -9180.26
+      "go/SOURCES.md": -9179.33
     },
     "go/core": {
       "go/core/PATENTS": -10645.3,
@@ -2121,7 +2121,7 @@
       "groovy/spring_boot_gradle/integration-test_spring-boot-server-integration-tests_build.gradle": 3150.96
     },
     "haskell": {
-      "haskell/SOURCES.md": 9093.65
+      "haskell/SOURCES.md": 9091.18
     },
     "haskell/aeson_core": {
       "haskell/aeson_core/benchmarks_bench_Auto_G_BigRecord.hs": -4504.51,
@@ -2363,8 +2363,8 @@
       "java/jenkins_cli/SetBuildDescriptionCommand.java": -11345.34
     },
     "java/selenium_grid_session_queue": {
-      "java/selenium_grid_session_queue/NOTICE": 8588.09,
-      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 8743.94
+      "java/selenium_grid_session_queue/NOTICE": -9183.45,
+      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": -9027.6
     },
     "java/springboot": {
       "java/springboot/AutoConfigurationImportSelector.java": -5317.2,
@@ -3332,8 +3332,8 @@
       "plaintext/SOURCES.md": 14062.62
     },
     "plaintext/ansible": {
-      "plaintext/ansible/COPYING": -5149.4,
-      "plaintext/ansible/requirements.txt": -5344.58
+      "plaintext/ansible/COPYING": 13543.53,
+      "plaintext/ansible/requirements.txt": 13348.35
     },
     "plaintext/cpython/Lib/test/tokenizedata": {
       "plaintext/cpython/Lib/test/tokenizedata/tokenize_tests-utf8-coding-cookie-and-no-utf8-bom-sig.txt": -11677.22
@@ -3547,7 +3547,7 @@
       "powershell/runtime/update-machine-certs.ps1": -6073.86
     },
     "proto": {
-      "proto/SOURCES.md": 13789.17
+      "proto/SOURCES.md": 13789.08
     },
     "proto/tensorflow/framework": {
       "proto/tensorflow/framework/dataset.proto": 480.42,
@@ -3555,13 +3555,13 @@
       "proto/tensorflow/framework/tensor.proto": 682.12
     },
     "protobuf": {
-      "protobuf/SOURCES.md": -5523.91
+      "protobuf/SOURCES.md": -5523.1
     },
     "protobuf/baseline": {
       "protobuf/baseline/control.proto": -3736.16
     },
     "python": {
-      "python/SOURCES.md": -12530.72
+      "python/SOURCES.md": -12529.76
     },
     "python/airflow": {
       "python/airflow/NOTICE": -10193.13,
@@ -3949,8 +3949,8 @@
       "r/rlang_package/deparse.R": 7228.83
     },
     "rexx": {
-      "rexx/PROVENANCE.md": 8569.12,
-      "rexx/SOURCES.md": 8412.81
+      "rexx/PROVENANCE.md": 8568.05,
+      "rexx/SOURCES.md": 8411.73
     },
     "rexx/dbb_mortgage_rexx": {
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzabout.rexx": -4371.7,
@@ -4041,8 +4041,8 @@
       "ruby/rails/routing.rb": 7749.1
     },
     "ruby/rails_http_token_auth": {
-      "ruby/rails_http_token_auth/MIT-LICENSE": 8770.33,
-      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 9014.13
+      "ruby/rails_http_token_auth/MIT-LICENSE": 8767.74,
+      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 9011.54
     },
     "ruby/selenium_ruby": {
       "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": 2923.68,
@@ -4733,11 +4733,11 @@
       "swift/vapor_sources/Sources_Vapor__Deprecations.swift": 1611.76
     },
     "tabular": {
-      "tabular/SOURCES.md": 8638.55
+      "tabular/SOURCES.md": 8637.54
     },
     "tabular/baseline": {
-      "tabular/baseline/control_standard.csv": -12308.97,
-      "tabular/baseline/control_standard.tsv": -12549.13
+      "tabular/baseline/control_standard.csv": -5112.16,
+      "tabular/baseline/control_standard.tsv": -5352.32
     },
     "tabular/csv_erp": {
       "tabular/csv_erp/LICENSE.txt": 216.4,

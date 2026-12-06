@@ -16,7 +16,7 @@ FB80 = {"lrecl": 80, "recfm": "FB"}
 
 
 def _forge(dds: list[dict], sysin: str = " SORT FIELDS=(1,4,CH,A)\n", program: str = "SORT", symnames: str = "",
-           other: list[dict] | None = None, estate: list[dict] | None = None) -> BatchForge:  # fmt: skip
+           other: list[dict] | None = None, estate: list[dict] | None = None, members: dict[str, str] | None = None) -> BatchForge:  # fmt: skip
     steps = [
         {"step": "PRE", "ordinal": 1, "line": 2, "program": "POSTIT"},
         {"step": "SRT", "ordinal": 2, "line": 4, "program": program},
@@ -31,7 +31,9 @@ def _forge(dds: list[dict], sysin: str = " SORT FIELDS=(1,4,CH,A)\n", program: s
         "job_sysin": {"facts": [{"file": FILE, "ordinal": 2, "proc_step": None, "dd": k, "body": b} for k, b in decks]},
     }
     skeletons = {"POSTIT": {"program": {"program_ids": ["POSTIT"], "file": "cbl/POSTIT.cbl"}}}
-    return BatchForge(skeletons, {"sections": sections}, "com.gitgalaxy", load_target(None))
+    return BatchForge(
+        skeletons, {"sections": sections, "control_members": members or {}}, "com.gitgalaxy", load_target(None)
+    )
 
 
 def _sort_in(**dcb) -> list[dict]:
@@ -246,7 +248,8 @@ def test_a_sort_whose_dcb_model_is_stated_two_ways_still_refuses():
 # #4890: a SORT whose job states no LRECL takes the record length from the FD of the program that writes / reads the
 # same dataset (SELECT ... ASSIGN TO ddname, FD RECORD CONTAINS n); an FD and a DCB that disagree, and an FD that is
 # not fixed-length, refuse.
-def _fd_forge_built(fd: dict, dcb: dict | None = None, assign: str = "UT-S-OUTFILE", sortin: dict | None = None):
+def _fd_forge_built(fd: dict, dcb: dict | None = None, assign: str = "UT-S-OUTFILE", sortin: dict | None = None,
+                    members: dict[str, str] | None = None):  # fmt: skip
     steps = [
         {"step": "PRE", "ordinal": 1, "line": 2, "program": "WRITER"},
         {"step": "SRT", "ordinal": 2, "line": 4, "program": "SORT"},
@@ -269,7 +272,9 @@ def _fd_forge_built(fd: dict, dcb: dict | None = None, assign: str = "UT-S-OUTFI
         "program": {"program_ids": ["WRITER"], "file": "cbl/WRITER.cbl"},
         "sections": {"file_control": {"facts": [{"select_name": "OUT-FILE", "assign": assign, "fd_clauses": fd}]}},
     }
-    forge = BatchForge({"WRITER": writer}, {"sections": sections}, "com.gitgalaxy", load_target(None))
+    forge = BatchForge(
+        {"WRITER": writer}, {"sections": sections, "control_members": members or {}}, "com.gitgalaxy", load_target(None)
+    )
     return _step(forge)
 
 
@@ -457,3 +462,45 @@ def test_an_fd_of_another_job_that_disagrees_with_the_sort_steps_own_dcb_refuses
 
 def test_another_job_with_no_fd_clause_states_nothing():
     assert "no record length" in _fd_other_job(None).refused
+
+
+# #4890: a VSAM cluster's records are as long as the RECORDSIZE(avg max) of the IDCAMS DEFINE CLUSTER that creates it when
+# the two are equal (CardDemo TRANBKP DEFINEs TRANSACT.VSAM.KSDS RECORDSIZE(350 350); CREASTMT sorts it).
+def _define(name: str = "APP.IN", size: str = "RECORDSIZE(80 80)", extra: str = "") -> dict[str, str]:
+    return {"DEFJOB": f" DEFINE CLUSTER (NAME({name}) INDEXED KEYS(16 0) {size}) -\n   {extra}\n"}
+
+
+def test_a_sort_input_cluster_takes_the_recordsize_its_define_states():
+    st = _step(_forge(_sort_in(), members=_define()))
+    assert st.refused is None and "80-byte" in st.lowered_note and "DEFINE CLUSTER" in st.lowered_note
+
+
+def test_a_define_with_data_and_index_parts_that_repeat_the_size_agrees():
+    deck = " DEFINE CLUSTER (NAME(APP.IN) RECORDSIZE(80 80)) DATA (NAME(APP.IN.DATA) RECORDSIZE(80 80)) -\n INDEX (NAME(APP.IN.INDEX))\n"
+    assert _step(_forge(_sort_in(), members={"D": deck})).refused is None
+
+
+@pytest.mark.parametrize(
+    ("members", "dds"),
+    [
+        (_define(size="RECORDSIZE(80 200)"), _sort_in()),  # variable-length records
+        (_define("APP.OTHER"), _sort_in()),  # another cluster
+        (_define(size="KEYS(16 0)"), _sort_in()),  # no RECORDSIZE
+        ({"A": _define()["DEFJOB"], "B": _define(size="RECORDSIZE(100 100)")["DEFJOB"]}, _sort_in()),  # two lengths
+        (_define(), [{"dd": "SORTIN", "dsn": "APP.IN"}, {"dd": "SORTIN", "dsn": "APP.IN2"}, {"dd": "SORTOUT"}]),
+    ],
+)
+def test_a_cluster_size_that_is_not_one_fixed_length_still_refuses(members, dds):
+    st = _step(_forge(dds, members=members))
+    assert st.lowered is None and st.refused
+
+
+def test_the_cluster_recordsize_must_agree_with_the_dcb_and_the_fd():
+    assert _step(_forge(_sort_in(**FB80), members=_define("APP.IN", "RECORDSIZE(80 80)"))).refused is None
+    st = _step(_forge(_sort_in(**FB80), members=_define(size="RECORDSIZE(100 100)")))
+    assert st.lowered is None and "not taken" in st.refused
+
+
+def test_the_cluster_recordsize_that_contradicts_an_fd_refuses():
+    st = _fd_forge_built({"record_contains": [80, 80]}, members={"D": _define()["DEFJOB"].replace("80 80", "100 100")})
+    assert st.lowered is None and "not taken" in (st.refused or "")

@@ -7894,20 +7894,20 @@
     "lua/cosmopolitan": {
       "Average Risk Exposures": {
         "API Exposure": "11.16%",
-        "Cognitive Load Exposure": "41.9%",
-        "Commented Logic Exposure": "0.7%",
-        "Concurrency Exposure": "20.86%",
+        "Cognitive Load Exposure": "41.97%",
+        "Commented Logic Exposure": "0.88%",
+        "Concurrency Exposure": "20.9%",
         "Documentation Exposure": "86.05%",
-        "Error & Exception Exposure": "39.54%",
+        "Error & Exception Exposure": "39.49%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "73.1%",
+        "State Flux Exposure": "73.48%",
         "Tech Debt Exposure": "13.47%",
         "Testing Exposure": "38.49%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 9401.14,
+      "Directory Group Magnitude": 9384.1,
       "Ecosystem Fingerprint (Archetypes)": {
         "file_cluster_10": "7.0%",
         "file_cluster_11": "9.3%",
@@ -11704,22 +11704,22 @@
         "Cognitive Load Exposure": "10.3%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "7.28%",
-        "Documentation Exposure": "29.36%",
+        "Documentation Exposure": "28.72%",
         "Error & Exception Exposure": "31.69%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "46.15%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "30.35%",
-        "Tech Debt Exposure": "36.36%",
+        "Tech Debt Exposure": "37.66%",
         "Testing Exposure": "1.47%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 246.08,
+      "Directory Group Magnitude": 245.18,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "7.7%",
-        "file_cluster_10": "46.2%",
+        "file_cluster_10": "38.5%",
         "file_cluster_11": "23.1%",
-        "file_cluster_15": "15.4%",
+        "file_cluster_15": "23.1%",
         "file_cluster_2": "7.7%"
       },
       "File Count": 13,
@@ -11778,7 +11778,7 @@
     "ruby/rails_http_token_auth": {
       "Average Risk Exposures": {
         "API Exposure": "3.61%",
-        "Cognitive Load Exposure": "18.65%",
+        "Cognitive Load Exposure": "18.96%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "50.0%",
@@ -11791,7 +11791,7 @@
         "Testing Exposure": "0.0%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 74.32,
+      "Directory Group Magnitude": 77.42,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "50.0%",
         "file_cluster_10": "50.0%"
@@ -12462,7 +12462,7 @@
         "Testing Exposure": "28.02%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 1913.08,
+      "Directory Group Magnitude": 1912.98,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "11.1%",
         "file_cluster_12": "11.1%",

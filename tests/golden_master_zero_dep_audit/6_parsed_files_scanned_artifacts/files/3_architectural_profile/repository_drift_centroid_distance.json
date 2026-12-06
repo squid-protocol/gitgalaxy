@@ -2829,10 +2829,10 @@
     },
     "lua/cosmopolitan": {
       "lua/cosmopolitan/all.lua": 8.807,
-      "lua/cosmopolitan/api.lua": 6.88,
+      "lua/cosmopolitan/api.lua": 6.876,
       "lua/cosmopolitan/attrib.lua": 7.089,
       "lua/cosmopolitan/big.lua": 8.056,
-      "lua/cosmopolitan/binarytrees.lua": 5.183,
+      "lua/cosmopolitan/binarytrees.lua": 5.199,
       "lua/cosmopolitan/bitwise.lua": 7.477,
       "lua/cosmopolitan/bwcoercion.lua": 8.581,
       "lua/cosmopolitan/call-lua-module.lua": 2.035,
@@ -2844,8 +2844,8 @@
       "lua/cosmopolitan/coroutine.lua": 8.175,
       "lua/cosmopolitan/crashreport.lua": 4.946,
       "lua/cosmopolitan/cstack.lua": 7.341,
-      "lua/cosmopolitan/db.lua": 8.742,
-      "lua/cosmopolitan/errors.lua": 7.329,
+      "lua/cosmopolitan/db.lua": 8.744,
+      "lua/cosmopolitan/errors.lua": 7.328,
       "lua/cosmopolitan/events.lua": 12.764,
       "lua/cosmopolitan/fetch.lua": 6.626,
       "lua/cosmopolitan/files.lua": 8.824,
@@ -2856,9 +2856,9 @@
       "lua/cosmopolitan/goto.lua": 8.847,
       "lua/cosmopolitan/heavy.lua": 7.912,
       "lua/cosmopolitan/hitcounter.lua": 2.987,
-      "lua/cosmopolitan/literals.lua": 6.59,
+      "lua/cosmopolitan/literals.lua": 6.828,
       "lua/cosmopolitan/locals.lua": 7.696,
-      "lua/cosmopolitan/main.lua": 6.505,
+      "lua/cosmopolitan/main.lua": 6.49,
       "lua/cosmopolitan/math.lua": 7.464,
       "lua/cosmopolitan/maxmind.lua": 5.872,
       "lua/cosmopolitan/mymodule.lua": 4.702,
@@ -4021,7 +4021,7 @@
       "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": 4.674,
       "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": 5.565,
       "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 5.695,
-      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 7.446,
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 7.723,
       "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": 7.498,
       "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": 4.67,
       "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": 5.596,
@@ -4042,7 +4042,7 @@
     },
     "ruby/rails_http_token_auth": {
       "ruby/rails_http_token_auth/MIT-LICENSE": 0.0,
-      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 5.884
+      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 6.084
     },
     "ruby/selenium_ruby": {
       "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": 5.871,

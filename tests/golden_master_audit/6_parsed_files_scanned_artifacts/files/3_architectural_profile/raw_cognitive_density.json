@@ -2829,10 +2829,10 @@
     },
     "lua/cosmopolitan": {
       "lua/cosmopolitan/all.lua": 0.811,
-      "lua/cosmopolitan/api.lua": 0.661,
+      "lua/cosmopolitan/api.lua": 0.66,
       "lua/cosmopolitan/attrib.lua": 1.089,
       "lua/cosmopolitan/big.lua": 2.49,
-      "lua/cosmopolitan/binarytrees.lua": 0.356,
+      "lua/cosmopolitan/binarytrees.lua": 0.381,
       "lua/cosmopolitan/bitwise.lua": 0.365,
       "lua/cosmopolitan/bwcoercion.lua": 1.281,
       "lua/cosmopolitan/call-lua-module.lua": 0.0,
@@ -2844,8 +2844,8 @@
       "lua/cosmopolitan/coroutine.lua": 3.085,
       "lua/cosmopolitan/crashreport.lua": 0.0,
       "lua/cosmopolitan/cstack.lua": 1.931,
-      "lua/cosmopolitan/db.lua": 1.143,
-      "lua/cosmopolitan/errors.lua": 0.562,
+      "lua/cosmopolitan/db.lua": 1.141,
+      "lua/cosmopolitan/errors.lua": 0.561,
       "lua/cosmopolitan/events.lua": 2.556,
       "lua/cosmopolitan/fetch.lua": 0.2,
       "lua/cosmopolitan/files.lua": 0.468,
@@ -2856,9 +2856,9 @@
       "lua/cosmopolitan/goto.lua": 0.456,
       "lua/cosmopolitan/heavy.lua": 0.424,
       "lua/cosmopolitan/hitcounter.lua": 0.28,
-      "lua/cosmopolitan/literals.lua": 0.153,
+      "lua/cosmopolitan/literals.lua": 0.205,
       "lua/cosmopolitan/locals.lua": 1.225,
-      "lua/cosmopolitan/main.lua": 0.204,
+      "lua/cosmopolitan/main.lua": 0.201,
       "lua/cosmopolitan/math.lua": 0.412,
       "lua/cosmopolitan/maxmind.lua": 0.201,
       "lua/cosmopolitan/mymodule.lua": 0.0,
@@ -4042,7 +4042,7 @@
     },
     "ruby/rails_http_token_auth": {
       "ruby/rails_http_token_auth/MIT-LICENSE": 0.0,
-      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 0.62
+      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 0.627
     },
     "ruby/selenium_ruby": {
       "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": 0.0,

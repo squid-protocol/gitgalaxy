@@ -148,6 +148,26 @@ def _gdg_defines(deck: str) -> list[tuple[str, int, bool, bool]]:
     return out
 
 
+def _cluster_sizes(deck: str) -> list[tuple[str, int, int]]:
+    """(cluster, average, maximum) of each IDCAMS DEFINE CLUSTER in a control deck that states a literal NAME and one
+    RECORDSIZE(avg max) (#4890). A cluster whose DATA / INDEX parts state a different RECORDSIZE gives one entry per
+    pair, so the caller sees the disagreement. A name that is not literal, or no RECORDSIZE, gives no entry."""
+    text = re.sub(r"/\*.*?\*/", " ", "\n".join(line[:72].rstrip() for line in deck.split("\n")), flags=re.S)
+    commands = re.sub(r"[ \t][-+]\n", " ", text).upper().split("\n")
+    out: list[tuple[str, int, int]] = []
+    for command in commands:
+        if not re.match(r"\s*(?:DEF|DEFINE)\s+(?:CLUSTER|CL)\b", command):
+            continue
+        name = re.search(r"\bNAME\s*\(\s*([A-Z0-9#$@.\-]+)\s*\)", command)
+        if not name:
+            continue
+        out.extend(
+            (name[1], int(m[1]), int(m[2]))
+            for m in re.finditer(r"\b(?:RECORDSIZE|RECSZ)\s*\(\s*(\d+)[\s,]+(\d+)\s*\)", command)
+        )
+    return out
+
+
 def _jstr(v: Any, text: bool = False) -> str:
     if v is None:
         return "null"
@@ -317,6 +337,11 @@ class BatchForge:
         decks = [body for bodies in self.sysin.values() for body in bodies] + list(self.members.values())
         self.gdg_defines = sorted({entry for deck in decks for entry in _gdg_defines(deck)})
         self.gdg_bases |= {entry[0] for entry in self.gdg_defines}
+        # #4890: the RECORDSIZE(avg max) each IDCAMS DEFINE CLUSTER of the estate states, by cluster name
+        self.cluster_sizes: dict[str, set[tuple[int, int]]] = {}
+        for deck in decks:
+            for name, avg, mx in _cluster_sizes(deck):
+                self.cluster_sizes.setdefault(name, set()).add((avg, mx))
         # #4890: the program each step runs (a procedure call's inner steps by their procedure step) and each program's
         # FDs, to read a dataset's record length from the FD of the program that opens it
         self.step_programs: dict[tuple[tuple, int, str | None], str] = {}
@@ -773,6 +798,14 @@ class BatchForge:
         fd = self._fd_reclen(unit, elsewhere + out_elsewhere + self._other_jobs_rows(unit, own))
         if isinstance(fd, str):
             return fd
+        # #4890: a VSAM cluster the estate's IDCAMS DEFINEs state a fixed RECORDSIZE (avg = max) for: a source of its own,
+        # which must agree with the FD (and, below, the DCB); with no FD it stands in for it
+        cl = self._cluster_reclen(own)
+        if isinstance(cl, str):
+            return cl
+        if cl and fd and fd[0] != cl[0]:
+            return f"{cl[1]} says {cl[0]} bytes, but {fd[1]} says {fd[0]} bytes (not taken)"
+        fd = fd or cl
         tiers = [("the input DD", own), ("the same dataset elsewhere in the job", elsewhere)]
         if not rebuilt:
             tiers.append(("SORTOUT", out))
@@ -821,6 +854,30 @@ class BatchForge:
                 return []
             rows += theirs
         return rows
+
+    def _cluster_reclen(self, own: list[dict]) -> tuple[int, str] | str | None:
+        """#4890: the fixed record length the IDCAMS DEFINE CLUSTER of the input datasets states, as (length, where), a
+        refusal when the DEFINEs disagree or a concatenated input has no such length, or None when none of the inputs
+        is a cluster with RECORDSIZE(avg = max). IBM, DFSMS Access Method Services for Catalogs, DEFINE CLUSTER
+        RECORDSIZE(average maximum): equal values are fixed-length records. A variable pair (average < maximum) is not a
+        fixed length: refused."""
+        dsns = {d["dsn"] for d in own if d.get("dsn") and not _symbol_in(d["dsn"])}
+        if not dsns or len(dsns) != len({d.get("dsn") for d in own}):
+            return None
+        found: dict[int, str] = {}
+        for dsn in sorted(dsns):
+            sizes = self.cluster_sizes.get(dsn, set())
+            if sizes and (len(sizes) > 1 or any(a != m for a, m in sizes)):
+                return f"the IDCAMS DEFINE CLUSTER of {dsn} states RECORDSIZE {sorted(sizes)}, not one fixed length"
+            if sizes:
+                found[next(iter(sizes))[0]] = (
+                    f"the IDCAMS DEFINE CLUSTER of {dsn} (RECORDSIZE {next(iter(sizes))[0]} {next(iter(sizes))[0]})"
+                )
+        if not found:
+            return None
+        if len(found) > 1 or len(dsns) > sum(1 for d in dsns if self.cluster_sizes.get(d)):
+            return "the input datasets do not all state one RECORDSIZE in an IDCAMS DEFINE CLUSTER"
+        return next(iter(found)), next(iter(found.values()))
 
     def _other_jobs_rows(self, unit: tuple, own: list[dict]) -> list[dict]:
         """#4890: the DD rows of OTHER jobs that name a literal dataset of the DDs `own` (any generation)."""

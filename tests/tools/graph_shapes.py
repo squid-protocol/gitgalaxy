@@ -46,6 +46,9 @@ LANG_CODES = {
     "java": "JV",
     "rust": "RS",
     "php": "PHP",
+    "c": "C",
+    "csharp": "CS",
+    "kotlin": "KT",
     "scheme": "SC",
 }
 KINDS = {"import": "IMP", "call": "CALL"}

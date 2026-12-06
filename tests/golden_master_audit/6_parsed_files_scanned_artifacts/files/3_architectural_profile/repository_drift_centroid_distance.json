@@ -1171,7 +1171,7 @@
     },
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0.0,
-      "cobol/gnucobol_internals/codegen.c": 9.546,
+      "cobol/gnucobol_internals/codegen.c": 9.547,
       "cobol/gnucobol_internals/fileio.c": 7.903,
       "cobol/gnucobol_internals/numeric.c": 6.365,
       "cobol/gnucobol_internals/parser.y": 9.611,

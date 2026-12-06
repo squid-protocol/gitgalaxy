@@ -1477,7 +1477,7 @@ Source: `language-crucible@v1.9.0`, `ashinn/chibi-scheme@84def8060785de272ad7dbd
 | 274 | 0 | 0 | `call:other` | no-name | **UNCOVERED** |
 | 236 | 0 | 236 | `import:import+multiple` | bare-name | IMP-SC-006 |
 | 195 | 0 | 195 | `import:include` | dotted-module | IMP-SC-008 |
-| 192 | 0 | 192 | `import:import` | bare-name | IMP-SC-001, IMP-SC-007 |
+| 192 | 0 | 192 | `import:import` | bare-name | IMP-SC-001, IMP-SC-007, IMP-SC-022, IMP-SC-023, IMP-SC-025 |
 | 42 | 0 | 42 | `import:import+only` | bare-name | IMP-SC-002 |
 | 35 | 0 | 35 | `import:import+multiple+only` | bare-name | **UNCOVERED** |
 | 22 | 0 | 22 | `import:import+except+multiple` | bare-name | **UNCOVERED** |

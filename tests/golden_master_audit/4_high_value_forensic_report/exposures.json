@@ -235,7 +235,7 @@
         {
           "name": "join_inplace.jl",
           "path": "julia/dataframes_jl/join_inplace.jl",
-          "value": 99.0677
+          "value": 98.9939
         }
       ],
       "lowest": [

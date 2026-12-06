@@ -5,7 +5,7 @@
   ],
   "value": {
     "Galaxy Column Digests": {
-      "a_dists": "25921fbb673f",
+      "a_dists": "fdc92e1db5b1",
       "a_ids": "7572ca558a32",
       "author_distribution": "344d9a362c37",
       "c_ids": "218024e42e1c",
@@ -28,7 +28,7 @@
       "tel_cfr": "91a87efb1444",
       "tel_lt": "1faed64d9ea1",
       "tel_pid": "fbc982b16ee9",
-      "tel_pop": "54c461a236b9",
+      "tel_pop": "d7d95c733755",
       "tel_purp": "f712ca77b30a"
     },
     "Galaxy Files": {
@@ -3540,7 +3540,7 @@
       "scheme/racket/cpnanopass.ss": "a9f1d49d69ab",
       "scheme/racket/eval.c": "0d1d854b0f52",
       "scheme/racket/fun.c": "95baf220da5a",
-      "scheme/racket/io.ss": "d0f2ed3f723e",
+      "scheme/racket/io.ss": "2129d37809a7",
       "scheme/racket/schemify.rkt": "e373d3e32ebc",
       "scheme/racket/thread.rkt": "062d43ead925",
       "scheme/racket_scheme/LICENSE.txt": "a02ab0341b71",
@@ -3550,7 +3550,7 @@
       "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": "3eaf17679eb8",
       "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": "5a1a88ebea99",
       "scheme/racket_scheme/racket_src_ChezScheme_s_target-fixnum.ss": "bc2e4459931e",
-      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": "7f6469863356",
+      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": "85df5c4d7f3a",
       "scheme/racket_scheme/racket_src_cs_main_eval-all.ss": "fc91f85426b5",
       "scheme/racket_scheme/racket_src_cs_rumble_check.ss": "401635b5e4d1",
       "scheme/racket_scheme/racket_src_cs_rumble_keyword.ss": "a3b62792e77f",
@@ -4261,7 +4261,7 @@
       "ecosystem_audits": "ab39c4d78b7c",
       "ecosystem_fingerprint": "5472db93e24f",
       "health": "63bbdd2a0f5d",
-      "network_macro": "e63847457ad6",
+      "network_macro": "472dbc498898",
       "repo_macro_species": "2bd4f962ad9c",
       "summary": "63d74f66c266",
       "typosquat_hits": "5feceb66ffc8",

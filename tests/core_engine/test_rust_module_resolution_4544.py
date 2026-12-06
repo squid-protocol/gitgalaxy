@@ -214,9 +214,11 @@ def test_the_manifest_reader():
 
 
 _RAW_STRING_THEN_TEST_MOD = (
-    'pub const DOC: &str = r#"\nsee file://{host}{path} and "quoted" text\n"#;\n'
+    'pub const D: &str = r#"\n.BI "\\-g \'" ab{c,d}* \'\n.BI "\\-g " "abc " "\\-g " abd.\n.BI "\\-g \'" ab{,c} \'\n"#;\n'
+    'fn f() { let u = "http://x"; }\n'
     "pub const FLAGS: u8 = 1;\n"
     "#[cfg(test)]\nmod tests {\n    use super::*;\n}\n"
+    'const Z: &str = "z";\n'
 )
 
 
@@ -226,8 +228,8 @@ def test_a_raw_string_with_slashes_leaves_the_inline_module_spans_intact_10128()
     from gitgalaxy.core.prism import Prism
     from gitgalaxy.standards import gitgalaxy_config as cfg
 
-    prism = Prism(cfg.LEXICAL_FAMILY_HEURISTICS, getattr(cfg, "LANGUAGE_DEFINITIONS", {}))
+    prism = Prism(cfg.LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS)
     code = prism.split_streams(_RAW_STRING_THEN_TEST_MOD, "rust")["code_stream"]
-    assert "file://{host}{path}" in code
+    assert "http://x" in code
     assert len(inline_module_spans(code)) == 1
     assert extract_raw_imports(_RUST["rules"]["_dependency_capture"], code, _RUST) == {"self::*"}

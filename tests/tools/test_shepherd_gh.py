@@ -641,6 +641,43 @@ def test_reconcile_drops_a_label_added_by_a_non_writer_in_the_timeline():
     assert any("unlabel" in x for x in lines) and not merged_by(gh)
 
 
+def test_a_failed_permission_lookup_keeps_the_label_and_approves_nothing_9887():
+    # the lookup answered nothing: not a "no write access" verdict, so no unlabel, no comment, no drop, no merge
+    for sender, actors in (
+        (None, {sg.MERGE: {"login": "joe", "permission": sg.UNKNOWN}}),
+        ({"login": "joe", "permission": sg.UNKNOWN}, {sg.MERGE: {"login": "joe", "permission": sg.UNKNOWN}}),
+    ):
+        extra = {"label_actors": actors}
+        kw = {"action": "labeled", "event_label": sg.MERGE, "sender": sender} if sender else {}
+        acts = sg.decide(snap(approved=False, **extra, **kw))
+        assert not by_op(acts, "unlabel") and not by_op(acts, "comment") and not by_op(acts, "draft")
+        assert not by_op(acts, "automerge") or by_op(acts, "automerge")[0].get("on") is not True
+
+
+def test_a_real_negative_answer_still_removes_the_label_9887():
+    for perm in ("read", "none"):
+        acts = sg.decide(snap(label_actors={sg.MERGE: {"login": "rando", "permission": perm}}))
+        assert by_op(acts, "unlabel") == [{"op": "unlabel", "label": sg.MERGE}]
+
+
+@pytest.mark.parametrize("mode", ["raises", "empty"])
+def test_reconcile_keeps_the_label_when_the_permission_lookup_fails_9887(mode):
+    gh = Gh()
+    gh.events = [{"event": "labeled", "label": {"name": sg.MERGE}, "actor": {"login": "joe"}}]
+    inner = gh.api
+
+    def api(path, *a, **kw):
+        if path.endswith("/permission"):
+            if mode == "raises":
+                raise SystemExit("gh api failed: 502")
+            return {}
+        return inner(path, *a, **kw)
+
+    lines = sg.process(7, api, gh.run, None)
+    assert not any("unlabel" in x for x in lines) and not merged_by(gh)
+    assert sg._perm(api, "joe") == sg.UNKNOWN
+
+
 # --- the learned-flake set (#5398) ----------------------------------------------------------------------------------
 
 

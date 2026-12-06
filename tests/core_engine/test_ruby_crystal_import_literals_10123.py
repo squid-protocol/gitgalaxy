@@ -41,6 +41,10 @@ BOTH = {
     "regex_command_argument_more": "x.split /{}/i, 2\n",
     "regex_command_argument_modifier": "match? /{}/ if y\n",
     "regex_command_argument_comment": "scan /{}/ # why\n",
+    "regex_eq_command_argument": "puts /={}/\n",
+    "regex_eq_command_argument_split": "x.split /={}/i, 2\n",
+    "regex_eq_after_plus": "x = a + /={}/.source\n",
+    "regex_eq_multiline_command": "puts /=a\n{}\n/\n",
     "regex_after_greater": "x = a > /{}/\n",
     "regex_after_plus": "x = a + /{}/.source\n",
     "regex_after_hash_rocket": "x = {{ a => /{}/ }}\n",
@@ -81,7 +85,14 @@ def _spell(template, load):
         load = load.replace("'", '"')
     elif template.startswith('x = "'):
         load = load.replace('"', "'")
-    elif "/{}" in template or "/a\n" in template or "/one" in template or "/\n" in template:
+    elif (
+        "/={}" in template
+        or "/=a\n" in template
+        or "/{}" in template
+        or "/a\n" in template
+        or "/one" in template
+        or "/\n" in template
+    ):
         load = load.replace(".rb", "")  # a `/` would close the regex
     return template.format(load)
 
@@ -98,6 +109,9 @@ def test_a_load_spelled_in_literal_text_is_no_import(lang, name):
             "regex_command_argument_more",
             "regex_command_argument_modifier",
             "regex_command_argument_comment",
+            "regex_eq_command_argument",
+            "regex_eq_command_argument_split",
+            "regex_eq_after_plus",
             "regex_after_greater",
             "regex_after_plus",
             "regex_after_hash_rocket",
@@ -134,8 +148,13 @@ REAL = [
     'x = (/never\nrequire "real"\n',
     'x = foo /2\nrequire "real"\ny = bar /3\n',
     'x = a + /b\nrequire "real"\ny = c /d\n',
+    # `/=` is op-assign unless a regex really closes
+    'x = 4\nx /= 2\nrequire "real"\ny = c / d\n',
+    'x = 4\nx /=2\nrequire "real"\ny = c / d\n',
+    'def /=(o)\nend\nrequire "real"\ny = c / d\n',
 ]
 RUBY_REAL = [  # crystal reads a `require` only at the start of a line
+    'x = 4\nx /=2; require "real"; y = c/d\n',
     'x = "a # b"; require "real"\n',
     'x = a /b; require "real"; y = "c/d"\n',
     'x = a /b; require "real"; y = "c/#{d}"\n',
@@ -213,6 +232,8 @@ def test_the_recorder_does_not_change_the_shield():
         "x = /[require\n",
         "x = (/[ ,/[\n",
         "puts /require\n",
+        "puts /=require\n",
+        "puts /=a\n",
         "a > /require ",
     ],
 )

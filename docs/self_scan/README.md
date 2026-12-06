@@ -1,11 +1,13 @@
 ---
-description: "This folder holds two unrelated things that happen to share a name and a path. This README is"
+description: "Tree-sitter accuracy data for GitGalaxy's structural extraction, and where the local self-scan database lives."
 ---
 # Self-Scan: Tree-sitter Accuracy Data
 
-This folder holds two unrelated things that happen to share a name and a path. This README is
-about the one that's committed to the repo: GitGalaxy's structural-extraction accuracy measured
-against tree-sitter. The other is `gitgalaxy_master.db` — a gitignored, locally-regenerated
+[GitGalaxy](../../README.md) / [docs](../README.md) / **self_scan**
+
+This folder holds the committed accuracy data that measures GitGalaxy's structural extraction against tree-sitter, and it is also where the local self-scan database is written.
+
+The two are unrelated. This README is about the accuracy data. The database is `gitgalaxy_master.db` — a gitignored, locally-regenerated
 SQLite snapshot of *this repo's own* code (function/class counts, complexity, blast radius),
 produced by `tests/tools/self_scan.py` for LLM coding sessions to query cheaply (see
 `.claude/skills/self-scan-query/SKILL.md`). If you ran that script and see a `.db` file next to

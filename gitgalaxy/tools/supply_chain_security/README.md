@@ -1,10 +1,12 @@
-# GitGalaxy Security: Supply Chain & CI/CD Defense Suite
+# Supply chain and CI/CD checks
 
-This directory contains the CI/CD gating mechanisms, pre-commit hooks, and dependency validation engines for the GitGalaxy architecture. 
+[GitGalaxy](../../../README.md) / [gitgalaxy](../../README.md) / [tools](../README.md) / **supply_chain_security**
+
+This folder holds three command-line checks: an import policy gate, a secrets scanner (Vault Sentinel), and a file anomaly detector (X-Ray).
 
 Software Composition Analysis (SCA) tools typically work from manifests: they read `package.json` or `requirements.txt` and look the declared versions up in CVE databases. The tools here instead read the repository's own source and files with GitGalaxy's structural signature engine. They do not replace an SCA tool, and no comparison against one has been run.
 
-> **Fixed in #8595 (#8428):** the standalone `import-policy-gate` CLI, and `tool: import-policy-gate` in the GitHub Action, now read the audit JSON's real keys (`9. Extracted Dependencies`, `4. Vulnerability & Risk Exposures`). Before the fix they read keys the audit JSON lacks, skipped every check and always exited 0. The CLI now exits 1 on a blacklisted import and, in strict mode, on an unapproved one (`test_real_audit_json_blacklisted_import_blocks`, `test_real_audit_json_strict_mode_unapproved_fails_approved_passes`: a real scan of a planted repo, then the CLI on the audit JSON). The engine-internal call (`galaxyscope.py`, `run_import_gate_audit(repository_graph, ...)`) records its result in the scan summary (`ecosystem_audits.import_policy_gate`) and does not fail the scan. The `import-policy-gate` name is newer than the latest release at the time of writing (v2.12.0, which ships it as `supply-chain-firewall`). Known remaining gaps are stated under each check below.
+> **Fixed in #8595 (#8428):** the standalone `import-policy-gate` CLI, and `tool: import-policy-gate` in the GitHub Action, now read the audit JSON's real keys (`9. Extracted Dependencies`, `4. Vulnerability & Risk Exposures`). Before the fix they read keys the audit JSON lacks, skipped every check and always exited 0. The CLI now exits 1 on a blacklisted import and, in strict mode, on an unapproved one (`test_real_audit_json_blacklisted_import_blocks`, `test_real_audit_json_strict_mode_unapproved_fails_approved_passes`: a real scan of a planted repo, then the CLI on the audit JSON). The engine-internal call (`galaxyscope.py`, `run_import_gate_audit(repository_graph, ...)`) records its result in the scan summary (`ecosystem_audits.import_policy_gate`) and does not fail the scan. The fix and the `import-policy-gate` name ship in v2.13.0; v2.12.0 and earlier name the tool `supply-chain-firewall`. Known remaining gaps are stated under each check below.
 
 ---
 
@@ -14,12 +16,12 @@ Software Composition Analysis (SCA) tools typically work from manifests: they re
 The gate gates the repository's **own** files. `node_modules`, `venv`, `.venv`, `vendor` and `third_party` are excluded by the default scan config (`gitgalaxy/standards/gitgalaxy_config.py`), so installed dependency code is not read. For each scanned file it checks two things:
 
 * **Imports.** Each import in the file is reduced to its root package and compared with the config lists. Audit mode (default) blocks packages in `BLACKLISTED_IMPORTS`; strict mode (`STRICT_IMPORT_MODE = True`) also blocks anything not in `APPROVED_IMPORTS`. `BLACKLISTED_IMPORTS` ships empty, so audit mode blocks nothing until you add entries. In a `galaxyscope` scan the gate also follows an `npm:` alias from the nearest manifest directory that renames the name: it is blocked if either the imported name or the package behind it is blacklisted, and approved only if the package behind it is approved. The standalone CLI reads no manifests, so it does not resolve aliases.
-* **One behavioural score.** The gate reads a single risk vector, `secrets_risk`, from the scores the engine already computed (`_IMPORT_GATE_RISK_MAP`), and flags the file when the score reaches 50. The score is multiplied by 10 for files named setup.py, `build.rs`, `preinstall.js`, `postinstall.js` or `package.json`. A network-centrality multiplier exists but is off unless `IMPORT_GATE_NETWORK_WEIGHTING = True`.
+* **One behavioral score.** The gate reads a single risk vector, `secrets_risk`, from the scores the engine already computed (`_IMPORT_GATE_RISK_MAP`), and flags the file when the score reaches 50. The score is multiplied by 10 for files named setup.py, `build.rs`, `preinstall.js`, `postinstall.js` or `package.json`. A network-centrality multiplier exists but is off unless `IMPORT_GATE_NETWORK_WEIGHTING = True`.
 
 What it does **not** do: it does not detect network requests, typosquatting or I/O hooks. `package.json` is no longer skipped by the inert-file shield, so it gets the 10x build-time multiplier (on `secrets_risk` only). Files under a directory named `test` or `tests` are still skipped (an anchored path-component match; the filename no longer counts, so `src/helper_test.py` is gated, #8432); a payload placed in a `tests/` directory is not gated. The engine's typosquat check only logs and counts.
 
 ### 2. Vault Sentinel (`vault_sentinel.py`)
-Two tiers. Tier 0 fails a file by its name alone (for example `.pem`, `id_rsa`, `.env`). Tier 1 reads file content and reports `hardcoded_secrets` matches (cloud keys, tokens, private keys, passwords) plus the extra patterns in `vault_sentinel.py`'s `EXTRA_SECRETS`. It also counts mainframe credential shapes (JCL `PASSWORD=` and `PARM=`, in-stream FTP `USER`/`PASS`, Db2 `CONNECT ... USING` with a literal, REXX/CLIST literals next to a user ID) from `gitgalaxy/security/mainframe_secrets.py` (#8625); symbolics, host variables, comments and documentation members stay quiet (`test_vault_sentinel_mainframe.py`). Both tiers are tested on planted inputs (`test_vault_sentinel_control.py`); there is no measured recall on real leaks.
+Two tiers. Tier 0 fails a file by its name alone (for example `.pem`, `id_rsa`, `.env`). Tier 1 reads file content and reports `hardcoded_secrets` matches (cloud keys, tokens, private keys, passwords) plus the extra patterns in `vault_sentinel.py`'s `EXTRA_SECRETS`. It runs no entropy check: the scan reads only the `hardcoded_secrets` count. It also counts mainframe credential shapes (JCL `PASSWORD=` and `PARM=`, in-stream FTP `USER`/`PASS`, Db2 `CONNECT ... USING` with a literal, REXX/CLIST literals next to a user ID) from `gitgalaxy/security/mainframe_secrets.py` (#8625); symbolics, host variables, comments and documentation members stay quiet (`test_vault_sentinel_mainframe.py`). Both tiers are tested on planted inputs (`test_vault_sentinel_control.py`); there is no measured recall on real leaks.
 
 ### 3. X-Ray / Binary Anomaly Detector (`binary_anomaly_detector.py`)
 Checks files for byte-level anomalies:
@@ -44,7 +46,7 @@ X-Ray reads the first 8 KB of every file for the header, XOR and string-entropy 
 
 ## Showcase runs removed
 
-Earlier versions of this page showed single-run results for the gate on Terraform, Vault Sentinel on tRPC and X-Ray on pwntools (timings and finding counts, with demo GIFs). No command, config or output artifact was committed for any of them, and the gate one could not have been produced by the CLI of the time (#8428). They were removed rather than left as unverifiable numbers (#8426, section C). The behaviour of each tool is pinned by the planted-input tests named above, not by a scan of a third-party repository.
+Earlier versions of this page showed single-run results for the gate on Terraform, Vault Sentinel on tRPC and X-Ray on pwntools (timings and finding counts, with demo GIFs). No command, config or output artifact was committed for any of them, and the gate one could not have been produced by the CLI of the time (#8428). They were removed because the numbers could not be verified (#8426, section C). The planted-input tests named above pin the behavior of each tool.
 
 ---
 
@@ -70,9 +72,7 @@ repos:
 (`vault-sentinel` takes one target, a directory or a file, so the hook scans the repository root rather than receiving the staged file list.)
 
 **GitHub Actions Integration:**
-> **Not in a release yet:** no release tag carries the `import-policy-gate` name, so the `tool:` value below does not work with a released version (v2.12.0 and earlier use `supply-chain-firewall`, and predate the #8595 fix).
-
-The tools can run through the [GitGalaxy GitHub Action](https://github.com/marketplace/actions/gitgalaxy-scanner). The example below runs the gate step; it fails the job when the gate counts a threat. `BLACKLISTED_IMPORTS` ships empty and `STRICT_IMPORT_MODE` is off, so configure them first or the step passes.
+The tools can run through the [GitGalaxy GitHub Action](https://github.com/marketplace/actions/gitgalaxy-scanner). By default the Action installs its hash-pinned release (`templates/requirements/`, v2.11.0 as of 2026-12-06). That release names the gate `supply-chain-firewall` and always passes (#8428). The example below sets `version` to v2.13.0, which the Action installs by exact pin without hash verification. The step fails the job when the gate counts a threat. `BLACKLISTED_IMPORTS` ships empty and `STRICT_IMPORT_MODE` is off, so configure them first or the step passes.
 
 ~~~yaml
 name: GitGalaxy Import Policy Audit
@@ -84,20 +84,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Run GitGalaxy Import Policy Gate
-        uses: squid-protocol/gitgalaxy@<release-with-import-policy-gate>
+        uses: squid-protocol/gitgalaxy@main
         with:
           tool: 'import-policy-gate'
+          version: '2.13.0'
 ~~~
-
----
-
-## The GitGalaxy Ecosystem (Powered by the blAST Engine)
-
-GitGalaxy Security is the threat inference and enforcement layer of the broader **GitGalaxy Ecosystem**—an AST-free, LLM-free heuristic knowledge graph engine that scales to large repositories.
-
-Explore the ecosystem:
-
-* **[Official Documentation](https://squid-protocol.github.io/gitgalaxy/)** — Comprehensive deep dives into the engine's mathematics, pipeline architecture, and DevSecOps integration protocols.
-* **[GitGalaxy Visualizer](http://gitgalaxy.io/)** — Render your codebase's topological network locally in interactive 3D using hardware-accelerated WebGPU.
-* **[The blAST Paradigm](https://squid-protocol.github.io/gitgalaxy/01-03-the-blast-paradigm/)** — The architectural thesis, academic research, and structural math that makes AST-free parsing possible at scale.
-* **[Language Calibration Standards](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/standards/how_to_add_a_language.md)** — The definitive engineering guide to extending our comparative lexical taxonomy for custom enterprise dialects.

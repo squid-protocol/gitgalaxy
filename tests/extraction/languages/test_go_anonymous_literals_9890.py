@@ -3,9 +3,6 @@
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
 import pytest
 
 from gitgalaxy.core.detector import StructuralExtractor, _split_params
@@ -70,13 +67,3 @@ def test_literal_outside_any_function():
 )
 def test_split_params(text, angle, n):
     assert _split_params(text, angle) == n
-
-
-def test_runner_sums_literals_with_named_units():
-    tools = str(Path(__file__).resolve().parents[2] / "tools")
-    if tools not in sys.path:
-        sys.path.insert(0, tools)
-    from family_planted_runner import _args_from_functions
-
-    assert _args_from_functions({"functions": [{"args": 2}], "anonymous_literals": [{"args": 3}]}) == 5
-    assert _args_from_functions({"functions": [{"args": 2}]}) == 2

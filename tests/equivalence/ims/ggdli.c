@@ -449,6 +449,7 @@ typedef struct {
     int first, last, par, path, enq, up, vee, norepl; /* command codes F, L, P, D, Q, U, V and N (#5233) */
     Node *anchor; /* U / V: the node at this level on the current position (set per call by get) */
     const unsigned char *cat; /* command code C (#5233): the concatenated key in the parentheses, else NULL */
+    int npre, pre[MAXSSA]; /* #4893: C after unqualified D SSAs: the segment types of those SSAs */
     int seg, fld, op; /* fld -1: unqualified; the first statement (terms[0]) is mirrored here */
     const unsigned char *value;
     int nterms;
@@ -500,6 +501,9 @@ static int expand_cat(Ssa *s, int k) {
         x->terms[0].or_ = 0;
         at += flds[x->fld].bytes;
     }
+    for (int j = 0; j < src.npre; j++)
+        for (int i = 0; i < depth; i++)
+            if (s[i].seg == src.pre[j]) s[i].path = 1; /* #4893: PATIENT *D then ILLNESS *C(key): the path call returns PATIENT too */
     s[0].cat = src.cat; /* a GNP reads the levels at and above its parent from position (#4893) */
     s[depth - 1].par = src.par;
     s[depth - 1].first = src.first;
@@ -591,6 +595,43 @@ static const char *parse_ssas(int db, unsigned char **raw, int n, Ssa *out) {
         out[i].value = out[i].terms[0].value;
     }
     return 0;
+}
+
+/* Command code C after unqualified D SSAs (#4893; IBM IMS 15.4 APIs, "C command code": "To return segments to your program in the
+ * path to the segment specified by the concatenated key, you can use unqualified SSA containing the D command code", e.g. PATIENT *D
+ * then ILLNESS *C(key)). On a GU / GHU / GN / GHN the leading D SSAs are folded into the C SSA: each names one of the C segment's
+ * ancestors, in hierarchic order, with no other code and no qualification; expand_cat then marks those levels D. Any other C that
+ * is not first stays refused by check_codes. */
+static int fold_path_before_cat(const char *fn, Ssa *s, int k) {
+    int c = -1;
+    for (int i = 0; i < k && c < 0; i++)
+        if (s[i].cat) c = i;
+    if (c <= 0 || !(!strncmp(fn, "GU", 2) || !strncmp(fn, "GHU", 3) || !strncmp(fn, "GN  ", 4) || !strncmp(fn, "GHN ", 4))) return k;
+    int anc[MAXSSA], n = 0;
+    for (int t = segs[s[c].seg].parent; t >= 0; t = segs[t].parent) {
+        if (n == MAXSSA) return k;
+        anc[n++] = t;
+    }
+    int pre[MAXSSA], from = n; /* anc runs from the parent up: walk it from the root down */
+    for (int i = 0; i < c; i++) {
+        const Ssa *x = &s[i];
+        if (x->fld >= 0 || !x->path || x->par || x->first || x->last || x->enq || x->up || x->vee || x->norepl) return k;
+        int at = -1;
+        for (int j = from - 1; j >= 0; j--)
+            if (anc[j] == x->seg) {
+                at = j;
+                break;
+            }
+        if (at < 0) return k;
+        from = at;
+        pre[i] = x->seg;
+    }
+    Ssa src = s[c];
+    memmove(&s[1], &s[c + 1], (size_t)(k - c - 1) * sizeof *s);
+    s[0] = src;
+    s[0].npre = c;
+    memcpy(s[0].pre, pre, (size_t)c * sizeof *pre);
+    return k - c;
 }
 
 /* Command codes (#5233): Q on a get (no effect: one program, so no other program to wait for); F and L on a GU / GHU or an ISRT (a unique sequence field: no effect on ISRT, and F none on GU,
@@ -1268,6 +1309,7 @@ static int do_call(P *args, int n) {
         status(p, bad);
         return 0;
     }
+    k = fold_path_before_cat(fn, s, k);
     check_codes(fn, s, k);
     k = expand_cat(s, k);
     if (fn[0] == 'G')

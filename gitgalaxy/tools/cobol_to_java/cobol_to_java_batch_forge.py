@@ -312,6 +312,23 @@ class BatchForge:
         decks = [body for bodies in self.sysin.values() for body in bodies] + list(self.members.values())
         self.gdg_defines = sorted({entry for deck in decks for entry in _gdg_defines(deck)})
         self.gdg_bases |= {entry[0] for entry in self.gdg_defines}
+        # #4890: the program each step runs (a procedure call's inner steps by their procedure step) and each program's
+        # FDs, to read a dataset's record length from the FD of the program that opens it
+        self.step_programs: dict[tuple[tuple, int, str | None], str] = {}
+        for j in (sections.get("job_steps") or {}).get("facts", []):
+            for s in j["steps"]:
+                for ps in (s.get("expands_to") or []) if s.get("proc") else [s]:
+                    if ps.get("program"):
+                        at = (_unit(j), s["ordinal"], ps["step"] if s.get("proc") else None)
+                        self.step_programs[at] = str(ps["program"]).upper()
+        self.fd_facts: dict[str, list[dict]] = {
+            key: [
+                f
+                for f in ((sk.get("sections") or {}).get("file_control") or {}).get("facts") or []
+                if f.get("fd_clauses")
+            ]
+            for key, sk in skeletons.items()
+        }
         self.flows = (sections.get("job_dataset_flow") or {}).get("facts", [])
         self.jobs = [self._plan(j, dds) for j in (sections.get("job_steps") or {}).get("facts", [])]
         taken: set[str] = set()
@@ -725,6 +742,9 @@ class BatchForge:
             if d not in own
             and ((d.get("dsn"), d.get("generation")) in key or (d.get("dsn") in dsns and not d.get("generation")))
         ]
+        fd = self._fd_reclen(unit, elsewhere)
+        if isinstance(fd, str):
+            return fd
         tiers = [("the input DD", own), ("the same dataset elsewhere in the job", elsewhere)]
         if not rebuilt:
             tiers.append(("SORTOUT", out))
@@ -746,8 +766,41 @@ class BatchForge:
                 return f"{where} states RECFM={'/'.join(bad)}, not fixed-length records"
             if passed_over - lrecls:
                 return f"{where} states LRECL={next(iter(lrecls))}, but {'; '.join(reasons)}"
+            if fd and fd[0] not in lrecls:
+                return f"{where} states LRECL={next(iter(lrecls))}, but {fd[1]} says {fd[0]} bytes (not taken)"
             return next(iter(lrecls)), where
+        if fd:  # no tier stated a usable DCB: the FD alone (a stated LRECL it contradicts is a disagreement)
+            if passed_over and fd[0] not in passed_over:
+                stated = "/".join(str(n) for n in sorted(passed_over))
+                return f"{fd[1]} says {fd[0]} bytes, but the DCB states LRECL={stated} (not taken)"
+            return fd
         return "; ".join(reasons) or "the job facts carry no record length (LRECL) to lower it"
+
+    def _fd_reclen(self, unit: tuple, rows: list[dict]) -> tuple[int, str] | str | None:
+        """#4890: the fixed record length the FD of a program states for a dataset it opens, as (length, where), the
+        reason it is not a fixed length, or None when no FD states one. A DD row of another step names the dataset;
+        the step's program (when the estate holds it) has a SELECT whose ASSIGN is that DD (IBM Enterprise COBOL
+        Language Reference, ASSIGN clause: `[class-]S-ddname`) and an FD with `RECORD CONTAINS n CHARACTERS` and
+        no RECORDING MODE V / U / S: fixed records of n bytes. A varying or ranged clause is variable-length
+        records, refused; two FDs of the dataset that state different lengths disagree, refused."""
+        found: dict[int, str] = {}
+        for d in rows:
+            prog = self.step_programs.get((unit, d["ordinal"], d.get("proc_step")))
+            key = self.programs.get(prog or "")
+            for f in self.fd_facts.get(key or "", []):
+                assign = re.sub(r"^(?:[A-Z]{2}-)?(?:AS|S)-", "", str(f.get("assign") or "").upper())
+                if not assign or assign != str(d.get("dd") or "").upper():
+                    continue
+                c, where = f["fd_clauses"], f"the FD of {prog} ({f.get('select_name')})"
+                mode = c.get("recording_mode")
+                lo, hi = c.get("record_contains") or (None, None)
+                if c.get("varying") or mode in ("V", "U", "S") or (lo is not None and lo != hi):
+                    return f"{where} states variable-length records"
+                if lo is not None:
+                    found.setdefault(lo, where)
+        if len(found) > 1:
+            return "the FDs of the dataset state different record lengths (" + ", ".join(map(str, sorted(found))) + ")"
+        return next(iter(found.items())) if found else None
 
     def _through_runner(self, st: Step, runs: list[dict], unit: tuple = ("", None), ordinal: int = 0) -> None:
         """#3710: a runner step runs the program its SYSTSIN / PARM names -- the estate program

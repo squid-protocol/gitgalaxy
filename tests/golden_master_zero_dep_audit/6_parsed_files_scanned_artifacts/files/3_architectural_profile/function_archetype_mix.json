@@ -13097,7 +13097,6 @@
         "Parameter Forwarders": 3
       },
       "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": {
-        "Callbacks & Closures": 1,
         "I/O & Config Routines": 1,
         "Parameter Forwarders": 2
       },

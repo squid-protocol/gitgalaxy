@@ -48176,7 +48176,6 @@
         "overridable_java_home_env@80": "Parameter Forwarders"
       },
       "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": {
-        "audit_formula@135": "Callbacks & Closures",
         "audit_formula@14": "I/O & Config Routines",
         "path_starts_with?@172": "Parameter Forwarders",
         "path_starts_with_bin?@178": "Parameter Forwarders"

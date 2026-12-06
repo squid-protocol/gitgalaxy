@@ -1241,13 +1241,13 @@
       "cpp/mlir/tf_tfl_translate.cc": 7284.01
     },
     "cpp/powertoys": {
-      "cpp/powertoys/FancyZones.cpp": -1719.75,
-      "cpp/powertoys/FancyZones.h": -2020.93,
-      "cpp/powertoys/ImageResizerExt.cpp": -2006.06,
-      "cpp/powertoys/centralized_kb_hook.cpp": -2459.73,
-      "cpp/powertoys/logger.cpp": -1659.39,
-      "cpp/powertoys/main.cpp": -1760.64,
-      "cpp/powertoys/powertoy_module.h": -1223.77
+      "cpp/powertoys/FancyZones.cpp": -1719.68,
+      "cpp/powertoys/FancyZones.h": -2020.87,
+      "cpp/powertoys/ImageResizerExt.cpp": -2005.99,
+      "cpp/powertoys/centralized_kb_hook.cpp": -2459.66,
+      "cpp/powertoys/logger.cpp": -1659.32,
+      "cpp/powertoys/main.cpp": -1760.57,
+      "cpp/powertoys/powertoy_module.h": -1223.7
     },
     "cpp/serenity_ak_siphash_cpu": {
       "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": -6466.21,
@@ -2270,11 +2270,11 @@
       "html/baseline/control_standard.html": -11060.47
     },
     "html/cesium_sandcastle": {
-      "html/cesium_sandcastle/CesiumViewer_index.html": -1620.45,
-      "html/cesium_sandcastle/HelloWorld.html": -1258.71,
-      "html/cesium_sandcastle/LICENSE.md": -1504.27,
-      "html/cesium_sandcastle/bucket.html": -1130.21,
-      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": -1506.88
+      "html/cesium_sandcastle/CesiumViewer_index.html": -1620.39,
+      "html/cesium_sandcastle/HelloWorld.html": -1258.66,
+      "html/cesium_sandcastle/LICENSE.md": -1504.22,
+      "html/cesium_sandcastle/bucket.html": -1130.16,
+      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": -1506.83
     },
     "html/cpython_jinja": {
       "html/cpython_jinja/LICENSE.txt": 6995.72,
@@ -2380,8 +2380,8 @@
       "javascript/SOURCES.md": 6201.35
     },
     "javascript/cesium_particle_emitters": {
-      "javascript/cesium_particle_emitters/CircleEmitter.js": -1746.76,
-      "javascript/cesium_particle_emitters/LICENSE.md": -2024.02
+      "javascript/cesium_particle_emitters/CircleEmitter.js": -1746.7,
+      "javascript/cesium_particle_emitters/LICENSE.md": -2023.96
     },
     "javascript/javascript_algorithms_bits": {
       "javascript/javascript_algorithms_bits/fullAdder.js": -11483.81
@@ -2414,7 +2414,7 @@
       "javascript/react/build.js": 3254.45
     },
     "javascript/react_error_codes": {
-      "javascript/react_error_codes/extract-errors.js": -1277.77
+      "javascript/react_error_codes/extract-errors.js": -1277.72
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 6206.43,
@@ -3038,7 +3038,7 @@
       "markdown/kubernetes_client_go/ARCHITECTURE.md": 7106.25
     },
     "matlab": {
-      "matlab/SOURCES.md": -1636.69
+      "matlab/SOURCES.md": -1636.64
     },
     "matlab/eeglab": {
       "matlab/eeglab/README.md": -7722.04,
@@ -3297,14 +3297,14 @@
       "php/laravel_validation_rules/LICENSE.md": -11249.59
     },
     "php/magento2": {
-      "php/magento2/AbstractBlock.php": -682.63,
-      "php/magento2/AbstractModel.php": -1266.91,
-      "php/magento2/Application.php": -451.67,
-      "php/magento2/Http.php": -1083.36,
-      "php/magento2/Interceptor.php": -274.3,
-      "php/magento2/LICENSE.txt": -1412.15,
-      "php/magento2/Mysql.php": -990.61,
-      "php/magento2/ObjectManager.php": -1286.45
+      "php/magento2/AbstractBlock.php": -682.59,
+      "php/magento2/AbstractModel.php": -1266.88,
+      "php/magento2/Application.php": -451.63,
+      "php/magento2/Http.php": -1083.32,
+      "php/magento2/Interceptor.php": -274.27,
+      "php/magento2/LICENSE.txt": -1412.12,
+      "php/magento2/Mysql.php": -990.57,
+      "php/magento2/ObjectManager.php": -1286.41
     },
     "php/symfony": {
       "php/symfony/Application.php": 7341.47,
@@ -4016,19 +4016,19 @@
       "ruby/SOURCES.md": 7297.49
     },
     "ruby/homebrew_ruby": {
-      "ruby/homebrew_ruby/LICENSE.txt": -1708.99,
-      "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": -1588.7,
-      "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": -1710.92,
-      "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": -1839.03,
-      "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": -1478.25,
-      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": -1130.85,
-      "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": -1046.83,
-      "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": -974.78,
-      "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": -741.93,
-      "ruby/homebrew_ruby/Library_Homebrew_test_support_fixtures_cask_Casks_missing-name.rb": -739.8,
-      "ruby/homebrew_ruby/Library_Homebrew_test_unpack_strategy_cvs_spec.rb": -1088.82,
-      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_base64-0.3.0_lib_base64.rb": -1619.21,
-      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_concurrent-ruby-1.3.6_lib_concurrent-ruby_concurrent_utility_native_extension_loader.rb": -887.6
+      "ruby/homebrew_ruby/LICENSE.txt": -1708.89,
+      "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": -1588.6,
+      "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": -1710.75,
+      "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": -1838.86,
+      "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": -1478.2,
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": -1130.83,
+      "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": -1046.91,
+      "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": -974.82,
+      "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": -742.06,
+      "ruby/homebrew_ruby/Library_Homebrew_test_support_fixtures_cask_Casks_missing-name.rb": -739.93,
+      "ruby/homebrew_ruby/Library_Homebrew_test_unpack_strategy_cvs_spec.rb": -1088.85,
+      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_base64-0.3.0_lib_base64.rb": -1619.03,
+      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_concurrent-ruby-1.3.6_lib_concurrent-ruby_concurrent_utility_native_extension_loader.rb": -887.7
     },
     "ruby/rails": {
       "ruby/rails/MIT-LICENSE": -6991.17,

@@ -48176,10 +48176,9 @@
         "overridable_java_home_env@80": -0.5
       },
       "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": {
-        "audit_formula@135": 0.471,
         "audit_formula@14": 1.414,
-        "path_starts_with?@172": -0.943,
-        "path_starts_with_bin?@178": -0.943
+        "path_starts_with?@172": -0.707,
+        "path_starts_with_bin?@178": -0.707
       },
       "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": {
         "caveats@294": 0.0

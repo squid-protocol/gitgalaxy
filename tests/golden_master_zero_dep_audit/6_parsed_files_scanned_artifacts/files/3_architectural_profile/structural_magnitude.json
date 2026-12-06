@@ -4021,7 +4021,7 @@
       "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": 1.64,
       "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": 4.74,
       "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 27.8,
-      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 55.26,
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 54.36,
       "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": 35.3,
       "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": 2.4,
       "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": 23.38,

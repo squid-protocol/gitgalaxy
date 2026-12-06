@@ -2599,7 +2599,7 @@
       },
       "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": {
         "DataTransferObject@193": 9e-06,
-        "Domain@178": 5.1e-05,
+        "Domain@178": 5e-05,
         "generateDataTransferObjects@166": 2.3e-05,
         "generateDomain@161": 3.3e-05,
         "getType@183": 1.7e-05,
@@ -5480,7 +5480,7 @@
       "c/cpython/object.c": {
         "NotImplemented_reduce@2408": 1e-05,
         "NotImplemented_repr@2402": 1e-05,
-        "PyCallable_Check@2175": 1.2e-05,
+        "PyCallable_Check@2175": 1.1e-05,
         "PyObject_ASCII@840": 9e-06,
         "PyObject_Bytes@867": 9e-06,
         "PyObject_CallFinalizer@577": 1.2e-05,
@@ -32233,7 +32233,7 @@
         "contextLoaded@1554": 9e-06,
         "create@1771": 1e-05,
         "createApplicationContext@579": 1e-05,
-        "createBeanDefinitionLoader@747": 2.9e-05,
+        "createBeanDefinitionLoader@747": 2.8e-05,
         "createBootstrapContext@344": 1e-05,
         "deduceEnvironmentClass@370": 1.1e-05,
         "deduceMainApplicationClass@286": 1.8e-05,
@@ -32247,7 +32247,7 @@
         "getApplicationContext@1646": 9e-06,
         "getApplicationLog@671": 2.3e-05,
         "getApplicationStartup@1311": 9e-06,
-        "getBeanDefinitionRegistry@731": 2.9e-05,
+        "getBeanDefinitionRegistry@731": 2.8e-05,
         "getClassLoader@715": 5.3e-05,
         "getEnvironmentPrefix@1215": 9e-06,
         "getExceptionReporters@830": 1.2e-05,
@@ -43843,7 +43843,7 @@
         "api_route@1222": 2.8e-05,
         "build_middleware_stack@1022": 9e-06,
         "decorator@1251": 1.7e-05,
-        "decorator@1351": 0.000125,
+        "decorator@1351": 0.000124,
         "decorator@4623": 1.7e-05,
         "decorator@4698": 3.4e-05,
         "decorator@4745": 2.8e-05,
@@ -43861,7 +43861,7 @@
         "post@2318": 0.000446,
         "put@1940": 2.8e-05,
         "redoc_html@1151": 4.7e-05,
-        "setup@1105": 0.000122,
+        "setup@1105": 0.000121,
         "swagger_ui_html@1123": 4.7e-05,
         "swagger_ui_redirect@1141": 4.7e-05,
         "trace@4193": 1.8e-05,
@@ -43898,9 +43898,9 @@
         "jsonable_encoder@112": 0.000323
       },
       "python/fastapi/fastapi/exception_handlers.py": {
-        "http_exception_handler@11": 0.000122,
-        "request_validation_exception_handler@20": 0.000122,
-        "websocket_request_validation_exception_handler@29": 0.000122
+        "http_exception_handler@11": 0.000121,
+        "request_validation_exception_handler@20": 0.000121,
+        "websocket_request_validation_exception_handler@29": 0.000121
       },
       "python/fastapi/fastapi/exceptions.py": {
         "__init__@128": 9e-06,
@@ -48176,7 +48176,6 @@
         "overridable_java_home_env@80": 9e-06
       },
       "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": {
-        "audit_formula@135": 9e-06,
         "audit_formula@14": 9e-06,
         "path_starts_with?@172": 1.7e-05,
         "path_starts_with_bin?@178": 9e-06
@@ -51378,7 +51377,7 @@
         "binding-well-known?@2189": 9e-06,
         "block->label@7661": 5.7e-05,
         "block->label@7789": 1.7e-05,
-        "block->pretty-name@7659": 5.9e-05,
+        "block->pretty-name@7659": 5.8e-05,
         "block->pretty-name@7787": 9e-06,
         "block->pretty-string@7702": 2.4e-05,
         "block->pretty-string@7807": 3e-05,
@@ -63073,7 +63072,7 @@
         "disposeIfDisposable@359": 9e-06,
         "disposeOnReturn@745": 9e-06,
         "get@801": 9e-06,
-        "getDisposableData@90": 5.1e-05,
+        "getDisposableData@90": 5e-05,
         "getRootParent@120": 2.1e-05,
         "getStackTracePath@170": 1.3e-05,
         "getTrackedDisposables@131": 9e-06,
@@ -66674,7 +66673,7 @@
         "arrayInitAnon@20103": 9e-06,
         "arrayInitEmpty@19363": 9e-06,
         "backingIntType@34486": 9e-06,
-        "bitCast@30554": 6.7e-05,
+        "bitCast@30554": 6.6e-05,
         "bitOffsetOf@23066": 9e-06,
         "builtinCallArgSrc@410": 0.000244,
         "callBuiltin@6999": 9e-06,
@@ -66885,7 +66884,7 @@
         "putAssumeCapacity@259": 3e-05,
         "putAssumeCapacityNoClobber@267": 1.6e-05,
         "refFrame@460": 1.7e-05,
-        "remove@292": 1.5e-05,
+        "remove@292": 1.4e-05,
         "reparentOwnedErrorMsg@2711": 9e-06,
         "report@29313": 9e-06,
         "report@32961": 9e-06,

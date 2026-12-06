@@ -6034,17 +6034,17 @@
         "cognitive_load": 10.3,
         "concurrency": 7.28,
         "dead_code": 0.0,
-        "documentation": 29.36,
+        "documentation": 28.72,
         "safety_score": 31.69,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 46.15,
         "state_flux": 30.35,
-        "tech_debt": 36.36,
+        "tech_debt": 37.66,
         "verification": 1.47
       },
       "file_count": 13,
-      "total_mass": 246.08
+      "total_mass": 245.18
     },
     "ruby/rails": {
       "avg_exposures": {

@@ -3246,12 +3246,12 @@
       "perl/bugzilla/Requirements.pm": "13.4%"
     },
     "perl/exiftool": {
-      "perl/exiftool/ExifTool.pm": "28.0%",
+      "perl/exiftool/ExifTool.pm": "28.1%",
       "perl/exiftool/META.json": "0.0%",
       "perl/exiftool/Makefile.PL": "9.8%",
       "perl/exiftool/README": "0.0%",
       "perl/exiftool/RandomAccess.pm": "29.4%",
-      "perl/exiftool/exiftool": "33.1%"
+      "perl/exiftool/exiftool": "33.5%"
     },
     "perl/mojo": {
       "perl/mojo/IOLoop.pm": "19.5%",
@@ -3263,7 +3263,7 @@
     "perl/spamassassin": {
       "perl/spamassassin/AsyncLoop.pm": "27.1%",
       "perl/spamassassin/Bayes.pm": "19.4%",
-      "perl/spamassassin/HTML.pm": "34.2%",
+      "perl/spamassassin/HTML.pm": "35.0%",
       "perl/spamassassin/Makefile.PL": "13.4%",
       "perl/spamassassin/Message.pm": "30.5%",
       "perl/spamassassin/Parser.pm": "29.2%",
@@ -4021,7 +4021,7 @@
       "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": "0.0%",
       "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": "0.0%",
       "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": "12.5%",
-      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": "7.4%",
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": "8.1%",
       "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": "0.0%",
       "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": "0.0%",
       "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": "0.0%",
@@ -4363,7 +4363,7 @@
       "shell/illumos-gate/newvers.sh": "14.3%",
       "shell/illumos-gate/nfsfind.sh": "25.0%",
       "shell/illumos-gate/process_msg_template.sh": "15.0%",
-      "shell/illumos-gate/shareall.sh": "28.1%",
+      "shell/illumos-gate/shareall.sh": "27.7%",
       "shell/illumos-gate/unshareall.sh": "23.3%"
     },
     "shell/kubernetes": {
@@ -4400,7 +4400,7 @@
       "shell/linux/autoload.sh": "30.0%",
       "shell/linux/boot__install.sh": "12.9%",
       "shell/linux/check-fpatchable-function-entry.sh": "0.0%",
-      "shell/linux/config3270.sh": "5.5%",
+      "shell/linux/config3270.sh": "26.4%",
       "shell/linux/deflate_xip_data.sh": "16.7%",
       "shell/linux/gen_compat_vdso_offsets.sh": "0.0%",
       "shell/linux/gen_vdso32_offsets.sh": "0.0%",

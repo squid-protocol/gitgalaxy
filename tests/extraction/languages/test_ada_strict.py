@@ -26,7 +26,7 @@ _TESTS_DIR = str(Path(__file__).resolve().parents[2])
 if _TESTS_DIR not in sys.path:
     sys.path.insert(0, _TESTS_DIR)
 
-from _timing import assert_scales_linearly  # noqa: E402 # type: ignore
+from _timing import assert_cpu_below, assert_scales_linearly  # noqa: E402 # type: ignore
 
 ADA = LANGUAGE_DEFINITIONS["ada"]
 ADA_RULES = ADA["rules"]
@@ -938,6 +938,118 @@ def test_ada_unit_ends_stay_linear_10128():
 
     # #10251: the small case is 50+ ms of CPU, so a loaded runner cannot skew the denominator
     assert_scales_linearly(nested, 16_000, 64_000)
+
+
+# #10128: subprogram headers. A body with any return form or an operator name is its own unit, so its calls
+# are its own and not its parent's.
+@pytest.mark.parametrize(
+    ("header", "name"),
+    [
+        ("function Make (X : T) return access T", "Make"),
+        ("function Make (X : T) return access all T", "Make"),
+        ("function Make (X : T) return access constant T", "Make"),
+        ("function Make (X : T) return not null access Pkg.T", "Make"),
+        ("function Make (X : T) return not null Pkg.T", "Make"),
+        ("function Make (X : T) return T'Class", "Make"),
+        ("function Make (X : T) return Pkg.T'Base", "Make"),
+        ("function Make return access T'Class", "Make"),
+    ]
+    + [
+        (f'function "{op}" (L, R : T) return Boolean', f'"{op}"')
+        for op in ("=", "/=", "<", "<=", ">", ">=", "+", "-", "&", "*", "/", "**")
+        + ("and", "or", "xor", "mod", "rem", "abs", "not", "AND")
+    ],
+)
+@pytest.mark.parametrize("form", ["body", "expression"])
+def test_ada_every_header_form_is_a_unit_that_keeps_its_calls_10128(header, name, form):
+    if form == "body":
+        declaration = f"{header} is\nbegin\n   return Inner_Call (X);\nend {name};\n"
+    else:
+        declaration = f"{header} is (Inner_Call (X));\n"
+    source = _body("Outer", "Outer_Call", declaration)
+    assert _units(source) == sorted([("Outer", ["Outer_Call"]), (name, ["Inner_Call"])])
+
+
+# #10128: an operator is applied infix, so no mention of its quoted name is no evidence that it is dead
+def test_ada_an_operator_function_is_not_reported_unreferenced_10128():
+    source = _body("Outer", "Helper", 'function "<" (L, R : T) return Boolean is (L.Key < R.Key);\n')
+    out = StructuralExtractor("ada", LANGUAGE_DEFINITIONS).splice(code_stream=source, comment_stream="")
+    assert {f["name"]: f.get("usage_status", 0) for f in out["functions"]}['"<"'] == 0
+
+
+# #10128: a header with no body declares a name, and `accept` names the entry it accepts: neither is a call
+@pytest.mark.parametrize(
+    "declaration",
+    [
+        "procedure Decl (X : Integer);",
+        "function Decl (X : Integer) return Integer;",
+        "function Decl (S : String) return String renames Other.Thing;",
+        "procedure Decl (X : Integer) is null;",
+        "procedure Decl (X : Integer) is abstract;",
+        "overriding procedure Decl (X : Integer);",
+        "function Decl (X : Integer) return Integer with Import;",
+        "procedure Pkg.Decl (X : Integer);",
+        "entry Decl (X : Integer);",
+        "entry Decl (Positive) (X : Integer);",
+        "generic\n   with procedure Decl (X : Integer);\npackage G is end G;",
+        'function "<" (L, R : T) return Boolean;',
+        "function Decl (X : Integer) return access T;",
+        "function Decl (X : Integer) return T'Class;",
+    ],
+)
+def test_ada_a_declaration_adds_no_edge_10128(declaration):
+    assert _units(_body("Outer", "Real_Call (1)", declaration + "\n")) == [("Outer", ["Real_Call"])]
+
+
+@pytest.mark.parametrize(
+    "body", ["accept Decl (X : Integer) do Real_Call; end Decl;", "accept Decl (1) (X : T) do Real_Call; end;"]
+)
+def test_ada_accept_names_no_callee_10128(body):
+    assert _unit_calls(body)["calls_out_to"] == ["Real_Call"]
+
+
+# #10128: what stays a call beside those headers
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        (_body("Outer", "Go (1)", "procedure Decl (X : Integer := Default_Of (1));\n"), ["Default_Of", "Go"]),
+        (_body("Outer", "Go (1)", "Name : constant String := Image_Of (1);\n"), ["Go", "Image_Of"]),
+        (_body("Outer", "Go (new_Thing (1))"), ["Go", "new_Thing"]),
+        (_body("Outer", "Table.all (Index_Of (1)) := 0"), ["Index_Of"]),
+    ],
+)
+def test_ada_calls_beside_declarations_stay_10128(source, expected):
+    assert _units(source) == [("Outer", expected)]
+
+
+def test_ada_header_patterns_stay_linear_10128():
+    func_start = LANGUAGE_DEFINITIONS["ada"]["rules"]["func_start"]
+    for payload in (
+        "function F return " + "not null " * 20000,
+        "function F return access " + "a." * 40000,
+        "function " * 20000,
+        'function "' * 20000,
+        "function\tf\twith\t" + "\t" * 20000 + "*",
+        "function f with " + " " * 20000 + "*",
+    ):
+        assert_cpu_below(lambda p=payload: list(func_start.finditer(p)), 2.0, what="ada func_start")
+
+
+# #10128: a bodiless spec with an aspect clause is no unit; its `is` is the tail of a word (`This`), not the keyword
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        (
+            "package P is\n   function F (This : in out T) return Boolean\n      with Pre => This.Ok or else Bad;\n"
+            "   --  doc\nend P;\n",
+            [],
+        ),
+        ("function F (X : T) return Boolean with Inline is\nbegin\n   return G (X);\nend F;\n", [("F", ["G"])]),
+        ("function F return Boolean with Pre => X is\nbegin\n   return G (1);\nend F;\n", [("F", ["G"])]),
+    ],
+)
+def test_ada_a_spec_with_an_aspect_clause_is_no_unit_10128(source, expected):
+    assert _units(source) == expected
 
 
 def test_ada_unit_ends_of_a_same_name_sequence_stay_linear_10251():

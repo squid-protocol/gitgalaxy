@@ -1,12 +1,12 @@
 {
-  "args_comparable": 225,
-  "args_exact_match": 218,
+  "args_comparable": 226,
+  "args_exact_match": 219,
   "corpus_path": "language-crucible/data/ruby",
   "extra_classes": 1,
   "extra_functions": 1,
   "files_scanned": 32,
   "found_classes": 87,
-  "found_functions": 225,
+  "found_functions": 226,
   "real_classes": 87,
   "real_functions": 229
 }

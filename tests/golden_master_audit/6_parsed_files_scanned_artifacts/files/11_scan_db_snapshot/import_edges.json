@@ -38,7 +38,6 @@
         "import:ada/alire/alire-directories.adb"
       ],
       "ada/alire/alire-releases.ads": [
-        "fcall:ada/alire/alire-releases.adb",
         "fcall:ada/alire/alire-roots.adb"
       ],
       "ada/alire/alire-roots-editable.adb": [
@@ -53,7 +52,6 @@
         "import:ada/alire/alire-solutions-diffs.adb"
       ],
       "ada/alire/alire-roots.ads": [
-        "fcall:ada/alire/alire-roots.adb",
         "import:ada/alire/alire-crate_configuration.adb",
         "import:ada/alire/alire-dependencies-states.ads",
         "import:ada/alire/alire-directories.adb",
@@ -71,12 +69,10 @@
         "import:ada/alire/alire-solutions-diffs.adb"
       ],
       "ada/alire/alire-solutions.ads": [
-        "fcall:ada/alire/alire-solutions.adb",
         "import:ada/alire/alire-roots.ads",
         "import:ada/alire/alire-solutions-diffs.adb"
       ],
       "ada/alire/alire-solver.adb": [
-        "fcall:ada/alire/alire-conditional_trees.adb",
         "import:ada/alire/alire-dependencies-states.ads",
         "import:ada/alire/alire-toolchains.adb"
       ],

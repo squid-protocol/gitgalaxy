@@ -131,3 +131,68 @@ def test_a_signature_without_a_body_is_not_added(lang):
 )
 def test_the_scan_is_linear(unit):
     assert_scales_linearly(lambda n: _ts_js_keyword_methods(unit * n, "typescript"), 500, 4000)
+
+
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize(
+    "header",
+    [
+        "class A extends mix({ a: 1 }) {",
+        "class A extends mix({ a: 1 }, { b: { c: 2 } }) {",
+        "class A extends mix(class { x() {} }) {",
+    ],
+)
+def test_a_class_header_with_braces_keeps_its_keyword_methods(lang, header):
+    code = f"{header}\n  catch(a) {{\n    return run(a);\n  }}\n  async return(a, b) {{}}\n}}\n"
+    names = _names(lang, code)
+    assert sorted(n for n in names if n in KEYWORDS) == ["catch", "return"]
+
+
+def test_a_typescript_header_with_braces_in_generics_and_implements():
+    code = "class A<T extends { x: number }> extends B<{ y: T }> implements I {\n  if(a) {\n  }\n}\n"
+    assert _names("typescript", code) == ["if"]
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_a_statement_after_a_braced_expression_is_not_a_class_member(lang):
+    code = "class A {}\nconst o = mix({ a: 1 })\nfunction f(a) {\n  if (a) {\n  }\n}\n"
+    assert not {f["name"] for f in _scan(lang, code)[0]} & set(KEYWORDS)
+
+
+@pytest.mark.parametrize(
+    "header", ["if(a): () => void", "if(a): (x: number) => Promise<void>", "if(a): Array<() => void>"]
+)
+def test_typescript_function_typed_return_annotation(header):
+    code = f"class A {{\n  {header} {{\n    return a;\n  }}\n}}\n"
+    assert _names("typescript", code) == ["if"]
+
+
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize("decorators", ["@log() ", "@a.b @c(1, 2) ", "@log() static async "])
+def test_a_same_line_decorator_keeps_the_method(lang, decorators):
+    code = f"class A {{\n  {decorators}if(a, b) {{\n    return run(a);\n  }}\n}}\n"
+    functions, _ = _scan(lang, code)
+    assert _names(lang, code) == ["if"]
+    assert functions[0]["args_count"] == 2
+
+
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize(
+    "header",
+    [
+        "class A extends mix({ a: 1 }) {",
+        "class A extends mix(class { x() {} }) {",
+    ],
+)
+def test_a_class_header_with_braces_owns_its_methods(lang, header):
+    code = f"{header}\n  go(a) {{\n    return a;\n  }}\n  if(a) {{\n  }}\n}}\nfunction free(a) {{\n  return a;\n}}\n"
+    functions, _ = _scan(lang, code)
+    parents = {f["name"]: f.get("parent_class_name") for f in functions}
+    assert parents["go"] == "A" and parents["if"] == "A"
+    assert parents["free"] is None
+
+
+def test_a_typescript_class_header_with_braces_in_generics_owns_its_methods():
+    code = "class A<T extends { x: number }> extends B<{ y: T }> {\n  go(a: T) {\n    return a;\n  }\n}\nfunction free() {}\n"
+    parents = {f["name"]: f.get("parent_class_name") for f in _scan("typescript", code)[0]}
+    assert parents["go"] == "A" and parents["free"] is None

@@ -136,3 +136,51 @@ would replace on every measurement so far (8x, 9.4x), and the sweeps it cannot r
 engine change follows. #3073 stays deferred; whether to close it as not planned is the owner's call,
 and the lever remains per-rule work (#3072, #3182). Reopen only with a fleet-scale `phase_ab.py` run
 that shows the many-small-rules residual matters.
+
+## Python 3.9 vs 3.11, same engine commit (#3322)
+
+Measured 2026-12-06 with `phase_ab.py --python LEG=PATH` (one engine commit, two interpreters, 3 alternating
+rounds, A-vs-A control `py39#ctl`, zero-dependency mode, box load 10-14 on 12 cores, so the noise is wide).
+Current main no longer imports on 3.9 (`from datetime import UTC`, `X | None` annotations), so the engine is
+`f92d45bf30`, the newest commit that scans on both. Repos: curl (4.7k files), `all_language_repo` (8k files),
+PowerShell (C#, 2.8k files), openclaw-typescript (TS). Means in seconds; delta is 3.11 vs 3.9, and the control
+delta in brackets is the noise floor:
+
+| repo | wall | process (import included) | `5_Optical_Detector` (CPU sum) | `5.5_Security_Lens` (CPU sum) |
+|---|---|---|---|---|
+| curl | -9.9% (ctl -1.5%) | -14.8% (ctl -6.2%) | -1.9% (ctl +4.5%) | +7.3% (ctl +7.0%) |
+| all_language_repo | -6.5% (ctl +1.0%) | -1.7% (ctl +0.5%) | +1.0% (ctl +1.9%) | +10.2% (ctl +3.9%) |
+| PowerShell | -9.0% (ctl -3.5%) | -10.7% (ctl -3.1%) | -2.6% (ctl -3.1%) | -1.3% (ctl -3.6%) |
+| openclaw-typescript | -10.4% (ctl -1.3%) | -11.8% (ctl -1.2%) | -0.2% (ctl -1.6%) | +1.4% (ctl -0.2%) |
+
+* Wall time is 6.5-10.4% lower on 3.11 on all four repos, beyond each control's drift. The per-phase CPU sums
+  (`5_Optical_Detector`, `5.5_Security_Lens`) move by no more than the control does: the gain is outside the
+  per-file worker phases, not in the regex rules.
+* The expected "slicers gain more than regex sweeps" is NOT shown (second run, below). The slicer-vs-regex split uses
+  `--phase-sum` over the splicing chart, whose labels are `lang::rule`: `Cartograph` totals every slicer line
+  (`Cartography_Mode_B_Braces`, `_C_Indentation`, `c::Cartograph`), `::` totals every listed rule line. Slicers
+  gain nothing beyond the control on any repo.
+* The wall-time gain is not stable. A second, independent run of the same four repos (same engine, 3 rounds, box
+  load still high) gave curl +6.0% on 3.11 (control +1.9%), PowerShell -11.3% (ctl +5.3%), openclaw-typescript
+  -14.8% (ctl -4.1%), `all_language_repo` -10.2% (ctl -3.8%). Read the first table and this one together: 3.11 is
+  faster on three of four repos in both runs, and curl, the smallest, flips sign between runs, so a 5-10% wall
+  gain is a measured trend, not a promise.
+
+Slicer vs regex-sweep CPU sums, second run (seconds, delta 3.11 vs 3.9, control delta in brackets). The chart lists
+only the 15 slowest rules per sample, so both columns are lower bounds:
+
+| repo | slicers (`Cartograph`) | all listed rules (`::`) | wall |
+|---|---|---|---|
+| curl | +11.5% (ctl +1.4%) | +12.8% (ctl +0.5%) | +6.0% (ctl +1.9%) |
+| PowerShell | -6.4% (ctl +4.5%) | -3.0% (ctl +4.2%) | -11.3% (ctl +5.3%) |
+| openclaw-typescript | -0.7% (ctl -4.7%) | -0.9% (ctl -4.2%) | -14.8% (ctl -4.1%) |
+| all_language_repo | -8.3% (ctl -5.0%) | -3.2% (ctl -2.2%) | -10.2% (ctl -3.8%) |
+
+* Only PowerShell shows slicers (-6.4%) ahead of all listed rules (-3.0%), and its control moved +4.5%, so the gap
+  is inside the noise. On the TypeScript repo the wall time fell 14.8% while both CPU sums stayed flat: the gain
+  is outside the per-rule work (startup, import, graph and recorder phases), consistent with the first run. The
+  release note claims wall time and nothing per rule. The sampled-file rule CPU sum is not a clean instrument on a
+  loaded box: run it again on a quiet box before quoting a per-rule number.
+* Output is identical across interpreters (`*_audit.json`, `*_sarif.json`) on curl, PowerShell and TypeScript. On
+  `all_language_repo` the 3.9 audit lacks `7. Mainframe Skeleton Completeness`: `galaxy_ir` does not import on 3.9,
+  and the scan logs `COMPLETENESS_FAILURE` and goes on, which is the expected cost of an unsupported interpreter.

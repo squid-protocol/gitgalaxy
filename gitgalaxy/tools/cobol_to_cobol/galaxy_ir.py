@@ -791,6 +791,8 @@ class EngineJobFlow:
     disp_normal: str | None = None  # #3622: DISP's normal-end disposition (KEEP / CATLG / DELETE / ...)
     disp_abnormal: str | None = None  # #4891: DISP's abnormal-end disposition, None when not coded
     gdgbias: str | None = None  # #4891: a JOB row's GDGBIAS=, as written
+    restart: str | None = None  # #4891: a JOB row's RESTART= step, as written (no checkid)
+    rd: str | None = None  # #4891: an EXEC row's RD=, as written
     # #3710: a runner step (IKJEFT01 / DFSRRC00): the programs it runs and how (comma-joined,
     # in order: RUN PROGRAM / TSO CALL / TSO EXEC / DFSRRC00), and a SYSTSIN read from a member.
     runs: str | None = None
@@ -5033,6 +5035,7 @@ class GalaxyIR:
             else _substituted(s_.parm, values, _PARM_VALUE),
             "runner_programs": self.runner_runs(s_, where or f.file_path),
             **({"if_chain": s_.if_chain} if s_.if_chain else {}),
+            **({"rd": s_.rd} if s_.rd else {}),  # #4891: presence-keyed
             **({"proc": s_.proc} if s_.proc else {}),  # a nested call that `nest_refused` leaves unexpanded
         }
 
@@ -5050,6 +5053,8 @@ class GalaxyIR:
             for job_key, job, rows in self._jobs_of(f):
                 if job.gdgbias:  # #4891: presence-keyed, carried on the job's own entry
                     job_key = {**job_key, "gdgbias": job.gdgbias}
+                if job.restart:  # #4891: presence-keyed; the forge refuses the job by name
+                    job_key = {**job_key, "restart": job.restart}
                 steps = []
                 included = list(rows)  # #4891: the job's statements and those of the procedures it calls
                 for r in rows:
@@ -5066,6 +5071,7 @@ class GalaxyIR:
                         "parm": r.parm,  # #3624
                         "runner_programs": self.runner_runs(r, f.file_path),  # #3710
                         **({"if_chain": r.if_chain} if r.if_chain else {}),  # #8886: presence-keyed
+                        **({"rd": r.rd} if r.rd else {}),  # #4891: presence-keyed
                     }
                     if r.proc:
                         for key in ("parm_overrides", "cond_overrides"):  # presence-keyed
@@ -7631,7 +7637,7 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
             normal_col = "disp_normal" if _has_column(cur, "job_flow_data", "disp_normal") else "NULL"  # #3622
             end_cols = (  # #4891
                 "disp_abnormal, gdgbias" if _has_column(cur, "job_flow_data", "disp_abnormal") else "NULL, NULL"
-            )
+            ) + (", restart, rd" if _has_column(cur, "job_flow_data", "restart") else ", NULL, NULL")
             runner_cols = (  # #3710
                 "runs, runs_via, systsin_member" if _has_column(cur, "job_flow_data", "runs") else "NULL, NULL, NULL"
             )
@@ -7689,6 +7695,8 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
                             symbols=json.loads(row[28]) if row[28] else None,
                             disp_abnormal=row[29],
                             gdgbias=row[30],
+                            restart=row[31],
+                            rd=row[32],
                         )
                     )
         # #3455: file definitions. A pre-#3455 database has neither table.

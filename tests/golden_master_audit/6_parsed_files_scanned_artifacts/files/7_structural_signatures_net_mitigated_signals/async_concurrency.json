@@ -3251,7 +3251,7 @@
       "perl/exiftool/Makefile.PL": 0,
       "perl/exiftool/README": 0,
       "perl/exiftool/RandomAccess.pm": 0,
-      "perl/exiftool/exiftool": 0
+      "perl/exiftool/exiftool": 2
     },
     "perl/mojo": {
       "perl/mojo/IOLoop.pm": 10,

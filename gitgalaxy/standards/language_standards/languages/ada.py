@@ -128,7 +128,14 @@ def _ada_open_bare_calls(text: str, out: list[str]) -> None:
 # #10128: a `name (` that applies nothing. Each match ends at that `(`.
 _ADA_NAME = r"[" + ID_START + r"][" + ID_CONTINUE + r"]*"
 _ADA_DOTTED = _ADA_NAME + r"(?:\." + _ADA_NAME + r")*(?:'Class)?"
+# #10128: an operator symbol, a function's name when quoted (`function "<"`): the whole set of RM 6.1(9).
+_ADA_OPERATOR = r'"(?:<=|>=|/=|\*\*|[=<>+&*/-]|and|or|xor|mod|rem|abs|not)"'
+# The name a subprogram header declares, quotes included for an operator.
+_ADA_SUBPROGRAM_NAME = r"(?:" + _ADA_NAME + r"|" + _ADA_OPERATOR + r")"
 _ADA_NO_CALL_PARENS = (
+    # a declared name before its profile, with a body or without: `procedure P (X : T);`, `function F (..) return T
+    # renames G;`, `.. is null;`, `entry E (..);`, `accept E (..) do`. It declares; a call in a default is still read.
+    re.compile(r"\b(?:procedure|function|entry|accept)\s+" + _ADA_DOTTED + r"\s*\(", re.I),
     # `pragma Unreferenced (This);`: a compiler directive (its arguments are still read)
     re.compile(r"\bpragma\s+" + _ADA_NAME + r"\s*\(", re.I),
     # the subtype mark of a declaration: `G : Directories.Guard (..)`, `S : constant String (1 .. 8)`
@@ -289,7 +296,7 @@ DEFINITION: dict[str, Any] = {
         # expressions routinely contain nested calls/aggregates, e.g.
         # `Y : Integer := Compute(A, (B + C))`.
         "args": re.compile(
-            r"\b(?:procedure|function)\b[ \t\n]+[" + ID_START + r"][" + ID_CONTINUE + r"]*[ \t\n]*"
+            r"\b(?:procedure|function)\b[ \t\n]+" + _ADA_SUBPROGRAM_NAME + r"[ \t\n]*"
             r"\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)",
             re.I,
         ),
@@ -310,11 +317,12 @@ DEFINITION: dict[str, Any] = {
         # bounded (not unbounded `.*`) so it can't cross a statement
         # terminator or blow up on an adversarial payload.
         "func_start": re.compile(
-            r"\b(?:procedure|function)[ \t\n]+([" + ID_START + r"][" + ID_CONTINUE + r"]*)"
+            r"\b(?:procedure|function)[ \t\n]+(" + _ADA_SUBPROGRAM_NAME + r")"
             r"(?:[ \t\n]*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))?"
-            r"(?:[ \t\n]+return[ \t\n]+[" + ID_START + r"][" + ID_CONTINUE + r".]*)?"
-            r"(?:[ \t\n]+with[ \t\n]+[^;{}]{0,300}?)?"
-            r"[ \t\n]*is\b(?![ \t\n]*(?:abstract|null|new)\b)",
+            r"(?:[ \t\n]+return[ \t\n]+(?:not[ \t\n]+null[ \t\n]+)?"
+            r"(?:access[ \t\n]+(?:(?:all|constant)[ \t\n]+)?)?"
+            r"[" + ID_START + r"][" + ID_CONTINUE + r".]*(?:'(?:Class|Base))?)?"
+            r"(?:[ \t\n]+with\b[^;{}]{0,300}?\bis\b|[ \t\n]*is\b)(?![ \t\n]*(?:abstract|null|new)\b)",
             re.I,
         ),
         # class_start: Ada's OOP entity is a *tagged* type, either a root

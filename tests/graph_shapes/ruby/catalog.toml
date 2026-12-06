@@ -2178,7 +2178,7 @@ expect = []
 id = "CALL-RB-134"
 kind = "call"
 title = "root-scoped construction in an instance method"
-shape = "call:new+root-scope"
+shape = "call:new+parenthesized"
 status = "supported"
 expect = ["app.rb:copy -> app.rb:initialize"]
 [case.files]
@@ -2188,7 +2188,7 @@ expect = ["app.rb:copy -> app.rb:initialize"]
 id = "CALL-RB-135"
 kind = "call"
 title = "self.class.new in an instance method"
-shape = "call:new+self-class"
+shape = "call:new+parenthesized"
 status = "supported"
 expect = ["app.rb:copy -> app.rb:initialize"]
 [case.files]
@@ -2198,7 +2198,7 @@ expect = ["app.rb:copy -> app.rb:initialize"]
 id = "CALL-RB-136"
 kind = "call"
 title = "bare new in a singleton method"
-shape = "call:new+bare+singleton"
+shape = "call:bare"
 status = "supported"
 expect = ["app.rb:build -> app.rb:initialize"]
 [case.files]
@@ -2208,7 +2208,7 @@ expect = ["app.rb:build -> app.rb:initialize"]
 id = "CALL-RB-137"
 kind = "call"
 title = "bare new with arguments in a singleton method"
-shape = "call:new+bare+singleton+args"
+shape = "call:name+parenthesized"
 status = "supported"
 expect = ["app.rb:build -> app.rb:initialize"]
 [case.files]

@@ -4272,7 +4272,7 @@
       "shell/darwin-xnu/make_symbol_aliasing.sh": 0,
       "shell/darwin-xnu/makesyscalls.sh": 0,
       "shell/darwin-xnu/persona_test_run_src.sh": 0,
-      "shell/darwin-xnu/remote_build.sh": 0,
+      "shell/darwin-xnu/remote_build.sh": 1,
       "shell/darwin-xnu/setup.sh": 0,
       "shell/darwin-xnu/test.sh": 0,
       "shell/darwin-xnu/validate_blacklist.sh": 0,

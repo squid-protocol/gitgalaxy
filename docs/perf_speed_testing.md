@@ -136,3 +136,28 @@ would replace on every measurement so far (8x, 9.4x), and the sweeps it cannot r
 engine change follows. #3073 stays deferred; whether to close it as not planned is the owner's call,
 and the lever remains per-rule work (#3072, #3182). Reopen only with a fleet-scale `phase_ab.py` run
 that shows the many-small-rules residual matters.
+
+## Python 3.9 vs 3.11, same engine commit (#3322)
+
+Measured 2026-12-06 with `phase_ab.py --python LEG=PATH` (one engine commit, two interpreters, 3 alternating
+rounds, A-vs-A control `py39#ctl`, zero-dependency mode, box load 10-14 on 12 cores, so the noise is wide).
+Current main no longer imports on 3.9 (`from datetime import UTC`, `X | None` annotations), so the engine is
+`f92d45bf30`, the newest commit that scans on both. Repos: curl (4.7k files), `all_language_repo` (8k files),
+PowerShell (C#, 2.8k files), openclaw-typescript (TS). Means in seconds; delta is 3.11 vs 3.9, and the control
+delta in brackets is the noise floor:
+
+| repo | wall | process (import included) | `5_Optical_Detector` (CPU sum) | `5.5_Security_Lens` (CPU sum) |
+|---|---|---|---|---|
+| curl | -9.9% (ctl -1.5%) | -14.8% (ctl -6.2%) | -1.9% (ctl +4.5%) | +7.3% (ctl +7.0%) |
+| all_language_repo | -6.5% (ctl +1.0%) | -1.7% (ctl +0.5%) | +1.0% (ctl +1.9%) | +10.2% (ctl +3.9%) |
+| PowerShell | -9.0% (ctl -3.5%) | -10.7% (ctl -3.1%) | -2.6% (ctl -3.1%) | -1.3% (ctl -3.6%) |
+| openclaw-typescript | -10.4% (ctl -1.3%) | -11.8% (ctl -1.2%) | -0.2% (ctl -1.6%) | +1.4% (ctl -0.2%) |
+
+* Wall time is 6.5-10.4% lower on 3.11 on all four repos, beyond each control's drift. The per-phase CPU sums
+  (`5_Optical_Detector`, `5.5_Security_Lens`) move by no more than the control does: the gain is outside the
+  per-file worker phases, not in the regex rules.
+* The expected "slicers gain more than regex sweeps" is NOT shown at this resolution: `--phase Cartography_Mode_B`
+  matches several per-rule lines, so `phase_ab.py` reports it as unresolved. A per-rule slicer breakdown is open.
+* Output is identical across interpreters (`*_audit.json`, `*_sarif.json`) on curl, PowerShell and TypeScript. On
+  `all_language_repo` the 3.9 audit lacks `7. Mainframe Skeleton Completeness`: `galaxy_ir` does not import on 3.9,
+  and the scan logs `COMPLETENESS_FAILURE` and goes on, which is the expected cost of an unsupported interpreter.

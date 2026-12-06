@@ -222,12 +222,12 @@
     "ada/alire": {
       "ada/alire/LICENSE.txt": {},
       "ada/alire/alire-conditional_trees.adb": {
-        "Compute Cores": 16,
+        "Compute Cores": 18,
         "Generic / Templated Code": 1,
         "Interface Declarations": 1,
         "Many-Argument Workhorses": 3,
-        "Parameter Forwarders": 17,
-        "Type Conversions": 3
+        "Parameter Forwarders": 19,
+        "Type Conversions": 4
       },
       "ada/alire/alire-crate_configuration.adb": {
         "Compute Cores": 9,
@@ -239,8 +239,6 @@
         "Type Conversions": 2
       },
       "ada/alire/alire-dependencies-states.ads": {
-        "Annotated & Test Methods": 5,
-        "C Struct Operations": 1,
         "Compute Cores": 10,
         "Parameter Forwarders": 28,
         "Type Conversions": 1
@@ -264,7 +262,7 @@
         "Parameter Forwarders": 4
       },
       "ada/alire/alire-origins.adb": {
-        "Compute Cores": 18,
+        "Compute Cores": 19,
         "Defensive Guards": 4,
         "Many-Argument Workhorses": 2,
         "Parameter Forwarders": 21,
@@ -285,7 +283,7 @@
         "Parameter Forwarders": 6
       },
       "ada/alire/alire-releases.adb": {
-        "Compute Cores": 21,
+        "Compute Cores": 22,
         "Defensive Guards": 1,
         "I/O & Config Routines": 4,
         "Interface Declarations": 1,
@@ -294,7 +292,6 @@
       },
       "ada/alire/alire-releases.ads": {
         "Compute Cores": 4,
-        "Encapsulated Accessors": 1,
         "Parameter Forwarders": 28,
         "Type Conversions": 1
       },
@@ -311,13 +308,11 @@
         "Defensive Guards": 1,
         "I/O & Config Routines": 4,
         "Many-Argument Workhorses": 16,
-        "Parameter Forwarders": 31,
+        "Parameter Forwarders": 33,
         "Type Conversions": 1
       },
       "ada/alire/alire-roots.ads": {
-        "Compute Cores": 1,
-        "Parameter Forwarders": 8,
-        "Stateful Encapsulated Methods": 1
+        "Parameter Forwarders": 2
       },
       "ada/alire/alire-solutions-diffs.adb": {
         "Compute Cores": 6,
@@ -334,16 +329,16 @@
         "Type Conversions": 1
       },
       "ada/alire/alire-solutions.ads": {
-        "Compute Cores": 2,
-        "Many-Argument Workhorses": 4,
-        "Parameter Forwarders": 5
+        "Compute Cores": 1,
+        "Parameter Forwarders": 1
       },
       "ada/alire/alire-solver.adb": {
         "Compute Cores": 8,
         "I/O & Config Routines": 20,
         "Interface Declarations": 9,
         "Many-Argument Workhorses": 6,
-        "Parameter Forwarders": 10
+        "Parameter Forwarders": 18,
+        "Type Conversions": 1
       },
       "ada/alire/alire-test-runner.adb": {
         "Compute Cores": 10,
@@ -417,9 +412,9 @@
       },
       "ada/functional/functional-either.ads": {},
       "ada/functional/functional-option.adb": {
-        "Compute Cores": 11,
+        "Compute Cores": 12,
         "Interface Declarations": 1,
-        "Parameter Forwarders": 10
+        "Parameter Forwarders": 11
       },
       "ada/functional/functional-option.ads": {},
       "ada/functional/functional-result.adb": {

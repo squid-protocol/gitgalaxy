@@ -4,8 +4,8 @@
     "File Composition Distribution"
   ],
   "value": {
-    "Callbacks & Closures Files": "1.0% (44)",
-    "Compute Cores Files": "2.4% (102)",
+    "Callbacks & Closures Files": "1.1% (45)",
+    "Compute Cores Files": "2.4% (103)",
     "Data / Markup / Trivial": "19.4% (818)",
     "Declarative / Non-Code": "19.6% (827)",
     "Encapsulated Accessors Files": "2.3% (95)",
@@ -13,7 +13,7 @@
     "Interface Declarations Files": "10.9% (458)",
     "Large Core Modules": "11.1% (467)",
     "Large Core Modules (2)": "8.6% (363)",
-    "Large Core Modules (3)": "10.1% (425)",
+    "Large Core Modules (3)": "10.0% (423)",
     "Many-Argument Workhorses Files": "3.1% (130)",
     "Parameter Forwarders Files": "5.0% (212)",
     "State Mutators Files": "3.4% (144)",

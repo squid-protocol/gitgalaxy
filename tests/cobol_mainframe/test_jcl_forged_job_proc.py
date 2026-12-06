@@ -672,11 +672,12 @@ def test_a_symbol_in_a_condition_refuses_the_job_flow(unapplied, job):
     assert forge._run_tasklet(planned, step, "D").startswith('steps.utility("S", "S", null, null, null,')
 
 
-def test_conditions_with_no_symbol_still_run(unapplied):
+def test_conditions_with_no_symbol_are_not_refused_for_one(unapplied):
+    """No symbol, so no symbol refusal: the job's own COND=(4,LT) is refused by name for IBM's missing answer (#10025)."""
     forge, planned = unapplied[0]["OK"]
     (step,) = planned.steps
-    assert not step.job_refused
-    assert forge._run_tasklet(planned, step, "D").startswith('steps.program("S", "S", "(4,LT)", "(0,NE)",')
+    assert "&" not in step.job_refused and "JOB statement codes COND=(4,LT)" in step.job_refused
+    assert forge._run_tasklet(planned, step, "D").startswith('steps.utility("S", "S", null, null, null,')
 
 
 @pytest.mark.parametrize("abended", [False, True])

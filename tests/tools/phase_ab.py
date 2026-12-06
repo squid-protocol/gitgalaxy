@@ -59,7 +59,9 @@ commit can be timed on 3.9 vs 3.11 (the A-vs-A control inherits the baseline's i
 
 Engines are `name=path`; the FIRST is the baseline every delta is measured
 against. Default phases are the two dominant ones; pass `--phase` to add more
-(substring match against the chart label, e.g. `--phase Cartography_Mode_B`).
+(substring match against the chart label; an ambiguous substring reports FAIL). `--phase-sum SUBSTR`
+sums every matching line instead, for a rule family listed once per language
+(e.g. `--phase-sum Cartography_Mode_B`); the regex chart shows only the 15 slowest rules, so it is a lower bound.
 
 Requires: GITGALAXY_LICENSE_KEY=COMMUNITY_FREE_TIER (set automatically if unset),
 Bash sandbox OFF for mega-repo scans. Zero-dependency mode is fine and matches
@@ -201,6 +203,7 @@ def _parse(text: str) -> dict:
     # kept even though a same-named line never recurs). Callers look up only the
     # labels they asked for, so the per-file/per-regex bar lines are harmless.
     phases: dict[str, float] = {}
+    lines: list[tuple[str, float]] = []
     wall = files = None
     for line in text.splitlines():
         wm = _WALL_RE.search(line)
@@ -209,7 +212,8 @@ def _parse(text: str) -> dict:
         pm = _PHASE_RE.match(line)
         if pm:
             phases.setdefault(pm.group(2).strip(), float(pm.group(1)))
-    return {"wall": wall, "files": files, "phases": phases}
+            lines.append((pm.group(2).strip(), float(pm.group(1))))
+    return {"wall": wall, "files": files, "phases": phases, "lines": lines}
 
 
 def _match_phase(phases: dict[str, float], wanted: str) -> float | None:
@@ -217,6 +221,18 @@ def _match_phase(phases: dict[str, float], wanted: str) -> float | None:
         return phases[wanted]
     hits = [v for k, v in phases.items() if wanted in k]
     return hits[0] if len(hits) == 1 else None
+
+
+SUM_PREFIX = "sum:"
+
+
+def _sum_phase(lines: list[tuple[str, float]], substr: str) -> float | None:
+    """Total seconds over EVERY chart line whose label contains `substr` (a rule family
+    printed once per language), or None when nothing matches. `_match_phase` refuses an
+    ambiguous substring; this is the explicit way to ask for the family total. The splicing
+    chart lists only the 15 slowest rules, so the sum is a lower bound."""
+    hits = [v for k, v in lines if substr in k]
+    return round(sum(hits), 3) if hits else None
 
 
 def _strip_volatile(obj):
@@ -252,6 +268,13 @@ def _identity(base_dir: Path, other_dir: Path) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])
     ap.add_argument("--repo", type=Path, required=True, help="target repo to scan")
+    ap.add_argument(
+        "--phase-sum",
+        action="append",
+        default=[],
+        metavar="SUBSTR",
+        help="sum every chart line containing SUBSTR (a rule family, e.g. Cartography_Mode_B); repeatable",
+    )
     ap.add_argument(
         "--engine", action="append", required=True, metavar="name=path", help="engine checkout; first is baseline"
     )
@@ -291,6 +314,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.control and engines[0][0] in leg_python:  # the A-vs-A control runs under the baseline's interpreter
         leg_python[engines[1][0]] = leg_python[engines[0][0]]
     phases = list(DEFAULT_PHASES) + [p for p in args.phase if p not in DEFAULT_PHASES]
+    phases += [SUM_PREFIX + p for p in args.phase_sum]
 
     args.repo = args.repo.resolve()  # scans run with cwd=<engine>, so relative paths would drift
     work = Path(tempfile.mkdtemp(prefix="phase_ab_"))
@@ -310,7 +334,10 @@ def main(argv: list[str] | None = None) -> int:
             samples[name]["process"].append(parsed["process"])
             row = [f"wall={parsed['wall']}s" if parsed["wall"] else "wall=FAIL", f"process={parsed['process']:.2f}s"]
             for p in phases:
-                v = _match_phase(parsed["phases"], p)
+                if p.startswith(SUM_PREFIX):
+                    v = _sum_phase(parsed["lines"], p[len(SUM_PREFIX) :])
+                else:
+                    v = _match_phase(parsed["phases"], p)
                 samples[name][p].append(v)
                 row.append(f"{p}={v}s")
             print(f"round {rnd:>2} {name:14s} " + "  ".join(row))

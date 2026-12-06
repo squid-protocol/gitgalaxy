@@ -40,3 +40,23 @@ def test_run_defaults_to_the_current_interpreter(tmp_path, monkeypatch):
     _text, parsed = phase_ab._run(tmp_path, tmp_path, tmp_path / "o")
     assert calls[-1][0] == sys.executable
     assert parsed["wall"] == 1.5
+
+
+_CHART = """\
+ 3.00s | ██████ | Cartography_Mode_B_Braces_c (Avg: 1.00ms/file)
+ 2.00s | ████ | Cartography_Mode_B_Braces_csharp
+ 1.50s | ███ | 5_Optical_Detector
+ 0.50s | █ | Other_Rule
+"""
+
+
+def test_sum_phase_totals_every_matching_line():
+    lines = phase_ab._parse(_CHART)["lines"]
+    assert phase_ab._sum_phase(lines, "Cartography_Mode_B") == 5.0
+    assert phase_ab._sum_phase(lines, "Nope") is None
+
+
+def test_ambiguous_phase_still_unresolved_but_sum_resolves():
+    parsed = phase_ab._parse(_CHART)
+    assert phase_ab._match_phase(parsed["phases"], "Cartography_Mode_B") is None
+    assert phase_ab._sum_phase(parsed["lines"], "Cartography_Mode_B") == 5.0

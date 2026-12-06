@@ -439,8 +439,13 @@ DEFINITION: dict[str, Any] = {
         # sight) was being double-counted as `test` too. Removed; `def test_`/unittest/pytest/
         # fixture/patch/Mock already cover real testing idioms without it.
         # #9606: a unittest-style assertion CALL on `self`/`cls` is one site each. Bare `assert` stays out (above).
+        # #9623: one framework-naming statement is one site. An import line naming a framework (any
+        # number of its words) and a dotted chain (`unittest.TestCase`, `pytest.fixture`,
+        # `unittest.mock.patch`) are each consumed whole, so the words inside count once.
         "test": re.compile(
-            r"\b(unittest|pytest|TestCase|fixture|patch)\b|def[ \t]+test_|\bMock\b"
+            r"(?m:^)[ \t]*(?:from|import)[ \t]+[^\n]{0,300}?\b(?:unittest|pytest|TestCase|fixture|patch)\b[^\n]{0,300}"
+            r"|\b(?:unittest|pytest|TestCase|fixture|patch)\b(?:\.\w{1,60}){0,6}"
+            r"|def[ \t]+test_|\bMock\b"
             r"|\b(?:self|cls)\.assert[A-Z]\w*[ \t]*\("
         ),
         # --- PHASE 3: SPECIALIZED SENSORS (Architecture & Hidden Complexity) ---

@@ -11717,6 +11717,11 @@ class StructuralExtractor:
         if lang_id == "haskell":
             single_quote = r"'(?:\\.|[^'\\]){0,10}'"
             comment_marker = r"--[^\n]*"
+        if lang_id in ("fsharp", "ocaml"):
+            # #9200: `'T` / `'a` is a type variable, not a char literal. The unbounded default paired the
+            # apostrophes of `member M<'T>(x: 'T) =` and blanked the definition header; a short literal
+            # that is not an identifier followed by a delimiter stays a char (rust's lifetime idiom).
+            single_quote = r"'(?![" + ID_START + r"][" + ID_CONTINUE + r"]*[=<>(),&|\]\s])(?:\\.|[^'\\\n\r]){0,10}'"
 
         # Order matters: triple-quote markers must precede the single-char
         # quote patterns, or e.g. the double-quote alternative would match

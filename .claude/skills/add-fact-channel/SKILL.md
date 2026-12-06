@@ -41,8 +41,8 @@ count, you're in the wrong skill — use `add-signal`.**
 4. `core/fact_channels.py` (#3383): ONE `FactChannel` entry in `CHANNELS` carries the schema (`ddl`
    `CREATE TABLE … file_id … ON DELETE CASCADE`, `extra_columns` heals, `indexes`), the insert
    (`columns` + `to_row`) and the restore (`restore_select` + `to_payload`; mandatory, or incremental
-   scans drop unchanged files' facts). `record_keeper.py` needs one `create_channel_table(...)` line
-   beside the other channels; insert and restore iterate the registry. A channel with a custom
+   scans drop unchanged files' facts). `record_keeper.py` needs no line (table creation, insert and
+   restore all iterate the registry). A channel with a custom
    insert/restore (call_site, transaction, sql_statement) is still hand-wired there.
 5. (merged into 4.)
 6. `galaxy_ir.py`: `Engine<Fact>` dataclass, `EngineFile.<facts>` field, `_has_table`-gated read,

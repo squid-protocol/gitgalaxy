@@ -3845,12 +3845,6 @@ class GalaxyIR:
                     elif x.kind == "STEP":
                         current = None  # a DD after it is the scan's guess at which step it follows
                 out += inner
-        if depth == 1:  # a SET of the group does not reach a call coded on the same INCLUDE line
-            seen = False
-            for x in out:
-                seen = seen or x.kind == "SET"
-                if seen and x.kind == "STEP" and x.proc:
-                    return None
         return out
 
     def job_submissions(self) -> list:
@@ -4784,8 +4778,11 @@ class GalaxyIR:
         if any(r.kind == "SET" and (r.in_proc or "").upper() == proc for r in proc_rows):
             return {}
         sets: dict[str, str | None] = dict(outer or {})
-        for r in rows if outer is None else []:
-            if r.kind == "SET" and not r.in_proc and r.line < call.line and r.name:
+        # a group's SET and the call after it carry the INCLUDE's line: the order of the rows then decides
+        at = next((i for i, x in enumerate(rows) if x is call), None)
+        for i, r in enumerate(rows if outer is None else []):
+            before = i < at if at is not None and r.line == call.line else r.line < call.line
+            if r.kind == "SET" and not r.in_proc and before and r.name:
                 value = r.parm or ""
                 sets[r.name.upper()] = None if "&" in value else value
         known = {k: v for k, v in sets.items() if v is not None}

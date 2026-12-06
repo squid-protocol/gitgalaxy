@@ -3827,10 +3827,10 @@
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 14.88,
+        "cognitive_load": 16.13,
         "concurrency": 2.15,
         "dead_code": 0.2,
-        "documentation": 59.99,
+        "documentation": 60.12,
         "safety_score": 57.48,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -3840,7 +3840,7 @@
         "verification": 59.9
       },
       "file_count": 31,
-      "total_mass": 7424.76
+      "total_mass": 8823.46
     },
     "kotlin": {
       "avg_exposures": {

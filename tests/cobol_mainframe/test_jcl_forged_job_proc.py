@@ -51,9 +51,6 @@ _INCLUDE, _NESTED_SET = "uses INCLUDE MEMBER=", "holds a SET statement"
 _NO_DSN = "with a statement that names none"
 # reason -> the resolve ids refused for it
 _REFUSED_FOR = [
-    # its values do reach each level, but X.456.789 has qualifiers starting with a digit, which this path takes for
-    # no dataset name; `test_each_level_of_a_nested_call_has_its_own_symbol_values` pins the levels
-    ("leaves the symbol &A unsubstituted", "nested-symbols-exec-then-set-then-outer"),
     # a SET inside a procedure that calls another: which levels it reaches is not carried
     (_NESTED_SET, "proc-set-reaches-a-nested-procedure"),
 ]
@@ -432,6 +429,18 @@ def test_a_dummy_over_a_dataset_inside_a_nested_call_replaces_it_in_place(tmp_pa
 
 def test_a_nested_value_that_forms_no_dataset_name_is_named_as_unsubstituted(tmp_path):
     _forge, job, _dds = _nested(tmp_path, _outer(call="EXEC INNER,A=NINECHARS"), _INNER)
+    assert job.steps[0].call_refused == "leaves the symbol &A unsubstituted in S1.Q1"
+
+
+def test_a_symbol_may_give_a_later_qualifier_a_leading_digit_but_not_the_first(tmp_path):
+    """IBM's nested-symbols example binds `X&A..&B..&C` to X.456.789; a first qualifier starting with a digit is no name."""
+    _forge, job, dds = _nested(tmp_path, _outer(call="EXEC INNER,A=INA,B=456"), ["//INNER    PROC A=INDFLT",
+        "//Q1       EXEC PGM=IEFBR14", "//D        DD DSN=X&A..&B..&C,DISP=SHR"])  # fmt: skip
+    assert job.steps[0].call_refused is None
+    assert {(d["proc_step"], d["dd"]): d["dsn"] for d in dds if d["file"] == "jcl/J.jcl"}[
+        ("Q1", "D")
+    ] == "XINA.456.CALL"
+    _forge, job, _dds = _nested(tmp_path / "first", _outer(call="EXEC INNER,A=123"), _INNER)
     assert job.steps[0].call_refused == "leaves the symbol &A unsubstituted in S1.Q1"
 
 

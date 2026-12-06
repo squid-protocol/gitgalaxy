@@ -21,6 +21,8 @@ _NAME = r"[^\W\d][" + ID_CONTINUE + r"]*!?"
 _MODPATH = r"\.*[^\W\d][" + ID_CONTINUE + r"]*(?:\.[^\W\d][" + ID_CONTINUE + r"]*)*"
 # Leading macro calls on a definition line: `@inline function f`, `Base.@propagate_inbounds function f`.
 _MACROS = r"(?:(?:[A-Za-z_]\w*\.)?@[A-Za-z_]\w*[ \t]+)*"
+# #9200: a short-form definition's parameter list: may span lines and holds one level of nested parens (`x=f(a)`).
+_PARAMS = r"(?:[^()]|\([^()]*\)){0,2000}"
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -46,13 +48,26 @@ DEFINITION: dict[str, Any] = {
     + r"|#[^\n]*"
     + r'|"(?:[^"\\]|\\[\s\S]){0,20000}"',
     "rules": {
+        # #9200: both `args` groups capture the bare parameter list (no wrapping paren), so a nested call in a default
+        # (`x=f(a)`) is not mistaken for the wrapper.
+        "_args_bare_body_groups": {1, 2},
         # A call-graph extractor is not built yet (#6572 sibling): declare it unsupported rather than guess.
         "calls_out": CALLS_OUT_UNSUPPORTED,
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         "branch": re.compile(r"\b(?:if|elseif|else|for|while|try|catch|finally)\b|[ \t]\?[ \t]"),
         "short_circuit": re.compile(r"&&|\|\|"),
         # args: group 1 is the parenthesised parameter list of `function name(...)`; it may span lines (#8924), capped.
-        "args": re.compile(r"\bfunction[ \t]+(?:[\w.]*\.)?" + _NAME + r"(?:\{[^}\n]*\})?[ \t]*\(([^)]{0,4000})\)"),
+        "args": re.compile(
+            r"\bfunction[ \t]+(?:[\w.]*\.)?" + _NAME + r"(?:\{[^}\n]*\})?[ \t]*\(((?:[^()]|\([^()]*\)){0,4000})\)"
+            # #9200: a short-form definition has no `function` keyword; its unit is the definition line(s).
+            r"|^[ \t]*"
+            + _MACROS
+            + r"(?!(?:if|elseif|for|while|let|return)\b)(?:[A-Za-z_]\w*\.)*"
+            + _NAME
+            + r"(?:\{[^}\n]*\})?\(((?:[^()]|\([^()]*\)){0,4000})\)[ \t]*(?:::[^=\n]+?)?[ \t]*"
+            r"(?:where[ \t]+[^=\n]+?[ \t]*)?=(?![=>])",
+            re.M,
+        ),
         "structural_boundaries": re.compile(
             r"\b(?:module|baremodule|struct|function|macro|abstract[ \t]+type|primitive[ \t]+type|using|import|end)\b"
         ),
@@ -63,9 +78,11 @@ DEFINITION: dict[str, Any] = {
             + r"(?:function[ \t]+(?:[\w.]*\.)?("
             + _NAME
             + r")(?=[ \t({;]|$)"
-            + r"|("
+            + r"|(?:(?:[A-Za-z_]\w*\.)*)("
             + _NAME
-            + r")(?:\{[^}\n]*\})?\([^)\n]*\)[ \t]*(?:::[^=\n]+?)?[ \t]*(?:where[ \t]+[^=\n]+?[ \t]*)?=(?![=>]))",
+            + r")(?:\{[^}\n]*\})?\("
+            + _PARAMS
+            + r"\)[ \t]*(?:::[^=\n]+?)?[ \t]*(?:where[ \t]+[^=\n]+?[ \t]*)?=(?![=>]))",
             re.M,
         ),
         # class_start: a struct, module or abstract / primitive type. Group 1 is the name.

@@ -1478,6 +1478,48 @@ def test_command_code_l_on_a_root_ssa_of_a_get_is_disregarded_on_both_runtimes(t
     assert cobol_db == java_db
 
 
+# #4893: command code L on an SSA before the last of a GU / GHU, calls appended to DLICMD (after Q82). IBM IMS 15.4
+# Application Programming APIs, "L command code" (p. 206): L "indicates that you want to retrieve the last segment occurrence
+# that satisfies the SSA"; "IMS disregards L at the root level". The database after Q82 holds D100 (E001, E002, E011, P1),
+# D200 (E003 with S1DB2, E004, E030 with S8X), D300, D400 and D500. The text does not say what a lower level that finds
+# nothing under the L twin does: both runtimes try the next twin of a level above, never another twin of an L level
+# (register I5, ASSUMPTION). Written from that text before either runtime ran it.
+L_MID_SSAS = """       01  C-SK1.
+           05 FILLER             PIC X(11) VALUE 'SKILL   *-('.
+           05 FILLER             PIC X(8) VALUE 'SKCODE'.
+           05 FILLER             PIC X(2) VALUE ' ='.
+           05 FILLER             PIC X(2) VALUE 'S1'.
+           05 FILLER             PIC X VALUE ')'.
+"""
+L_MID_STEPS = [
+    ("GU", "C-DQ S-EMP S-SKL", "IOA", "SHOW1", "[  ] S1DB2"),  # no L: the first EMP under D200 with a skill
+    ("GU", "C-DQ C-EL S-SKL", "IOA", "SHOW1", "[  ] S8X"),  # L: the last EMP under D200 (E030), its skill
+    ("GHU", "C-DQ C-EL S-SKL", "IOA", "SHOW1", "[  ] S8X"),
+    ("GU", "C-DQ S-EMP C-SK1", "IOA", "SHOW1", "[  ] S1DB2"),  # S1 is under E003
+    # L fixes E030, which has no S1: no other EMP is tried, so GE, and the PCB names the deepest level found (EMP)
+    ("GU", "C-DQ C-EL C-SK1", "IOA", "SHOWS", "[GE] EMP"),
+    # IBM disregards L on the root SSA: the first DEPT, then its last EMP
+    ("GU", "C-DL C-EL", "IOA", "SHOW1", "[  ] E011ABEL"),
+    # a level above the L twin is tried again: D100's last EMP (E011) has no skill, so the next DEPT's is
+    ("GU", "S-DEPT C-EL S-SKL", "IOA", "SHOW1", "[  ] S8X"),
+]
+L_MID_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(L_MID_STEPS, 83)]
+
+
+def _l_mid(s: str) -> str:
+    s = _appended(L_MID_STEPS)(s)
+    return _swap("       LINKAGE SECTION.", L_MID_SSAS + "       LINKAGE SECTION.")(s)
+
+
+@E2E
+def test_command_code_l_before_the_last_ssa_of_a_gu_answers_the_same_on_both_runtimes(tmp_path):
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=_l_mid)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=_l_mid)
+    assert _lines(cobol_out) == CMD_EXPECTED + L_MID_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + L_MID_EXPECTED
+    assert cobol_db == java_db
+
+
 def _swap(old: str, new: str):
     def edit(s: str) -> str:
         assert old in s
@@ -1534,8 +1576,12 @@ def _swaps(*pairs: tuple[str, str]):
         (_swap("F-ISRT PCB1 IOA C-DQ C-EF", "F-ISRT PCB1 IOA C-CE2"), "the command code C on an ISRT's object segment"),
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-CE2", "CALL 'CBLTDLI' USING F-GU PCB1 IOA C-CDE"),
          "the command code D beside C"),
-        (_swap("IOA S-DEPT C-EL", "IOA C-DL C-EL"), "the command code L other than"),  # L on a path SSA
-        (_swap("IOA C-DQ C-EL", "IOA C-DQL C-EL"), "the command code L other than"),  # qualified L on a path SSA
+        # L before the last SSA is modelled on a GU only (#4893), and not beside U / V
+        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA S-DEPT C-EL", "CALL 'CBLTDLI' USING F-GN PCB1 IOA C-DL C-EL"),
+         "the command code L other than"),  # L on a path SSA of a GN
+        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DQ C-EL", "CALL 'CBLTDLI' USING F-GN PCB1 IOA C-DQL C-EL"),
+         "the command code L other than"),  # qualified L on a path SSA of a GN
+        (_swap("IOA S-DEPT C-EL", "IOA C-DL C-EU"), "the command code L other than"),  # L before an SSA with U
         # a qualified L on an ISRT
         (_swap("F-ISRT PCB1 IOA C-DQ C-EF", "F-ISRT PCB1 IOA C-DQ C-EQL"), "the command code L other than"),
     ],

@@ -593,8 +593,15 @@ static const char *parse_ssas(int db, unsigned char **raw, int n, Ssa *out) {
     return 0;
 }
 
+/* #4893: any SSA of the call carries U or V (the current position qualifies it: #5233) */
+static int has_uv(const Ssa *s, int k) {
+    for (int i = 0; i < k; i++)
+        if (s[i].up || s[i].vee) return 1;
+    return 0;
+}
+
 /* Command codes (#5233): Q on a get (no effect: one program, so no other program to wait for); F and L on a GU / GHU or an ISRT (a unique sequence field: no effect on ISRT, and F none on GU,
- * which starts from the first twin); L only as the last SSA (also on a GN or GNP: U or V beside it too; qualified too, but not on an ISRT; on a GNP only below the root, on a GU / GN at the root IBM disregards it). C on the first SSA of a GU, GN or ISRT,
+ * which starts from the first twin); L only as the last SSA, or on a GU before it too, below the root (also on a GN or GNP: U or V beside it too; qualified too, but not on an ISRT; on a GNP only below the root, on a GU / GN at the root IBM disregards it). C on the first SSA of a GU, GN or ISRT,
  * not an ISRT's object segment, no other command code beside it in a longer list (IBM IMS 13 APIs, "C command code",
  * pp. 213-215). Anything else is refused. */
 static void check_codes(const char *fn, const Ssa *s, int k) {
@@ -643,8 +650,8 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
             refuse(what);
         }
         /* #4893: a qualified L takes the last twin that satisfies the qualification, on a GU, GN or GNP below the root */
-        if (s[i].last && (!(gu || is || gn || is_gnp) || i != k - 1 || (is_gnp && segs[s[i].seg].parent < 0) || (s[i].fld >= 0 && is)))
-            refuse("the command code L other than on the last SSA of a GU, GN or ISRT (qualified only on a get) or of a GNP (below the root)");
+        if (s[i].last && (!(gu || is || gn || is_gnp) || (i != k - 1 && !(gu && !has_uv(s, k))) || (is_gnp && segs[s[i].seg].parent < 0) || (s[i].fld >= 0 && is)))
+            refuse("the command code L other than on an SSA of a GU, on the last SSA of a GN or ISRT (qualified only on a get) or of a GNP (below the root)");
     }
 }
 
@@ -688,6 +695,25 @@ static int qualifies(const Node *n, const Ssa *s) {
         set &= term_holds(n, &s->terms[k]);
     }
     return any | set;
+}
+
+/* #4893, L before the last SSA of a GU / GHU, the twin of DetDli.descendL: each level takes the first twin that satisfies
+ * its SSA, or with L (below the root) the last one, and the levels below are searched under that twin only; when they find
+ * nothing the next twin of a level above is tried, never another twin of an L level. *reached keeps the deepest twin that
+ * satisfied its SSA, the call's feedback if the path is not found. */
+static Node *descend_l(const Ssa *s, int k, int i, Node *parent, Node **reached) {
+    Node *only = NULL;
+    if (s[i].last && i > 0) {
+        for (Node *c = parent->first; c; c = c->next)
+            if (c->seg == s[i].seg && qualifies(c, &s[i])) only = c;
+    }
+    for (Node *c = only ? only : parent->first; c; c = only ? NULL : c->next) {
+        if (c->seg != s[i].seg || !qualifies(c, &s[i])) continue;
+        if (!*reached || segs[c->seg].level > segs[(*reached)->seg].level) *reached = c;
+        Node *r = i == k - 1 ? c : descend_l(s, k, i + 1, c, reached);
+        if (r) return r;
+    }
+    return NULL;
 }
 
 /* n (of the last SSA's type) satisfies every SSA: each one's segment type is n or an ancestor of n */
@@ -859,6 +885,11 @@ static void get(Pcb *p, const char *fn, unsigned char *io, Ssa *s, int k, int ho
     }
     int has_p = 0;
     for (int i = 0; i < k; i++) has_p |= s[i].par;
+    int mid_l = 0;
+    Node *reached = NULL;
+    for (int i = 0; i < k - 1; i++) mid_l |= s[i].last;
+    if (mid_l) n = descend_l(s, k, 0, &dbs[p->db].root, &reached); /* #4893: L before the last SSA, a GU only (check_codes) */
+    else
     for (Node *c = from; c; c = next_in_seq(c)) {
         if (bound && !descends(c, bound)) break;
         if (k ? satisfies(c, s, k) : 1) {
@@ -876,7 +907,7 @@ static void get(Pcb *p, const char *fn, unsigned char *io, Ssa *s, int k, int ho
         int qualified = 0;
         for (int i = 0; i < k; i++) qualified |= s[i].fld >= 0;
         if (gu) {
-            Node *best = NULL;
+            Node *best = mid_l ? reached : NULL;
             for (int j = k - 1; j >= 1 && !best; j--)
                 for (Node *c = from; c; c = next_in_seq(c))
                     if (satisfies(c, s, j)) {

@@ -1037,7 +1037,7 @@ public final class DetDli {
     }
 
     /** Command codes (#5233): Q on a get (no effect: one program, so no other program to wait for); F and L on a GU / GHU or an ISRT, C on the first SSA of a GU / GHU / GN / GHN / ISRT (not an ISRT's object segment,
-     *  no other command code beside it in a longer list: IBM IMS 13 APIs, "C command code", pp. 213-215), P on a GU / GHU / GN / GHN / GNP / GHNP, on any number of SSAs (the lowest one sets parentage; a GNP searches the old parent first: APIs p.208) (a unique sequence field: no effect on ISRT, and F none on
+     *  no other command code beside it in a longer list: IBM IMS 13 APIs, "C command code", pp. 213-215), P on a GU / GHU / GN / GHN / GNP / GHNP, on any number of SSAs (the lowest one sets parentage; a GNP searches the old parent first: APIs p.208) (and on an ISRT, where it changes nothing modelled: a unique sequence field, parentage open as after any ISRT; F none on
      *  GU, which starts from the first twin); L on a GU, GN or GNP only as the last SSA; on a GNP, or qualified on a GU, only below the root (on a GN / GHN at the root IBM disregards it: APIs, "L command code")
      *  (beside U or V too: they only fix which parent's twins L picks the last of, #4893). Anything else is refused. */
     private static void checkCodes(String fn, Ssa[] s) {
@@ -1077,7 +1077,7 @@ public final class DetDli {
             if ((s[i].up || s[i].vee) && (fn.charAt(0) != 'G' || s[i].cat != null)) {
                 throw refuse("the command code " + (s[i].up ? "U" : "V") + (s[i].cat != null ? " beside C" : " on a " + fn.trim()));
             }
-            if (s[i].par && !(gu || gn || fn.equals("GNP ") || fn.equals("GHNP"))) {
+            if (s[i].par && !(gu || gn || isrt || fn.equals("GNP ") || fn.equals("GHNP"))) { // #4893: P on an ISRT is accepted, parentage stays open as after any ISRT
                 throw refuse("the command code P on a " + fn.trim());
             }
             if (s[i].first && !gu && !isrt) {

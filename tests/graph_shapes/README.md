@@ -78,7 +78,8 @@ listed by node types, as `UNSEEN` (the miner has a blind spot: fix the extractor
 **Token check** (run with it). For imports and decorators it reads the grammar's leaf tokens (`import`, the `from` of a
 re-export, `require` and the Ruby load and mixin words, `@`), not the node types the extractors switch on. Each is paired
 with the shape that holds it; one with no shape is listed as `UNSEEN` or with the reason (`import.meta`, a method with a
-receiver, ...). Both checks share the grammar's parse, so neither can show what the walk and the check both miss.
+receiver, ...). `test_the_recorded_report_leaves_no_token_unseen` fails the committed report if any
+`UNSEEN` row is recorded. Both checks share the grammar's parse, so neither can show what the walk and the check both miss.
 
 **Recorded run.** `--pinned` reads only tracked files of language-crucible and the `tests/import_graph_corpus.json`
 repos, and refuses a missing, off-pin or modified checkout (`IMPORT_GRAPH_CORPUS_PATH` overrides where the repos are;

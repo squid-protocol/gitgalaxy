@@ -234,18 +234,17 @@
     "repos": "koalaman/shellcheck"
   },
   "hcl": {
-    "engine_edges": 0,
-    "families": {
-      "fn:truth-names-several-files/no-token": 30
-    },
+    "engine_edges": 91,
+    "families": {},
     "files": 89,
-    "fn": 30,
+    "fn": 0,
     "fp": 0,
-    "hub_overlap_at_10": 0.0,
+    "hub_overlap_at_10": 1.0,
     "hub_repos": 1,
+    "hub_spearman": 1.0,
     "imports": 30,
-    "precision_pct": null,
-    "recall_pct": 0.0,
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
     "repos": "terraform-aws-modules/terraform-aws-eks"
   },
   "html": {
@@ -476,19 +475,16 @@
     "repos": "encode/httpx, fastapi/fastapi, pallets/flask"
   },
   "r": {
-    "engine_edges": 0,
-    "families": {
-      "fn:capture-missed/no-token": 2,
-      "fn:truth-names-several-files/no-token": 13
-    },
+    "engine_edges": 1223,
+    "families": {},
     "files": 265,
-    "fn": 15,
+    "fn": 0,
     "fp": 0,
     "hub_overlap_at_10": 1.0,
     "hub_repos": 1,
     "imports": 15,
-    "precision_pct": null,
-    "recall_pct": 0.0,
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
     "repos": "r-lib/testthat"
   },
   "ruby": {
@@ -558,7 +554,7 @@
     "repos": "ashinn/chibi-scheme"
   },
   "shell": {
-    "engine_edges": 100,
+    "engine_edges": 116,
     "families": {},
     "files": 940,
     "fn": 0,
@@ -566,7 +562,7 @@
     "hub_overlap_at_10": 1.0,
     "hub_repos": 4,
     "hub_spearman": 1.0,
-    "imports": 100,
+    "imports": 116,
     "precision_pct": 100.0,
     "recall_pct": 100.0,
     "repos": "Bash-it/bash-it, bats-core/bats-core, ohmybash/oh-my-bash, tfutils/tfenv"
@@ -637,20 +633,18 @@
     "repos": "tcltk/tcllib"
   },
   "typescript": {
-    "engine_edges": 963,
+    "engine_edges": 959,
     "families": {
-      "fn:capture-missed/no-token": 2,
-      "fp:target-not-imported/no-token": 1,
-      "fp:truth-sees-no-import-in-file/no-token": 3
+      "fn:capture-missed/no-token": 2
     },
     "files": 514,
     "fn": 2,
-    "fp": 4,
+    "fp": 0,
     "hub_overlap_at_10": 1.0,
     "hub_repos": 1,
     "hub_spearman": 1.0,
     "imports": 1011,
-    "precision_pct": 99.6,
+    "precision_pct": 100.0,
     "recall_pct": 99.8,
     "repos": "colinhacks/zod"
   },

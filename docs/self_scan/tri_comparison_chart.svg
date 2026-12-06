@@ -1192,15 +1192,15 @@
 <rect class="bar-track" x="682" y="2103" width="88" height="34" rx="2"/>
 <text class="lang-label" x="20" y="2167.5">ruby</text>
 <rect class="bar-track" x="154" y="2147" width="88" height="34" rx="2"/>
-<rect x="154" y="2147" width="81.5" height="10" rx="2" fill="#2a78d6"/>
-<text class="bar-value-label" x="198.0" y="2155">227*</text>
+<rect x="154" y="2147" width="81.9" height="10" rx="2" fill="#2a78d6"/>
+<text class="bar-value-label" x="198.0" y="2155">228*</text>
 <rect x="154" y="2159" width="82.3" height="10" rx="2" fill="#eb6834"/>
 <text class="bar-value-label" x="198.0" y="2167">229*</text>
 <rect x="154" y="2171" width="88.0" height="10" rx="2" fill="#1baf7a"/>
 <text class="bar-value-label" x="198.0" y="2179">245*</text>
 <rect class="bar-track" x="286" y="2147" width="88" height="34" rx="2"/>
 <rect x="286" y="2147" width="87.6" height="10" rx="2" fill="#2a78d6"/>
-<text class="bar-value-label" x="330.0" y="2155">226/227*</text>
+<text class="bar-value-label" x="330.0" y="2155">227/228*</text>
 <rect x="286" y="2159" width="88.0" height="10" rx="2" fill="#eb6834"/>
 <text class="bar-value-label" x="330.0" y="2167">229/229*</text>
 <rect x="286" y="2171" width="82.3" height="10" rx="2" fill="#1baf7a"/>
@@ -1221,11 +1221,11 @@
 <text class="bar-value-label" x="594.0" y="2179">188/188*</text>
 <rect class="bar-track" x="682" y="2147" width="88" height="34" rx="2"/>
 <rect x="682" y="2147" width="88.0" height="10" rx="2" fill="#2a78d6"/>
-<text class="bar-value-label" x="726.0" y="2155">226*</text>
+<text class="bar-value-label" x="726.0" y="2155">227*</text>
 <rect x="682" y="2159" width="88.0" height="10" rx="2" fill="#eb6834"/>
-<text class="bar-value-label" x="726.0" y="2167">226*</text>
+<text class="bar-value-label" x="726.0" y="2167">227*</text>
 <rect x="682" y="2171" width="88.0" height="10" rx="2" fill="#1baf7a"/>
-<text class="bar-value-label" x="726.0" y="2179">226*</text>
+<text class="bar-value-label" x="726.0" y="2179">227*</text>
 <rect class="stripe" x="16" y="2186" width="780" height="44"/>
 <text class="lang-label" x="20" y="2211.5">rust</text>
 <rect class="bar-track" x="154" y="2191" width="88" height="34" rx="2"/>

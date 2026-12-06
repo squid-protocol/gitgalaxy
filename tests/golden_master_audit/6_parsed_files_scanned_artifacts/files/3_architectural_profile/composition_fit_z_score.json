@@ -73,11 +73,11 @@
       "ada/alire/alire-releases.adb": 0.679,
       "ada/alire/alire-releases.ads": 0.398,
       "ada/alire/alire-roots-editable.adb": -0.048,
-      "ada/alire/alire-roots.adb": 0.65,
+      "ada/alire/alire-roots.adb": 0.629,
       "ada/alire/alire-roots.ads": 0.456,
       "ada/alire/alire-solutions-diffs.adb": 0.522,
       "ada/alire/alire-solutions.adb": 1.716,
-      "ada/alire/alire-solutions.ads": 2.428,
+      "ada/alire/alire-solutions.ads": 2.412,
       "ada/alire/alire-solver.adb": 0.447,
       "ada/alire/alire-test-runner.adb": -0.185,
       "ada/alire/alire-toml_index.adb": 0.197,
@@ -133,7 +133,7 @@
     },
     "agc_assembly/apollo-11_comanche055_cm": {
       "agc_assembly/apollo-11_comanche055_cm/CONIC_SUBROUTINES.agc": 2.638,
-      "agc_assembly/apollo-11_comanche055_cm/FRESH_START_AND_RESTART.agc": -0.042,
+      "agc_assembly/apollo-11_comanche055_cm/FRESH_START_AND_RESTART.agc": -0.062,
       "agc_assembly/apollo-11_comanche055_cm/IMU_MODE_SWITCHING_ROUTINES.agc": 0.366,
       "agc_assembly/apollo-11_comanche055_cm/INTER-BANK_COMMUNICATION.agc": 1.422,
       "agc_assembly/apollo-11_comanche055_cm/KALCMANU_STEERING.agc": 0.592,
@@ -142,7 +142,7 @@
       "agc_assembly/apollo-11_comanche055_cm/RCS-CSM_DIGITAL_AUTOPILOT.agc": 0.674,
       "agc_assembly/apollo-11_comanche055_cm/REENTRY_CONTROL.agc": 2.041,
       "agc_assembly/apollo-11_comanche055_cm/SERVICE_ROUTINES.agc": 0.693,
-      "agc_assembly/apollo-11_comanche055_cm/T4RUPT_PROGRAM.agc": 1.138
+      "agc_assembly/apollo-11_comanche055_cm/T4RUPT_PROGRAM.agc": 1.121
     },
     "agc_assembly/apollo-11_luminary099_lm": {
       "agc_assembly/apollo-11_luminary099_lm/AOSTASK_AND_AOSJOB.agc": 1.98,
@@ -650,7 +650,7 @@
       "cobol/aws-mainframe-modernization-carddemo/COACTVW.CPY": 0.254,
       "cobol/aws-mainframe-modernization-carddemo/COACTVWC.cbl": 3.145,
       "cobol/aws-mainframe-modernization-carddemo/COADM01.CPY": 0.011,
-      "cobol/aws-mainframe-modernization-carddemo/COADM01C.cbl": 2.748,
+      "cobol/aws-mainframe-modernization-carddemo/COADM01C.cbl": 2.722,
       "cobol/aws-mainframe-modernization-carddemo/COADM02Y.cpy": -0.255,
       "cobol/aws-mainframe-modernization-carddemo/COBIL00.CPY": -0.31,
       "cobol/aws-mainframe-modernization-carddemo/COBIL00C.cbl": 2.402,
@@ -695,7 +695,7 @@
       "cobol/aws-mainframe-modernization-carddemo/CSUTLDWY.cpy": -0.368,
       "cobol/aws-mainframe-modernization-carddemo/CUSTREC.cpy": -0.527,
       "cobol/aws-mainframe-modernization-carddemo/CVACT01Y.cpy": -0.036,
-      "cobol/aws-mainframe-modernization-carddemo/CVACT02Y.cpy": 0.226,
+      "cobol/aws-mainframe-modernization-carddemo/CVACT02Y.cpy": 0.195,
       "cobol/aws-mainframe-modernization-carddemo/CVACT03Y.cpy": 0.0,
       "cobol/aws-mainframe-modernization-carddemo/CVCRD01Y.cpy": -0.445,
       "cobol/aws-mainframe-modernization-carddemo/CVCUS01Y.cpy": -0.269,
@@ -1191,7 +1191,7 @@
       "cobol/zopeneditor-sample/DATETIME.cpy": -0.033,
       "cobol/zopeneditor-sample/REPTTOTL.cpy": -0.265,
       "cobol/zopeneditor-sample/SAM1.cbl": 2.655,
-      "cobol/zopeneditor-sample/SAM2.cbl": 2.428,
+      "cobol/zopeneditor-sample/SAM2.cbl": 2.4,
       "cobol/zopeneditor-sample/SAM2PAR5.cpy": 0.0,
       "cobol/zopeneditor-sample/SAM2PARM.cpy": 0.0,
       "cobol/zopeneditor-sample/TRANREC.cpy": -0.332
@@ -1224,11 +1224,11 @@
       "cpp/godot/main.h": 1.188,
       "cpp/godot/node.cpp": -0.005,
       "cpp/godot/node.h": 0.636,
-      "cpp/godot/object.cpp": -0.206,
-      "cpp/godot/object.h": 0.434,
+      "cpp/godot/object.cpp": -0.231,
+      "cpp/godot/object.h": 0.531,
       "cpp/godot/rendering_server_default.cpp": 0.265,
       "cpp/godot/rendering_server_default.h": 0.093,
-      "cpp/godot/variant.cpp": 0.509,
+      "cpp/godot/variant.cpp": 0.536,
       "cpp/godot/variant.h": -0.268
     },
     "cpp/mlir": {
@@ -2148,7 +2148,7 @@
       "haskell/pandoc/Options.hs": 0.421,
       "haskell/pandoc/Pandoc.hs": 0.444,
       "haskell/pandoc/Parsing.hs": 0.53,
-      "haskell/pandoc/Shared.hs": 0.789
+      "haskell/pandoc/Shared.hs": 0.76
     },
     "haskell/pandoc_writers": {
       "haskell/pandoc_writers/COPYING.md": 0.0,
@@ -3152,12 +3152,12 @@
     "objective-c/afnetworking": {
       "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": -0.544,
       "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": 0.044,
-      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": -0.875,
+      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": -0.906,
       "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 0.824,
-      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": 0.565,
+      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": 0.542,
       "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 0.622,
-      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": -0.751,
-      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": 0.344,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": -0.781,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": 0.321,
       "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": 0.661,
       "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": -0.474,
       "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": 0.233,
@@ -3190,9 +3190,9 @@
     "objective-c/worldwideweb": {
       "objective-c/worldwideweb/Anchor.m": 0.954,
       "objective-c/worldwideweb/HText.c": 1.059,
-      "objective-c/worldwideweb/HyperManager.m": 0.617,
-      "objective-c/worldwideweb/HyperText.h": 1.184,
-      "objective-c/worldwideweb/HyperText.m": 0.4,
+      "objective-c/worldwideweb/HyperManager.m": 0.6,
+      "objective-c/worldwideweb/HyperText.h": 1.159,
+      "objective-c/worldwideweb/HyperText.m": 0.38,
       "objective-c/worldwideweb/TcpAccess.m": 0.433
     },
     "ocaml": {
@@ -3304,7 +3304,7 @@
       "php/magento2/Interceptor.php": 1.502,
       "php/magento2/LICENSE.txt": 0.0,
       "php/magento2/Mysql.php": -0.428,
-      "php/magento2/ObjectManager.php": 0.779
+      "php/magento2/ObjectManager.php": 0.754
     },
     "php/symfony": {
       "php/symfony/Application.php": 0.068,
@@ -3827,7 +3827,7 @@
       "python/fastapi/tests/test_wrapped_method_forward_reference.py": 3.219,
       "python/fastapi/tests/test_ws_dependencies.py": 0.67,
       "python/fastapi/tests/test_ws_router.py": -0.016,
-      "python/fastapi/tests/utils.py": -0.268
+      "python/fastapi/tests/utils.py": -0.304
     },
     "python/homeassistant_anthropic": {
       "python/homeassistant_anthropic/LICENSE.md": 0.0,
@@ -4778,10 +4778,10 @@
       "tcl/macports_registry/common.tcl": -0.328,
       "tcl/macports_registry/depends.tcl": 3.188,
       "tcl/macports_registry/entry.tcl": 3.148,
-      "tcl/macports_registry/portimage.tcl": 1.189,
-      "tcl/macports_registry/portuninstall.tcl": 2.092,
-      "tcl/macports_registry/receipt_flat.tcl": 0.618,
-      "tcl/macports_registry/receipt_sqlite.tcl": 0.407,
+      "tcl/macports_registry/portimage.tcl": 1.17,
+      "tcl/macports_registry/portuninstall.tcl": 2.076,
+      "tcl/macports_registry/receipt_flat.tcl": 0.6,
+      "tcl/macports_registry/receipt_sqlite.tcl": 0.388,
       "tcl/macports_registry/registry.tcl": 1.665,
       "tcl/macports_registry/registry_util.tcl": 2.385
     },
@@ -4954,7 +4954,7 @@
     "yacc/freebsd": {
       "yacc/freebsd/COPYRIGHT": 0.0,
       "yacc/freebsd/config.y": 2.24,
-      "yacc/freebsd/jailparse.y": -0.575
+      "yacc/freebsd/jailparse.y": -0.641
     },
     "yacc/freebsd_yacc_lex": {
       "yacc/freebsd_yacc_lex/COPYRIGHT": 0.0,
@@ -5093,7 +5093,7 @@
       "zig/zig/Sema.zig": 0.237,
       "zig/zig/Type.zig": 0.458,
       "zig/zig/Zcu.zig": 0.805,
-      "zig/zig/main.zig": 0.055
+      "zig/zig/main.zig": 0.025
     },
     "zig/zig_std_linux_mips": {
       "zig/zig_std_linux_mips/mips.zig": 1.763

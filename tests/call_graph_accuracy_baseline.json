@@ -307,22 +307,20 @@
   },
   "objective-c": {
     "families": {
-      "fn:bare-name-call": 58,
+      "fn:bare-name-call": 26,
       "fn:compiler-directive-read-as-call": 1,
       "fn:engine-attributes-to-another-function": 10,
-      "fp:availability-annotation": 12,
-      "fp:not-a-call-in-ts": 141,
+      "fp:not-a-call-in-ts": 100,
       "fp:outside-ts-function": 2,
-      "fp:selector-keyword": 1,
-      "fp:ts-parse-error": 72
+      "fp:ts-parse-error": 73
     },
-    "fn": 69,
-    "fp": 228,
+    "fn": 37,
+    "fp": 175,
     "matched_functions": 619,
     "parse_failures": 0,
-    "precision_pct": 86.9,
-    "recall_pct": 95.6,
-    "tp": 1514
+    "precision_pct": 89.8,
+    "recall_pct": 97.7,
+    "tp": 1546
   },
   "perl": {
     "families": {

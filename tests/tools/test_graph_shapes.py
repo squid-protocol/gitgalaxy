@@ -448,6 +448,18 @@ def test_the_written_report_names_pins_and_no_paths(tmp_path, monkeypatch):
     assert str(tmp_path) not in text and "secret_name" not in text
 
 
+def test_the_recorded_report_leaves_no_token_unseen():
+    """The second check (#10127): every import and decorator token in the committed report has a shape or a reason."""
+    text = (Path(__file__).resolve().parents[2] / "docs" / "graph_shape_mining.md").read_text(encoding="utf-8")
+    sections = text.split("\n## ")[1:]
+    assert sorted(s.split("\n", 1)[0] for s in sections) == sorted(LANGS)
+    for section in sections:
+        lang = section.split("\n", 1)[0]
+        assert "Import and decorator tokens with no shape: " in section, lang
+        _, _, tail = section.partition("Import and decorator tokens with no shape: ")
+        assert "UNSEEN" not in tail, f"{lang}: a token with no shape and no reason is recorded"
+
+
 @pytest.mark.parametrize("argv", [[], ["--pinned", "."], ["--write", "r.md", "."]])
 def test_the_miner_takes_a_directory_or_a_pinned_run_not_both(argv):
     with pytest.raises(SystemExit) as refused:

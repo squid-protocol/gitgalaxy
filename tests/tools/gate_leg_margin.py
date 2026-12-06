@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""#8701: how close each Full Suite Gate leg's "Full Suite" step finishes to its step cap, over scheduled runs.
+"""#8701: how close each Full Suite Gate leg's "Full Suite" step finishes to its step cap, over main's runs.
 
     python tests/tools/gate_leg_margin.py [--runs 5] [--min-margin 3] [--os windows]
 
 The gate's caps are planner-written (`${{ matrix.timeout }}`), so ci_cap_headroom skips them. This reads the leg name
-`full-suite-matrix (os, py, part, splits[, even], timeout, step_timeout)` of the latest completed scheduled runs, takes
+`full-suite-matrix (os, py, part, splits[, even], timeout, step_timeout)` of the latest completed Gate runs on main (nightly
+`schedule` and post-merge `workflow_dispatch`: most runs of main are dispatches, #10235), takes
 the wall minutes of the step named `Full Suite ...` (the job wall when that step is missing), and reports, per leg
 (os, python, part), the worst wall against its step cap. Exit 1 when any leg is within `--min-margin` minutes of its
-cap (a leg cut at its cap has a negative margin) or when fewer than `--runs` scheduled runs had a measured leg (a leg that never ran its tests to the end is not one): the check is
-unconfirmed until the nightlies have run.
+cap (a leg cut at its cap has a negative margin) or when fewer than `--runs` of those runs had a measured leg (a leg that never ran its tests to the end is not one): the
+check is unconfirmed until main has run.
 
 The planner floors each cap at the measured worst wall plus the margin, so the run that sets a new worst is often within
 the margin of the cap it ran under although the next plan already raises it. `--replan` (the daily report) judges a
@@ -31,6 +32,7 @@ WORKFLOW = "full-suite-gate.yml"
 LEG = re.compile(r"^full-suite-matrix \((?P<args>[^)]*)\)$")
 STEP_PREFIX = "Full Suite ("
 CUT_SLACK_S = 60  # a step ending this close to its cap was cut by it
+MAIN_EVENTS = ("schedule", "workflow_dispatch")  # the nightly and post_merge_dispatch.py's runs of main
 
 
 def parse_leg(name: str) -> dict | None:
@@ -120,7 +122,7 @@ def margins(
 
 
 def measured_runs(jobs_by_run: list[list[dict]], os_prefix: str = "") -> int:
-    """Runs with at least one measured leg: only those count toward the required scheduled runs."""
+    """Runs with at least one measured leg: only those count toward the required runs of main."""
     n = 0
     for jobs in jobs_by_run:
         for job in jobs:
@@ -136,20 +138,26 @@ def tight(rows: dict[tuple, tuple[int, float, int]], min_margin: float) -> list[
     return sorted(k for k, (cap, wall, _n) in rows.items() if cap < wall + min_margin)
 
 
-def scheduled_jobs(n_runs: int, since: str = "") -> list[list[dict]]:
-    runs = ci_rerun_stats._gh(
-        f"repos/{ci_rerun_stats.REPO}/actions/workflows/{WORKFLOW}/runs?event=schedule&status=completed&per_page={n_runs}"
+def run_jobs(run_id: int) -> list[dict]:
+    """Every job of every attempt of a run, once each: a rerun must not hide the leg an earlier attempt cut (#10235).
+    A later attempt lists the jobs it did not rerun again, with the same name and start."""
+    jobs = ci_rerun_stats._gh(f"repos/{ci_rerun_stats.REPO}/actions/runs/{run_id}/jobs?filter=all&per_page=100")["jobs"]
+    return list({(j.get("name"), j.get("started_at")): j for j in jobs}.values())
+
+
+def main_jobs(n_runs: int, since: str = "") -> list[list[dict]]:
+    """The jobs of each of the latest `n_runs` completed Gate runs of main (MAIN_EVENTS), newest first (#10235)."""
+    page = ci_rerun_stats._gh(
+        f"repos/{ci_rerun_stats.REPO}/actions/workflows/{WORKFLOW}/runs?branch=main&status=completed&per_page=100"
         + (f"&created=%3E{since}" if since else "")
     )["workflow_runs"]
-    return [
-        ci_rerun_stats._gh(f"repos/{ci_rerun_stats.REPO}/actions/runs/{r['id']}/jobs?per_page=100")["jobs"]
-        for r in runs[:n_runs]
-    ]
+    runs = [r for r in page if r.get("event") in MAIN_EVENTS]
+    return [run_jobs(r["id"]) for r in runs[:n_runs]]
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--runs", type=int, default=5, help="scheduled runs required and sampled")
+    ap.add_argument("--runs", type=int, default=5, help="runs of main required and sampled")
     ap.add_argument("--min-margin", type=float, default=3.0, help="minutes a leg must finish under its step cap")
     ap.add_argument("--os", default="windows", help="leg os prefix to check ('' for every leg)")
     ap.add_argument(
@@ -163,7 +171,7 @@ def main(argv: list[str] | None = None) -> int:
         help="judge a passed step against the cap the planner's next run writes, not the one it ran under (#10204)",
     )
     args = ap.parse_args(argv)
-    by_run = scheduled_jobs(args.runs, args.since)
+    by_run = main_jobs(args.runs, args.since)
     rows = margins(by_run, args.os, args.replan)
     flagged = set(tight(rows, args.min_margin))
     label = "next step cap" if args.replan else "step cap"
@@ -175,7 +183,7 @@ def main(argv: list[str] | None = None) -> int:
     used = measured_runs(by_run, args.os)
     short = used < args.runs
     if short:
-        print(f"UNCONFIRMED: {used} of {args.runs} scheduled runs measured ({len(by_run)} sampled)")
+        print(f"UNCONFIRMED: {used} of {args.runs} main runs measured ({len(by_run)} sampled)")
     return 1 if flagged or short or not rows else 0
 
 

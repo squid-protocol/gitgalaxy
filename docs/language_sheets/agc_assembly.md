@@ -22,11 +22,25 @@ Context: legacy/mainframe
 | Imports | not measured | | | | |
 | Keywords | decoy test only (27) |  | decoy-test |  | `tests/family_validity_baseline.json` |
 | Rosetta | 56 of 56 passed, 0 failed | 56 comparable cells | keyword-rosetta | the 12-probe program, engine a48ee0ad95 | `docs/language_sheets/rosetta_snapshot.json` |
-| Answer key | not measured | | | | |
+| Answer key | 99.9% recall; 0% of 23,643 facts cross-verified, weakest tier llm_verified | 23,643 facts | llm-read | blind LLM readers' keys (Claude subagents, Gemini 4 Neon (high)) on Apollo 11 (chrislgarry/Apollo-11 @ 247dd7d: Comanche055 + Luminary099, 175 files), 3 fields; weakest tier llm_verified | `tests/llm_read_baseline_agc_assembly.json` |
+
+## Answer key fields
+
+The engine against blind LLM readers' answer keys: each reader read the source against a written contract
+without seeing the engine or the other readers, and each fact is one model's reading (tier llm_verified).
+The readers are LLMs, not people, and no field has a human sign-off. A file read by two models counts once
+per key.
+
+| field | facts | engine matched | engine reported | tier mix |
+|---|---|---|---|---|
+| routines | 3,797 | 3,792 | 3,974 | 3,797 llm_verified |
+| call sites | 11,672 | 11,671 | not recorded | 11,672 llm_verified |
+| jump sites | 8,174 | 8,156 | not recorded | 8,174 llm_verified |
 
 ## Notes
 
 - **Functions:** Routines under the #9971 contract (a label something calls, names as an address, jumps to from another file, lists in a jump table, or declares in a formal PROGRAM NAME header), scored against blind Claude and Gemini readers on Apollo 11 files. Readers' comment-only promotions are out of scope by design.
+- **Answer key:** The blind readers' keys are AGC's answer key: no separately written reader or parser exists to draft one. Three fields (routines, call sites, jump sites), every fact at tier llm_verified because each is one model's reading of the source. The 29 files both models read are not counted cross-verified: that tier needs every reader-vs-reader disagreement settled against the source, which was done only for a few files. Precision is not given for the whole key because the baseline records the engine's reported count only for routines.
 - **Call links:** Call sites (TC, interpretive CALL/STCALL/RTB, dispatch-helper address words, DCA X / DXCH Z through a 2CADR constant) scored site by site against the same blind readers; each program directory is its own namespace.
 
 [All languages](README.md)

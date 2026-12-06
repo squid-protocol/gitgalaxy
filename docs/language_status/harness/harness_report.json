@@ -405,7 +405,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 11
+   "tests": 12
   },
   {
    "corpus": "cics-banking-sample-application-cbsa",
@@ -2004,7 +2004,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 11
+   "tests": 12
   },
   "cbsa-custctrl": {
    "generated": [],

@@ -240,7 +240,6 @@ AUTHORS.md	tests/extraction
 B.md	tests/core_engine
 BROKEN_LINK.md	tests/core_engine
 C18.md	tests/cobol_mainframe
-CLAUDE.md	tests/tools/test_readme_hand_counts.py
 CONTRIBUTING.md	gitgalaxy,tests/tools/test_cli_contract.py,tests/tools/test_python_floor_targets.py,tests/tools/test_readme_hand_counts.py,tests/tools/update_golden_master.py
 DESIGN.md	gitgalaxy
 EUROBAT_port_ticket.md	tests/cobol_mainframe

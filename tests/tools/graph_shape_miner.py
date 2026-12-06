@@ -890,6 +890,140 @@ def rust_shapes(source: bytes) -> list[Shape]:
     return found
 
 
+# ------------------------------------------------------------------------------------------------ php
+
+_PHP_FUNCTIONS = {
+    "function_definition": "in-fn",
+    "method_declaration": "in-method",
+    "anonymous_function": "in-closure",
+    "arrow_function": "in-closure",
+}
+_PHP_INCLUDES = {
+    "include_expression": "include",
+    "include_once_expression": "include-once",
+    "require_expression": "require",
+    "require_once_expression": "require-once",
+}
+_PHP_CALLS = (
+    "function_call_expression",
+    "member_call_expression",
+    "nullsafe_member_call_expression",
+    "scoped_call_expression",
+    "object_creation_expression",
+)
+
+
+def _php_import(node: Any) -> tuple[str, str]:
+    """(shape key, the token) of a namespace `use`, a trait `use`, or an include / require."""
+    features = set()
+    if node.type in _PHP_INCLUDES:
+        argument = node.named_children[-1] if node.named_children else None
+        if argument is not None and argument.type == "binary_expression":
+            features.add("concat")
+        elif argument is not None and argument.type != "string":
+            features.add("dynamic")
+        return _key("import", _PHP_INCLUDES[node.type], features), _text(argument)
+    if node.type == "use_declaration":
+        return _key("import", "trait", features), _text(node.named_children[0] if node.named_children else None)
+    clauses = [sub for sub, _ in _walk(node) if sub.type == "namespace_use_clause"]
+    words = {c.type for clause in clauses for c in clause.children}
+    for sub, _ in _walk(node):
+        if sub.type == "namespace_use_group":
+            features.add("group")
+    features |= words & {"function", "const"}
+    if "as" in words:
+        features.add("alias")
+    if len([c for c in node.children if c.type == "namespace_use_clause"]) > 1:
+        features.add("multiple")
+    return _key("import", "use", features), _text(node)
+
+
+def _php_context(ancestors: list[Any]) -> set[str]:
+    for ancestor in reversed(ancestors):
+        if ancestor.type in _PHP_FUNCTIONS:
+            return {_PHP_FUNCTIONS[ancestor.type]}
+    return set()
+
+
+def _php_name(node: Any) -> str:
+    if node is None:
+        return ""
+    if node.type == "qualified_name":
+        return _text(node.children[-1])
+    return _text(node) if node.type == "name" else ""
+
+
+def _php_call(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the called name) of a call expression or `new`."""
+    features = _php_context(ancestors)
+    arguments = node.child_by_field_name("arguments")
+    if arguments is not None and arguments.start_point[0] != arguments.end_point[0]:
+        features.add("multiline")
+    if node.type == "object_creation_expression":
+        target = next((c for c in node.named_children if c.type != "arguments"), None)
+        if target is not None and target.type == "relative_scope":
+            features.add("relative")
+        elif target is not None and target.type == "qualified_name":
+            features.add("qualified")
+        elif target is not None and target.type not in ("name", "arguments"):
+            features.add("dynamic")
+        return _key("call", "new", features), _php_name(target) or _text(target)
+    if node.type == "function_call_expression":
+        callee = node.child_by_field_name("function")
+        name = _php_name(callee)
+        if callee.type == "name":
+            head = "name"
+        elif callee.type == "qualified_name":
+            head = "qualified"
+        else:
+            head = "other"
+        return _key("call", head, features), name
+    if node.type == "scoped_call_expression":
+        scope = node.child_by_field_name("scope")
+        if scope.type == "relative_scope":
+            head = _text(scope)  # self / parent / static
+        elif scope.type in ("name", "qualified_name"):
+            head = "scoped"
+        else:
+            head = "other"
+        return _key("call", head, features), _php_name(node.child_by_field_name("name"))
+    if node.type == "nullsafe_member_call_expression":
+        features.add("nullsafe")
+    obj = node.child_by_field_name("object")
+    name = _php_name(node.child_by_field_name("name"))
+    if obj.type == "variable_name" and _text(obj) == "$this":
+        head = "this"
+    elif obj.type in _PHP_CALLS:
+        head = "chained"
+    elif obj.type in ("variable_name", "member_access_expression", "scoped_property_access_expression"):
+        head = "selector"
+    else:
+        head = "other"
+    return _key("call", head, features), name
+
+
+def php_shapes(source: bytes) -> list[Shape]:
+    import tree_sitter_language_pack  # lazy: only mining needs it
+
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root = tree_sitter_language_pack.get_parser("php").parse(source).root_node
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type in ("namespace_use_declaration", "use_declaration", *_PHP_INCLUDES):
+            key, token = _php_import(node)
+            found.append(Shape(key, import_shape(token), line, anchor=_span(node)))
+        elif node.type in _PHP_CALLS:
+            key, name = _php_call(node, ancestors)
+            arguments = node.child_by_field_name("arguments")
+            row = (arguments or node).start_point[0]
+            found.append(Shape(key, shape_family(lines[row], name), line, _span(node)))
+    return found
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -898,6 +1032,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "go": ((".go",), go_shapes),
     "java": ((".java",), java_shapes),
     "rust": ((".rs",), rust_shapes),
+    "php": ((".php", ".phtml"), php_shapes),
 }
 
 
@@ -912,6 +1047,7 @@ TAGS_QUERIES = {
     "go": ("go",),
     "java": ("java",),
     "rust": ("rust",),
+    "php": ("php",),
 }
 _TAGS_CALLS = ("reference.call", "reference.class")  # not reference.type / reference.implementation: no call
 
@@ -985,6 +1121,7 @@ _HEAD_WORDS = {
     "go": frozenset({"import"}),
     "java": frozenset({"import"}),
     "rust": frozenset({"use", "mod", "extern"}),
+    "php": frozenset({"use", "include", "include_once", "require", "require_once"}),
 }
 # words that are a name, not a keyword: they head an import only as the thing called
 _CALLED_WORDS = frozenset({"__import__", "import_module", "require"}) | _RB_LOADS | _RB_MIXINS
@@ -1042,8 +1179,12 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return "an inline module loads no file"
     if lang == "rust" and word == "extern" and parent.type != "extern_crate_declaration":
         return "`extern` ABI or block loads no crate"
-    if word not in _CALLED_WORDS:
-        return "UNSEEN"
+    if lang == "php" and parent.type == "ERROR":
+        return "the grammar did not parse the statement (a syntax error in the file)"
+    if lang == "php" and parent.type == "anonymous_function_use_clause":
+        return "a closure's `use (...)` binds variables, loads no file"
+    if lang == "php" or word not in _CALLED_WORDS:
+        return "UNSEEN"  # a PHP include is a keyword, never a call
     call = _call_of(node, ancestors)
     if call is None:
         defines = parent.type in ("method", "singleton_method") and parent.child_by_field_name("name") == node
@@ -1074,7 +1215,7 @@ def token_check(paths: Iterable[Path], lang: str) -> tuple[Counter[str], Counter
         for word, node, ancestors in head_tokens(source, lang):
             anchors = free["decorator" if word == "@" else "import"]
             # a name that is not called heads nothing: it must not take the anchor of the statement around it
-            heads = word not in _CALLED_WORDS or _call_of(node, ancestors) is not None
+            heads = lang == "php" or word not in _CALLED_WORDS or _call_of(node, ancestors) is not None
             around = [a for a in anchors if heads and a[0][0] <= node.start_byte and node.end_byte <= a[0][1]]
             if around:
                 best = min(around, key=lambda a: a[0][1] - a[0][0])

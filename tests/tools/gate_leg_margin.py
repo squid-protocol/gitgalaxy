@@ -13,7 +13,8 @@ check is unconfirmed until main has run.
 
 The planner floors each cap at the measured worst wall plus the margin, so the run that sets a new worst is often within
 the margin of the cap it ran under although the next plan already raises it. `--replan` (the daily report) judges a
-passed step against that next cap (#10204). Still tight: a cut step, a wall the cap ceiling cannot cover, and a leg the
+passed step against that next cap (#10204), and skips a step run under a part count the planner has since raised
+(a cut at 3 parts once the leg has 3+ measured runs at 4, #10333). Still tight: a cut step, a wall the cap ceiling cannot cover, and a leg the
 planner has no floor for (too few runs at that part count and no table entry).
 """
 
@@ -90,6 +91,18 @@ def replanned_cap(leg: dict, history: dict[tuple[str, str, int], list[float]]) -
     return max(leg["step_timeout"], min(floor, ssp.GATE_TIMEOUT_CEILING - ssp.STEP_MARGIN_MIN))
 
 
+def _superseded(leg: dict, history: dict[tuple[str, str, int], list[float]]) -> bool:
+    """True when the planner has since moved this leg to more parts (HISTORY_MIN_OBS or more walls at a larger count).
+
+    A step run (or cut) under the older, smaller plan says nothing about the cap the current plan writes (#10333)."""
+    import suite_shard_plan as ssp  # lazy: it imports this module
+
+    return any(
+        (o, p) == (leg["os"], leg["python"]) and parts > leg["splits"] and len(walls) >= ssp.HISTORY_MIN_OBS
+        for (o, p, parts), walls in history.items()
+    )
+
+
 def margins(
     jobs_by_run: list[list[dict]], os_prefix: str = "", replan: bool = False
 ) -> dict[tuple, tuple[int, float, int]]:
@@ -109,6 +122,8 @@ def margins(
             if not leg or not leg["os"].startswith(os_prefix) or not job.get("completed_at"):
                 continue
             if job.get("conclusion") == "skipped" or not is_measured(job, leg):
+                continue
+            if replan and _superseded(leg, history):
                 continue
             key = (leg["os"], leg["python"], leg["part"])
             cap, wall, seen = rows.get(key, (leg["step_timeout"], 0.0, 0))

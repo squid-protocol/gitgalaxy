@@ -1,0 +1,497 @@
+# The Scheme graph shape catalog (#3641 step 4). Format and statuses: tests/graph_shapes/README.md.
+# Run: python tests/tools/graph_shapes.py scheme
+# An id is permanent: never renumber or reuse one. Every fixture is our own code.
+
+[[case]]
+id = "IMP-SC-001"
+kind = "import"
+title = "R7RS import of a library"
+shape = "import:import"
+status = "supported"
+expect = ["main.scm -> my/util.sld"]
+[case.files]
+"main.scm" = "(import (my util))\n(run)\n"
+"my/util.sld" = "(define-library (my util)\n  (export run other)\n  (import (scheme base))\n  (begin\n    (define (run) 1)\n    (define (other) 2)))\n"
+
+[[case]]
+id = "IMP-SC-002"
+kind = "import"
+title = "import set wrapped in only"
+shape = "import:import+only"
+status = "supported"
+expect = ["main.scm -> my/util.sld"]
+[case.files]
+"main.scm" = "(import (only (my util) run))\n(run)\n"
+"my/util.sld" = "(define-library (my util)\n  (export run other)\n  (import (scheme base))\n  (begin\n    (define (run) 1)\n    (define (other) 2)))\n"
+
+[[case]]
+id = "IMP-SC-003"
+kind = "import"
+title = "import set wrapped in except"
+shape = "import:import+except"
+status = "supported"
+expect = ["main.scm -> my/util.sld"]
+[case.files]
+"main.scm" = "(import (except (my util) other))\n(run)\n"
+"my/util.sld" = "(define-library (my util)\n  (export run other)\n  (import (scheme base))\n  (begin\n    (define (run) 1)\n    (define (other) 2)))\n"
+
+[[case]]
+id = "IMP-SC-004"
+kind = "import"
+title = "import set wrapped in prefix"
+shape = "import:import+prefix"
+status = "supported"
+expect = ["main.scm -> my/util.sld"]
+[case.files]
+"main.scm" = "(import (prefix (my util) u:))\n(u:run)\n"
+"my/util.sld" = "(define-library (my util)\n  (export run other)\n  (import (scheme base))\n  (begin\n    (define (run) 1)\n    (define (other) 2)))\n"
+
+[[case]]
+id = "IMP-SC-005"
+kind = "import"
+title = "import set wrapped in rename"
+shape = "import:import+rename"
+status = "supported"
+expect = ["main.scm -> my/util.sld"]
+[case.files]
+"main.scm" = "(import (rename (my util) (run go)))\n(go)\n"
+"my/util.sld" = "(define-library (my util)\n  (export run other)\n  (import (scheme base))\n  (begin\n    (define (run) 1)\n    (define (other) 2)))\n"
+
+[[case]]
+id = "IMP-SC-006"
+kind = "import"
+title = "several import sets in one form"
+shape = "import:import+multiple"
+status = "supported"
+expect = ["main.scm -> my/more.sld", "main.scm -> my/util.sld"]
+[case.files]
+"main.scm" = "(import (scheme base) (my util) (my more))\n(run)\n"
+"my/util.sld" = "(define-library (my util)\n  (export run other)\n  (import (scheme base))\n  (begin\n    (define (run) 1)\n    (define (other) 2)))\n"
+"my/more.sld" = "(define-library (my more)\n  (export go)\n  (import (scheme base))\n  (begin\n    (define (go) 1)\n    (define (stop) 2)))\n"
+
+[[case]]
+id = "IMP-SC-007"
+kind = "import"
+title = "import of a standard library names no file"
+shape = "import:import"
+status = "supported"
+expect = []
+[case.files]
+"main.scm" = "(import (scheme base))\n(display 1)\n"
+"my/util.sld" = "(define-library (my util)\n  (export run other)\n  (import (scheme base))\n  (begin\n    (define (run) 1)\n    (define (other) 2)))\n"
+
+[[case]]
+id = "IMP-SC-008"
+kind = "import"
+title = "include of a file by string"
+shape = "import:include"
+status = "supported"
+expect = ["main.scm -> util.scm"]
+[case.files]
+"main.scm" = "(include \"util.scm\")\n(run)\n"
+"util.scm" = "(define (run) 1)\n(define (other) 2)\n"
+
+[[case]]
+id = "IMP-SC-009"
+kind = "import"
+title = "include-library-declarations inside a library"
+shape = "import:include-library-declarations"
+status = "supported"
+expect = ["lib.sld -> decls.scm"]
+[case.files]
+"lib.sld" = "(define-library (lib)\n  (export go)\n  (import (scheme base))\n  (include-library-declarations \"decls.scm\"))\n"
+"decls.scm" = "(begin\n  (define (go) 1))\n"
+
+[[case]]
+id = "IMP-SC-010"
+kind = "import"
+title = "load of a file by string"
+shape = "import:load"
+status = "supported"
+expect = ["main.scm -> util.scm"]
+[case.files]
+"main.scm" = "(load \"util.scm\")\n(run)\n"
+"util.scm" = "(define (run) 1)\n(define (other) 2)\n"
+
+[[case]]
+id = "IMP-SC-011"
+kind = "import"
+title = "load of a file in a directory"
+shape = "import:load"
+status = "supported"
+expect = ["main.scm -> lib/util.scm"]
+[case.files]
+"main.scm" = "(load \"lib/util.scm\")\n(run)\n"
+"lib/util.scm" = "(define (run) 1)\n(define (other) 2)\n"
+
+[[case]]
+id = "IMP-SC-012"
+kind = "import"
+title = "load of a computed name"
+shape = "import:load+dynamic"
+status = "supported"
+expect = []
+[case.files]
+"main.scm" = "(define f \"util.scm\")\n(load f)\n"
+"util.scm" = "(define (run) 1)\n(define (other) 2)\n"
+
+[[case]]
+id = "IMP-SC-013"
+kind = "import"
+title = "Guile use-modules"
+shape = "import:use-modules"
+status = "supported"
+expect = ["main.scm -> my/util.scm"]
+[case.files]
+"main.scm" = "(use-modules (my util))\n(run)\n"
+"my/util.scm" = "(define-module (my util)\n  #:export (run other))\n\n(define (run) 1)\n(define (other) 2)\n"
+
+[[case]]
+id = "IMP-SC-014"
+kind = "import"
+title = "Guile use-modules with #:select"
+shape = "import:use-modules+keyword"
+status = "supported"
+expect = ["main.scm -> my/util.scm"]
+[case.files]
+"main.scm" = "(use-modules ((my util) #:select (run)))\n(run)\n"
+"my/util.scm" = "(define-module (my util)\n  #:export (run other))\n\n(define (run) 1)\n(define (other) 2)\n"
+
+[[case]]
+id = "IMP-SC-015"
+kind = "import"
+title = "Guile define-module with #:use-module"
+shape = "import:define-module+use-module"
+status = "supported"
+expect = ["main.scm -> my/util.scm"]
+[case.files]
+"main.scm" = "(define-module (app)\n  #:use-module (my util))\n(run)\n"
+"my/util.scm" = "(define-module (my util)\n  #:export (run other))\n\n(define (run) 1)\n(define (other) 2)\n"
+
+[[case]]
+id = "IMP-SC-016"
+kind = "import"
+title = "Racket require of a file by string"
+shape = "import:require"
+status = "supported"
+expect = ["main.scm -> util.scm"]
+[case.files]
+"main.scm" = "(require \"util.scm\")\n(run)\n"
+"util.scm" = "(define (run) 1)\n(define (other) 2)\n"
+
+[[case]]
+id = "IMP-SC-017"
+kind = "import"
+title = "an import in a line comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"main.scm" = "; (import (my util))\n(display 1)\n"
+"my/util.sld" = "(define-library (my util)\n  (export run other)\n  (import (scheme base))\n  (begin\n    (define (run) 1)\n    (define (other) 2)))\n"
+
+[[case]]
+id = "IMP-SC-018"
+kind = "import"
+title = "an import in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.scm" = "(define s \"(import (my util))\")\n"
+"my/util.sld" = "(define-library (my util)\n  (export run other)\n  (import (scheme base))\n  (begin\n    (define (run) 1)\n    (define (other) 2)))\n"
+
+[[case]]
+id = "IMP-SC-019"
+kind = "import"
+title = "an import in quoted data"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.scm" = "(define forms '((import (my util))))\n"
+"my/util.sld" = "(define-library (my util)\n  (export run other)\n  (import (scheme base))\n  (begin\n    (define (run) 1)\n    (define (other) 2)))\n"
+
+[[case]]
+id = "IMP-SC-020"
+kind = "import"
+title = "an import behind a #; datum comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"main.scm" = "#;(import (my util))\n(display 1)\n"
+"my/util.sld" = "(define-library (my util)\n  (export run other)\n  (import (scheme base))\n  (begin\n    (define (run) 1)\n    (define (other) 2)))\n"
+
+[[case]]
+id = "IMP-SC-021"
+kind = "import"
+title = "a name that starts with import"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.scm" = "(define import-count 1)\n(define (load-all) import-count)\n"
+"my/util.sld" = "(define-library (my util)\n  (export run other)\n  (import (scheme base))\n  (begin\n    (define (run) 1)\n    (define (other) 2)))\n"
+
+[[case]]
+id = "IMP-SC-022"
+kind = "import"
+title = "R7RS library declared in a file not named for it"
+shape = "import:import"
+status = "supported"
+expect = ["main.scm -> lib/helpers.sld"]
+[case.files]
+"main.scm" = "(import (my util))\n(run)\n"
+"lib/helpers.sld" = "(define-library (my util)\n  (export run)\n  (import (scheme base))\n  (begin\n    (define (run) 1)))\n"
+
+[[case]]
+id = "IMP-SC-023"
+kind = "import"
+title = "R6RS library declared in a file not named for it"
+shape = "import:import"
+status = "supported"
+expect = ["main.scm -> src/a.sls"]
+[case.files]
+"main.scm" = "(import (my util))\n(run)\n"
+"src/a.sls" = "(library (my util)\n  (export run)\n  (import (rnrs))\n  (define (run) 1))\n"
+
+[[case]]
+id = "IMP-SC-024"
+kind = "import"
+title = "Guile use-modules of a module declared in a file not named for it"
+shape = "import:use-modules"
+status = "supported"
+expect = ["main.scm -> mods/x.scm"]
+[case.files]
+"main.scm" = "(use-modules (my util))\n(run)\n"
+"mods/x.scm" = "(define-module (my util)\n  #:export (run))\n\n(define (run) 1)\n"
+
+[[case]]
+id = "IMP-SC-025"
+kind = "import"
+title = "a library declared in several files links the nearest one"
+shape = "import:import"
+status = "supported"
+expect = ["app/main.scm -> app/lib/util.sld"]
+[case.files]
+"app/main.scm" = "(import (my util))\n(run)\n"
+"app/lib/util.sld" = "(define-library (my util)\n  (export run)\n  (import (scheme base))\n  (begin\n    (define (run) 1)))\n"
+"other/util.sld" = "(define-library (my util)\n  (export run)\n  (import (scheme base))\n  (begin\n    (define (run) 1)))\n"
+
+[[case]]
+id = "IMP-SC-026"
+kind = "import"
+title = "an import no file declares draws no edge"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.scm" = "(import (io))\n(run)\n"
+"racket/io.ss" = "(define (run) 1)\n"
+"lib/z.sld" = "(define-library (z)\n  (export zed)\n  (import (scheme base))\n  (begin\n    (define (zed) 1)))\n"
+
+[[case]]
+id = "IMP-SC-027"
+kind = "import"
+title = "a file named for the library that declares another library"
+decoy = "name"
+status = "gap"
+issue = 3641
+expect = []
+observed = ["main.scm -> my/util.sld"]
+[case.files]
+"main.scm" = "(import (my util))\n(run)\n"
+"my/util.sld" = "(define-library (my other)\n  (export run)\n  (import (scheme base))\n  (begin\n    (define (run) 1)))\n"
+
+[[case]]
+id = "CALL-SC-001"
+kind = "call"
+title = "call by bare name inside a define"
+shape = "call:name+in-define"
+status = "supported"
+expect = ["main.scm:go -> main.scm:helper"]
+[case.files]
+"main.scm" = "(define (helper) 1)\n(define (other) 2)\n(define (go)\n  (helper))\n"
+
+[[case]]
+id = "CALL-SC-002"
+kind = "call"
+title = "call of an imported function"
+shape = "call:name+in-define"
+status = "supported"
+expect = ["main.scm:go -> my/util.sld:run"]
+[case.files]
+"main.scm" = "(import (my util))\n(define (go)\n  (run))\n"
+"my/util.sld" = "(define-library (my util)\n  (export run other)\n  (import (scheme base))\n  (begin\n    (define (run) 1)\n    (define (other) 2)))\n"
+
+[[case]]
+id = "CALL-SC-003"
+kind = "call"
+title = "call of a loaded function"
+shape = "call:name+in-define"
+status = "supported"
+expect = ["main.scm:go -> util.scm:run"]
+[case.files]
+"main.scm" = "(load \"util.scm\")\n(define (go)\n  (run))\n"
+"util.scm" = "(define (run) 1)\n(define (other) 2)\n"
+
+[[case]]
+id = "CALL-SC-004"
+kind = "call"
+title = "call at top level"
+shape = "call:name"
+status = "gap"
+issue = 10126
+expect = ["main.scm:<module> -> main.scm:helper"]
+observed = []
+[case.files]
+"main.scm" = "(define (helper) 1)\n(define (other) 2)\n(helper)\n"
+
+[[case]]
+id = "CALL-SC-005"
+kind = "call"
+title = "call inside a named-let loop"
+shape = "call:name+in-define"
+status = "supported"
+expect = ["main.scm:go -> main.scm:helper"]
+[case.files]
+"main.scm" = "(define (helper) 1)\n(define (other) 2)\n(define (go n)\n  (let loop ((i n))\n    (if (> i 0)\n        (begin (helper) (loop (- i 1))))))\n"
+
+[[case]]
+id = "CALL-SC-006"
+kind = "call"
+title = "call inside a lambda"
+shape = "call:name+in-lambda"
+status = "supported"
+expect = ["main.scm:go -> main.scm:helper"]
+[case.files]
+"main.scm" = "(define (helper) 1)\n(define (other) 2)\n(define go\n  (lambda ()\n    (helper)))\n"
+
+[[case]]
+id = "CALL-SC-007"
+kind = "call"
+title = "call as the result of a call"
+shape = "call:other+in-define"
+status = "supported"
+expect = ["main.scm:go -> main.scm:make"]
+[case.files]
+"main.scm" = "(define (make) (lambda () 1))\n(define (go)\n  ((make)))\n"
+
+[[case]]
+id = "CALL-SC-008"
+kind = "call"
+title = "self-recursive call"
+shape = "call:name+in-define"
+status = "supported"
+expect = []
+[case.files]
+"main.scm" = "(define (go n)\n  (if (> n 0) (go (- n 1)) 0))\n"
+
+[[case]]
+id = "CALL-SC-009"
+kind = "call"
+title = "call across several lines"
+shape = "call:name+in-define+multiline"
+status = "supported"
+expect = ["main.scm:go -> main.scm:helper"]
+[case.files]
+"main.scm" = "(define (helper) 1)\n(define (other) 2)\n(define (go)\n  (helper\n    1\n    2))\n"
+
+[[case]]
+id = "CALL-SC-010"
+kind = "call"
+title = "call through a prefixed import"
+shape = "call:name+in-define"
+status = "gap"
+issue = 10126
+expect = ["main.scm:go -> my/util.sld:run"]
+observed = []
+[case.files]
+"main.scm" = "(import (prefix (my util) u:))\n(define (go)\n  (u:run))\n"
+"my/util.sld" = "(define-library (my util)\n  (export run other)\n  (import (scheme base))\n  (begin\n    (define (run) 1)\n    (define (other) 2)))\n"
+
+[[case]]
+id = "CALL-SC-011"
+kind = "call"
+title = "call through a renamed import"
+shape = "call:name+in-define"
+status = "gap"
+issue = 10126
+expect = ["main.scm:go -> my/util.sld:run"]
+observed = []
+[case.files]
+"main.scm" = "(import (rename (my util) (run go2)))\n(define (go)\n  (go2))\n"
+"my/util.sld" = "(define-library (my util)\n  (export run other)\n  (import (scheme base))\n  (begin\n    (define (run) 1)\n    (define (other) 2)))\n"
+
+[[case]]
+id = "CALL-SC-012"
+kind = "call"
+title = "a call in a quoted list"
+decoy = "string"
+status = "gap"
+issue = 10126
+expect = []
+observed = ["main.scm:go -> main.scm:helper"]
+[case.files]
+"main.scm" = "(define (helper) 1)\n(define (other) 2)\n(define (go)\n  '(helper 1))\n"
+
+[[case]]
+id = "CALL-SC-013"
+kind = "call"
+title = "a call behind a #; datum comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"main.scm" = "(define (helper) 1)\n(define (other) 2)\n(define (go)\n  #;(helper)\n  1)\n"
+
+[[case]]
+id = "CALL-SC-014"
+kind = "call"
+title = "a call in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.scm" = "(define (helper) 1)\n(define (other) 2)\n(define (go)\n  \"(helper)\")\n"
+
+[[case]]
+id = "CALL-SC-015"
+kind = "call"
+title = "a call in a line comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"main.scm" = "(define (helper) 1)\n(define (other) 2)\n(define (go)\n  ; (helper)\n  1)\n"
+
+[[case]]
+id = "CALL-SC-016"
+kind = "call"
+title = "a name that contains the callee"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.scm" = "(define (helper) 1)\n(define (other) 2)\n(define (go)\n  (helper-count))\n"
+
+[[case]]
+id = "CALL-SC-017"
+kind = "call"
+title = "a function passed as a value is no call"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.scm" = "(define (helper) 1)\n(define (other) 2)\n(define (go xs)\n  (map helper xs))\n"
+
+[[case]]
+id = "CALL-SC-018"
+kind = "call"
+title = "a let binding named like a function is no call"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.scm" = "(define (helper) 1)\n(define (other) 2)\n(define (go)\n  (let ((helper 3))\n    helper))\n"

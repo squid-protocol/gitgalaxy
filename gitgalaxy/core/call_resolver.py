@@ -1646,14 +1646,23 @@ _CORE_CLASS_NAMES = frozenset(
 )
 
 
-def _constructed_class(index: dict[tuple[str, str], "_Bucket"], group: str, chain: str, lang: str) -> str | None:
+def _constructed_class(
+    index: dict[tuple[str, str], "_Bucket"], group: str, chain: str, lang: str, owner: str | None = None
+) -> str | None:
     """The leaf class `chain.new` constructs, or None when the scan cannot say it is a repository class.
 
     Every segment must be a constant naming a repository class or module (`Net::HTTP.new` is not a repo
     `HTTP`), and a scoped name's namespaces must be declared in the leaf's file. A class with its own
     `new` keeps the call. A repeated segment (`Cask::Cask`), same-named classes in one file, or a scoped
     leaf declared in several files cannot be told apart.
+
+    #10123: `self.class` (also what the detector records for a bare `new` in a `def self.x`) is the unit's own class,
+    `owner`: it is read as that class's name, so a module (no class there) or an unowned unit draws nothing.
     """
+    if chain == "self.class":
+        if not owner:
+            return None
+        chain = _leaf(owner)[0]
     segments = chain.split(".")
     if len(set(segments)) != len(segments) or not all(
         s[:1].isupper() and _is_class(index, group, s, lang) for s in segments
@@ -1680,6 +1689,7 @@ def _expand_new_calls(
     index: dict[tuple[str, str], "_Bucket"],
     group: str,
     lang: str,
+    owner: str | None = None,
 ) -> tuple[list[str], dict[str, list[str]]]:
     """#3641: one call per class a unit constructs with `Const.new`, in place of the `new` it covers.
 
@@ -1687,7 +1697,7 @@ def _expand_new_calls(
     that is not a known repository class (a variable, a library class, a bare `new`).
     """
     chains = quals.get("new") or []
-    built = {q: _constructed_class(index, group, q, lang) for q in chains if q}
+    built = {q: _constructed_class(index, group, q, lang, owner) for q in chains if q}
     classes = list(dict.fromkeys(c for c in built.values() if c))
     if "new" not in calls or not classes:
         return calls, quals
@@ -3177,7 +3187,9 @@ def resolve_calls(
             calls: list[str] = func.get("calls_out_to") or []
             qualifier_map = func.get("calls_out_qualifiers") or {}
             if lang in _NEW_MESSAGE_LANGS:
-                calls, qualifier_map = _expand_new_calls(calls, qualifier_map, index, group, lang)
+                calls, qualifier_map = _expand_new_calls(
+                    calls, qualifier_map, index, group, lang, func.get("parent_class_name")
+                )
             callees = [(c, "call") for c in calls]
             callees += [(t, "transfer") for t in func.get("transfers_to") or []]
             # Decorators: the decorated function -> each decorator applied to it

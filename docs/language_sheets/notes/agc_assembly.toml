@@ -10,4 +10,5 @@ status = "unconfirmed"
 
 [stat_notes]
 functions = "Routines under the #9971 contract (a label something calls, names as an address, jumps to from another file, lists in a jump table, or declares in a formal PROGRAM NAME header), scored against blind Claude and Gemini readers on Apollo 11 files. Readers' comment-only promotions are out of scope by design."
+answer_key = "The blind readers' keys are AGC's answer key: no separately written reader or parser exists to draft one. Three fields (routines, call sites, jump sites), every fact at tier llm_verified because each is one model's reading of the source. The 29 files both models read are not counted cross-verified: that tier needs every reader-vs-reader disagreement settled against the source, which was done only for a few files. Precision is not given for the whole key because the baseline records the engine's reported count only for routines."
 calls = "Call sites (TC, interpretive CALL/STCALL/RTB, dispatch-helper address words, DCA X / DXCH Z through a 2CADR constant) scored site by site against the same blind readers; each program directory is its own namespace."

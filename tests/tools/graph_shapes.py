@@ -45,6 +45,9 @@ LANG_CODES = {
     "go": "GO",
     "java": "JV",
     "rust": "RS",
+    "php": "PHP",
+    "c": "C",
+    "scheme": "SC",
 }
 KINDS = {"import": "IMP", "call": "CALL"}
 STATUSES = ("supported", "gap", "out-of-contract", "truth-bug")

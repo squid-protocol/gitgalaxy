@@ -3827,20 +3827,20 @@
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 16.13,
-        "concurrency": 2.15,
+        "cognitive_load": 16.1,
+        "concurrency": 2.14,
         "dead_code": 0.2,
         "documentation": 60.12,
-        "safety_score": 57.48,
+        "safety_score": 57.41,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 48.39,
-        "state_flux": 27.85,
-        "tech_debt": 11.01,
+        "state_flux": 27.8,
+        "tech_debt": 10.99,
         "verification": 59.9
       },
       "file_count": 31,
-      "total_mass": 8823.46
+      "total_mass": 8825.08
     },
     "kotlin": {
       "avg_exposures": {
@@ -6034,17 +6034,17 @@
         "cognitive_load": 10.3,
         "concurrency": 7.28,
         "dead_code": 0.0,
-        "documentation": 29.36,
+        "documentation": 28.72,
         "safety_score": 31.69,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 46.15,
         "state_flux": 30.35,
-        "tech_debt": 36.36,
+        "tech_debt": 37.66,
         "verification": 1.47
       },
       "file_count": 13,
-      "total_mass": 246.08
+      "total_mass": 245.18
     },
     "ruby/rails": {
       "avg_exposures": {
@@ -6069,7 +6069,7 @@
       "avg_exposures": {
         "api_exposure": 3.61,
         "churn": 0.0,
-        "cognitive_load": 18.65,
+        "cognitive_load": 18.96,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 50.0,
@@ -6082,7 +6082,7 @@
         "verification": 0.0
       },
       "file_count": 2,
-      "total_mass": 74.32
+      "total_mass": 77.42
     },
     "ruby/selenium_ruby": {
       "avg_exposures": {
@@ -6462,7 +6462,7 @@
         "verification": 28.02
       },
       "file_count": 9,
-      "total_mass": 1913.08
+      "total_mass": 1912.98
     },
     "shell/curl": {
       "avg_exposures": {

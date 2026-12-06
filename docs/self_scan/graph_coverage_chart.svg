@@ -33,7 +33,7 @@
 <text class="panel-sub" x="1038" y="97">top-10 PageRank files, vs parser truth</text>
 <rect class="stripe" x="16" y="106" width="1212" height="34"/>
 <text class="lang" x="22" y="127.0">ada</text>
-<g><title>ada imports: precision 100.0% of 1,498, recall 100.0% of 1,903; corpus AdaCore/Ada_Drivers_Library</title>
+<g><title>ada imports: precision 100.0% of 1,723, recall 100.0% of 1,903; corpus AdaCore/Ada_Drivers_Library</title>
 <text class="pr" x="120" y="120.5">Precision</text>
 <rect class="track" x="166" y="113" width="110" height="8" rx="2"/>
 <rect x="166" y="113" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
@@ -58,15 +58,15 @@
 <text class="n" x="630" y="133">functions 929</text>
 </g>
 <text class="none" x="732" y="126.0">not measured</text>
-<g><title>ada hubs: 70% / 0.09 (repos=1, small n) (overlap@10 / Spearman)</title>
+<g><title>ada hubs: 80% / 0.16 (repos=1, small n) (overlap@10 / Spearman)</title>
 <text class="pr" x="1038" y="120.5">overlap@10</text>
 <rect class="track" x="1090" y="113" width="110" height="8" rx="2"/>
-<rect x="1090" y="113" width="77.0" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
-<text class="val" x="1205" y="121">70%</text>
+<rect x="1090" y="113" width="88.0" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
+<text class="val" x="1205" y="121">80%</text>
 <text class="pr" x="1038" y="132.5">Spearman</text>
 <rect class="track" x="1090" y="125" width="110" height="8" rx="2"/>
-<rect x="1090" y="125" width="9.9" height="8" rx="2" fill="#eda100" opacity="0.35"/>
-<text class="val" x="1205" y="133">0.09</text>
+<rect x="1090" y="125" width="17.6" height="8" rx="2" fill="#eda100" opacity="0.35"/>
+<text class="val" x="1205" y="133">0.16</text>
 <text class="n" x="1240" y="121">repos=1</text>
 </g>
 <text class="lang" x="22" y="161.0">apex</text>

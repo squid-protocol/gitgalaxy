@@ -2,14 +2,14 @@
 
 Numbered syntactic shapes of imports and calls, each a tiny multi-file fixture with the edges it should produce
 (#3641 step 4). The accuracy tools measure rates on pinned repositories; this catalog pins behaviour per shape, so a
-change that moves one shape fails by its ID. Python, JavaScript, TypeScript and Ruby are seeded.
+change that moves one shape fails by its ID. Python, JavaScript, TypeScript, Ruby and Go are seeded.
 
 ```bash
 python tests/tools/graph_shapes.py python                  # the grid
 python tests/tools/graph_shapes.py python --only IMP-PY-006
 python -m pytest -q tests/tools/test_graph_shapes.py       # the per-PR gate
 python tests/tools/graph_shape_miner.py <dir> --uncovered  # shapes real code uses that have no entry
-python tests/tools/graph_shape_miner.py --pinned --lang ruby  # the same, over the pinned local corpora
+python tests/tools/graph_shape_miner.py --pinned --lang go    # the same, over the pinned local corpora
 ```
 
 ## An entry

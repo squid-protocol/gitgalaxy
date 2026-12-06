@@ -187,7 +187,7 @@ CALLABLE_KINDS = frozenset({9, 17, 26, 80})  # Constructor, Function, Method, St
 ABSTRACT_KIND = 66
 _CONSTRUCTOR_NAMES = {"<init>", "<constructor>", "constructor"}
 # languages whose conventions (extents, names, call rule, scope) are in scip_lang.py (#8161 PR 5)
-_LANG_CONVENTIONS = frozenset({"csharp", "kotlin", "php", "c", "cpp"})
+_LANG_CONVENTIONS = frozenset({"csharp", "kotlin", "php", "c", "cpp", "ruby"})
 # scip-clang names a symbol by its signature, not its file: two files' `static` helpers share one (#10127)
 _C_LANGS = frozenset({"c", "cpp"})
 # the indexers whose every enclosing extent is a body's: no `{` or `=>` to look for. scip-python (#3641)

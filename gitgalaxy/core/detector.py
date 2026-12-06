@@ -4874,9 +4874,7 @@ def _ts_js_class_body_open(safe: str, start: int, limit: int) -> int | None:
         ch = safe[i]
         if ch in "([<":
             depth += 1
-        elif ch in ")]":
-            depth = max(depth - 1, 0)
-        elif ch == ">" and safe[i - 1] != "=":
+        elif ch in ")]" or (ch == ">" and safe[i - 1] != "="):
             depth = max(depth - 1, 0)
         elif ch == "{" and not depth:
             return i

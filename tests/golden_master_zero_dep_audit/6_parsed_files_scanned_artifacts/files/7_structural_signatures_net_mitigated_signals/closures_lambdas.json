@@ -3251,7 +3251,7 @@
       "perl/exiftool/Makefile.PL": 0,
       "perl/exiftool/README": 0,
       "perl/exiftool/RandomAccess.pm": 0,
-      "perl/exiftool/exiftool": 2
+      "perl/exiftool/exiftool": 10
     },
     "perl/mojo": {
       "perl/mojo/IOLoop.pm": 8,
@@ -4021,7 +4021,7 @@
       "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": 1,
       "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 1,
-      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 7,
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 10,
       "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": 153,
       "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": 1,
       "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": 64,

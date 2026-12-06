@@ -1186,9 +1186,9 @@
       "perl/bugzilla/Requirements.pm": "25 instances"
     },
     "perl/exiftool": {
-      "perl/exiftool/ExifTool.pm": "1414 instances",
+      "perl/exiftool/ExifTool.pm": "1438 instances",
       "perl/exiftool/RandomAccess.pm": "69 instances",
-      "perl/exiftool/exiftool": "256 instances"
+      "perl/exiftool/exiftool": "913 instances"
     },
     "perl/mojo": {
       "perl/mojo/IOLoop.pm": "13 instances",
@@ -1773,7 +1773,7 @@
     "shell/linux": {
       "shell/linux/autoload.sh": "1 instances",
       "shell/linux/boot__install.sh": "1 instances",
-      "shell/linux/config3270.sh": "3 instances",
+      "shell/linux/config3270.sh": "4 instances",
       "shell/linux/deflate_xip_data.sh": "5 instances",
       "shell/linux/generic-board-config.sh": "9 instances",
       "shell/linux/install.sh": "2 instances",

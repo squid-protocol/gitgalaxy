@@ -2111,7 +2111,7 @@
         "verification": 50.9
       },
       "file_count": 16,
-      "total_mass": 3454.48
+      "total_mass": 3455.48
     },
     "elixir/elixir_tests": {
       "avg_exposures": {
@@ -4775,22 +4775,22 @@
     },
     "perl/exiftool": {
       "avg_exposures": {
-        "api_exposure": 4.9,
+        "api_exposure": 5.13,
         "churn": 0.0,
-        "cognitive_load": 38.83,
-        "concurrency": 0.0,
+        "cognitive_load": 45.53,
+        "concurrency": 2.03,
         "dead_code": 1.63,
         "documentation": 50.0,
-        "safety_score": 34.67,
+        "safety_score": 37.01,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 41.67,
-        "state_flux": 48.69,
-        "tech_debt": 19.59,
+        "state_flux": 50.0,
+        "tech_debt": 19.78,
         "verification": 40.77
       },
       "file_count": 6,
-      "total_mass": 12753.06
+      "total_mass": 14926.76
     },
     "perl/mojo": {
       "avg_exposures": {
@@ -4815,7 +4815,7 @@
       "avg_exposures": {
         "api_exposure": 9.46,
         "churn": 0.0,
-        "cognitive_load": 53.9,
+        "cognitive_load": 53.97,
         "concurrency": 0.0,
         "dead_code": 3.2,
         "documentation": 70.96,
@@ -4828,7 +4828,7 @@
         "verification": 80.0
       },
       "file_count": 8,
-      "total_mass": 9261.14
+      "total_mass": 9338.74
     },
     "php": {
       "avg_exposures": {
@@ -6031,20 +6031,20 @@
       "avg_exposures": {
         "api_exposure": 0.18,
         "churn": 0.0,
-        "cognitive_load": 10.27,
+        "cognitive_load": 10.3,
         "concurrency": 7.28,
         "dead_code": 0.0,
-        "documentation": 28.72,
-        "safety_score": 31.96,
+        "documentation": 29.36,
+        "safety_score": 31.69,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 46.15,
         "state_flux": 30.35,
-        "tech_debt": 37.66,
+        "tech_debt": 36.36,
         "verification": 1.47
       },
       "file_count": 13,
-      "total_mass": 243.68
+      "total_mass": 246.08
     },
     "ruby/rails": {
       "avg_exposures": {
@@ -6563,7 +6563,7 @@
       "avg_exposures": {
         "api_exposure": 0.4,
         "churn": 0.0,
-        "cognitive_load": 28.07,
+        "cognitive_load": 28.02,
         "concurrency": 0.69,
         "dead_code": 0.92,
         "documentation": 24.0,
@@ -6576,7 +6576,7 @@
         "verification": 8.62
       },
       "file_count": 25,
-      "total_mass": 937.66
+      "total_mass": 937.68
     },
     "shell/kubernetes": {
       "avg_exposures": {
@@ -6601,11 +6601,11 @@
       "avg_exposures": {
         "api_exposure": 0.14,
         "churn": 0.0,
-        "cognitive_load": 16.92,
+        "cognitive_load": 17.78,
         "concurrency": 0.95,
         "dead_code": 0.0,
         "documentation": 13.04,
-        "safety_score": 62.88,
+        "safety_score": 63.03,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 47.83,
@@ -6614,7 +6614,7 @@
         "verification": 5.66
       },
       "file_count": 23,
-      "total_mass": 580.14
+      "total_mass": 586.0
     },
     "shell/moby": {
       "avg_exposures": {

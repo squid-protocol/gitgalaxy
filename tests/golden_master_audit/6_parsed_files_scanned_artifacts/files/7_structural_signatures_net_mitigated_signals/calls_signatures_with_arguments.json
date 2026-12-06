@@ -1573,7 +1573,7 @@
       "elixir/elixir_stdlib/calendar_naive_datetime.ex": 55,
       "elixir/elixir_stdlib/calendar_time.ex": 44,
       "elixir/elixir_stdlib/calendar_time_zone_database.ex": 4,
-      "elixir/elixir_stdlib/code_fragment.ex": 121
+      "elixir/elixir_stdlib/code_fragment.ex": 122
     },
     "elixir/elixir_tests": {
       "elixir/elixir_tests/access_test.exs": 0,

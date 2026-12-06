@@ -447,6 +447,8 @@ CALLS_OUT_RUBY = re.compile(
     + r"]*[?!](?![=~:]))"
     r"|^[ \t]*(?!" + _RUBY_KEYWORD + r")(?=[a-z_][" + ID_CONTINUE + r"]*!?[ \t]+"
     r"(?!(?:if|unless|while|until|rescue|and|or|then|do|in)\b)[" + ID_CONTINUE + r":\"'@$\[%])"
+    # #10123: a bare `new` (no parens, no arguments): in a singleton method it constructs the class
+    r"|(?<![@$.:|" + ID_CONTINUE + r"])(?=new(?![" + ID_CONTINUE + r"?!:=]|[ \t]*=(?![=~>])))"
     # #3641: a bare name given only a block
     r"|(?:^|(?<=[;{=(|&]))[ \t]*(?!"
     + _RUBY_KEYWORD

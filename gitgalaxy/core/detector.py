@@ -1397,6 +1397,10 @@ _CPP_TEMPLATE_ARGS_RE = re.compile(_CPP_TEMPLATE_ARGS)
 _LAMBDA_ARROW_LANGS = frozenset({"java"})
 _QUALIFIER_SEPARATORS_NO_ARROW = tuple(s for s in _QUALIFIER_SEPARATORS if s != "->")
 _QUALIFIER_MAX_SEGMENTS = 4
+_RUBYISH = frozenset({"ruby", "crystal"})
+# #10123: the head of a singleton method (`def self.build`, `def Maker.build`): `self` there is the class, so a
+# `new` the unit calls bare (or as `self.new`) constructs the owner, as `self.class.new` does in an instance method.
+_RUBY_SINGLETON_HEAD = re.compile(r"\s*def[ \t]+(?:self|[A-Z]\w*)[ \t]*\.")
 _QUALIFIER_MAX_IDENT = 64
 
 
@@ -1460,7 +1464,9 @@ def _is_super_call(text: str, end: int) -> bool:
     return False
 
 
-def _call_qualifier(text: str, pos: int, separators: tuple[str, ...] = _QUALIFIER_SEPARATORS) -> str:
+def _call_qualifier(
+    text: str, pos: int, separators: tuple[str, ...] = _QUALIFIER_SEPARATORS, root_scope: bool = False
+) -> str:
     """The receiver chain written before the callee name that starts at `pos`.
 
     `utils.parse(` -> `utils`, `self.store.save(` -> `self.store`, `$this->save(`
@@ -1470,6 +1476,9 @@ def _call_qualifier(text: str, pos: int, separators: tuple[str, ...] = _QUALIFIE
     Separators normalise to `.`; PHP/Perl sigils drop. Walks backwards over at
     most `_QUALIFIER_MAX_SEGMENTS` identifiers of at most `_QUALIFIER_MAX_IDENT`
     characters each, so the cost per call site is bounded and no regex runs.
+
+    `root_scope` (Ruby, Crystal; #10123): a `::` with no name touching it on the left is the root scope
+    (`::Foo.new`, `x = ::Api::Client.new`), not a join to whatever token precedes it: the walk ends there.
     """
     segments: list[str] = []
     i = pos
@@ -1481,6 +1490,8 @@ def _call_qualifier(text: str, pos: int, separators: tuple[str, ...] = _QUALIFIE
         if sep is None:
             break
         k = j - len(sep)
+        if root_scope and sep == "::" and not (k > 0 and (text[k - 1].isalnum() or text[k - 1] in "_$")):
+            break
         if sep == "." and text.startswith("...", k - 2):
             # #3787: `...f()` / `...ns.f()` is a spread (rest of a call or an object), not a
             # member access: there is no receiver before it, so the walk ends here.
@@ -6620,6 +6631,15 @@ class StructuralExtractor:
                     func["parent_class_name"] = impl_owner
                 if main_mixins and func.get("calls_out_to") and (innermost_cls is None or func.get("calls_only")):
                     func.setdefault("calls_out_receiver_types", {})["@mixins"] = " ".join(main_mixins)
+                if (
+                    self.primary_lang_id in _RUBYISH
+                    and "new" in func.get("calls_out_to", ())
+                    and _RUBY_SINGLETON_HEAD.match(code_stream, int(func.get("start_idx", 0) or 0))
+                ):
+                    nq = func["calls_out_qualifiers"].get("new") or []
+                    func["calls_out_qualifiers"]["new"] = list(
+                        dict.fromkeys("self.class" if q in ("", "self") else q for q in nq)
+                    )
                 if innermost_cls is not None:
                     func["parent_class_name"] = innermost_cls["name"]
                     if self.primary_lang_id == "php":
@@ -14756,7 +14776,9 @@ class StructuralExtractor:
                 seen = kept.setdefault(callee, [])
                 if has_qualifiers:
                     name_start = _member_start(safe, m.start(1), self.primary_lang_id)
-                    qualifier = _call_qualifier(safe, name_start, _qualifier_separators(self.primary_lang_id))
+                    qualifier = _call_qualifier(
+                        safe, name_start, _qualifier_separators(self.primary_lang_id), self.primary_lang_id in _RUBYISH
+                    )
                     qualifier = _mark_macro_qualifier(self.primary_lang_id, safe, m.end(1), qualifier)
                     # #8161: the rescan marks a scope path as the first scan does (`ns::f()`, Rust `Type::f()`)
                     qualifier = _mark_scope_qualifier(self.primary_lang_id, safe, m.start(1), qualifier)
@@ -15309,7 +15331,12 @@ class StructuralExtractor:
                     if is_send:
                         qualifier = _message_receiver(m.group(2))
                     else:
-                        qualifier = _call_qualifier(safe_block, name_start, _qualifier_separators(self.primary_lang_id))
+                        qualifier = _call_qualifier(
+                            safe_block,
+                            name_start,
+                            _qualifier_separators(self.primary_lang_id),
+                            self.primary_lang_id in _RUBYISH,
+                        )
                     qualifier = _mark_macro_qualifier(
                         self.primary_lang_id, safe_block, callee_pos + len(callee), qualifier
                     )

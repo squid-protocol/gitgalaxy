@@ -93,6 +93,11 @@ so it reaches `initialize`, else the class. It draws nothing for a variable or u
 unscoped core class name (`Hash.new`), a scoped name whose namespaces are not in the class's file, or
 classes of one name it cannot tell apart; a class's own
 `def self.new` keeps the call.
+A construction through the surrounding class is the same call (#10123): `self.class.new` in a method, and a bare
+`new` or `self.new` in a `def self.x` (or `def Cls.x`), reach the owner class's `initialize`; `::Foo.new` and
+`::Api::Client.new` read as `Foo` and `Api::Client` (the root `::` joins nothing before it). A bare `new` in an
+instance method is an instance-method call and draws no construction. Known misses: `class << self` bodies, a local
+variable named `new`, and an owner that is a module (a module and a class cannot be told apart).
 A *pattern* is not a call, even though it is spelled like one (#3641, decided by Joe
 2026-09-25): rust `Data::Struct(x) =>` and `Ok(t) =>` in a `match`, and any destructuring
 pattern that only tests or binds, construct nothing. The same `Ok(t)` in an expression is a

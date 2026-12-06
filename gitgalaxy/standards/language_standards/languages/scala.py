@@ -14,6 +14,7 @@ from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: comp
 from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTINUE, ID_START
 
 from .._shared_patterns import (
+    _SCALA_NOT_BARE,
     CALLS_OUT_SCALA,
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
@@ -61,6 +62,12 @@ _SCALA_TEMPLATE_COLON = re.compile(r"\b(?:class|object|trait|enum|given|package)
 _SCALA_UNFINISHED = re.compile(r"(?:[,:.&|+\-*/<>!^%~?#@\[]|(?<![.\w])(?:extends|with|derives|new))\Z")
 _SCALA_TYPE_ALIAS = re.compile(r"\btype[ \t]+[^\W\d]")
 _SCALA_AFTER_NEW = re.compile(r"(?<![.\w])new\s*\Z")
+# #10126: an infix call `xs map {` / `lock synchronized {`: an operand ends the head and a space separates it from the name.
+_SCALA_OPERAND_END = re.compile(
+    r"(?:[)\]}\"'`]|(?<=\.)[\w$]+|(?<![.\w])(?!(?:"
+    + _SCALA_NOT_BARE
+    + r"|inline|opaque|open|transparent|end)\b)[\w$]+)\Z"
+)
 
 
 def _scala_expression_starts(text: str, start: int) -> bool:
@@ -71,8 +78,11 @@ def _scala_expression_starts(text: str, start: int) -> bool:
     if _SCALA_AFTER_NEW.search(head):
         return True  # `new Foo {`: the constructor call `calls_out` already reads
     if head:
-        opens = _SCALA_OPENS.search(head) or _SCALA_HEAD_CLOSED.match(head)
-        return bool(opens) and not _SCALA_TYPE_ALIAS.search(head)
+        if _SCALA_TYPE_ALIAS.search(head):
+            return False
+        if _SCALA_OPENS.search(head) or _SCALA_HEAD_CLOSED.match(head):
+            return True
+        return text[start - 1] in " \t" and bool(_SCALA_OPERAND_END.search(head[-80:]))
     end = newline + 1
     while end and text[end - 1].isspace():
         end -= 1

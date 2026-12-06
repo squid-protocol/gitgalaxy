@@ -149,7 +149,7 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:apt-get|apk|yum|dnf)[ \t]+(?!clean\b|cache[ \t]+clean\b)[a-z-]+",
             re.M | re.I,
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Code exposed to the outside world. Ports explicitly exposed to the host network (`EXPOSE`).
         "api": re.compile(r"^[ \t]*EXPOSE[ \t]+[0-9]+", re.M | re.I),
         # 11. flux (State Mutation)
@@ -321,7 +321,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:apt-get[ \t]+clean|rm[ \t]+-rf[ \t]+/var/lib/apt/lists|apk[ \t]+(?:cache[ \t]+)?clean|yum[ \t]+clean[ \t]+all|npm[ \t]+cache[ \t]+clean)\b",
             re.I,
         ),
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # Explicitly encapsulating logic in multi-stage builds (`AS builder`). Hides intermediate build layers.
         # #2766: contract-level absence. `FROM ... AS name` declares a build-stage
         # alias (structure/reuse), not a marker excluding a name from a public

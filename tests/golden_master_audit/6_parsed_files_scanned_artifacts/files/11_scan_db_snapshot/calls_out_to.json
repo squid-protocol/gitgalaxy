@@ -173817,6 +173817,25 @@
         ]
       },
       "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": {
+        "audit_formula@135": [
+          "body_node",
+          "nil?",
+          "find_method_with_args",
+          "problem",
+          "share_path_starts_with",
+          "must",
+          "offending_node",
+          "interpolated_share_path_starts_with",
+          "interpolated_bin_path_starts_with",
+          "ancestors",
+          "any?",
+          "source",
+          "match",
+          "delete_suffix",
+          "replace",
+          "loc",
+          "expression"
+        ],
         "audit_formula@14": [
           "node",
           "source_buffer",
@@ -173834,11 +173853,7 @@
           "find_method_def",
           "problem",
           "LibreSSL",
-          "as",
-          "replace",
-          "loc",
-          "expression",
-          "find_method_with_args"
+          "as"
         ],
         "path_starts_with?@172": [
           "match?",

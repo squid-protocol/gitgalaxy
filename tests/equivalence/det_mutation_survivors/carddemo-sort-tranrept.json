@@ -32,6 +32,18 @@
    "reason": "PERFORM-stack bookkeeping for a paragraph that falls through to an outer PERFORM's end or a GO TO (outer loop exit); this step has no GO TO and only one paragraph, which ends in GOBACK."
   },
   {
+   "id": "176d1217ba",
+   "op": "LIT",
+   "line": 41,
+   "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
+   "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
+   "verdict": "equivalent",
+   "reason": "COBOLRT_VERSION is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
    "id": "983b484ad5",
    "op": "LIT",
    "file": "service/DfsortstService.java",
@@ -40,6 +52,18 @@
    "after": "private static final Sort.Collating COLLATING = Sort.Collating.ebcdic(\"XB\", CS);",
    "verdict": "unreachable",
    "reason": "the alphabet's name appears only in a refusal message (a comparison the two collations decide differently); the case's keys agree under both collations."
+  },
+  {
+   "id": "68d94e67c2",
+   "op": "LIT",
+   "line": 43,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\");",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\");",
+   "verdict": "equivalent",
+   "reason": "PROFILE is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
   },
   {
    "id": "c50be100d5",
@@ -312,110 +336,6 @@
    "reason": "the compiler's special register (SORT-RETURN / RETURN-CODE) starts as zoned zeros; the all-zero-bytes initial storage already matches."
   },
   {
-   "id": "646c2c9151",
-   "op": "NEG",
-   "file": "service/DfsortstService.java",
-   "line": 95,
-   "before": "if (task.level() > 1) {",
-   "after": "if (!(task.level() > 1)) {",
-   "verdict": "unreachable",
-   "reason": "abended() ends a CICS task by ABEND; a batch step issues no EXEC CICS, so nothing abends it."
-  },
-  {
-   "id": "7bfb8fab83",
-   "op": "CON",
-   "file": "service/DfsortstService.java",
-   "line": 95,
-   "before": "if (task.level() > 1) {",
-   "after": "if (task.level() > 2) {",
-   "verdict": "unreachable",
-   "reason": "abended() ends a CICS task by ABEND; a batch step issues no EXEC CICS, so nothing abends it."
-  },
-  {
-   "id": "88868d9a87",
-   "op": "ROR",
-   "file": "service/DfsortstService.java",
-   "line": 95,
-   "before": "if (task.level() > 1) {",
-   "after": "if (task.level() >= 1) {",
-   "verdict": "unreachable",
-   "reason": "abended() ends a CICS task by ABEND; a batch step issues no EXEC CICS, so nothing abends it."
-  },
-  {
-   "id": "efd501e488",
-   "op": "ROR",
-   "file": "service/DfsortstService.java",
-   "line": 95,
-   "before": "if (task.level() > 1) {",
-   "after": "if (task.level() <= 1) {",
-   "verdict": "unreachable",
-   "reason": "abended() ends a CICS task by ABEND; a batch step issues no EXEC CICS, so nothing abends it."
-  },
-  {
-   "id": "9c9980589f",
-   "op": "DEL",
-   "file": "service/DfsortstService.java",
-   "line": 96,
-   "before": "caBack.run();",
-   "after": "/* caBack.run(); */",
-   "verdict": "unreachable",
-   "reason": "abended() ends a CICS task by ABEND; a batch step issues no EXEC CICS, so nothing abends it."
-  },
-  {
-   "id": "748cdc899c",
-   "op": "LIT",
-   "file": "service/DfsortstService.java",
-   "line": 101,
-   "before": "@SuppressWarnings(\"unchecked\")",
-   "after": "@SuppressWarnings(\"Xnchecked\")",
-   "verdict": "equivalent",
-   "reason": "compiler annotation has no effect on runtime execution."
-  },
-  {
-   "id": "2279e1a78f",
-   "op": "COR",
-   "line": 103,
-   "before": "if (CicsTask.undefinableFile(name) || task.undefinedInRegion(name)) {",
-   "after": "if (CicsTask.undefinableFile(name) && task.undefinedInRegion(name)) {",
-   "verdict": "unreachable",
-   "reason": "store() is reached from no entry point of the lowered DFSORT step: it serves EXEC CICS file commands and a batch sort step issues none, so the undefined-file guard on the CICS file store never runs (survivor_attack.py facts: no-entry-path)",
-   "tried": [
-    "no-entry-path"
-   ]
-  },
-  {
-   "id": "6b11188d6d",
-   "op": "NEG",
-   "line": 103,
-   "before": "if (CicsTask.undefinableFile(name) || task.undefinedInRegion(name)) {",
-   "after": "if (!(CicsTask.undefinableFile(name) || task.undefinedInRegion(name))) {",
-   "verdict": "unreachable",
-   "reason": "store() is reached from no entry point of the lowered DFSORT step: it serves EXEC CICS file commands and a batch sort step issues none, so the undefined-file guard on the CICS file store never runs (survivor_attack.py facts: no-entry-path)",
-   "tried": [
-    "no-entry-path"
-   ]
-  },
-  {
-   "id": "24e0c2159b",
-   "op": "LIT",
-   "file": "service/DfsortstService.java",
-   "line": 106,
-   "before": "throw new Hole(\"CICS file \" + name + \": the program names no file the generated project stores\");",
-   "after": "throw new Hole(\"CICS file \" + name + \"X the program names no file the generated project stores\");",
-   "verdict": "unreachable",
-   "reason": "the CICS file-store lookup (EXEC CICS file commands) and its paragraph-name table for HANDLE labels; a batch step names no CICS file."
-  },
-  {
-   "id": "ff03be29c0",
-   "op": "LIT",
-   "file": "service/DfsortstService.java",
-   "line": 106,
-   "before": "throw new Hole(\"CICS file \" + name + \": the program names no file the generated project stores\");",
-   "after": "throw new Hole(\"XICS file \" + name + \": the program names no file the generated project stores\");",
-   "verdict": "unreachable",
-   "reason": "the CICS file-store lookup (EXEC CICS file commands) and its paragraph-name table for HANDLE labels; a batch step names no CICS file."
-  },
-  {
    "id": "002c64666f",
    "op": "LIT",
    "file": "service/DfsortstService.java",
@@ -474,136 +394,6 @@
    "after": "java.util.Map.entry(\"XAIN-PARA\", 0)",
    "verdict": "unreachable",
    "reason": "HANDLE CONDITION / label dispatch for EXEC CICS; the program has none, so condition() and paragraph() are dead."
-  },
-  {
-   "id": "a67c6b2d29",
-   "op": "NEG",
-   "file": "service/DfsortstService.java",
-   "line": 117,
-   "before": "if (i == null) {",
-   "after": "if (!(i == null)) {",
-   "verdict": "unreachable",
-   "reason": "HANDLE CONDITION / label dispatch for EXEC CICS; the program has none, so condition() and paragraph() are dead."
-  },
-  {
-   "id": "df36356185",
-   "op": "ROR",
-   "file": "service/DfsortstService.java",
-   "line": 117,
-   "before": "if (i == null) {",
-   "after": "if (i != null) {",
-   "verdict": "unreachable",
-   "reason": "HANDLE CONDITION / label dispatch for EXEC CICS; the program has none, so condition() and paragraph() are dead."
-  },
-  {
-   "id": "b6fb49bb1e",
-   "op": "LIT",
-   "file": "service/DfsortstService.java",
-   "line": 118,
-   "before": "throw new IllegalStateException(\"no paragraph \" + name);",
-   "after": "throw new IllegalStateException(\"Xo paragraph \" + name);",
-   "verdict": "unreachable",
-   "reason": "HANDLE CONDITION / label dispatch for EXEC CICS; the program has none, so condition() and paragraph() are dead."
-  },
-  {
-   "id": "321de0a848",
-   "op": "ROR",
-   "file": "service/DfsortstService.java",
-   "line": 130,
-   "before": "if (h != null) {",
-   "after": "if (h == null) {",
-   "verdict": "unreachable",
-   "reason": "HANDLE CONDITION / label dispatch for EXEC CICS; the program has none, so condition() and paragraph() are dead."
-  },
-  {
-   "id": "6246a0d457",
-   "op": "NEG",
-   "file": "service/DfsortstService.java",
-   "line": 130,
-   "before": "if (h != null) {",
-   "after": "if (!(h != null)) {",
-   "verdict": "unreachable",
-   "reason": "HANDLE CONDITION / label dispatch for EXEC CICS; the program has none, so condition() and paragraph() are dead."
-  },
-  {
-   "id": "bfdc2cb926",
-   "op": "NEG",
-   "file": "service/DfsortstService.java",
-   "line": 133,
-   "before": "if (DetCics.ignoredByDefault(cond)) {",
-   "after": "if (!(DetCics.ignoredByDefault(cond))) {",
-   "verdict": "unreachable",
-   "reason": "HANDLE CONDITION / label dispatch for EXEC CICS; the program has none, so condition() and paragraph() are dead."
-  },
-  {
-   "id": "0cbc37d9ac",
-   "op": "CON",
-   "file": "service/DfsortstService.java",
-   "line": 134,
-   "before": "return -1;",
-   "after": "return -2;",
-   "verdict": "unreachable",
-   "reason": "HANDLE CONDITION / label dispatch for EXEC CICS; the program has none, so condition() and paragraph() are dead."
-  },
-  {
-   "id": "2c92b9df11",
-   "op": "LIT",
-   "file": "service/DfsortstService.java",
-   "line": 136,
-   "before": "Integer error = handlers.get(\"ERROR\");",
-   "after": "Integer error = handlers.get(\"XRROR\");",
-   "verdict": "unreachable",
-   "reason": "HANDLE CONDITION / label dispatch for EXEC CICS; the program has none, so condition() and paragraph() are dead."
-  },
-  {
-   "id": "6fc5fdf6d1",
-   "op": "NEG",
-   "file": "service/DfsortstService.java",
-   "line": 137,
-   "before": "if (error != null) {",
-   "after": "if (!(error != null)) {",
-   "verdict": "unreachable",
-   "reason": "HANDLE CONDITION / label dispatch for EXEC CICS; the program has none, so condition() and paragraph() are dead."
-  },
-  {
-   "id": "f328870612",
-   "op": "ROR",
-   "file": "service/DfsortstService.java",
-   "line": 137,
-   "before": "if (error != null) {",
-   "after": "if (error == null) {",
-   "verdict": "unreachable",
-   "reason": "HANDLE CONDITION / label dispatch for EXEC CICS; the program has none, so condition() and paragraph() are dead."
-  },
-  {
-   "id": "1fc494b438",
-   "op": "ROR",
-   "file": "service/DfsortstService.java",
-   "line": 141,
-   "before": "if (label == null) {",
-   "after": "if (label != null) {",
-   "verdict": "unreachable",
-   "reason": "HANDLE CONDITION / label dispatch for EXEC CICS; the program has none, so condition() and paragraph() are dead."
-  },
-  {
-   "id": "6566823eae",
-   "op": "NEG",
-   "file": "service/DfsortstService.java",
-   "line": 141,
-   "before": "if (label == null) {",
-   "after": "if (!(label == null)) {",
-   "verdict": "unreachable",
-   "reason": "HANDLE CONDITION / label dispatch for EXEC CICS; the program has none, so condition() and paragraph() are dead."
-  },
-  {
-   "id": "aaee0aba29",
-   "op": "ROR",
-   "file": "service/DfsortstService.java",
-   "line": 148,
-   "before": "return task.eibcalen() == null ? whole : task.eibcalen();",
-   "after": "return task.eibcalen() != null ? whole : task.eibcalen();",
-   "verdict": "unreachable",
-   "reason": "the CICS COMMAREA length (EIBCALEN) accessor; the program has no LINKAGE COMMAREA and a batch step has no task."
   },
   {
    "id": "31e9cce0a6",

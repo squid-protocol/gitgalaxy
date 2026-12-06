@@ -852,3 +852,20 @@ def test_the_differential_set_channels_and_the_registry_name_each_other():
     compared = [c.differential for c in CHANNELS if c.differential]
     assert len(compared) == len(set(compared)), "two channels claim one SetChannel"
     assert set(compared) == {s.language for s in rd.SET_CHANNELS}, "declare `differential=` on the channel"
+
+
+def test_every_channel_table_is_created_by_the_registry_loop_not_a_hand_written_line():
+    source = (Path(__file__).resolve().parents[2] / "gitgalaxy" / "recorders" / "record_keeper.py").read_text(
+        encoding="utf-8"
+    )
+    assert source.count("create_channel_table(") == 1, "a channel's table comes from the CHANNELS loop (#3383)"
+
+
+def test_a_fresh_db_has_every_channel_table_and_index(tmp_path):
+    db = _record(tmp_path, [])
+    with sqlite3.connect(db) as con:
+        names = {r[0] for r in con.execute("SELECT name FROM sqlite_master")}
+    for channel in CHANNELS:
+        assert channel.table in names, channel.name
+        for statement in channel.indexes:
+            assert statement.split()[5] in names, statement

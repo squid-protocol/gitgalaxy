@@ -1033,7 +1033,9 @@ class RecordKeeper:
         _ensure_columns(cursor, "edge_data", ["copy_libraries TEXT"])
 
         # #3200: one row per mainframe invocation site; schema and its comments: fact_channels.py.
-        create_channel_table(cursor, "call_site", _ensure_columns)
+        # Every fact channel's table, in registry order (#3383): a new channel is one CHANNELS entry, no line here.
+        for channel in CHANNELS:
+            create_channel_table(cursor, channel.name, _ensure_columns)
 
         # #3201: the dataset boundary, from both ends of the same ddname.
         #   COBOL row: internal_name + assign_name + dd_name + access_modes
@@ -1046,7 +1048,6 @@ class RecordKeeper:
         # repository, so neither end could be a file_data FK.
         # access_modes is a comma-joined sorted list rather than a row per mode,
         # because "INPUT and OUTPUT" is one fact about one file, not two.
-        create_channel_table(cursor, "dataset", _ensure_columns)
 
         # #3246: the DATA DIVISION item tree and FD record layouts -- the last
         # structural datum the forge parsers owned and the DB did not carry. One
@@ -1063,7 +1064,6 @@ class RecordKeeper:
         # INIT -> value_literal); `attributes` carries the item's full attribute
         # text for everything else (BASED(p), UNALIGNED, LIKE, POS, ...). NULL for
         # COBOL, whose clauses all have a column.
-        create_channel_table(cursor, "record", _ensure_columns)
 
         # #3347: BMS screen-field layouts -- one row per DFHMSD (mapset) / DFHMDI
         # (map) / DFHMDF (field) macro, in source order, the tree carried as
@@ -1075,7 +1075,6 @@ class RecordKeeper:
         # reaches the symbolic map). `attributes` keeps every other operand as
         # written (COLOR=, HILIGHT=, a map's SIZE=, a mapset's MODE=/LANG= ...).
         # Per-file, so it hangs off file_data with the usual cascade-delete.
-        create_channel_table(cursor, "screen_field", _ensure_columns)
 
         # #3351-#3354: CICS resource operations -- one row per EXEC CICS command
         # that names a resource: a FILE (READ/WRITE/REWRITE/DELETE/browse), a BMS
@@ -1098,7 +1097,6 @@ class RecordKeeper:
         #                        the queue type, TS or TD
         #   record_clause     -- INTO | FROM | SET, and record_name its operand
         #   attributes        -- every other option as written (RIDFLD, UPDATE, ...)
-        create_channel_table(cursor, "cics_resource", _ensure_columns)
 
         # #3449: CICS task control (core/cics_tasks.py) -- how tasks relate: a
         # parent RUNs / STARTs a child transaction, FETCHes or FREEs a child,
@@ -1123,35 +1121,21 @@ class RecordKeeper:
         #   timing            -- INTERVAL / TIME / AFTER / FOR / UNTIL + units, as written
         #   attributes        -- every other kept option (COMPSTATUS, ABCODE, LENGTH,
         #                        NOSUSPEND, ...)
-        create_channel_table(cursor, "cics_task", _ensure_columns)
 
         # #3448 / #3447 / #3453 / #3455: job submissions, MQ calls, units of work / error handling and
         # FILE-CONTROL SELECTs (registry channels).
-        create_channel_table(cursor, "job_submit", _ensure_columns)
-        create_channel_table(cursor, "mq_call", _ensure_columns)
-        create_channel_table(cursor, "uow_handler", _ensure_columns)
-        create_channel_table(cursor, "file_control", _ensure_columns)
         # #3455 / #3451: IDCAMS DEFINE CLUSTER / AIX / PATH, and JCL job flow (registry channels).
-        create_channel_table(cursor, "vsam_define", _ensure_columns)
-        create_channel_table(cursor, "job_flow", _ensure_columns)
 
         # #3454 / #3450 / #3477: program entry points, IMS DL/I calls, IMS PSB / DBD macros (registry channels).
-        create_channel_table(cursor, "entry_point", _ensure_columns)
-        create_channel_table(cursor, "dli_call", _ensure_columns)
-        create_channel_table(cursor, "ims_gen", _ensure_columns)
 
         # #3496: CICS web / API services from the web-services assistant JCL
         # (core/web_services.py): one row per DFHLS2WS / DFHLS2JS (provider) or
         # DFHWS2LS / DFHJS2LS (requester) step -- the program, its URI, the request /
         # response copybook members, PGMINT, the WSBIND and WSDL / JSON schema.
-        create_channel_table(cursor, "web_service", _ensure_columns)
 
         # #4457: section-level COPY ... REPLACING statements (registry channel).
-        create_channel_table(cursor, "copy_statement", _ensure_columns)
 
         # #3820 / #3828: SPECIAL-NAMES clauses and CBL / PROCESS options (registry channels).
-        create_channel_table(cursor, "special_names", _ensure_columns)
-        create_channel_table(cursor, "compiler_options", _ensure_columns)
 
         # #3452: field-level data movement (core/data_moves.py), one row per source ->
         # target pair of a MOVE / COMPUTE / ADD / SUBTRACT / MULTIPLY / DIVIDE /
@@ -1159,7 +1143,6 @@ class RecordKeeper:
         # subscripts dropped); source_kind item | literal | figurative | function |
         # length | address, source NULL for INITIALIZE; *_refmod flag a reference
         # modification; corresponding flags MOVE CORRESPONDING.
-        create_channel_table(cursor, "data_move", _ensure_columns)
         # The slicer's synthetic top-level buckets (`__global_context__`: a Python
         # module's import-time code, Mode D's loose code). They have no
         # function_data row (#2691), but they are callers: their calls are kept
@@ -1228,7 +1211,6 @@ class RecordKeeper:
         # transaction id is not a file, so it cannot be a file_data FK. The COBOL
         # in-source routing (EXEC CICS RETURN/START/RUN TRANSID) rides in
         # call_site_data; galaxy_ir.transaction_map joins the two.
-        create_channel_table(cursor, "transaction", _ensure_columns)
 
         # #3356: the CICS resource inventory -- one row per CSD `DEFINE
         # <type>(<name>)` record of ANY resource type (FILE, MAPSET, TDQUEUE,
@@ -1252,7 +1234,6 @@ class RecordKeeper:
         #   attributes     the record's full operand text, whitespace-folded
         # Per-file (every fact is in the deck itself), cascade-deleted with
         # file_data and restored on delta scans; nothing here is resolved.
-        create_channel_table(cursor, "csd_resource", _ensure_columns)
 
         # #3344: the DB2 table shape a program binds to -- one row per column of
         # an `EXEC SQL DECLARE <table> TABLE (...)` (inline in a COBOL/PL/I
@@ -1270,7 +1251,6 @@ class RecordKeeper:
         #                  source writes none (DB2 defaults are not invented)
         #   nullable    -- 0 exactly when the column says NOT NULL
         #   attributes  -- every column option after the type, as written
-        create_channel_table(cursor, "sql_table", _ensure_columns)
 
         # #3446: embedded SQL statements -- which tables each program reads and
         # writes (db2_sql_statements). One row per (statement, table); a
@@ -1282,7 +1262,6 @@ class RecordKeeper:
         #   access         -- read / insert / update / delete / merge / lock
         #   cursor_name    -- declared, used, or `WHERE CURRENT OF`
         #   host_variables -- distinct `:NAME`s in order, comma-joined
-        create_channel_table(cursor, "sql_statement", _ensure_columns)
 
         # #3313 step 3: project-local idiom wrappers -- a short function or a
         # function-like `#define` alias that hides a literal-vocabulary rule

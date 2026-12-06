@@ -72,10 +72,10 @@
   "refused": [
     {"construct": "AND and OR mixed in one IF without parentheses", "reason": "IBM gives AND and OR one priority and no rule for mixing them", "by": "jcl_flow.evaluate_if"},
     {"construct": "more than 8 COND tests (7 with EVEN or ONLY), a null positional subparameter", "reason": "invalid JCL per IBM", "by": "jcl_flow.parse_cond"},
-    {"construct": "a step given a cancel abend, S122 or S222", "reason": "IBM (JCL Reference: errors that prevent step execution regardless of COND specifications, and regardless of IF statement tests): no remaining step runs, whatever COND, EVEN, ONLY or IF say", "by": "jcl_flow.JclFlow.run"}
+    {"construct": "a step given a cancel abend, S122 or S222", "reason": "IBM (JCL Reference: errors that prevent step execution regardless of COND specifications, and regardless of IF statement tests): no remaining step runs, whatever COND, EVEN, ONLY or IF say", "by": "jcl_flow.JclFlow.run"},
+    {"construct": "JOB statement COND", "reason": "IBM says only that a step bypassed by it bypasses all following steps; its timing against EXEC COND, EVEN / ONLY and IF is not written, so no evaluator applies it (#10025)", "by": "jcl_flow.job_cond_refusal"}
   ],
   "not_refused": [
-    {"construct": "JOB statement COND", "today": "jcl_flow does not read it: the JOB row carries it and every step is decided without it. The forged batch job applies it as one more bypass test on each step.", "why_no_answer": "IBM text found only says a step bypassed because of a JOB COND bypasses all following steps; its timing against EXEC COND and whether it overrides were not found"},
     {"construct": "COND on a step inside an IF THEN / ELSE clause", "today": "evaluated, by jcl_flow and by the forged job: the IF first, then the step's COND", "why_no_answer": "nothing found in IBM's pages"},
     {"construct": "the job's final completion code", "today": "not computed, never compared", "why_no_answer": "not in the pages read; a JES matter"},
     {"construct": "RESTART=, RD=, SYSCHK, checkpoint", "today": "jcl_flow runs from the first step. jcl_restart resolves a resubmitted JOB RESTART= (and refuses by name what it cannot place); automatic restart and checkpoint program state are not modelled; the forged job does not read RESTART=.", "why_no_answer": "this fixture has no restart scenario; tests/equivalence/jcl/restart holds them"},

@@ -305,7 +305,7 @@ The review is done by LLMs, not people. What makes it evidence is **independence
 
    Fix each draft-reader error in the reader and pin it with a test. Record the findings in `verification.notes`, then set `status: validated` and `tier: llm_verified`.
 3. **Blind review.**
-   - `cross_verify.py brief --corpus <name> --out <dir>` writes `brief.md`. It holds the dead units shuffled among an equal share of seeded live controls, every PROGRAM-ID, and copybooks, calls and files for a program sample. Programs with notes are always included. The key's answers go only to `truth.json`, which the reviewer must not see.
+   - `cross_verify.py brief --corpus <name> --out <dir>` writes `brief.md`. It holds the dead units shuffled among an equal share of seeded live controls, every PROGRAM-ID, and copybooks, calls and files for a program sample. Programs with notes are always included. The key's answers go only to `truth.json`, written outside the reviewer directory (`--truth-out`, default the sibling `<out>.truth`), which the reviewer must not see.
    - Give **only** `brief.md` to a reviewer model with a fresh context. A different model family is stronger evidence: Gemini through `agy -p "$(cat brief.md)" … --dangerously-skip-permissions`, which the user has to launch. A fresh Claude subagent that is told to read only the brief and the corpus also works.
    - Save the reviewer's JSON reply as `<dir>/answers.json`.
 4. **Grade and settle.** `cross_verify.py grade --corpus <name> --dir <dir>` lists every disagreement. Settle each one against the source:

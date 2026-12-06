@@ -1978,7 +1978,7 @@
         "verification": 16.98
       },
       "file_count": 30,
-      "total_mass": 2683.88
+      "total_mass": 2630.6
     },
     "dockerfile/moby/builder/remotecontext": {
       "avg_exposures": {

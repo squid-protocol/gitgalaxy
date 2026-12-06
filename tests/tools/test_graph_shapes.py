@@ -267,10 +267,12 @@ def test_every_tags_reference_has_a_shape(lang, tmp_path):
     assert sum(seen.values()) == len(references)
 
 
-@pytest.mark.parametrize("lang", LANGS)
-@pytest.mark.slow(
-    reason="tags_check parses every catalog fixture of the language with tree-sitter: 16 s on a CI runner for typescript"
+_SLOW_TAGS = pytest.mark.slow(
+    reason="tags-checks every typescript catalog fixture in one parse pass; 16s on a CI runner"
 )
+
+
+@pytest.mark.parametrize("lang", [pytest.param(x, marks=_SLOW_TAGS) if x == "typescript" else x for x in LANGS])
 def test_no_catalog_fixture_holds_a_call_the_miner_does_not_see(lang, tmp_path):
     pytest.importorskip("tree_sitter_language_pack")
     suffixes = miner.EXTRACTORS[lang][0]

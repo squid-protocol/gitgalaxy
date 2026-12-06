@@ -13,7 +13,8 @@ here stops expanding.
 Every `resolve` answer (program, PARM, COND, DD datasets of each step) either agrees with the forged job or is
 refused by name. This path applies a call's symbolic parameters (EXEC value over PROC default over job SET) to PARM,
 DSN, PGM (never a runner's), COND, DISP and SYSOUT class, searches JCLLIB ORDER, splices a job-level INCLUDE group of SET,
-OUTPUT and DD statements (a DD joins the step above it; not a group with an EXEC, nor any group inside a procedure), flattens nested
+OUTPUT, DD and EXEC statements (a DD joins the step above it; not a group inside a procedure, nor one whose SET precedes
+a procedure call it holds), flattens nested
 procedure calls (each level with its own values; not with a SET or IF inside them) and carries no DD
 override that names no dataset: `RESOLVE_REFUSED` pins which answers that costs, and why. A refusal is about the call (or, for INCLUDE, the job), not a claim that the answer would differ.
 """
@@ -672,11 +673,12 @@ def test_a_symbol_in_a_condition_refuses_the_job_flow(unapplied, job):
     assert forge._run_tasklet(planned, step, "D").startswith('steps.utility("S", "S", null, null, null,')
 
 
-def test_conditions_with_no_symbol_still_run(unapplied):
+def test_conditions_with_no_symbol_are_not_refused_for_one(unapplied):
+    """No symbol, so no symbol refusal: the job's own COND=(4,LT) is refused by name for IBM's missing answer (#10025)."""
     forge, planned = unapplied[0]["OK"]
     (step,) = planned.steps
-    assert not step.job_refused
-    assert forge._run_tasklet(planned, step, "D").startswith('steps.program("S", "S", "(4,LT)", "(0,NE)",')
+    assert "&" not in step.job_refused and "JOB statement codes COND=(4,LT)" in step.job_refused
+    assert forge._run_tasklet(planned, step, "D").startswith('steps.utility("S", "S", null, null, null,')
 
 
 @pytest.mark.parametrize("abended", [False, True])
@@ -732,7 +734,7 @@ GROUPS = {
     ),
     "job_statement_reads_it": (
         [_order("A.LIB"), "// INCLUDE MEMBER=DEFS", "//S0       EXEC PGM=PGMC", "//IN DD DSN=&HLQ..X,DISP=SHR"],
-        "uses the symbol &HLQ",
+        "FROMA.X",  # bound from the group's SET: the scan read the symbol before the group
     ),
 }
 
@@ -779,3 +781,37 @@ def test_a_job_level_group_of_dd_statements_joins_the_step_above_it(tmp_path, jo
         if d["file"] == "jcl/J.jcl":
             got.setdefault(d["step"], []).append(d["dsn"])
     assert {k: got.get(k, []) for k in want} == want
+
+
+# #4891: a job-level group holding EXEC steps is spliced as job steps, numbered on, with its DDs on the step above and
+# the symbols in force where it sits. case -> (the job lines, the steps (name, program, DSNs) the forged job holds)
+EXEC_GROUPS = {
+    "step_between_job_steps": (
+        ["//S0 EXEC PGM=PGMA", "// INCLUDE MEMBER=EXE", "//S3 EXEC PGM=PGMD"],
+        [("S0", "PGMA", []), ("G1", "PGMB", ["GRP.ONE"]), ("G2", "PGMC", []), ("S3", "PGMD", [])],
+    ),
+    "nested_group_of_steps": (
+        ["//S0 EXEC PGM=PGMA", "// INCLUDE MEMBER=EXOUT"],
+        [("S0", "PGMA", []), ("G1", "PGMB", ["GRP.ONE"]), ("G2", "PGMC", [])],
+    ),
+    "dd_binds_the_symbol_in_force": (
+        ["// SET HLQ=JOBSET", "// INCLUDE MEMBER=EXSYM"],
+        [("G1", "PGMB", ["JOBSET.SYM"])],
+    ),
+}
+
+
+@pytest.mark.parametrize("case", EXEC_GROUPS)
+def test_a_job_level_group_of_exec_steps_is_spliced_as_job_steps(tmp_path, case):
+    job, want = EXEC_GROUPS[case]
+    repo = tmp_path / "repo"
+    _write(repo / "jcl/J.jcl", ["//J        JOB 1", _order("A.LIB"), *job])
+    _write(repo / "A.LIB/EXE.jcl", ["//G1 EXEC PGM=PGMB", "//ONE DD DSN=GRP.ONE,DISP=SHR", "//G2 EXEC PGM=PGMC"])
+    _write(repo / "A.LIB/EXOUT.jcl", ["// INCLUDE MEMBER=EXE"])
+    _write(repo / "A.LIB/EXSYM.jcl", ["//G1 EXEC PGM=PGMB", "//SYM DD DSN=&HLQ..SYM,DISP=SHR"])
+    ir = load_galaxy_ir(scan_to_db(repo, tmp_path / "scan"))
+    ir.source_root = repo
+    (fact,) = (j for j in ir.job_steps() if j["file"] == "jcl/J.jcl")
+    _, planned = _plan(fact, ir.job_dds())
+    assert not any(st.job_refused or st.call_refused or st.symbol_refused or st.refused for st in planned.steps)
+    assert [(st.jcl, st.program, [d["dsn"] for d in st.dds]) for st in planned.steps] == want

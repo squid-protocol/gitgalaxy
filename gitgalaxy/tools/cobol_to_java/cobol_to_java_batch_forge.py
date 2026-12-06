@@ -47,7 +47,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from typing import Any
 
-from gitgalaxy.core.jcl_flow import flow_refusal
+from gitgalaxy.core.jcl_flow import flow_refusal, job_cond_refusal
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_common import TraceLog, java_path, status_text
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_names import java_class_base
 from gitgalaxy.tools.cobol_to_java.det import dfsort, idcams, idcams_model, ims_region, tso
@@ -396,9 +396,13 @@ class BatchForge:
         if not why and bias != "JOB" and any(d.get("generation") for st in steps for d in st.dds):
             why = (f"the JOB statement codes GDGBIAS={bias}, and the generated job resolves a relative generation "
                    "number once per job (GDGBIAS=JOB) only")  # fmt: skip
-        why = why or flow_refusal(
-            (st.jcl, st.cond, [c[1] for c in st.if_chain] or ([st.if_cond] if st.if_cond else []), len(st.if_chain))
-            for st in steps
+        why = (
+            why
+            or flow_refusal(
+                (st.jcl, st.cond, [c[1] for c in st.if_chain] or ([st.if_cond] if st.if_cond else []), len(st.if_chain))
+                for st in steps
+            )
+            or job_cond_refusal(j.get("cond"))
         )
         if why:
             for st in steps:
@@ -1977,11 +1981,28 @@ public class DatasetResolver {
             String end = dd.endAfter(abended);
             if (temporary(dd) && ("DELETE".equals(end) || end == null
                     && ("NEW".equals(dd.status()) || modCreated.get().contains(base(dd))))) {
-                delete(path(dd));
+                deleteTemporary(dd);
                 if (job.get() != null) {
                     held.getOrDefault(job.get(), new HashSet<>()).remove(base(dd));
                 }
             }
+        }
+    }
+
+    /** A temporary ends as the whole data set: a partitioned one's members are separate files here, and deleting it
+     *  by one member's name deletes every member (and the data set's own file), never another data set's (#10086). */
+    private void deleteTemporary(Dd dd) {
+        Path p = path(dd);
+        delete(p);
+        Path dir = p.getParent();
+        String prefix = base(dd) + "(";
+        if (dir == null || !Files.isDirectory(dir)) {
+            return;
+        }
+        try (Stream<Path> all = Files.list(dir)) {
+            all.filter(f -> f.getFileName().toString().startsWith(prefix)).forEach(DatasetResolver::delete);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
     }
 

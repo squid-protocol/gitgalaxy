@@ -1281,7 +1281,17 @@ def _ada_unit_ends(code: str, matches: list[re.Match[str]]) -> list[int | None]:
     for end in _ADA_NAMED_END_RE.finditer(code):
         starts.setdefault(end.group(1).casefold(), []).append(end.start())
         stops.setdefault(end.group(1).casefold(), []).append(end.end())
-    free = {name: list(zip(starts[name], stops[name], strict=True)) for name in starts}
+    # "next unclaimed end" is a union-find over each name's ends (a claimed index points at its successor), not a
+    # list.pop(at): popping the front of a long nested chain is quadratic (the linear-scale test, #10251)
+    skip: dict[str, list[int]] = {name: list(range(len(starts[name]) + 1)) for name in starts}
+
+    def next_free(link: list[int], at: int) -> int:
+        root = at
+        while link[root] != root:
+            root = link[root]
+        while link[at] != root:
+            link[at], at = root, link[at]
+        return root
 
     ends: list[int | None] = [None] * len(matches)
     for i in range(len(matches) - 1, -1, -1):
@@ -1299,10 +1309,12 @@ def _ada_unit_ends(code: str, matches: list[re.Match[str]]) -> list[int | None]:
             ends[i] = code.find(";", match.end()) + 1 or None
             continue
         name = raw_name.casefold()
-        unclaimed = free.get(name, [])
-        at = bisect.bisect_left(unclaimed, (match.end(),))
-        if at < len(unclaimed):
-            ends[i] = unclaimed.pop(at)[1]
+        name_starts = starts.get(name, [])
+        link = skip.get(name, [0])
+        at = next_free(link, bisect.bisect_left(name_starts, match.end()))
+        if at < len(name_starts):
+            ends[i] = stops[name][at]
+            link[at] = at + 1
         else:
             first = bisect.bisect_left(starts.get(name, []), match.end())
             ends[i] = stops[name][first] if first < len(starts.get(name, [])) else None
@@ -6273,6 +6285,7 @@ class StructuralExtractor:
             ) or lang_family in (
                 "single_line_only",
                 "multi_style_dash",
+                "recursive_block_sql",
             )
             class_safe_stream = (
                 self._build_indentation_safe_stream(code_stream)
@@ -8732,7 +8745,7 @@ class StructuralExtractor:
                     elif lang_id == "m4":
                         mode_name = "Mode_F_M4_Brackets"
                         sats, impact = self._slice_by_m4_brackets(code, rules, offset, spatial_map)
-                    elif family in ("single_line_only", "multi_style_dash") or lang_id in (
+                    elif family in ("single_line_only", "multi_style_dash", "recursive_block_sql") or lang_id in (
                         "python",
                         # tri-comparison-ledger-sweep (embedded_python, 2026-08-31,
                         # embedded_python/function/existence/agree[ctags]_vs[gitgalaxy],
@@ -14786,7 +14799,9 @@ class StructuralExtractor:
         # (the untested-manual-call fallback above) the filter's segment context
         # doesn't exist, and 0 is the honest answer rather than the superset.
         scoped_args_filter = (rules.get("_scope_filters") or {}).get("args")
-        if scoped_args_filter:
+        # #9830: `outside_literals` only drops a hit that sits inside a string; a block's own first match is its
+        # header, so the arity derivation below stays valid (the filtered hit count is one per list, not an arity).
+        if scoped_args_filter and scoped_args_filter != "outside_literals":
             args_count = hit_vector.get("args", 0)
         elif args_pattern and hasattr(args_pattern, "search"):
             try:

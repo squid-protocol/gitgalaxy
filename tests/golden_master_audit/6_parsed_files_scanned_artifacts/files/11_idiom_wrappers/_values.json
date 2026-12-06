@@ -1,16 +1,6 @@
 {
   "groups": {
     "ada/alire": {
-      "ada/alire/alire-dependencies-states.ads": [
-        {
-          "Call Sites": 1,
-          "Calling Files": 1,
-          "Kind": "function",
-          "Name": "From_TOML",
-          "Rule": "panics_and_aborts",
-          "Via": "primitive"
-        }
-      ],
       "ada/alire/alr-commands.adb": [
         {
           "Call Sites": 9,

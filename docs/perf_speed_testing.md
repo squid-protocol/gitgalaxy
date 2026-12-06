@@ -156,8 +156,31 @@ delta in brackets is the noise floor:
 * Wall time is 6.5-10.4% lower on 3.11 on all four repos, beyond each control's drift. The per-phase CPU sums
   (`5_Optical_Detector`, `5.5_Security_Lens`) move by no more than the control does: the gain is outside the
   per-file worker phases, not in the regex rules.
-* The expected "slicers gain more than regex sweeps" is NOT shown at this resolution: `--phase Cartography_Mode_B`
-  matches several per-rule lines, so `phase_ab.py` reports it as unresolved. A per-rule slicer breakdown is open.
+* The expected "slicers gain more than regex sweeps" is NOT shown (second run, below). The slicer-vs-regex split uses
+  `--phase-sum` over the splicing chart, whose labels are `lang::rule`: `Cartograph` totals every slicer line
+  (`Cartography_Mode_B_Braces`, `_C_Indentation`, `c::Cartograph`), `::` totals every listed rule line. Slicers
+  gain nothing beyond the control on any repo.
+* The wall-time gain is not stable. A second, independent run of the same four repos (same engine, 3 rounds, box
+  load still high) gave curl +6.0% on 3.11 (control +1.9%), PowerShell -11.3% (ctl +5.3%), openclaw-typescript
+  -14.8% (ctl -4.1%), `all_language_repo` -10.2% (ctl -3.8%). Read the first table and this one together: 3.11 is
+  faster on three of four repos in both runs, and curl, the smallest, flips sign between runs, so a 5-10% wall
+  gain is a measured trend, not a promise.
+
+Slicer vs regex-sweep CPU sums, second run (seconds, delta 3.11 vs 3.9, control delta in brackets). The chart lists
+only the 15 slowest rules per sample, so both columns are lower bounds:
+
+| repo | slicers (`Cartograph`) | all listed rules (`::`) | wall |
+|---|---|---|---|
+| curl | +11.5% (ctl +1.4%) | +12.8% (ctl +0.5%) | +6.0% (ctl +1.9%) |
+| PowerShell | -6.4% (ctl +4.5%) | -3.0% (ctl +4.2%) | -11.3% (ctl +5.3%) |
+| openclaw-typescript | -0.7% (ctl -4.7%) | -0.9% (ctl -4.2%) | -14.8% (ctl -4.1%) |
+| all_language_repo | -8.3% (ctl -5.0%) | -3.2% (ctl -2.2%) | -10.2% (ctl -3.8%) |
+
+* Only PowerShell shows slicers (-6.4%) ahead of all listed rules (-3.0%), and its control moved +4.5%, so the gap
+  is inside the noise. On the TypeScript repo the wall time fell 14.8% while both CPU sums stayed flat: the gain
+  is outside the per-rule work (startup, import, graph and recorder phases), consistent with the first run. The
+  release note claims wall time and nothing per rule. The sampled-file rule CPU sum is not a clean instrument on a
+  loaded box: run it again on a quiet box before quoting a per-rule number.
 * Output is identical across interpreters (`*_audit.json`, `*_sarif.json`) on curl, PowerShell and TypeScript. On
   `all_language_repo` the 3.9 audit lacks `7. Mainframe Skeleton Completeness`: `galaxy_ir` does not import on 3.9,
   and the scan logs `COMPLETENESS_FAILURE` and goes on, which is the expected cost of an unsupported interpreter.

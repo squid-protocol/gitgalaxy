@@ -13,14 +13,15 @@
 # A COND test or IF relation naming a step before the restart step is false, and the restart step's own COND is false
 # (z/OS 3.1 JCL Reference, JOB: RESTART cautions and EXEC: COND).
 # Refused by name (JclRestartRefused): a step that is not in the job, a restart at a procedure's calling step with no
-# procstepname, a restart step name that is not unique, a checkid with no SYSCHK DD, an RD= value that is not R, RNC, NR
-# or NC.
+# procstepname, a restart step name that is not unique (also `C.procstep` where the job calls procedures twice from `C`),
+# a checkid with no SYSCHK DD, an RD= value that is not R, RNC, NR or NC. The whole job's `jcl_flow.rows_refusal` is read
+# before the skipped steps are dropped (JclFlowRefused).
 from __future__ import annotations
 
 from collections.abc import Mapping
 from typing import Any
 
-from gitgalaxy.core.jcl_flow import JclFlow
+from gitgalaxy.core.jcl_flow import JclFlow, JclFlowRefused, rows_refusal
 from gitgalaxy.core.jcl_gdg import resolve_gdg
 from gitgalaxy.core.jcl_proc import expand_flow_rows
 
@@ -91,7 +92,8 @@ def _restart_run(
         if r.get("rd") and r["rd"].upper() not in _RD_VALUES:
             raise JclRestartRefused(f"RD={r['rd']} on step {r['step_name']}: IBM's RD takes R, RNC, NR or NC only")
     names = [s["step_name"] for s in steps]
-    if restart == "*":
+    star = restart == "*"
+    if star:
         restart = names[0] if names else None
     if restart and "." not in restart and restart in calls:
         raise JclRestartRefused(
@@ -101,8 +103,12 @@ def _restart_run(
         raise JclRestartRefused(f"RESTART={restart} is not a step of {job}")
     if head.get("restart_checkid") and not any(r["kind"] == "DD" and r["dd_name"] == "SYSCHK" for r in mine):
         raise JclRestartRefused(f"RESTART checkid {head['restart_checkid']} needs a SYSCHK DD before the first EXEC")
-    if restart and names.count(restart) > 1:
+    repeated = {s["step_name"].partition(".")[0] for s in steps if s.get("repeated_call")}
+    if restart and (names.count(restart) > 1 or (not star and restart.partition(".")[0] in repeated)):
         raise JclRestartRefused(f"RESTART={restart} is not unique in {job}: IBM leaves the restart step undetermined")
+    # the whole job's refusal, read before steps are dropped: a skipped step still makes a stepname not unique
+    if why := rows_refusal([r for r in flat if r["kind"] == "STEP"]):
+        raise JclFlowRefused(why)
     cut = names.index(restart) if restart else 0
     skipped = set(names[:cut])
     # IBM (JOB RESTART cautions, EXEC COND): a COND or IF relation naming a skipped step is false, and the restart step

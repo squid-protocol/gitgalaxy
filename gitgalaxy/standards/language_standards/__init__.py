@@ -63,7 +63,7 @@ for the same metrics tracked over time across pushes to main.
 | Ruby | 98.3% | 99.6% | 100.0% | 98.9% |
 | Rust | 100.0% | 100.0% | 100.0% | 100.0% |
 | Scala | 99.0% | 100.0% | 97.9% | 100.0% |
-| Shell | 84.2% | 98.1% | N/A | N/A |
+| Shell | 99.3% | 98.4% | N/A | N/A |
 | Solidity | 100.0% | 95.1% | 100.0% | 100.0% |
 | Sqlite | N/A | N/A | 100.0% | 97.8% |
 | Swift | 96.9% | 96.0% | 100.0% | 100.0% |

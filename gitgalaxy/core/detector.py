@@ -5639,6 +5639,46 @@ def _matlab_scope_net_changes(safe_lines: list[str]) -> tuple[list[int], list[st
     return net_changes, scope_lines
 
 
+_SHELL_HEREDOC_OPENER = re.compile(r"<<-?[ \t]*['\"]?\\?([A-Za-z_]\w*)['\"]?")
+
+
+def _blank_shell_heredoc_bodies(text: str) -> str:
+    """Blank each shell heredoc body (opener and terminator lines stay, line count is kept).
+
+    An opener counts only where `literal_shields` classes the `<<` as code, so `echo "<<EOF"` and a comment
+    open nothing; a heredoc whose terminator never appears is left alone. #9640.
+    """
+    if "<<" not in text:
+        return text
+    mask = literal_shields.literal_mask(text, "shell")
+    if mask is None or len(mask) != len(text):
+        return text
+    lines = text.split("\n")
+    out: list[str] = []
+    off = 0
+    i = 0
+    changed = False
+    while i < len(lines):
+        line = lines[i]
+        out.append(line)
+        start = off
+        off += len(line) + 1
+        i += 1
+        m = _SHELL_HEREDOC_OPENER.search(line)
+        if not m or "<<<" in line or mask[start + m.start()] != literal_shields.MASK_CODE:
+            continue
+        delim = m.group(1)
+        end = next((k for k in range(i, len(lines)) if lines[k].strip() == delim), None)
+        if end is None:
+            continue
+        for k in range(i, end):
+            out.append(" " * len(lines[k]))
+            off += len(lines[k]) + 1
+        i = end
+        changed = True
+    return "\n".join(out) if changed else text
+
+
 class StructuralExtractor:
     """
     GitGalaxy Structural Extractor (Primary Heuristic Logic & Function Mapper).
@@ -8104,6 +8144,11 @@ class StructuralExtractor:
             # #9972: yaYUL has no string literals. An apostrophe is a label character (Luminary `TCF COUNT'EM` /
             # `# COUNT 'EM, RESET RUPT`), so pairing quotes blanked the jump target; only `#` comments go.
             return _AGC_COMMENT.sub("", text)
+
+        if lang_id in ("shell", "bash"):
+            # #9640: the quote pass below pairs apostrophes across a heredoc body (`'am$` .. `'ad` in an `ed`
+            # script), blanks the terminator, and the state machine then never closes the body.
+            text = _blank_shell_heredoc_bodies(text)
 
         t_start = time.time()
 

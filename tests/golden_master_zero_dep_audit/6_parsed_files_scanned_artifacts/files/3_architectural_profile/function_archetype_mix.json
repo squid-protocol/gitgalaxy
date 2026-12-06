@@ -13956,7 +13956,7 @@
         "I/O & Config Routines": 5
       },
       "shell/freebsd-src/ed_test.sh": {
-        "I/O & Config Routines": 35,
+        "I/O & Config Routines": 181,
         "State Mutators": 1
       },
       "shell/freebsd-src/format_string_test.sh": {

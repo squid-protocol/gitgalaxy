@@ -12753,6 +12753,7 @@
         "re",
         "report",
         "strict",
+        "such",
         "warnings"
       ],
       "perl/spamassassin/SpamAssassin.pm": [

@@ -1455,6 +1455,42 @@ Import and decorator tokens with no shape: 948.
 | 155 | `@/error_suppression_expression` | `@` as an operator |
 | 1 | `use/ERROR` | the grammar did not parse the statement (a syntax error in the file) |
 
+## c
+
+Source: `language-crucible@v1.9.0`, `redis/hiredis@058ebcdf36c5b05b759c613564fb958ec363c90f`, `libuv/libuv@9be264a4efa515dcb6ced36267dac7a03f308be3` (454 files).
+
+19 shapes, 11 uncovered; 45163 of 47174 occurrences (95.7%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 40390 | 0 | 0 | `call:name+in-fn` | bare-name-call | CALL-C-001, CALL-C-003, CALL-C-007 |
+| 1936 | 0 | 0 | `call:name+in-fn+multiline` | bare-name-call | CALL-C-002 |
+| 1827 | 0 | 0 | `call:name` | bare-name-call | **UNCOVERED** |
+| 1491 | 0 | 1491 | `import:include-sys` | dotted-module | IMP-C-004, IMP-C-005, IMP-C-006 |
+| 1039 | 0 | 1039 | `import:include-local` | dotted-module | IMP-C-001, IMP-C-002, IMP-C-003, IMP-C-007 |
+| 170 | 0 | 0 | `call:selector+arrow+in-fn` | receiver-qualified-call | CALL-C-005 |
+| 131 | 0 | 0 | `call:name+multiline` | bare-name-call | **UNCOVERED** |
+| 105 | 0 | 0 | `call:other+in-fn` | bare-name-call | CALL-C-006 |
+| 31 | 0 | 0 | `call:selector+dot+in-fn` | receiver-qualified-call | CALL-C-004 |
+| 15 | 0 | 0 | `call:chained+in-fn` | bare-name-call | **UNCOVERED** |
+| 15 | 0 | 0 | `call:selector+arrow+in-fn+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 9 | 0 | 0 | `call:chained` | bare-name-call | **UNCOVERED** |
+| 5 | 0 | 0 | `call:other` | bare-name-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:selector+dot+in-fn+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:selector+arrow` | chained-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:chained+in-fn+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:other+in-fn+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:selector+dot` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 1 | `import:include+dynamic` | bare-name | IMP-C-008 |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 2.
+
+| count | node structure | why |
+|---:|---|---|
+| 2 | `#include/ERROR` | the grammar did not parse the directive (a syntax error in the file) |
+
 ## scheme
 
 Source: `language-crucible@v1.9.0`, `ashinn/chibi-scheme@84def8060785de272ad7dbd31b03c7aad959869b` (681 files).

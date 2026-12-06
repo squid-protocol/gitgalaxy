@@ -1351,15 +1351,15 @@
 </g>
 <rect class="stripe" x="16" y="1330" width="1212" height="34"/>
 <text class="lang" x="22" y="1351.0">scheme</text>
-<g><title>scheme imports: precision 100.0% of 1,816, recall 99.8% of 1,825; corpus ashinn/chibi-scheme</title>
+<g><title>scheme imports: precision 100.0% of 1,819, recall 100.0% of 1,825; corpus ashinn/chibi-scheme</title>
 <text class="pr" x="120" y="1344.5">Precision</text>
 <rect class="track" x="166" y="1337" width="110" height="8" rx="2"/>
 <rect x="166" y="1337" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
 <text class="val" x="281" y="1345">100.0%</text>
 <text class="pr" x="120" y="1356.5">Recall</text>
 <rect class="track" x="166" y="1349" width="110" height="8" rx="2"/>
-<rect x="166" y="1349" width="109.8" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="1357">99.8%</text>
+<rect x="166" y="1349" width="110.0" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="281" y="1357">100.0%</text>
 <text class="n" x="324" y="1345">n=1,825 imports</text>
 <text class="n" x="324" y="1357">repos 1 · files 662</text>
 </g>

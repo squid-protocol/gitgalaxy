@@ -5647,7 +5647,7 @@ def _blank_shell_heredoc_bodies(text: str) -> str:
     if "<<" not in text:
         return text
     mask = literal_shields.literal_mask(text, "shell")
-    if len(mask) != len(text):
+    if mask is None or len(mask) != len(text):
         return text
     lines = text.split("\n")
     out: list[str] = []

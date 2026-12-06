@@ -51,13 +51,6 @@ _INCLUDE, _NESTED_SET = "uses INCLUDE MEMBER=", "holds a SET statement"
 _NO_DSN = "with a statement that names none"
 # reason -> the resolve ids refused for it
 _REFUSED_FOR = [
-    # a group inside a procedure that holds an EXEC is not spliced; a job-level group of SET, OUTPUT, DD and EXEC
-    # statements is (`GROUPS` and `EXEC_GROUPS` pin it), a SET of it reaching a call of the same group
-    (
-        _INCLUDE,
-        """include-in-proc-nested-groups-order-lib-a-first include-in-proc-nested-groups-order-lib-b-first
-        proc-include-group-with-set-exec-and-a-nested-group-is-spliced""",
-    ),
     # its values do reach each level, but X.456.789 has qualifiers starting with a digit, which this path takes for
     # no dataset name; `test_each_level_of_a_nested_call_has_its_own_symbol_values` pins the levels
     ("leaves the symbol &A unsubstituted", "nested-symbols-exec-then-set-then-outer"),
@@ -827,3 +820,49 @@ def test_a_job_level_group_of_exec_steps_is_spliced_as_job_steps(tmp_path, case)
     _, planned = _plan(fact, ir.job_dds())
     assert not any(st.job_refused or st.call_refused or st.symbol_refused or st.refused for st in planned.steps)
     assert [(st.jcl, st.program, [d["dsn"] for d in st.dds]) for st in planned.steps] == want
+
+
+# #4891: a group INCLUDEd inside an in-stream procedure is spliced into it; one in a cataloged member, or a symbol of
+# its SET read by anything but a DD after it, is refused by name. case -> (procedure lines, the steps (name, DSNs))
+_PROC_GROUPS = {
+    "dd_and_step": (
+        ["//A EXEC PGM=PA", "// INCLUDE MEMBER=EXE", "//B EXEC PGM=PB"],
+        [("A", "PA", []), ("G1", "PG", ["GRP.ONE"]), ("B", "PB", [])],
+    ),
+    "dd_joins_the_step_above": (["//A EXEC PGM=PA", "// INCLUDE MEMBER=DDS"], [("A", "PA", ["GRP.DD"])]),
+    "set_binds_a_later_dd": (
+        ["// INCLUDE MEMBER=SETG", "//A EXEC PGM=PA", "//D DD DSN=&Q..LATE,DISP=SHR"],
+        [("A", "PA", ["VAL.LATE"])],
+    ),
+    "set_read_by_a_parm": (["// INCLUDE MEMBER=SETG", "//A EXEC PGM=PA,PARM=&Q"], "reads the symbol"),
+}
+
+
+@pytest.mark.parametrize("case", _PROC_GROUPS)
+def test_a_group_inside_an_in_stream_procedure_is_spliced_or_refused(tmp_path, case):
+    body, want = _PROC_GROUPS[case]
+    repo = tmp_path / "repo"
+    _write(repo / "jcl/J.jcl", ["//J        JOB 1", _order("A.LIB"), "//P PROC", *body, "//   PEND", "//S EXEC P"])
+    _write(repo / "A.LIB/EXE.jcl", ["//G1 EXEC PGM=PG", "//ONE DD DSN=GRP.ONE,DISP=SHR"])
+    _write(repo / "A.LIB/DDS.jcl", ["//X DD DSN=GRP.DD,DISP=SHR"])
+    _write(repo / "A.LIB/SETG.jcl", ["// SET Q=VAL"])
+    ir = load_galaxy_ir(scan_to_db(repo, tmp_path / "scan"))
+    ir.source_root = repo
+    (fact,) = (j for j in ir.job_steps() if j["file"] == "jcl/J.jcl")
+    if isinstance(want, str):
+        assert "which an INCLUDE group sets" in fact.get("include_refused", "")
+        return
+    _, planned = _plan(fact, ir.job_dds())
+    assert not any(st.job_refused or st.call_refused or st.symbol_refused or st.refused for st in planned.steps)
+    assert [(st.jcl.split(".")[-1], st.program, [d["dsn"] for d in st.dds]) for st in planned.steps] == want
+
+
+def test_a_group_inside_a_cataloged_procedure_is_refused_by_name(tmp_path):
+    repo = tmp_path / "repo"
+    _write(repo / "jcl/J.jcl", ["//J        JOB 1", _order("A.LIB"), "//S EXEC CATP"])
+    _write(repo / "A.LIB/CATP.prc", ["//CATP PROC", "//A EXEC PGM=PA", "// INCLUDE MEMBER=DDS"])
+    _write(repo / "A.LIB/DDS.jcl", ["//X DD DSN=GRP.DD,DISP=SHR"])
+    ir = load_galaxy_ir(scan_to_db(repo, tmp_path / "scan"))
+    ir.source_root = repo
+    (fact,) = (j for j in ir.job_steps() if j["file"] == "jcl/J.jcl")
+    assert "uses INCLUDE MEMBER=DDS" in fact.get("include_refused", "")

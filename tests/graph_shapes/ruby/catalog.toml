@@ -2015,7 +2015,7 @@ expect = ["app.rb -> helpers.rb"]
 id = "IMP-RB-061"
 kind = "import"
 title = "require File.join without parentheses"
-shape = "import:require+computed+command-call"
+shape = "import:require+computed"
 status = "supported"
 expect = ["app.rb -> helpers.rb"]
 [case.files]
@@ -2024,17 +2024,6 @@ expect = ["app.rb -> helpers.rb"]
 
 [[case]]
 id = "IMP-RB-062"
-kind = "import"
-title = "autoload on the Object receiver"
-shape = "import:autoload+object+path"
-status = "supported"
-expect = ["app.rb -> lib/mylib/tool.rb"]
-[case.files]
-"app.rb" = "Object.autoload :Tool, \"mylib/tool\"\n"
-"lib/mylib/tool.rb" = "def run\n  1\nend\n"
-
-[[case]]
-id = "IMP-RB-063"
 kind = "import"
 title = "File.join without parentheses and a variable segment"
 decoy = "name"

@@ -151,3 +151,8 @@ def test_other_families_still_read_equations(monkeypatch):
     code = CASES[0][3]
     monkeypatch.setitem(fpr.FAMILY_COUNTERS, "args", lambda res: 12345)  # must not leak into another family
     assert fpr.run_snippet("python", "branch", code) == 1
+
+
+def test_runner_sums_literals_with_named_units():
+    assert fpr._args_from_functions({"functions": [{"args": 2}], "anonymous_literals": [{"args": 3}]}) == 5
+    assert fpr._args_from_functions({"functions": [{"args": 2}]}) == 2

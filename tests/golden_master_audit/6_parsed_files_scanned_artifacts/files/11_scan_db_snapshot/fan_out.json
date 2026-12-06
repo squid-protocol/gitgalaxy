@@ -38940,7 +38940,7 @@
         "defaultURLSessionConfiguration@132": 1,
         "dequeueMergedTask@400": 0,
         "description@48": 0,
-        "downloadImageForURLRequest@197": 1,
+        "downloadImageForURLRequest@197": 0,
         "downloadImageForURLRequest@203": 16,
         "enqueueMergedTask@389": 0,
         "init@148": 2,
@@ -39369,7 +39369,7 @@
       },
       "objective-c/worldwideweb/TcpAccess.m": {
         "accessName@35": 2,
-        "loadAnchor@92": 4,
+        "loadAnchor@92": 3,
         "name@27": 0
       }
     },

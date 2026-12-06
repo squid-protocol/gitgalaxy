@@ -131026,7 +131026,6 @@
           "multipartFormRequestWithMethod",
           "URLWithString",
           "absoluteString",
-          "parameters",
           "setValue",
           "forHTTPHeaderField",
           "dispatch_async",
@@ -131041,6 +131040,7 @@
           "resume"
         ],
         "copyWithZone@348": [
+          "class",
           "allocWithZone",
           "initWithBaseURL"
         ],
@@ -131048,7 +131048,6 @@
           "requestWithMethod",
           "URLWithString",
           "absoluteString",
-          "parameters",
           "setValue",
           "forHTTPHeaderField",
           "dispatch_async",
@@ -131060,6 +131059,7 @@
         "description@297": [
           "stringWithFormat",
           "NSStringFromClass",
+          "class",
           "absoluteString"
         ],
         "encodeWithCoder@332": [
@@ -131082,7 +131082,7 @@
         ],
         "initWithCoder@307": [
           "decodeObjectOfClass",
-          "forKey",
+          "class",
           "NSStringFromSelector",
           "backgroundSessionConfigurationWithIdentifier",
           "initWithBaseURL"
@@ -131091,6 +131091,7 @@
           "initWithBaseURL"
         ],
         "manager@50": [
+          "class",
           "alloc",
           "initWithBaseURL"
         ],
@@ -131177,7 +131178,8 @@
         ],
         "startMonitoring@207": [
           "stopMonitoring",
-          "__typeof",
+          "__weak",
+          "__strong",
           "networkReachabilityStatusBlock",
           "SCNetworkReachabilitySetCallback",
           "SCNetworkReachabilityScheduleWithRunLoop",
@@ -131247,6 +131249,7 @@
           "setWithSet"
         ],
         "copyWithZone@331": [
+          "class",
           "allocWithZone",
           "init"
         ],
@@ -131257,7 +131260,6 @@
         "encodeWithCoder@322": [
           "encodeObject",
           "numberWithUnsignedInteger",
-          "forKey",
           "NSStringFromSelector",
           "encodeBool"
         ],
@@ -131282,7 +131284,7 @@
         "initWithCoder@307": [
           "init",
           "decodeObjectOfClass",
-          "forKey",
+          "class",
           "NSStringFromSelector",
           "unsignedIntegerValue",
           "decodeBoolForKey"
@@ -131356,6 +131358,7 @@
           "array",
           "sortDescriptorWithKey",
           "isKindOfClass",
+          "class",
           "sortedArrayUsingDescriptors",
           "addObjectsFromArray",
           "stringWithFormat",
@@ -131405,7 +131408,6 @@
           "defaultManager",
           "attributesOfItemAtPath",
           "path",
-          "error",
           "dictionary",
           "setValue",
           "stringWithFormat",
@@ -131458,6 +131460,7 @@
         ],
         "contentLength@973": [],
         "copyWithZone@1000": [
+          "class",
           "allocWithZone",
           "initWithStringEncoding",
           "appendHTTPBodyPart",
@@ -131465,12 +131468,14 @@
           "setInitialAndFinalBoundaries"
         ],
         "copyWithZone@1206": [
+          "class",
           "allocWithZone",
           "init"
         ],
         "copyWithZone@1302": [],
         "copyWithZone@1389": [],
         "copyWithZone@578": [
+          "class",
           "allocWithZone",
           "init",
           "dispatch_sync",
@@ -131516,7 +131521,6 @@
           "stringWithFormat",
           "setValue",
           "componentsJoinedByString",
-          "forHTTPHeaderField",
           "mainBundle",
           "infoDictionary",
           "processInfo",
@@ -131533,20 +131537,20 @@
         ],
         "initWithCoder@1283": [
           "decodeObjectOfClass",
-          "forKey",
+          "class",
           "NSStringFromSelector",
           "unsignedIntegerValue"
         ],
         "initWithCoder@1368": [
           "decodeObjectOfClass",
-          "forKey",
+          "class",
           "NSStringFromSelector",
           "unsignedIntegerValue"
         ],
         "initWithCoder@557": [
           "init",
           "decodeObjectOfClass",
-          "forKey",
+          "class",
           "NSStringFromSelector",
           "mutableCopy",
           "unsignedIntegerValue"
@@ -131569,6 +131573,7 @@
         ],
         "inputStream@1055": [
           "isKindOfClass",
+          "class",
           "inputStreamWithData",
           "inputStreamWithURL",
           "data"
@@ -131584,6 +131589,7 @@
           "initWithURLRequest",
           "AFQueryStringPairsFromDictionary",
           "isKindOfClass",
+          "class",
           "isEqual",
           "null",
           "data",
@@ -131643,7 +131649,6 @@
           "setHTTPBodyStream",
           "setValue",
           "stringWithFormat",
-          "forHTTPHeaderField",
           "contentLength"
         ],
         "requestBySerializingRequest@1238": [
@@ -131698,7 +131703,6 @@
           "initWithURL",
           "setValue",
           "valueForKeyPath",
-          "forKey",
           "requestBySerializingRequest",
           "mutableCopy"
         ],
@@ -131711,7 +131715,6 @@
           "dispatch_get_global_queue",
           "scheduleInRunLoop",
           "currentRunLoop",
-          "forMode",
           "open",
           "hasBytesAvailable",
           "hasSpaceAvailable",
@@ -131750,8 +131753,7 @@
           "stringWithFormat",
           "dataUsingEncoding",
           "base64EncodedStringWithOptions",
-          "setValue",
-          "forHTTPHeaderField"
+          "setValue"
         ],
         "setCachePolicy@273": [
           "willChangeValueForKey",
@@ -131813,7 +131815,6 @@
           "dispatch_get_main_queue",
           "scheduleInRunLoop",
           "currentRunLoop",
-          "forMode",
           "open",
           "close"
         ],
@@ -131835,8 +131836,7 @@
           "af_safeImageWithData",
           "alloc",
           "initWithCGImage",
-          "CGImage",
-          "scale"
+          "CGImage"
         ],
         "AFInflatedImageFromResponseWithDataAtScale@568": [
           "length",
@@ -131867,6 +131867,7 @@
         ],
         "AFJSONObjectByRemovingKeysWithNullValues@63": [
           "isKindOfClass",
+          "class",
           "arrayWithCapacity",
           "count",
           "in",
@@ -131892,6 +131893,7 @@
           "init"
         ],
         "copyWithZone@197": [
+          "class",
           "allocWithZone",
           "init"
         ],
@@ -131947,31 +131949,32 @@
         "initWithCoder@178": [
           "init",
           "decodeObjectOfClass",
-          "forKey",
+          "class",
           "NSStringFromSelector"
         ],
         "initWithCoder@278": [
           "decodeObjectOfClass",
-          "forKey",
+          "class",
           "NSStringFromSelector",
           "unsignedIntegerValue",
           "boolValue"
         ],
         "initWithCoder@403": [
           "decodeObjectOfClass",
-          "forKey",
+          "class",
           "NSStringFromSelector",
           "unsignedIntegerValue"
         ],
         "initWithCoder@499": [
           "decodeObjectOfClass",
-          "forKey",
+          "class",
           "NSStringFromSelector",
           "unsignedIntegerValue"
         ],
         "initWithCoder@719": [],
         "initWithCoder@809": [
           "setWithArray",
+          "class",
           "decodeObjectOfClasses",
           "NSStringFromSelector"
         ],
@@ -132019,6 +132022,7 @@
         ],
         "responseObjectForResponse@780": [
           "isKindOfClass",
+          "class",
           "AFErrorWithUnderlyingError"
         ],
         "serializer@211": [
@@ -132057,6 +132061,7 @@
         "supportsSecureCoding@805": [],
         "validateResponse@110": [
           "isKindOfClass",
+          "class",
           "containsObject",
           "MIMEType",
           "length",
@@ -132088,11 +132093,6 @@
           "taskDidComplete"
         ],
         "URLSession@1096": [
-          "AF_API_AVAILABLE",
-          "ios",
-          "macosx",
-          "watchos",
-          "tvos",
           "delegateForTask",
           "taskDidFinishCollectingMetrics"
         ],
@@ -132144,13 +132144,7 @@
           "url_session_manager_processing_queue",
           "responseObjectForResponse"
         ],
-        "URLSession@250": [
-          "AF_API_AVAILABLE",
-          "ios",
-          "macosx",
-          "watchos",
-          "tvos"
-        ],
+        "URLSession@250": [],
         "URLSession@259": [
           "appendData"
         ],
@@ -132240,6 +132234,7 @@
           "method_exchangeImplementations"
         ],
         "copyWithZone@1270": [
+          "class",
           "allocWithZone",
           "initWithSessionConfiguration"
         ],
@@ -132265,7 +132260,8 @@
         ],
         "description@894": [
           "stringWithFormat",
-          "NSStringFromClass"
+          "NSStringFromClass",
+          "class"
         ],
         "downloadProgressForTask@816": [
           "delegateForTask",
@@ -132289,7 +132285,7 @@
         ],
         "initWithCoder@1253": [
           "decodeObjectOfClass",
-          "forKey",
+          "class",
           "initWithSessionConfiguration"
         ],
         "initWithSessionConfiguration@481": [
@@ -132309,7 +132305,7 @@
           "data",
           "alloc",
           "initWithParent",
-          "__typeof__",
+          "__weak",
           "cancel",
           "suspend",
           "respondsToSelector",
@@ -132329,6 +132325,7 @@
           "dataTaskWithURL",
           "method_getImplementation",
           "class_getInstanceMethod",
+          "class",
           "superclass",
           "swizzleResumeAndSuspendMethodForClass",
           "cancel",
@@ -132351,6 +132348,7 @@
           "removeObserver"
         ],
         "respondsToSelector@898": [
+          "class",
           "instancesRespondToSelector"
         ],
         "serverTrustErrorForServerTrust@1009": [
@@ -132383,13 +132381,7 @@
         "setSessionDidBecomeInvalidBlock@822": [],
         "setSessionDidReceiveAuthenticationChallengeBlock@826": [],
         "setTaskDidCompleteBlock@850": [],
-        "setTaskDidFinishCollectingMetricsBlock@855": [
-          "AF_API_AVAILABLE",
-          "ios",
-          "macosx",
-          "watchos",
-          "tvos"
-        ],
+        "setTaskDidFinishCollectingMetricsBlock@855": [],
         "setTaskDidSendBodyDataBlock@846": [],
         "setTaskNeedNewBodyStreamBlock@838": [],
         "setTaskWillPerformHTTPRedirectionBlock@842": [],
@@ -132572,8 +132564,7 @@
           "UUIDString"
         ],
         "downloadImageForURLRequest@197": [
-          "UUID",
-          "success"
+          "UUID"
         ],
         "downloadImageForURLRequest@203": [
           "dispatch_sync",
@@ -132587,8 +132578,9 @@
           "imageforRequest",
           "success",
           "UUID",
-          "__typeof__",
+          "__weak",
           "dataTaskWithRequest",
+          "__strong",
           "safelyGetMergedTask",
           "isEqual",
           "safelyRemoveMergedTaskWithURLIdentifier",
@@ -132834,14 +132826,16 @@
         "setBackgroundImageForState@210": [
           "isActiveBackgroundTaskURLEqualToURLRequest",
           "cancelBackgroundImageDownloadTaskForState",
+          "class",
           "sharedImageDownloader",
           "imageforRequest",
           "success",
           "setBackgroundImage",
           "af_setBackgroundImageDownloadReceipt",
-          "__typeof",
+          "__weak",
           "UUID",
           "downloadImageForURLRequest",
+          "__strong",
           "af_backgroundImageDownloadReceiptForState",
           "failure"
         ],
@@ -132853,22 +132847,26 @@
         "setImageForState@131": [
           "isActiveTaskURLEqualToURLRequest",
           "cancelImageDownloadTaskForState",
+          "class",
           "sharedImageDownloader",
           "imageforRequest",
           "success",
           "setImage",
           "af_setImageDownloadReceipt",
-          "__typeof",
+          "__weak",
           "UUID",
           "downloadImageForURLRequest",
+          "__strong",
           "af_imageDownloadReceiptForState",
           "failure"
         ],
         "setSharedImageDownloader@109": [
-          "objc_setAssociatedObject"
+          "objc_setAssociatedObject",
+          "class"
         ],
         "sharedImageDownloader@104": [
           "objc_getAssociatedObject",
+          "class",
           "defaultInstance"
         ]
       },
@@ -132900,20 +132898,24 @@
           "failure",
           "isActiveTaskURLEqualToURLRequest",
           "cancelImageDownloadTask",
+          "class",
           "sharedImageDownloader",
           "imageforRequest",
           "success",
           "clearActiveDownloadInformation",
-          "__typeof",
+          "__weak",
           "UUID",
           "downloadImageForURLRequest",
+          "__strong",
           "isEqual"
         ],
         "setSharedImageDownloader@54": [
-          "objc_setAssociatedObject"
+          "objc_setAssociatedObject",
+          "class"
         ],
         "sharedImageDownloader@50": [
           "objc_getAssociatedObject",
+          "class",
           "defaultInstance"
         ]
       },
@@ -133001,7 +133003,8 @@
         "loadRequest@107": [
           "NSParameterAssert",
           "cancel",
-          "__typeof",
+          "__weak",
+          "__strong",
           "dataTaskWithRequest",
           "failure",
           "success",
@@ -133249,7 +133252,6 @@
           "alloc",
           "init",
           "initWithModelPath",
-          "error",
           "stringWithFormat",
           "TLTSafeDispatchOnMain"
         ],
@@ -133272,7 +133274,8 @@
       "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m": {
         "main@18": [
           "UIApplicationMain",
-          "NSStringFromClass"
+          "NSStringFromClass",
+          "class"
         ]
       },
       "objective-c/tensorflow_lite_objc/sources_TFLCommonUtil.mm": {
@@ -133350,13 +133353,9 @@
         ],
         "initWithModelPath@75": [
           "alloc",
-          "init",
-          "delegates",
-          "error"
+          "init"
         ],
-        "initWithModelPath@82": [
-          "error"
-        ],
+        "initWithModelPath@82": [],
         "initWithModelPath@88": [
           "init",
           "stringWithFormat",
@@ -133726,8 +133725,7 @@
           "close",
           "setStringValue",
           "nodeAnchor",
-          "address",
-          "at"
+          "address"
         ],
         "loadAnchor@77": [
           "node",
@@ -133753,18 +133751,15 @@
         "next@199": [],
         "open@301": [
           "accessName",
-          "stringValueAt",
-          "Diagnostic"
+          "stringValueAt"
         ],
         "openRTF@306": [
           "accessName",
-          "stringValueAt",
-          "Diagnostic"
+          "stringValueAt"
         ],
         "openSGML@311": [
           "accessName",
-          "stringValueAt",
-          "Diagnostic"
+          "stringValueAt"
         ],
         "previous@200": [],
         "print@384": [
@@ -134140,8 +134135,7 @@
           "printf",
           "node",
           "accessName",
-          "address",
-          "anchor"
+          "address"
         ],
         "name@27": []
       }

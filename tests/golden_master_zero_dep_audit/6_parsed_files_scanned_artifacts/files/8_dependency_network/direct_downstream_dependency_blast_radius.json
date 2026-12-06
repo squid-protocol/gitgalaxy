@@ -1225,7 +1225,7 @@
       "cpp/godot/node.cpp": 2,
       "cpp/godot/node.h": 3,
       "cpp/godot/object.cpp": 3,
-      "cpp/godot/object.h": 5,
+      "cpp/godot/object.h": 13,
       "cpp/godot/rendering_server_default.cpp": 2,
       "cpp/godot/rendering_server_default.h": 2,
       "cpp/godot/variant.cpp": 6,
@@ -3192,7 +3192,7 @@
       "objective-c/worldwideweb/HText.c": 0,
       "objective-c/worldwideweb/HyperManager.m": 1,
       "objective-c/worldwideweb/HyperText.h": 5,
-      "objective-c/worldwideweb/HyperText.m": 2,
+      "objective-c/worldwideweb/HyperText.m": 1,
       "objective-c/worldwideweb/TcpAccess.m": 0
     },
     "ocaml": {

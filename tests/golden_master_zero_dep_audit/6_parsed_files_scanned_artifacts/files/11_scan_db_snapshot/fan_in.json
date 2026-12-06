@@ -2983,7 +2983,7 @@
         "skip@335": 0,
         "start@23": 0,
         "stop@217": 0,
-        "success@51": 10
+        "success@51": 9
       },
       "assembly/cpm65_6502/apps_dump.asm": {
         "print@169": 0
@@ -39314,7 +39314,7 @@
       },
       "objective-c/worldwideweb/HyperText.m": {
         "adjustWindow@194": 4,
-        "anchor@379": 3,
+        "anchor@379": 2,
         "anchorSelected@394": 2,
         "appendBegin@1217": 0,
         "appendBeginAnchor@1375": 0,

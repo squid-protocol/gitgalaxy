@@ -12,8 +12,8 @@ here stops expanding.
 
 Every `resolve` answer (program, PARM, COND, DD datasets of each step) either agrees with the forged job or is
 refused by name. This path applies a call's symbolic parameters (EXEC value over PROC default over job SET) to PARM,
-DSN, PGM (never a runner's), COND, DISP and SYSOUT class, searches JCLLIB ORDER, splices an INCLUDE group of SET and
-OUTPUT statements only (not one with DD or EXEC statements), flattens nested
+DSN, PGM (never a runner's), COND, DISP and SYSOUT class, searches JCLLIB ORDER, splices a job-level INCLUDE group of SET,
+OUTPUT and DD statements (a DD joins the step above it; not a group with an EXEC, nor any group inside a procedure), flattens nested
 procedure calls (each level with its own values; not with a SET or IF inside them) and carries no DD
 override that names no dataset: `RESOLVE_REFUSED` pins which answers that costs, and why. A refusal is about the call (or, for INCLUDE, the job), not a claim that the answer would differ.
 """
@@ -50,17 +50,11 @@ _INCLUDE, _NESTED_SET = "uses INCLUDE MEMBER=", "holds a SET statement"
 _NO_DSN = "with a statement that names none"
 # reason -> the resolve ids refused for it
 _REFUSED_FOR = [
-    # LIBJOB / LIBJOB2 include a group of DD statements, which is not spliced, so the whole job is refused
+    # a group holding an EXEC (or a nested group that does), or any group inside a procedure, is not spliced; a job-level
+    # group of SET, OUTPUT and DD statements is (`GROUPS` pins it)
     (
         _INCLUDE,
-        """jcllib-first-library-wins jcllib-found-in-later-library jcllib-order-reversed
-        instream-proc-before-library library-proc-when-no-instream""",
-    ),
-    # SYSOUT2 holds a SYSOUT DD besides its OUTPUT statements, so it is not an OUTPUT-only group
-    (
-        _INCLUDE,
-        """include-group-with-output-statements include-group-first-library include-group-reversed-order
-        include-in-proc-nested-groups-order-lib-a-first include-in-proc-nested-groups-order-lib-b-first
+        """include-in-proc-nested-groups-order-lib-a-first include-in-proc-nested-groups-order-lib-b-first
         include-group-with-set-and-exec-values-hold-after include-group-exec-runs-with-its-set
         include-group-nested-group-calls-a-procedure include-group-set-holds-after-the-group
         proc-include-group-with-set-exec-and-a-nested-group-is-spliced""",
@@ -698,6 +692,8 @@ _GROUP_LIBS = {
     "B.LIB/DEFS.jcl": ["// SET HLQ=FROMB"],
     "A.LIB/OUTER.jcl": ["// INCLUDE MEMBER=DEFS"],
     "A.LIB/DDS.jcl": ["//X        DD DSN=GRP.DD,DISP=SHR"],
+    "A.LIB/SYMDD.jcl": ["//X        DD DSN=&HLQ..DD,DISP=SHR"],
+    "A.LIB/QDD.jcl": ["//S0.X      DD DSN=GRP.DD,DISP=SHR"],
     "A.LIB/CAT.prc": _GROUP_PROC,
 }
 _CALL = "//S1       EXEC CAT"
@@ -720,7 +716,20 @@ GROUPS = {
         "uses INCLUDE MEMBER=DEFS",
     ),
     "no_order": (["// INCLUDE MEMBER=DEFS", _CALL], "uses INCLUDE MEMBER=DEFS"),
-    "group_with_a_dd": ([_order("A.LIB"), _CALL, "// INCLUDE MEMBER=DDS"], "uses INCLUDE MEMBER=DDS"),
+    # after a procedure call a DD overrides the call's own; before any step it belongs to none
+    "group_with_a_dd_after_a_call": ([_order("A.LIB"), _CALL, "// INCLUDE MEMBER=DDS"], "uses INCLUDE MEMBER=DDS"),
+    "group_with_a_dd_before_any_step": (
+        [_order("A.LIB"), "// INCLUDE MEMBER=DDS", "//S0 EXEC PGM=P"],
+        "uses INCLUDE MEMBER=DDS",
+    ),
+    "group_with_a_symbolic_dd": (
+        [_order("A.LIB"), "//S0 EXEC PGM=P", "// INCLUDE MEMBER=SYMDD"],
+        "uses INCLUDE MEMBER=SYMDD",
+    ),
+    "group_with_a_qualified_dd": (
+        [_order("A.LIB"), "//S0 EXEC PGM=P", "// INCLUDE MEMBER=QDD"],
+        "uses INCLUDE MEMBER=QDD",
+    ),
     "job_statement_reads_it": (
         [_order("A.LIB"), "// INCLUDE MEMBER=DEFS", "//S0       EXEC PGM=PGMC", "//IN DD DSN=&HLQ..X,DISP=SHR"],
         "uses the symbol &HLQ",
@@ -745,3 +754,28 @@ def test_an_include_group_of_sets_reaches_the_call_or_the_job_is_refused(tmp_pat
         (st,) = planned.steps
         assert not (st.job_refused or st.call_refused or st.symbol_refused or st.refused)
         assert [d["dsn"] for d in st.dds] == [want]
+
+
+@pytest.mark.parametrize(
+    ("job", "want"),
+    [
+        # the group's DD joins the step above it, not the step after
+        (["//S0 EXEC PGM=PGMA", "// INCLUDE MEMBER=DDS", "//S1 EXEC PGM=PGMB"], {"S0": ["GRP.DD"], "S1": []}),
+        (["//S0 EXEC PGM=PGMA", "//OWN DD DSN=OWN.DD,DISP=SHR", "// INCLUDE MEMBER=DDS"], {"S0": ["OWN.DD", "GRP.DD"]}),
+        (["//S0 EXEC PGM=PGMA", "// INCLUDE MEMBER=NEST"], {"S0": ["GRP.DD"]}),  # a nested group of DDs
+    ],
+)
+def test_a_job_level_group_of_dd_statements_joins_the_step_above_it(tmp_path, job, want):
+    repo = tmp_path / "repo"
+    _write(repo / "jcl/J.jcl", ["//J        JOB 1", _order("A.LIB"), *job])
+    _write(repo / "A.LIB/DDS.jcl", ["//X        DD DSN=GRP.DD,DISP=SHR"])
+    _write(repo / "A.LIB/NEST.jcl", ["// INCLUDE MEMBER=DDS"])
+    ir = load_galaxy_ir(scan_to_db(repo, tmp_path / "scan"))
+    ir.source_root = repo
+    (fact,) = (j for j in ir.job_steps() if j["file"] == "jcl/J.jcl")
+    assert "include_refused" not in fact
+    got: dict[str, list] = {}
+    for d in ir.job_dds():
+        if d["file"] == "jcl/J.jcl":
+            got.setdefault(d["step"], []).append(d["dsn"])
+    assert {k: got.get(k, []) for k in want} == want

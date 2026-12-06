@@ -7484,7 +7484,7 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     alone (not on an ISRT) or followed by SSAs for lower levels, each qualified or unqualified as in any call;
     both runtimes read it as one SSA per level qualified EQ on that level's key, so position, parentage, feedback and GE are
     those of the ordinary path call (so a GN whose key names nothing ahead of position is refused as any qualified GN that
-    finds nothing is). Also on a GNP / GHNP, alone only (below). Refused by name: C on a GNP / GHNP beside another SSA or command code, C on an SSA other than the first, a second C, C with L, a C
+    finds nothing is). Also on a GNP / GHNP, alone or before lower-level SSAs (below). Refused by name: C on a GNP / GHNP beside another command code, C on an SSA other than the first, a second C, C with L, a C
     SSA followed by others when any SSA of the call carries another command code, C on an ISRT's object segment; a C with no
     parentheses is AJ. IBM check (#4893):
     - MATCHED, C followed by lower levels (IMS 13 Application Programming APIs, "C command code", pp.213-215, and
@@ -7502,6 +7502,11 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
       position and parentage stay), and the rest is searched forward under the parent as any qualified GNP. The proof is
       `test_det_dli.py` (`GNP_C_STEPS`), expected output written from that text before either runtime ran it, except Q87's
       status, corrected to the GK an unqualified GNP gives on another segment type.
+    - MATCHED, C followed by a lower-level SSA on a GNP / GHNP (#4893; the same IBM text: a path call may go on with SSAs for lower
+      levels after the `*C(key)` SSA, and the GNP rule for levels at or above the parent is unchanged): the levels down to the
+      parent's are compared with position (a difference is GE, position and parentage stay), the rest is searched under
+      the parent as the qualified path. The proof is `test_det_dli.py` (`GNP_CL_STEPS`), expected output written from that
+      text before either runtime ran it.
     - ASSUMPTION: on that GE the PCB's feedback area holds the parent's, as after any qualified GNP that finds nothing; the
       text states status and position only.
     - Refused where IBM answers: C on a GNP followed by lower-level SSAs or with another command code; C on a GNP whose

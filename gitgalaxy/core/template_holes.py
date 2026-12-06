@@ -10,7 +10,9 @@ them either). One forward pass: the cost is linear in the text.
 
 #3641 (CALL-JS-019): a JS/TS *tagged* template calls its tag with the strings and then each substitution, so
 `` run`a ${x}` `` is rewritten as the call `run(0,(x))`. A tag is read only when it touches the backtick (a name, or a
-TS `!` / `>` after one): a spaced `` run `x` `` is legal but also what backticks in JSX prose look like, so it is not.
+TS `!` / `>` after one). #10124 (CALL-JS-057): a name spaced from its template (`` run `x` ``, or the template on a
+later line) is also what prose looks like, so it is read only where `_js_is_spaced_tag` shows it to be code, and never
+in a text holding a JSX closer. A tag with no name (`` make()`x` ``, `` tags[0]`x` ``) draws no entry of its own.
 
 #10124 (CALL-JS-030, owner 2026-12-04): a JSX element naming a component (`<Foo .../>`) calls it, so it is rewritten
 as `<Foo();`. A lowercase tag is no call. Only a name the FILE shows to be a component is read (`jsx_component_names`:
@@ -45,7 +47,7 @@ _JS_REGEX_KEYWORDS = frozenset(
 
 
 # #3641: the text before a backtick that may tag it. Only a gate for the walk (a closing backtick matches too).
-_JS_TAG_GATE = re.compile(r"[\w$>!]`")
+_JS_TAG_GATE = re.compile(r"[\w$>!]`|[\w$]\s{1,200}`")
 # A word that may touch a template without tagging it (after a dot the same word is a property, and can be a tag).
 _JS_NOT_TAGS = frozenset(
     {
@@ -95,6 +97,76 @@ def _js_is_tag(text: str, i: int) -> bool:
         return False
     property_name = text[start - 1 : start] == "." and text[start - 2 : start] != ".."
     return property_name or text[start:end] not in _JS_NOT_TAGS
+
+
+# #10124: words that are never a spaced tag (beside `_JS_NOT_TAGS`), the words and characters after which a value
+# may start, and how far back the space around a spaced tag is read
+_JS_NOT_SPACED_TAGS = frozenset(
+    [
+        "abstract",
+        "async",
+        "break",
+        "class",
+        "const",
+        "continue",
+        "debugger",
+        "declare",
+        "function",
+        "interface",
+        "let",
+        "readonly",
+        "static",
+        "unique",
+        "var",
+    ]
+)
+_JS_VALUE_WORDS = frozenset(
+    ["await", "case", "default", "delete", "do", "else", "in", "of", "return", "throw", "typeof", "void", "yield"]
+)
+_JS_VALUE_PRECEDERS = frozenset("([{;,=:?&|")
+_JS_SPACE_WINDOW = 200
+
+
+def _js_back_space(text: str, end: int) -> int:
+    """`end` moved back over the white space before it."""
+    start, stop = end, max(0, end - _JS_SPACE_WINDOW)
+    while start > stop and text[start - 1].isspace():
+        start -= 1
+    return start
+
+
+def _js_back_word(text: str, end: int) -> int:
+    """The start of the word (name or keyword) ending at `end`, which is `end` when none does."""
+    start = end
+    while start > 0 and (text[start - 1].isalnum() or text[start - 1] in "_$"):
+        start -= 1
+    return start
+
+
+def _js_is_spaced_tag(text: str, i: int, comment_end: int) -> bool:
+    """Whether a name spaced from the backtick at `i` tags it: a name or `a.b.name` where a value may start (a new
+    line, an opening bracket, an operator or a keyword such as `return`). Two words in a row are prose, a name before
+    `comment_end` (the end of the last comment) is comment text, and doubt means no edge."""
+    end = _js_back_space(text, i)
+    start = _js_back_word(text, end)
+    if end == i or start == end or start < comment_end or text[start].isdigit():
+        return False
+    word = text[start:end]
+    start -= text[start - 1 : start] == "#"
+    before = _js_back_space(text, start)
+    if text[before - 1 : before] != "." and (word in _JS_NOT_TAGS or word in _JS_NOT_SPACED_TAGS):
+        return False
+    while text[before - 1 : before] == "." and text[before - 2 : before] != "..":
+        owner_end = _js_back_space(text, before - 1 - (text[before - 2 : before - 1] == "?"))
+        start = _js_back_word(text, owner_end)
+        if start == owner_end or start < comment_end:  # `f().run `x``: not read
+            return False
+        before = _js_back_space(text, start)
+    if before == 0 or "\n" in text[before:start]:
+        return True
+    if text[before - 1] in _JS_VALUE_PRECEDERS or text[before - 2 : before] == "=>":
+        return True
+    return text[_js_back_word(text, before) : before] in _JS_VALUE_WORDS
 
 
 def _tag_term(holes: list[str], newlines: int, expose) -> str:
@@ -220,16 +292,17 @@ def expose_js_holes(text: str, components: frozenset[str] = frozenset()) -> str:
         components = frozenset()
     if not components and "${" not in text and not _JS_TAG_GATE.search(text):
         return text
+    spaced = "</" not in text and "/>" not in text  # JSX prose reads like `word `code``
     out: list[str] = []
-    i, n = 0, len(text)
+    i, n, comment_end = 0, len(text), 0
     while i < n:
         ch = text[i]
         if text.startswith("//", i):
             end = text.find("\n", i)
-            end = n if end < 0 else end
+            end = comment_end = n if end < 0 else end
         elif text.startswith("/*", i):
             end = text.find("*/", i + 2)
-            end = n if end < 0 else end + 2
+            end = comment_end = n if end < 0 else end + 2
         elif ch in "'\"":
             end = _js_skip_quoted(text, i)
         elif ch == "/" and not (components and _js_self_close(text, i)) and (rx := _js_regex_end(text, i)) is not None:
@@ -238,7 +311,8 @@ def expose_js_holes(text: str, components: frozenset[str] = frozenset()) -> str:
             holes: list[str] = []
             end, newlines, closed = _js_template(text, i, holes)
             expose = functools.partial(expose_js_holes, components=components)
-            if closed and _js_is_tag(text, i):  # an unclosed one is a lost walk, never a call
+            # an unclosed one is a lost walk, never a call
+            if closed and (_js_is_tag(text, i) or (spaced and _js_is_spaced_tag(text, i, comment_end))):
                 out.append(_tag_term(holes, newlines, expose))
             else:
                 out.append(_holes_term(holes, newlines, expose) if holes else text[i:end])

@@ -48,6 +48,11 @@ or signature. This is `unreferenced_by_name`'s corollary 3 seen from the calling
   nothing, since naming `xs` or `d` would be a false edge. TypeScript's `run<T>!()` is no call at all. A call that
   does name its callee through an operator (`run?.()`, `f!!(a)`) records the same argument count and types as
   the plain form, in the languages that record them.
+- A JS / TS tagged template is a call of its tag (`` run`a` ``). A tag with no name draws no entry, as above:
+  `` make()`a` `` and `` styled(B)`a` `` list only the inner call, `` tags[0]`a` `` nothing. A name spaced from its
+  template, on the same or a later line (`` run `a` ``), is read only where a value may start, since prose reads the
+  same (#10124). Known misses: a unit holding a JSX closer, a tag after `)` or `new`, a same-line comment before
+  the name or any comment after it, and a spaced `<T>` or `!`.
 
 **C2 · Keywords are never calls; built-ins are.** A control-flow, declaration or operator
 keyword followed by `(` is not a call: `if (`, `foreach (`, `elseif(`, `returns (`,

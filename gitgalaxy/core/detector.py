@@ -6273,6 +6273,7 @@ class StructuralExtractor:
             ) or lang_family in (
                 "single_line_only",
                 "multi_style_dash",
+                "recursive_block_sql",
             )
             class_safe_stream = (
                 self._build_indentation_safe_stream(code_stream)
@@ -8732,7 +8733,7 @@ class StructuralExtractor:
                     elif lang_id == "m4":
                         mode_name = "Mode_F_M4_Brackets"
                         sats, impact = self._slice_by_m4_brackets(code, rules, offset, spatial_map)
-                    elif family in ("single_line_only", "multi_style_dash") or lang_id in (
+                    elif family in ("single_line_only", "multi_style_dash", "recursive_block_sql") or lang_id in (
                         "python",
                         # tri-comparison-ledger-sweep (embedded_python, 2026-08-31,
                         # embedded_python/function/existence/agree[ctags]_vs[gitgalaxy],

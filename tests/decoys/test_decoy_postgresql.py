@@ -4,10 +4,7 @@ Protocol: docs/agents/decoy-spec-protocol.md (SOP-002-v1)
 Covers all 36/36 code-stream keyword families defined in postgresql.py through the
 real Prism.split_streams() + StructuralExtractor.splice() pipeline.
 
-Known engine leak locked with strict xfail:
-- https://github.com/squid-protocol/gitgalaxy/issues/9550: PostgreSQL nested
-  block comments (`/* outer /* inner */ kw */`, SQL Lexical Structure §4.1.5)
-  terminate at the first `*/` in Prism.split_streams().
+Nested block comments (#9550, SQL Lexical Structure §4.1.5) are covered by the family `recursive_block_sql`.
 """
 
 from __future__ import annotations
@@ -112,10 +109,6 @@ def test_postgresql_positive_control_and_all_spec_comment_forms(family: str, stm
     )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="https://github.com/squid-protocol/gitgalaxy/issues/9550",
-)
 def test_postgresql_nested_block_comment():
     """Req A: PostgreSQL allows nested `/* /* ... */ ... */` block comments (§4.1.5)."""
     assert _hits("branch", "/* outer /* inner */ IF x > 0 THEN y := 1; END IF; */\n") == 0

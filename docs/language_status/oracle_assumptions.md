@@ -7521,11 +7521,12 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
       written from that text before either runtime ran it.
     - MATCHED, C alone on a GU or GN: "You can use the C command code for all Get calls and for the ISRT call", and it "is the equivalent of giving all the SSA in the path to the segment qualified on their
       keys" (APIs pp.202-203); "You can use either the C command code or a qualification statement, but not both."
-    - ASSUMPTION, C with L on the one SSA of a GU / GHU / GN / GHN / GNP / GHNP (`*CL(key)`, #4893): Table 57 marks both
+    - ASSUMPTION, C with L on the C SSA of a GU / GHU / GN / GHN / GNP / GHNP, alone or before lower-level SSAs (`*CL(key)`, #4893): Table 57 marks both
       codes for every get, "L command code" says L retrieves "the last segment occurrence that satisfies the SSA", and C is
       the path "qualified on their keys"; the text read does not say the two together. Every modelled key is unique, so the last
-      occurrence that satisfies the key is the one it names and both runtimes answer as for `*C`. Still refused: `*CL` with
-      lower-level SSAs, and on an ISRT. The proof is `test_det_dli.py` (`CL_STEPS`), expected output written from that text
+      occurrence that satisfies the key is the one it names and both runtimes answer as for `*C`. With lower-level SSAs
+      after it L changes nothing either (those SSAs keep no L: still refused by name). Still refused: `*CL` on an ISRT. The proof
+      is `test_det_dli.py` (`CL_STEPS`, `CL_LOWER_STEPS`), expected output written from that text
       before either runtime ran it.
     - MATCHED, C alone on a GNP / GHNP (#4893; APIs 15.4, Table 57 "Command codes and related calls" marks C for GNP /
       GHNP): the GNP call usage says SSAs for levels above the established parent "must be satisfied by the current

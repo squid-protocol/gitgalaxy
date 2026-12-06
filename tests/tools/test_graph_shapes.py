@@ -351,6 +351,38 @@ def test_scheme_keys_cover_imports_and_calls_outside_quoted_data():
     assert not any(name in key for key in keys for name in ("helper", "loop", "scheme"))
 
 
+def test_csharp_keys_cover_imports_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b"using A.B; using static A.C; using D = A.E; global using F;\nclass K {\n  K() { g(); }\n  void m() {\n"
+        b"    f(); f<int>(); a.b(); a?.b(); a.b().c(); this.d(); base.e(); new Foo(1); new A.Foo(); Foo x = new();\n"
+        b"    run(\n      1);\n    using var r = new R();\n  }\n}\n"
+    )
+    keys = [s.key for s in miner.csharp_shapes(source)]
+    assert sorted(keys) == sorted(
+        [
+            "call:base+in-method",
+            "call:chained+in-method",
+            "call:name+in-ctor",
+            "call:name+in-method",
+            "call:name+in-method+multiline",
+            "call:name+in-method+type-args",
+            "call:new+in-method",
+            "call:new+in-method",
+            "call:new+in-method+qualified",
+            "call:selector+in-method",
+            "call:selector+in-method+nullsafe",
+            "call:selector+in-method",
+            "call:this+in-method",
+            "import:using",
+            "import:using+alias",
+            "import:using+global",
+            "import:using+static",
+        ]
+    )
+    assert not any(name in key for key in keys for name in ("Foo", "run", "usingCount"))
+
+
 def test_ruby_keys_cover_loads_receivers_and_bare_words():
     pytest.importorskip("tree_sitter_language_pack")
     source = (
@@ -413,6 +445,10 @@ CALL_FIXTURES = {
     "typescript": b"f<T>();\na.b();\na!.b().c();\nnew Foo<T>(1);\nrun(\n  1,\n);\na.tag`y`;\n",
     "ruby": b"f()\na.b\na.b.c\nFoo.new(1)\nrun(\n  1\n)\n",
     "rust": b"fn f() {\n    g();\n    a::b();\n    a.b();\n    a.b().c();\n    self.g();\n    run(\n      1);\n}\n",
+    "csharp": (
+        b"class P {\n  void f() {\n    g();\n    a.b();\n    a?.b();\n    a.b().c();\n    this.g();\n    base.g();\n"
+        b"    new G(1);\n    run(\n      1);\n  }\n}\n"
+    ),
     "php": (
         b"<?php\nclass P {\n  function f() {\n    g();\n    \\a\\g();\n    $a->b();\n    $a?->b();\n    $a->b()->c();\n"
         b"    $this->g();\n    A::b();\n    self::g();\n    new G(1);\n    $f(1);\n    run(\n      1);\n  }\n}\n"
@@ -506,6 +542,7 @@ HEAD_FIXTURES = {
         b"use a::B;\npub use a::{b, c as d};\nuse a::*;\nuse crate::x;\nuse self::y;\nuse super::z;\nmod m;\npub mod n;\n"
         b"extern crate e;\n"
     ),
+    "csharp": b"using A.B;\nusing a.b.C;\nusing static A.C;\nusing static a.b.C;\nusing D = A.E;\nusing G = a.b.H;\nglobal using F;\nglobal using static A.C;\nclass P {}\n",
     "php": (
         b"<?php\nnamespace N;\nuse a\\B;\nuse a\\B as C;\nuse a\\{D, E as F};\nuse function a\\f;\nuse const a\\K;\n"
         b"use a\\G, a\\H;\nrequire_once __DIR__ . '/a.php';\nrequire 'b.php';\ninclude 'c.php';\ninclude_once $d;\n"
@@ -591,6 +628,18 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
             "a signature or binding names it, it is no form",
         ),
         ("scheme", b"(map load (list 1))\n", "load/list", "`load` is a name or an argument, not a form head"),
+        (
+            "csharp",
+            b"class P { void f() { using var r = new R(); } }\n",
+            "using/local_declaration_statement",
+            "a `using` statement or declaration disposes a resource, loads no file",
+        ),
+        (
+            "csharp",
+            b"class P { void f() { using (var q = new Q()) { } } }\n",
+            "using/using_statement",
+            "a `using` statement or declaration disposes a resource, loads no file",
+        ),
         ("rust", b"mod inline { fn q() {} }\n", "mod/mod_item", "an inline module loads no file"),
         ("rust", b'extern "C" { fn c(); }\n', "extern/extern_modifier", "`extern` ABI or block loads no crate"),
     ],
@@ -612,6 +661,7 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
             "scheme",
             b'; (import (a b))\n(define s "(load \\"a.scm\\")")\n#;(include "b.scm")\n(define import-count 1)\n(display \'(import (c d)))\n',
         ),
+        ("csharp", b'// using A.B;\nclass P { string s = "using A.B;"; int usingCount; int using_it; }\n'),
         ("php", b"<?php\n// use a\\B;\n$s = 'use a\\B; require \"c.php\";';\n$use_it = 1;\n$require = 2;\n"),
         ("rust", b'// use a::B;\nfn f() { let s = "use a::B; mod m;"; let use_it = 1; let mod_count = 2; }\n'),
         ("java", b'// import a.B;\nclass P { String s = "import a.B;"; int importCount; }\n'),

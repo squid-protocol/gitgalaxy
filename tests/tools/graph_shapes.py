@@ -47,6 +47,7 @@ LANG_CODES = {
     "rust": "RS",
     "php": "PHP",
     "c": "C",
+    "cpp": "CPP",
     "csharp": "CS",
     "kotlin": "KT",
     "scheme": "SC",

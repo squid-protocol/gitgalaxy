@@ -106,8 +106,9 @@ reviewer".
    files. Never re-draw (the first PL/I 25 files stayed; 125 were added).
 2. **The census listed generated copies** (`.expanded/`). They made 172 false disagreements before anyone looked.
    Every file listing now skips dot-directories, and the staged copy omits them.
-3. **`truth.json` sits next to `brief.md`.** Reviewers saw it listed. They did not open it, but a reviewer could. Stage
-   the reviewer directory with the brief only.
+3. **`truth.json` used to sit next to `brief.md`.** Reviewers saw it listed. Since #9240 `brief` and `census` write it
+   outside the reviewer directory (`--truth-out`, default the sibling `<dir>.truth`); `grade` and `sign` find it there
+   (`--truth-dir`). Point a reviewer at the batch directory only.
 4. **A reviewer answers a different shape than the schema** (a list where `{"moves": [...]}` was asked). Fix the shape
    mechanically and keep the original; never change content.
 5. **Concurrency cap.** 20 agents at once; send the rest as slots free up.
@@ -152,7 +153,6 @@ words above, and which batches were scripted.
 
 ## Tooling gaps (not done yet)
 
-- Move `truth.json` out of the reviewer-visible batch directory.
 - Make "how I produced this" a required field of `answers.json`; record it at `sign`.
 - Record the model id and brief hash at `sign` (today `--by` is free text).
 - Flag out-of-window answers automatically instead of listing them as disagreements.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fix history vs call graph (#8958): a rerunnable study, C only in this slice.
+"""Fix history vs call graph (#8958): a rerunnable study, C, Go and Java.
 
     python tests/tools/fix_ripple_study.py run --manifest docs/research/fix_ripple_manifest.json \
         --corpora ../fix-ripple-corpora --out /tmp/gitgalaxy-scratch/claude/fix_ripple.json [--drop-noise] [--only NAME]
@@ -18,7 +18,10 @@ seeded, so a rerun at the same engine SHA and repository SHA is byte-identical.
 `--drop-noise` removes test / doc / vendored directories from a COPY before the scan (history is still read from the original). It changes
 the graph, so it is off by default and recorded in the results JSON next to every number.
 
-Not in this slice: Go / Java / Kotlin attribution, the directory-matched null (H5), bug-introducing commits, the size-matched null.
+Go and Java attribution: git's builtin `golang` / `java` diff drivers name the function, `LANGS` holds the per-language name rule (`--lang`,
+manifest `lang`).
+
+Not in this slice: Kotlin / C# attribution, the directory-matched null (H5), bug-introducing commits, the size-matched null.
 """
 
 from __future__ import annotations
@@ -33,6 +36,8 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+import tempfile
+from collections.abc import Callable
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -72,13 +77,70 @@ def hunk_name(context: str) -> str | None:
     return m.group(1) if m else None
 
 
+_GO_FUNC = re.compile(r"^func\s+(?:\([^)]*\)\s*)?([A-Za-z_]\w*)")
+_JAVA_CALL = re.compile(r"([A-Za-z_$][\w$]*)\s*(?:<[^()]*>\s*)?\(")
+_JAVA_NOT_NAMES = frozenset({"if", "for", "while", "switch", "catch", "synchronized", "return", "new", "super", "this"})
+
+
+def go_hunk_name(context: str) -> str | None:
+    """The function a Go hunk header names: `func name(` or `func (r *T) name(` (the receiver is skipped)."""
+    m = _GO_FUNC.match(context.strip())
+    return m.group(1) if m else None
+
+
+def java_hunk_name(context: str) -> str | None:
+    """The method a Java hunk header names: the identifier before the first `(`. A class or field line has none (dropped)."""
+    m = _JAVA_CALL.search(context)
+    return m.group(1) if m and m.group(1) not in _JAVA_NOT_NAMES else None
+
+
+# lang -> (git pathspecs, git builtin diff driver per pattern, name rule). The driver is forced through a throwaway attributes file,
+# so a repository's own .gitattributes never changes what a hunk header says.
+LANGS: dict[str, tuple[tuple[str, ...], dict[str, str], Callable[[str], str | None]]] = {
+    "c": (("*.c", "*.h"), {"*.c": "cpp", "*.h": "cpp"}, hunk_name),
+    "go": (("*.go",), {"*.go": "golang"}, go_hunk_name),
+    "java": (("*.java",), {"*.java": "java"}, java_hunk_name),
+}
+
+
 def mine_touches(
-    repo: Path, since: str = SINCE, exts: tuple[str, ...] = ("*.c", "*.h")
+    repo: Path, since: str = SINCE, exts: tuple[str, ...] | None = None, lang: str = "c"
 ) -> dict[str, dict[tuple[str, str], int]]:
-    """{definition: {(path, function name): number of distinct commits touching it}}."""
-    out = subprocess.run(
+    """{definition: {(path, function name): number of distinct commits touching it}} for one language profile (`LANGS`)."""
+    if lang not in LANGS:
+        raise SystemExit(f"unknown lang {lang!r}: one of {sorted(LANGS)}")
+    pathspecs, drivers, namer = LANGS[lang]
+    with tempfile.TemporaryDirectory() as td:
+        attrs = Path(td) / "attributes"
+        attrs.write_text("".join(f"{k} diff={v}\n" for k, v in drivers.items()), encoding="utf-8")
+        out = _git_log(repo, since, exts or pathspecs, attrs)
+    touches: dict[str, dict[tuple[str, str], int]] = {d: {} for d in DEFS}
+    for chunk in out.split("\x01")[1:]:
+        head, _, body = chunk.partition("\n")
+        flags = fix_flags(head.partition("\x02")[2])
+        seen: set[tuple[str, str]] = set()
+        path = ""
+        for line in body.splitlines():
+            if line.startswith("+++ b/"):
+                path = line[6:]
+            elif line.startswith("@@"):
+                m = _HUNK.match(line)
+                name = namer(m.group(1)) if m else None
+                if name and path:
+                    seen.add((path, name))
+        for d in DEFS:
+            if flags[d]:
+                for key in seen:
+                    touches[d][key] = touches[d].get(key, 0) + 1
+    return touches
+
+
+def _git_log(repo: Path, since: str, exts: tuple[str, ...], attrs: Path) -> str:
+    return subprocess.run(
         [
             "git",
+            "-c",
+            f"core.attributesFile={attrs}",
             "-C",
             str(repo),
             "log",
@@ -93,25 +155,6 @@ def mine_touches(
         capture_output=True,
         check=True,
     ).stdout.decode("utf-8", "replace")
-    touches: dict[str, dict[tuple[str, str], int]] = {d: {} for d in DEFS}
-    for chunk in out.split("\x01")[1:]:
-        head, _, body = chunk.partition("\n")
-        flags = fix_flags(head.partition("\x02")[2])
-        seen: set[tuple[str, str]] = set()
-        path = ""
-        for line in body.splitlines():
-            if line.startswith("+++ b/"):
-                path = line[6:]
-            elif line.startswith("@@"):
-                m = _HUNK.match(line)
-                name = hunk_name(m.group(1)) if m else None
-                if name and path:
-                    seen.add((path, name))
-        for d in DEFS:
-            if flags[d]:
-                for key in seen:
-                    touches[d][key] = touches[d].get(key, 0) + 1
-    return touches
 
 
 def load_graph(db: Path, strip: str = "") -> list[dict]:
@@ -430,12 +473,13 @@ def engine_sha() -> str:
 
 
 def cmd_analyze(a: argparse.Namespace) -> int:
-    funcs = attach(load_graph(Path(a.db), a.strip), mine_touches(Path(a.repo), a.since))
+    funcs = attach(load_graph(Path(a.db), a.strip), mine_touches(Path(a.repo), a.since, lang=a.lang))
     res = summarize({a.name: funcs})
     res["config"] = {
         "since": a.since,
         "drop_noise": False,
         "strip": a.strip,
+        "langs": {a.name: a.lang},
         "engine_sha": engine_sha(),
         "bootstrap": BOOTSTRAP,
         "seed": SEED,
@@ -457,6 +501,7 @@ def cmd_run(a: argparse.Namespace) -> int:
         "bootstrap": BOOTSTRAP,
         "seed": SEED,
         "pins": {},
+        "langs": {},
     }
     for entry in manifest["repos"]:
         name = entry["name"]
@@ -471,13 +516,15 @@ def cmd_run(a: argparse.Namespace) -> int:
         if entry.get("sha") and entry["sha"] != head:
             raise SystemExit(f"{name}: HEAD {head} is not the pinned {entry['sha']}")
         cfg["pins"][name] = head
+        lang = entry.get("lang", "c")
+        cfg["langs"][name] = lang
         target = src
         if a.drop_noise:
             target = scratch / "copies" / name
             cfg["removed_dirs"] = sorted(set(cfg["removed_dirs"]) | set(drop_noise_copy(src, target)))
         db = scan(target, scratch / "scans" / name)
         strip = str(target).replace("\\", "/")
-        repos[name] = attach(load_graph(db, strip), mine_touches(src, a.since))
+        repos[name] = attach(load_graph(db, strip), mine_touches(src, a.since, lang=lang))
     res = summarize(repos)
     res["config"] = cfg
     Path(a.out).write_text(json.dumps(res, indent=1, sort_keys=True) + "\n", encoding="utf-8")
@@ -522,6 +569,7 @@ def main(argv: list[str] | None = None) -> int:
     an.add_argument("--name", required=True)
     an.add_argument("--out", required=True)
     an.add_argument("--strip", default="")
+    an.add_argument("--lang", default="c", choices=sorted(LANGS))
     an.add_argument("--since", default=SINCE)
     an.set_defaults(fn=cmd_analyze)
     c = sub.add_parser("check")

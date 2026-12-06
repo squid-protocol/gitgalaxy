@@ -3845,12 +3845,6 @@ class GalaxyIR:
                     elif x.kind == "STEP":
                         current = None  # a DD after it is the scan's guess at which step it follows
                 out += inner
-        if depth == 1:  # a SET of the group does not reach a call coded on the same INCLUDE line
-            seen = False
-            for x in out:
-                seen = seen or x.kind == "SET"
-                if seen and x.kind == "STEP" and x.proc:
-                    return None
         return out
 
     def job_submissions(self) -> list:
@@ -4784,8 +4778,11 @@ class GalaxyIR:
         if any(r.kind == "SET" and (r.in_proc or "").upper() == proc for r in proc_rows):
             return {}
         sets: dict[str, str | None] = dict(outer or {})
-        for r in rows if outer is None else []:
-            if r.kind == "SET" and not r.in_proc and r.line < call.line and r.name:
+        # a group's SET and the call after it carry the INCLUDE's line: the order of the rows then decides
+        at = next((i for i, x in enumerate(rows) if x is call), None)
+        for i, r in enumerate(rows if outer is None else []):
+            before = i < at if at is not None and r.line == call.line else r.line < call.line
+            if r.kind == "SET" and not r.in_proc and before and r.name:
                 value = r.parm or ""
                 sets[r.name.upper()] = None if "&" in value else value
         known = {k: v for k, v in sets.items() if v is not None}
@@ -4840,8 +4837,8 @@ class GalaxyIR:
     @staticmethod
     def _override_refusal(call: EngineJobFlow, rows: list, proc_rows: list, inner: list) -> str | None:
         """#4891: why `job_dds` cannot carry a DD statement coded after the EXEC of a procedure: one naming no
-        dataset (DUMMY, NULLFILE, SYSOUT, in-stream, DISP only) over a procedure DD that names one, which would
-        stay bound; one naming a dataset that is not qualified by a step of the procedure, which is dropped; or one
+        dataset (SYSOUT, in-stream, DISP only; not DUMMY or NULLFILE, which `job_dds` carries as a dummy) over a
+        procedure DD that names one, which would stay bound; one naming a dataset that is not qualified by a step of the procedure, which is dropped; or one
         addressed to a step the procedure does not hold (JCL Reference, "Modifying nested procedures": invalid).
         Also why the call itself is not run: its in-stream procedure is coded after it, where JCL Reference says an
         in-stream procedure must come before the EXEC that calls it."""
@@ -4861,6 +4858,7 @@ class GalaxyIR:
             elif r.kind == "DD" and current is not None:
                 bound.setdefault(current, set()).add(r.dd_name)
         after: dict[tuple, bool] = {}  # (qualifier, ddname) -> the override names a dataset
+        dummy: dict[tuple, bool] = {}  # ... or is a DUMMY
         mine = False
         for r in rows:
             if (r.in_proc or "").upper() != scope:
@@ -4869,7 +4867,10 @@ class GalaxyIR:
                 mine = r is call
             elif mine and r.dd_name:
                 key = ((r.step_name or "").upper(), r.dd_name)
+                # DUMMY (and DSN=NULLFILE) replaces the DD in place as a dummy: `job_dds` carries it as one (JCL
+                # Reference, DD DUMMY nullifies the procedure DD's DSN), so only SYSOUT, in-stream, DISP only stay
                 after[key] = after.get(key, False) or (r.kind == "DD" and bool(r.dsn))
+                dummy[key] = dummy.get(key, False) or r.kind == "DUMMY"
         for (qualifier, dd), has_dsn in after.items():
             known = qualifier in names
             # an unqualified DD applies to the procedure's first step
@@ -4879,7 +4880,7 @@ class GalaxyIR:
             # a procedure that nests leaves this to `_nested_call`: a deeper step is not "no step"
             if not known and qualifier != (call.step_name or "").upper() and not any(s.proc for s in inner):
                 return f"codes DD {dd} for step {qualifier}, which procedure {call.proc} has no step named"
-            if not has_dsn and dd in bound.get(target or "", set()):
+            if not has_dsn and not dummy[(qualifier, dd)] and dd in bound.get(target or "", set()):
                 return f"overrides DD {target}.{dd}, which names a dataset, with a statement that names none"
         return None
 

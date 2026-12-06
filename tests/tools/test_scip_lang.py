@@ -171,3 +171,66 @@ def test_scope_keeps_in_scope_code_and_lists_the_indexed_files():
     assert graph.is_vendored("src/Other.php") and graph.is_vendored("tests/T.php") and graph.is_vendored(None)
     assert cr.scope_vendored(graph, ("src/A",)).is_vendored("src/A.php")  # a vendored prefix still applies
     assert not cr.load_contract({"defs": [], "edges": []}).is_vendored("anything.php")  # unscoped: as before
+
+
+RB = (
+    "class W\n"  # 0
+    "  attr_accessor :v\n"  # 1: scip-ruby gives the line an enclosing_range: no body
+    "  def self.build(x)\n"  # 2
+    "    new(x).run\n"  # 3
+    "  end\n"  # 4
+    "  def run\n"  # 5
+    "    helper? && v\n"  # 6: paren-less calls
+    "  end\n"  # 7
+    "  def helper?; true end\n"  # 8
+    "  def other\n"  # 9
+    "    m = method(:run)\n"  # 10: a symbol literal is no call
+    "    puts helper?\n"  # 11: a command call
+    "  end\n"  # 12
+    "end\n"  # 13
+)
+RP = "scip-ruby gem w 1 "
+
+
+def _ruby_contract(tmp_path):
+    (tmp_path / "w.rb").write_text(RB)
+    lines = RB.splitlines()
+    run, helper, other, build, v = (
+        RP + "W#run().",
+        RP + "W#`helper?`().",
+        RP + "W#other().",
+        RP + "W#`<Class:W>`#build().",
+        RP + "W#v().",
+    )
+    occ = [
+        _occ(_at(lines, 1, "v"), v, True, [1, 2, 18]),  # an attr line: its enclosing_range is no def's
+        _occ(_at(lines, 2, "build"), build, True, [2, 2, 4, 5]),
+        _occ(_at(lines, 3, "run"), run),
+        _occ(_at(lines, 5, "run"), run, True, [5, 2, 7, 5]),
+        _occ(_at(lines, 6, "helper?"), helper),
+        _occ(_at(lines, 6, "v"), v),
+        _occ(_at(lines, 8, "helper?"), helper, True, [8, 2, len(lines[8])]),
+        _occ(_at(lines, 9, "other"), other, True, [9, 2, 12, 5]),
+        _occ(_at(lines, 10, "run"), run),  # `method(:run)`
+        _occ(_at(lines, 11, "helper?"), helper),
+        _occ(_at(lines, 11, "puts"), RP + "Kernel#puts()."),
+    ]
+    return sc.contract_from_index(_index("w.rb", occ, []), tmp_path, "ruby")
+
+
+def test_ruby_defs_are_def_end_methods_named_bare(tmp_path):
+    # an attr_accessor line has an enclosing_range too; only a range that starts with `def` is a body, and a
+    # singleton method (`<Class:W>#build`) is its bare name
+    defs = {(d[1], d[2]) for d in _ruby_contract(tmp_path)["defs"]}
+    assert defs == {("build", 3), ("run", 6), ("helper?", 9), ("other", 10)}
+
+
+def test_ruby_calls_need_no_parentheses_and_a_symbol_literal_is_none(tmp_path):
+    c = _ruby_contract(tmp_path)
+    edges = {(a[1], a[2], b[1], b[2]) for a, b, *_ in c["edges"]}
+    assert ("build", 3, "run", 6) in edges  # `new(x).run`
+    assert ("run", 6, "helper?", 9) in edges  # `helper? && v`
+    assert ("other", 10, "helper?", 9) in edges  # `puts helper?`
+    assert ("other", 10, "run", 6) not in edges  # `method(:run)` passes the name, it runs nothing
+    assert not any(b == "v" for _a, _l, b, _m in edges)  # an attr getter is bodyless
+    assert [e for e in c["external"] if e[0][1] == "other"] == [[["w.rb", "other", 10], "puts"]]  # Kernel#puts

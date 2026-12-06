@@ -51,13 +51,11 @@ _INCLUDE, _NESTED_SET = "uses INCLUDE MEMBER=", "holds a SET statement"
 _NO_DSN = "with a statement that names none"
 # reason -> the resolve ids refused for it
 _REFUSED_FOR = [
-    # a group holding an EXEC (or a nested group that does), or any group inside a procedure, is not spliced; a job-level
-    # group of SET, OUTPUT and DD statements is (`GROUPS` pins it)
+    # a group inside a procedure that holds an EXEC is not spliced; a job-level group of SET, OUTPUT, DD and EXEC
+    # statements is (`GROUPS` and `EXEC_GROUPS` pin it), a SET of it reaching a call of the same group
     (
         _INCLUDE,
         """include-in-proc-nested-groups-order-lib-a-first include-in-proc-nested-groups-order-lib-b-first
-        include-group-with-set-and-exec-values-hold-after include-group-exec-runs-with-its-set
-        include-group-nested-group-calls-a-procedure include-group-set-holds-after-the-group
         proc-include-group-with-set-exec-and-a-nested-group-is-spliced""",
     ),
     # its values do reach each level, but X.456.789 has qualifiers starting with a digit, which this path takes for
@@ -65,7 +63,6 @@ _REFUSED_FOR = [
     ("leaves the symbol &A unsubstituted", "nested-symbols-exec-then-set-then-outer"),
     # a SET inside a procedure that calls another: which levels it reaches is not carried
     (_NESTED_SET, "proc-set-reaches-a-nested-procedure"),
-    (_NO_DSN, "dd-kind-override-dummy-and-nullfile"),
 ]
 RESOLVE_REFUSED = {name: reason for reason, names in _REFUSED_FOR for name in names.split()}
 
@@ -425,6 +422,21 @@ def test_each_level_of_a_nested_call_has_its_own_symbol_values(tmp_path):
     }
 
 
+@pytest.mark.parametrize("override", ["//Q1.D     DD DUMMY", "//Q1.D     DD DSN=NULLFILE"])
+def test_a_dummy_over_a_dataset_inside_a_nested_call_replaces_it_in_place(tmp_path, override):
+    """A DUMMY (or NULLFILE) nullifies the DD it overrides, which stays at its place (JCL Reference, DD DUMMY)."""
+    _forge, job, dds = _nested(tmp_path, _outer(override), _INNER)
+    assert [(s.jcl, s.call_refused, s.symbol_refused, s.refused) for s in job.steps] == [
+        ("S1.Q1", None, None, None),
+        ("S1.P2", None, None, None),
+    ]
+    mine = [d for d in dds if d["file"] == "jcl/J.jcl"]
+    assert [(d["proc_step"], d["dd"], d["dsn"], d.get("kind")) for d in mine] == [
+        ("Q1", "D", None, "DUMMY"),
+        ("P2", "D", "OUTA.FROMSET.CALL", None),
+    ]
+
+
 def test_a_nested_value_that_forms_no_dataset_name_is_named_as_unsubstituted(tmp_path):
     _forge, job, _dds = _nested(tmp_path, _outer(call="EXEC INNER,A=NINECHARS"), _INNER)
     assert job.steps[0].call_refused == "leaves the symbol &A unsubstituted in S1.Q1"
@@ -446,7 +458,7 @@ NESTED_REFUSED = {
     "unqualified_override": (_outer(), _INNER, ("//D        DD DSN=A.B,DISP=SHR",), "codes DD D on a call of OUTER"),
     "instream_for_a_call_step": (_outer(), _INNER, ("//P1.SYSIN DD *", " X", "/*"), "codes DD SYSIN for P1"),
     "instream_for_a_deeper_step": (_outer(), _INNER, ("//Q1.SYSIN DD *", " X", "/*"), "codes DD SYSIN for Q1"),
-    "dummy_over_a_dataset_inside": (_outer("//Q1.D     DD DUMMY"), _INNER, (), "overrides DD Q1.D"),
+    "sysout_over_a_dataset_inside": (_outer("//Q1.D     DD SYSOUT=A"), _INNER, (), "overrides DD Q1.D"),
     "parm_on_the_job_call": (_outer(), _INNER, (), "which calls procedures"),
 }  # fmt: skip
 
@@ -673,11 +685,12 @@ def test_a_symbol_in_a_condition_refuses_the_job_flow(unapplied, job):
     assert forge._run_tasklet(planned, step, "D").startswith('steps.utility("S", "S", null, null, null,')
 
 
-def test_conditions_with_no_symbol_still_run(unapplied):
+def test_conditions_with_no_symbol_are_not_refused_for_one(unapplied):
+    """No symbol, so no symbol refusal: the job's own COND=(4,LT) is refused by name for IBM's missing answer (#10025)."""
     forge, planned = unapplied[0]["OK"]
     (step,) = planned.steps
-    assert not step.job_refused
-    assert forge._run_tasklet(planned, step, "D").startswith('steps.program("S", "S", "(4,LT)", "(0,NE)",')
+    assert "&" not in step.job_refused and "JOB statement codes COND=(4,LT)" in step.job_refused
+    assert forge._run_tasklet(planned, step, "D").startswith('steps.utility("S", "S", null, null, null,')
 
 
 @pytest.mark.parametrize("abended", [False, True])

@@ -109,9 +109,15 @@ def test_the_scenarios_reach_every_branch_the_fixture_exists_to_pin():
 
 def test_what_is_not_found_in_ibms_text_is_refused_or_assumed_by_name():
     refused = [r["by"] for r in DOC["refused"]]
-    assert refused == ["jcl_flow.evaluate_if", "jcl_flow.parse_cond", "jcl_flow.JclFlow.run"]
+    assert refused == [
+        "jcl_flow.evaluate_if",
+        "jcl_flow.parse_cond",
+        "jcl_flow.JclFlow.run",
+        "jcl_flow.job_cond_refusal",
+    ]
     unanswered = " ".join(r["construct"] for r in DOC["not_refused"])
-    for name in ("JOB statement COND", "COND on a step inside", "final completion code", "RESTART", "time expiry"):
+    assert "JOB statement COND" in " ".join(r["construct"] for r in DOC["refused"])
+    for name in ("COND on a step inside", "final completion code", "RESTART", "time expiry"):
         assert name in unanswered, name
     assert [a["id"] for a in DOC["assumed"]] == ["A1", "A2", "A3", "A4"]
     assert "undefined by IBM" in DOC["datasets"].replace("Undefined by IBM", "undefined by IBM")
@@ -129,6 +135,14 @@ def test_every_construct_listed_as_refused_is_refused():
             parse_cond(cond)
 
 
+def test_a_job_statement_cond_is_refused_by_name():
+    from gitgalaxy.core.jcl_flow import JclFlow, JclFlowRefused
+
+    jcl = "//J JOB (A),COND=(0,LE)\n//A EXEC PGM=X\n//B EXEC PGM=Y\n"
+    with pytest.raises(JclFlowRefused, match="JOB statement codes COND=.0,LE."):
+        JclFlow(job_flow.jcl_job_flow(jcl)).run("J", {})
+
+
 def _actions(jcl, given):
     from gitgalaxy.core.jcl_flow import JclFlow
 
@@ -138,8 +152,6 @@ def _actions(jcl, given):
 def test_what_is_listed_as_not_refused_is_accepted_today():
     """Pins `not_refused`: a change that starts refusing or reading one of these moves its entry and F4.md with it."""
     two = "//A EXEC PGM=X\n//B EXEC PGM=Y\n"
-    ran = {"A": "run", "B": "run"}
-    assert _actions("//J JOB (A),COND=(0,LE)\n" + two, {"A": {"rc": 4}, "B": {"rc": 0}}) == ran
     in_then = "//J JOB (A)\n//A EXEC PGM=X\n// IF (A.RC = 0) THEN\n//B EXEC PGM=Y,COND=(0,EQ,A)\n// ENDIF\n"
     assert _actions(in_then, {"A": {"rc": 0}}) == {"A": "run", "B": "bypass"}
 

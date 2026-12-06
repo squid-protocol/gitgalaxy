@@ -980,6 +980,12 @@ _PLAIN_VALUE = re.compile("[A-Z0-9@#$." + "-]*|" + r"\+[0-9]{1,3}")  # `+n`: a G
 _PARM_VALUE = re.compile("[^&'(), ]*")
 _QUALIFIER = "[A-Z@#$]" + "[A-Z0-9@#$-]{0,7}"
 _DSNAME = re.compile(rf"(?=[^(]{{1,44}}(?:\(|$)){_QUALIFIER}(?:\.{_QUALIFIER})*(?:\([A-Z0-9@#$+-]{{1,8}}\))?")
+# a name a symbol formed: IBM's own nested-symbols example (JCL Reference, Table 13) binds `X&A..&B..&C` to X.456.789, so
+# a qualifier AFTER the first may start with a digit when its symbol gave it; the first still starts with a letter
+_BOUND_QUALIFIER = "[A-Z0-9@#$-]{1,8}"
+_BOUND_DSNAME = re.compile(
+    rf"(?=[^(]{{1,44}}(?:\(|$)){_QUALIFIER}(?:\.{_BOUND_QUALIFIER})*(?:\([A-Z0-9@#$+-]{{1,8}}\))?"
+)
 
 
 def _substituted(text: str | None, values: dict[str, str], allowed: re.Pattern) -> str | None:
@@ -3765,7 +3771,7 @@ class GalaxyIR:
         dsn = r.dsn
         if dsn and "&" in dsn:
             dsn = (_substituted(dsn, table, _PLAIN_VALUE) or "").upper()
-            if not _DSNAME.fullmatch(dsn) or dsn.split("(")[0] == "NULLFILE":
+            if not _BOUND_DSNAME.fullmatch(dsn) or dsn.split("(")[0] == "NULLFILE":
                 return None
         out = dataclasses.replace(
             r,
@@ -5168,7 +5174,7 @@ class GalaxyIR:
                 default, dsn = dsn, r.dsn
             if values is not None and r.kind == "DD" and r.dsn and "&" in r.dsn:
                 bound = (_substituted(r.dsn, values, _PLAIN_VALUE) or "").upper()
-                if _DSNAME.fullmatch(bound) and bound.split("(")[0] != "NULLFILE":
+                if _BOUND_DSNAME.fullmatch(bound) and bound.split("(")[0] != "NULLFILE":
                     default, dsn = None, bound
             disp, disp_normal, sysout = r.disp, r.disp_normal, r.sysout
             if values is not None:  # #4891

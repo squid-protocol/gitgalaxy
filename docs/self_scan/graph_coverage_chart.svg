@@ -99,11 +99,11 @@
 <text class="n" x="324" y="189">n=843 imports</text>
 <text class="n" x="324" y="201">repos 2 · files 418</text>
 </g>
-<g><title>c callee names: precision 99.8% of 12,910, recall 96.5% of 13,051</title>
+<g><title>c callee names: precision 99.9% of 12,896, recall 96.5% of 13,051</title>
 <text class="pr" x="426" y="188.5">Precision</text>
 <rect class="track" x="472" y="181" width="110" height="8" rx="2"/>
-<rect x="472" y="181" width="109.8" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="189">99.8%</text>
+<rect x="472" y="181" width="109.9" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="587" y="189">99.9%</text>
 <text class="pr" x="426" y="200.5">Recall</text>
 <rect class="track" x="472" y="193" width="110" height="8" rx="2"/>
 <rect x="472" y="193" width="106.2" height="8" rx="2" fill="#eda100"/>
@@ -978,11 +978,11 @@
 <text class="n" x="324" y="1005">n=2,767 imports</text>
 <text class="n" x="324" y="1017">repos 2 · files 1,105</text>
 </g>
-<g><title>objective-c callee names: precision 98.8% of 1,737, recall 97.7% of 1,583 (raw 89.0% / 97.7%; 1 shapes without a verdict)</title>
+<g><title>objective-c callee names: precision 99.7% of 1,721, recall 97.7% of 1,583</title>
 <text class="pr" x="426" y="1004.5">Precision</text>
 <rect class="track" x="472" y="997" width="110" height="8" rx="2"/>
-<rect x="472" y="997" width="108.7" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="1005">98.8%*</text>
+<rect x="472" y="997" width="109.7" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="587" y="1005">99.7%</text>
 <text class="pr" x="426" y="1016.5">Recall</text>
 <rect class="track" x="472" y="1009" width="110" height="8" rx="2"/>
 <rect x="472" y="1009" width="107.5" height="8" rx="2" fill="#eda100"/>

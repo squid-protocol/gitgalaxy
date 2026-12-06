@@ -2983,7 +2983,7 @@
         "skip@335": 9e-06,
         "start@23": 9e-06,
         "stop@217": 9e-06,
-        "success@51": 5.1e-05
+        "success@51": 4.3e-05
       },
       "assembly/cpm65_6502/apps_dump.asm": {
         "print@169": 9e-06
@@ -15405,7 +15405,7 @@
         "INSPT@221": 9e-06,
         "OPEN-FILES@209": 9e-06,
         "PASS@222": 9.9e-05,
-        "PRINT-DETAIL@226": 0.000114,
+        "PRINT-DETAIL@226": 0.000115,
         "SECT-NC245A-001@336": 9e-06,
         "SECT-TH219-0002@354": 2.4e-05,
         "SECT-TH219-0003@515": 9e-06,
@@ -39166,7 +39166,7 @@
     },
     "objective-c/worldwideweb": {
       "objective-c/worldwideweb/Anchor.m": {
-        "address@322": 2.5e-05,
+        "address@322": 2.6e-05,
         "back@162": 9e-06,
         "delete@254": 9e-06,
         "destination@361": 5.7e-05,
@@ -39177,11 +39177,11 @@
         "isLastChild@200": 9e-06,
         "linkTo@331": 1e-05,
         "moveBy@172": 2.5e-05,
-        "new@47": 3.8e-05,
+        "new@47": 3.7e-05,
         "newAddress@117": 3.4e-05,
-        "newParent@84": 3e-05,
+        "newParent@84": 2.8e-05,
         "next@190": 9e-06,
-        "node@356": 1.2e-05,
+        "node@356": 1.3e-05,
         "parent@230": 9e-06,
         "previous@191": 9e-06,
         "select@306": 0.000101,
@@ -39314,7 +39314,7 @@
       },
       "objective-c/worldwideweb/HyperText.m": {
         "adjustWindow@194": 3.6e-05,
-        "anchor@379": 1.5e-05,
+        "anchor@379": 1.3e-05,
         "anchorSelected@394": 1.3e-05,
         "appendBegin@1217": 9e-06,
         "appendBeginAnchor@1375": 9e-06,
@@ -39368,7 +39368,7 @@
         "windowWillClose@1099": 9e-06
       },
       "objective-c/worldwideweb/TcpAccess.m": {
-        "accessName@35": 1.1e-05,
+        "accessName@35": 1.2e-05,
         "loadAnchor@92": 9e-06,
         "name@27": 9e-06
       }

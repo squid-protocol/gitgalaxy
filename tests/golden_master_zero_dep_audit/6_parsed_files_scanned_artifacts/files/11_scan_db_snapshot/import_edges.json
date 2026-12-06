@@ -2891,15 +2891,24 @@
     "objective-c/afnetworking": {
       "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": [
         "fcall:assembly/cpm65_6502/apps_dinfo.asm",
+        "fcall:cpp/godot/object.h",
         "fcall:objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m",
         "fcall:objective-c/afnetworking/AFNetworking_AFURLSessionManager.m"
       ],
+      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": [
+        "fcall:cpp/godot/object.h"
+      ],
       "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": [
         "fcall:cpp/godot/object.cpp",
+        "fcall:cpp/godot/object.h",
         "fcall:objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
         "fcall:yacc/freebsd/jailparse.y"
       ],
+      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": [
+        "fcall:cpp/godot/object.h"
+      ],
       "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": [
+        "fcall:cpp/godot/object.h",
         "fcall:objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m",
         "fcall:objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m",
         "fcall:objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m",
@@ -2915,11 +2924,13 @@
       ],
       "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": [
         "fcall:assembly/cpm65_6502/apps_dinfo.asm",
+        "fcall:cpp/godot/object.h",
         "fcall:objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m",
         "fcall:objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m"
       ],
       "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m": [
         "fcall:assembly/cpm65_6502/apps_dinfo.asm",
+        "fcall:cpp/godot/object.h",
         "fcall:objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m",
         "fcall:objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m"
       ],
@@ -2950,6 +2961,9 @@
       "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": [
         "fcall:objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm"
       ],
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m": [
+        "fcall:cpp/godot/object.h"
+      ],
       "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": [
         "fcall:objective-c/tensorflow_lite_objc/sources_TFLCommonUtil.mm",
         "fcall:objective-c/tensorflow_lite_objc/sources_TFLErrorUtil.m"
@@ -2976,8 +2990,7 @@
       "objective-c/worldwideweb/TcpAccess.m": [
         "fcall:objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m",
         "fcall:objective-c/worldwideweb/Anchor.m",
-        "fcall:objective-c/worldwideweb/HyperText.h",
-        "fcall:objective-c/worldwideweb/HyperText.m"
+        "fcall:objective-c/worldwideweb/HyperText.h"
       ]
     },
     "ocaml/janestreet_base": {

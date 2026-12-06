@@ -676,12 +676,106 @@ def go_shapes(source: bytes) -> list[Shape]:
     return found
 
 
+# ------------------------------------------------------------------------------------------------ java
+
+_JAVA_FUNCTIONS = {
+    "method_declaration": "in-method",
+    "constructor_declaration": "in-ctor",
+    "static_initializer": "in-static-init",
+    "lambda_expression": "in-lambda",
+}
+
+
+def _java_import(node: Any) -> tuple[str, str]:
+    """(shape key, the dotted name) of an `import` declaration."""
+    features = set()
+    if any(c.type == "static" for c in node.children):
+        features.add("static")
+    if any(c.type == "asterisk" for c in node.named_children):
+        features.add("wildcard")
+    name = next((c for c in node.named_children if c.type in ("scoped_identifier", "identifier")), None)
+    return _key("import", "decl", features), _text(name)
+
+
+def _java_context(node: Any, ancestors: list[Any]) -> set[str]:
+    features = set()
+    for ancestor in ancestors:  # the nearest function boundary decides; a class body inside it is in-anon-class
+        if ancestor.type in _JAVA_FUNCTIONS:
+            features = {_JAVA_FUNCTIONS[ancestor.type]}
+        elif ancestor.type == "class_body" and ancestor.parent is not None:
+            if ancestor.parent.type == "object_creation_expression":
+                features = {"in-anon-class"}
+        elif ancestor.type == "field_declaration":
+            features = {"in-field-init"}
+    arguments = node.child_by_field_name("arguments")
+    if arguments is not None and arguments.start_point[0] != arguments.end_point[0]:
+        features.add("multiline")
+    return features
+
+
+def _java_call(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the called name) of a method call, `new`, or `this(...)` / `super(...)`."""
+    features = _java_context(node, ancestors)
+    if node.type == "object_creation_expression":
+        kind = node.child_by_field_name("type")
+        if node.child_by_field_name("object") is not None:
+            features.add("qualified")
+        while kind is not None and kind.type in ("generic_type", "scoped_type_identifier"):
+            if kind.type == "generic_type":
+                features.add("type-args")
+            kind = kind.named_children[-1] if kind.type == "scoped_type_identifier" else kind.named_children[0]
+        if any(c.type == "class_body" for c in node.named_children):
+            features.add("anon-body")
+        return _key("call", "new", features), _text(kind)
+    if node.type == "explicit_constructor_invocation":
+        word = _text(node.child_by_field_name("constructor"))
+        return _key("call", f"{word}-ctor", features), word
+    name = _text(node.child_by_field_name("name"))
+    if node.child_by_field_name("type_arguments") is not None:
+        features.add("type-args")
+    receiver = node.child_by_field_name("object")
+    if receiver is None:
+        head = "name"
+    elif receiver.type in ("this", "super"):
+        head = receiver.type
+    elif receiver.type in ("identifier", "field_access"):
+        head = "selector"
+    elif receiver.type == "method_invocation":
+        head = "chained"
+    else:
+        head = "other"
+    return _key("call", head, features), name
+
+
+def java_shapes(source: bytes) -> list[Shape]:
+    import tree_sitter_language_pack  # lazy: only mining needs it
+
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root = tree_sitter_language_pack.get_parser("java").parse(source).root_node
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type == "import_declaration":
+            key, token = _java_import(node)
+            found.append(Shape(key, import_shape(token), line, anchor=_span(node)))
+        elif node.type in ("method_invocation", "object_creation_expression", "explicit_constructor_invocation"):
+            key, name = _java_call(node, ancestors)
+            arguments = node.child_by_field_name("arguments")
+            row = (arguments or node).start_point[0]
+            found.append(Shape(key, shape_family(lines[row], name), line, _span(node)))
+    return found
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
     "typescript": ((".ts", ".tsx", ".mts", ".cts"), typescript_shapes),
     "ruby": ((".rb", ".rake", ".gemspec", ".ru"), ruby_shapes),
     "go": ((".go",), go_shapes),
+    "java": ((".java",), java_shapes),
 }
 
 
@@ -694,6 +788,7 @@ TAGS_QUERIES = {
     "typescript": ("javascript", "typescript"),
     "ruby": ("ruby",),
     "go": ("go",),
+    "java": ("java",),
 }
 _TAGS_CALLS = ("reference.call", "reference.class")  # not reference.type / reference.implementation: no call
 
@@ -765,6 +860,7 @@ _HEAD_WORDS = {
     "typescript": frozenset({"import", "from", "require"}),
     "ruby": _RB_LOADS | _RB_MIXINS,
     "go": frozenset({"import"}),
+    "java": frozenset({"import"}),
 }
 # words that are a name, not a keyword: they head an import only as the thing called
 _CALLED_WORDS = frozenset({"__import__", "import_module", "require"}) | _RB_LOADS | _RB_MIXINS

@@ -623,27 +623,29 @@
 </g>
 <rect class="stripe" x="16" y="650" width="1212" height="34"/>
 <text class="lang" x="22" y="671.0">hcl</text>
-<g><title>hcl imports: precision - of 0, recall 0.0% of 30; corpus terraform-aws-modules/terraform-aws-eks; small n</title>
+<g><title>hcl imports: precision 100.0% of 91, recall 100.0% of 30; corpus terraform-aws-modules/terraform-aws-eks; small n</title>
 <text class="pr" x="120" y="664.5">Precision</text>
 <rect class="track" x="166" y="657" width="110" height="8" rx="2"/>
-<text class="val" x="281" y="665">-</text>
+<rect x="166" y="657" width="110.0" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
+<text class="val" x="281" y="665">100.0%</text>
 <text class="pr" x="120" y="676.5">Recall</text>
 <rect class="track" x="166" y="669" width="110" height="8" rx="2"/>
-<rect x="166" y="669" width="2.0" height="8" rx="2" fill="#eda100" opacity="0.35"/>
-<text class="val" x="281" y="677">0.0%</text>
+<rect x="166" y="669" width="110.0" height="8" rx="2" fill="#eda100" opacity="0.35"/>
+<text class="val" x="281" y="677">100.0%</text>
 <text class="n" x="324" y="665">n=30 imports</text>
 <text class="n" x="324" y="677">repos 1 · files 89</text>
 </g>
 <text class="none" x="426" y="670.0">not measured</text>
 <text class="none" x="732" y="670.0">not measured</text>
-<g><title>hcl hubs: 0% / - (repos=1, small n) (overlap@10 / Spearman)</title>
+<g><title>hcl hubs: 100% / 1.00 (repos=1, small n) (overlap@10 / Spearman)</title>
 <text class="pr" x="1038" y="664.5">overlap@10</text>
 <rect class="track" x="1090" y="657" width="110" height="8" rx="2"/>
-<rect x="1090" y="657" width="2.0" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
-<text class="val" x="1205" y="665">0%</text>
+<rect x="1090" y="657" width="110.0" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
+<text class="val" x="1205" y="665">100%</text>
 <text class="pr" x="1038" y="676.5">Spearman</text>
 <rect class="track" x="1090" y="669" width="110" height="8" rx="2"/>
-<text class="val" x="1205" y="677">-</text>
+<rect x="1090" y="669" width="110.0" height="8" rx="2" fill="#eda100" opacity="0.35"/>
+<text class="val" x="1205" y="677">1.00</text>
 <text class="n" x="1240" y="665">repos=1</text>
 </g>
 <text class="lang" x="22" y="705.0">html</text>
@@ -1200,14 +1202,15 @@
 </g>
 <rect class="stripe" x="16" y="1194" width="1212" height="34"/>
 <text class="lang" x="22" y="1215.0">r</text>
-<g><title>r imports: precision - of 0, recall 0.0% of 15; corpus r-lib/testthat; small n</title>
+<g><title>r imports: precision 100.0% of 1,223, recall 100.0% of 15; corpus r-lib/testthat; small n</title>
 <text class="pr" x="120" y="1208.5">Precision</text>
 <rect class="track" x="166" y="1201" width="110" height="8" rx="2"/>
-<text class="val" x="281" y="1209">-</text>
+<rect x="166" y="1201" width="110.0" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
+<text class="val" x="281" y="1209">100.0%</text>
 <text class="pr" x="120" y="1220.5">Recall</text>
 <rect class="track" x="166" y="1213" width="110" height="8" rx="2"/>
-<rect x="166" y="1213" width="2.0" height="8" rx="2" fill="#eda100" opacity="0.35"/>
-<text class="val" x="281" y="1221">0.0%</text>
+<rect x="166" y="1213" width="110.0" height="8" rx="2" fill="#eda100" opacity="0.35"/>
+<text class="val" x="281" y="1221">100.0%</text>
 <text class="n" x="324" y="1209">n=15 imports</text>
 <text class="n" x="324" y="1221">repos 1 · files 265</text>
 </g>
@@ -1385,7 +1388,7 @@
 <text class="n" x="1240" y="1345">repos=1</text>
 </g>
 <text class="lang" x="22" y="1385.0">shell</text>
-<g><title>shell imports: precision 100.0% of 100, recall 100.0% of 100; corpus Bash-it/bash-it, bats-core/bats-core, ohmybash/oh-my-bash, tfutils/tfenv</title>
+<g><title>shell imports: precision 100.0% of 116, recall 100.0% of 116; corpus Bash-it/bash-it, bats-core/bats-core, ohmybash/oh-my-bash, tfutils/tfenv</title>
 <text class="pr" x="120" y="1378.5">Precision</text>
 <rect class="track" x="166" y="1371" width="110" height="8" rx="2"/>
 <rect x="166" y="1371" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
@@ -1394,7 +1397,7 @@
 <rect class="track" x="166" y="1383" width="110" height="8" rx="2"/>
 <rect x="166" y="1383" width="110.0" height="8" rx="2" fill="#eda100"/>
 <text class="val" x="281" y="1391">100.0%</text>
-<text class="n" x="324" y="1379">n=100 imports</text>
+<text class="n" x="324" y="1379">n=116 imports</text>
 <text class="n" x="324" y="1391">repos 4 · files 940</text>
 </g>
 <g><title>shell callee names: precision 98.8% of 1,740, recall 98.6% of 1,743</title>
@@ -1562,11 +1565,11 @@
 </g>
 <rect class="stripe" x="16" y="1534" width="1212" height="34"/>
 <text class="lang" x="22" y="1555.0">typescript</text>
-<g><title>typescript imports: precision 99.6% of 963, recall 99.8% of 1,011; corpus colinhacks/zod</title>
+<g><title>typescript imports: precision 100.0% of 959, recall 99.8% of 1,011; corpus colinhacks/zod</title>
 <text class="pr" x="120" y="1548.5">Precision</text>
 <rect class="track" x="166" y="1541" width="110" height="8" rx="2"/>
-<rect x="166" y="1541" width="109.6" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="281" y="1549">99.6%</text>
+<rect x="166" y="1541" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="281" y="1549">100.0%</text>
 <text class="pr" x="120" y="1560.5">Recall</text>
 <rect class="track" x="166" y="1553" width="110" height="8" rx="2"/>
 <rect x="166" y="1553" width="109.8" height="8" rx="2" fill="#eda100"/>

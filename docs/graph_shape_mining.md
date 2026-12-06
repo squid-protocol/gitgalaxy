@@ -1491,6 +1491,54 @@ Import and decorator tokens with no shape: 2.
 |---:|---|---|
 | 2 | `#include/ERROR` | the grammar did not parse the directive (a syntax error in the file) |
 
+## cpp
+
+Source: `language-crucible@v1.9.0`, `fmtlib/fmt@6d71f74624be5daa548073ff8e4e0c8aa5476010` (70 files).
+
+31 shapes, 22 uncovered; 28076 of 30904 occurrences (90.8%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 10277 | 0 | 0 | `call:name+in-fn` | bare-name-call | CALL-CPP-001, CALL-CPP-003, CALL-CPP-012 |
+| 5737 | 0 | 0 | `call:qualified+in-fn` | scoped-call | CALL-CPP-004 |
+| 4959 | 0 | 0 | `call:selector+dot+in-fn` | receiver-qualified-call | CALL-CPP-006 |
+| 4026 | 0 | 0 | `call:selector+arrow+in-fn` | receiver-qualified-call | CALL-CPP-007, CALL-CPP-013 |
+| 970 | 0 | 0 | `call:name+in-fn+template` | bare-name-call | CALL-CPP-005 |
+| 878 | 0 | 0 | `call:name+in-fn+multiline` | bare-name-call | CALL-CPP-002 |
+| 676 | 0 | 0 | `call:name` | bare-name-call | **UNCOVERED** |
+| 668 | 0 | 668 | `import:include-local` | path-with-dirs | IMP-CPP-001, IMP-CPP-002, IMP-CPP-003, IMP-CPP-007 |
+| 614 | 0 | 0 | `call:selector+arrow` | chained-call | **UNCOVERED** |
+| 529 | 0 | 0 | `call:qualified` | scoped-call | **UNCOVERED** |
+| 459 | 0 | 459 | `import:include-sys` | bare-name | IMP-CPP-004, IMP-CPP-005, IMP-CPP-006 |
+| 357 | 0 | 0 | `call:qualified+in-fn+multiline` | scoped-call | **UNCOVERED** |
+| 328 | 0 | 0 | `call:selector+dot` | receiver-qualified-call | **UNCOVERED** |
+| 104 | 0 | 0 | `call:selector+dot+in-fn+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 102 | 0 | 0 | `call:other+in-fn` | other-call-shape | CALL-CPP-008 |
+| 57 | 0 | 0 | `call:selector+arrow+in-fn+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 39 | 0 | 0 | `call:name+multiline` | bare-name-call | **UNCOVERED** |
+| 30 | 0 | 0 | `call:selector+dot+in-fn+template` | receiver-qualified-call | **UNCOVERED** |
+| 19 | 0 | 0 | `call:other` | bare-name-call | **UNCOVERED** |
+| 17 | 0 | 0 | `call:selector+arrow+in-fn+template` | receiver-qualified-call | **UNCOVERED** |
+| 16 | 0 | 0 | `call:name+in-fn+multiline+template` | bare-name-call | **UNCOVERED** |
+| 12 | 0 | 0 | `call:selector+arrow+multiline` | chained-call | **UNCOVERED** |
+| 10 | 0 | 0 | `call:qualified+multiline` | bare-name-call | **UNCOVERED** |
+| 9 | 0 | 0 | `call:name+template` | bare-name-call | **UNCOVERED** |
+| 5 | 0 | 0 | `call:chained+in-fn` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:chained` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:name+multiline+template` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:other+in-fn+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:selector+dot+in-fn+multiline+template` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:selector+dot+multiline` | chained-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:selector+dot+template` | chained-call | **UNCOVERED** |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 6.
+
+| count | node structure | why |
+|---:|---|---|
+| 6 | `#include/ERROR` | the grammar did not parse the directive (a syntax error in the file) |
+
 ## csharp
 
 Source: `language-crucible@v1.9.0`, `JamesNK/Newtonsoft.Json@52fa3aef1f2cadcd3a3f874251eddc98d3efbbaa`, `xunit/xunit@41e7bc69452e3beff96b96c6be77ae497f832e39` (2545 files).

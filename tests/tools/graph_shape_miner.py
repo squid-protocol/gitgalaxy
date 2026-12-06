@@ -1179,10 +1179,12 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return "an inline module loads no file"
     if lang == "rust" and word == "extern" and parent.type != "extern_crate_declaration":
         return "`extern` ABI or block loads no crate"
+    if lang == "php" and parent.type == "ERROR":
+        return "the grammar did not parse the statement (a syntax error in the file)"
     if lang == "php" and parent.type == "anonymous_function_use_clause":
         return "a closure's `use (...)` binds variables, loads no file"
-    if word not in _CALLED_WORDS:
-        return "UNSEEN"
+    if lang == "php" or word not in _CALLED_WORDS:
+        return "UNSEEN"  # a PHP include is a keyword, never a call
     call = _call_of(node, ancestors)
     if call is None:
         defines = parent.type in ("method", "singleton_method") and parent.child_by_field_name("name") == node

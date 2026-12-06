@@ -745,6 +745,9 @@ class EngineFileControl:
     fd_copies: list
     line: int
     rerun: dict | None = None  # I-O-CONTROL RERUN clause naming the file: {assign, every} (#7065)
+    # The FD's written record-size clauses: {record_contains: [min, max], varying: {from, to, depending},
+    # recording_mode}, only those present; None when the FD writes none (#4890).
+    fd_clauses: dict | None = None
 
 
 @dataclass
@@ -7493,9 +7496,10 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
         # #3455: file definitions. A pre-#3455 database has neither table.
         if _has_table(cur, "file_control_data"):
             rerun_col = "rerun" if _has_column(cur, "file_control_data", "rerun") else "NULL"
+            fdc_col = "fd_clauses" if _has_column(cur, "file_control_data", "fd_clauses") else "NULL"
             for row in cur.execute(
-                "SELECT file_id, select_name, assign_name, organization, access_mode, record_key, alternate_keys, "  # noqa: S608 -- rerun_col is one of two literals; values are bound
-                f"relative_key, file_status, fd_copies, line_number, {rerun_col} FROM file_control_data "
+                "SELECT file_id, select_name, assign_name, organization, access_mode, record_key, alternate_keys, "  # noqa: S608 -- rerun_col / fdc_col are one of two literals; values are bound
+                f"relative_key, file_status, fd_copies, line_number, {rerun_col}, {fdc_col} FROM file_control_data "
                 "WHERE repo_name = ? AND commit_hash = ? ORDER BY file_id, line_number, id",
                 (repo_name, commit_hash),
             ):
@@ -7516,6 +7520,7 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
                             fd_copies=[c for c in (row[9] or "").split(",") if c],
                             line=int(row[10] or 0),
                             rerun=json.loads(row[11]) if row[11] else None,
+                            fd_clauses=json.loads(row[12]) if row[12] else None,
                         )
                     )
         if _has_table(cur, "vsam_define_data"):

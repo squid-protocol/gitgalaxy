@@ -333,6 +333,27 @@ def _gtest_member(lines: list[str], span: tuple[int, int, int, int], name: str) 
     return name != "TestBody" and cc.GTEST_MACRO.match(token) is not None
 
 
+def _macro_wrapper(lines: list[str], span: tuple[int, int, int, int], name: str) -> bool:
+    """`TEST_FS_IMPL(open) {` may also define a wrapper (`run_test_open_iouring`) wholly inside the macro;
+    the braces that follow belong to the function named for the argument, not to the wrapper."""
+    if span[0] >= len(lines) or lines[span[0]][span[1] :].startswith(name):
+        return False
+    macro = cc.IMPL_MACRO.match(lines[span[0]])
+    return macro is not None and not name.endswith(macro[1])
+
+
+def link_group(root: Path, caller: str, lines: list[str], callees: list[sc.DefKey]) -> list[sc.DefKey]:
+    """The bodies a C call from `caller` can link to, by clang_callgraph's builds (#3784): a Windows-only
+    source never links a `unix/` one; a source that names `_WIN32` is built both ways and may link either;
+    any other source is built once and never links a Windows-only body."""
+    if cc._is_windows_source(root, root / caller):
+        found = [k for k in callees if cc._is_windows_source(root, root / k[0])]
+        return found or [k for k in callees if "unix" not in k[0].split("/")[:-1]]
+    if any(cc.PLATFORMS[cc.WINDOWS][1].search(line) for line in lines):
+        return callees
+    return [k for k in callees if not cc._is_windows_source(root, root / k[0])]
+
+
 def _called_without_parens(lines: list[str], span: tuple[int, int, int, int], symbol: str) -> bool:
     """C++: a reference to a constructor (`Foo x;`, `Foo{}`) or to an operator (`a == b`) runs it."""
     desc = sc._descriptors(symbol)
@@ -346,7 +367,7 @@ def _called_without_parens(lines: list[str], span: tuple[int, int, int, int], sy
 
 def compile_commands(root: Path, lang: str) -> list[dict[str, Any]]:
     """The compilation database scip-clang reads, with clang_callgraph's flags, so both tools parse the
-    same program. A Windows-only C source gets the Windows defines, as there. The compiler is named by
+    same program: a C file is listed once per platform build it parses there. The compiler is named by
     its absolute path: scip-clang asks it where the builtin and system headers are."""
     root = root.resolve()
     suffixes, headers = ({".c"}, {".h"}) if lang == "c" else (cc.CPP_SOURCES, cc.CPP_HEADERS)
@@ -370,10 +391,17 @@ def compile_commands(root: Path, lang: str) -> list[dict[str, Any]]:
         flags += [f"-idirafter{d}" for d in sorted(include_dirs)]
     out = []
     for src in sources:
-        windows = lang == "c" and cc._is_windows_source(root, src)
-        extra = [*cc.PLATFORMS[cc.WINDOWS][0], "-D_MSC_VER=1800"] if windows else []
-        argv = [compiler, *flags, *extra, "-ferror-limit=0", "-c", str(src)]
-        out.append({"directory": str(root), "file": str(src), "arguments": argv})
+        builds: list[list[str]] = [[]]
+        if lang == "c":  # the base build, then one per other platform the file names a macro of (#3784)
+            windows = cc._is_windows_source(root, src)
+            text = src.read_bytes().decode("latin-1")
+            builds = [] if windows else [[]]
+            for group, (macros, trigger) in cc.PLATFORMS.items():
+                if (windows and group == cc.WINDOWS) or (not windows and trigger.search(text)):
+                    builds.append([*macros, *(["-D_MSC_VER=1800"] if windows else [])])
+        for extra in builds:
+            argv = [compiler, *flags, *extra, "-ferror-limit=0", "-c", str(src)]
+            out.append({"directory": str(root), "file": str(src), "arguments": argv})
     return out
 
 
@@ -437,8 +465,43 @@ def _kotlin_def(lines: list[str], o: sc.Occurrence) -> None:
     o.range = [min(start, span[0]), 0, span[2], span[3]]
 
 
+_SPECIAL_MEMBER = re.compile(r"(?<![\w])(\w+)#`(~?)\1<[^`]*>`\(")
+
+
+def c_symbols(docs: list[sc.Document], sources: dict[str, list[str]]) -> None:
+    """Two spellings scip-clang gives one function, made one: a class template's constructor or destructor
+    is defined as `` Box#`Box<T>`(h) `` and referenced as `Box#Box(h)`; `using ns::f;` defines a bodyless
+    global `f(h)` that then takes the calls of `ns/f(h)` (the same signature hash)."""
+    for d in docs:
+        for o in d.occurrences:
+            o.symbol = _SPECIAL_MEMBER.sub(lambda m: f"{m[1]}#`~{m[1]}`(" if m[2] else f"{m[1]}#{m[1]}(", o.symbol)
+    known = {o.symbol for d in docs for o in d.occurrences if o.is_definition}
+    alias: dict[str, str] = {}
+    for d in docs:
+        for o in d.occurrences:
+            if not o.is_definition or not o.symbol.endswith(")."):
+                continue
+            tail = o.symbol.rsplit(" ", 1)[-1]
+            line = sources[d.path][sc._span(o.range)[0]]
+            using = re.match(r"\s*using\s+(?:::)?([\w:]+)::" + re.escape(tail.split("(")[0]) + r"\s*;", line)
+            if not using or "/" in tail or "#" in tail:
+                continue
+            scope = using[1].split("::")
+            found = [
+                k for k in known if k.endswith("/" + tail) and set(scope) <= set(k.rsplit(" ", 1)[-1].split("/")[:-1])
+            ]
+            if len(found) == 1:
+                alias[o.symbol] = found[0]
+    for d in docs:
+        for o in d.occurrences:
+            if o.symbol in alias:
+                o.symbol, o.roles = alias[o.symbol], 0
+
+
 def normalize(docs: list[sc.Document], sources: dict[str, list[str]], lang: str) -> None:
     """Bring `lang`'s definitions and references to the engine's conventions, in place."""
+    if lang in C_LANGS:
+        c_symbols(docs, sources)
     for d in docs:
         lines = sources[d.path]
         for o in d.occurrences:
@@ -450,7 +513,12 @@ def normalize(docs: list[sc.Document], sources: dict[str, list[str]], lang: str)
             span = sc._span(o.range)
             if lang in C_LANGS:
                 desc = sc._descriptors(o.symbol)
-                if desc and desc[-1][1] == "()." and not _gtest_member(lines, span, desc[-1][0]):
+                if (
+                    desc
+                    and desc[-1][1] == "()."
+                    and not _gtest_member(lines, span, desc[-1][0])
+                    and not _macro_wrapper(lines, span, desc[-1][0])
+                ):
                     o.enclosing = c_extent(lines, (span[2], span[3]))
                 continue
             o.enclosing = source_extent(lines, (span[2], span[3]), lang, span[0])
@@ -479,6 +547,26 @@ def name(symbol: str, lang: str) -> str | None:
         # an explicit interface implementation `System.Collections.IList.Add` -> `IList.Add`
         return ".".join(re.sub(r"<[^<>]*(<[^<>]*>[^<>]*)*>", "", last).split(".")[-2:])
     return None
+
+
+def passed_in_macro(lines: list[str], span: tuple[int, int, int, int], symbol: str) -> bool:
+    """scip-clang places a reference written in a macro's argument at the macro's name, where the `(` that
+    follows is the macro's. A function only named in the arguments (`CHECK(start(h, on_close))`'s
+    `on_close`) is passed, not called. A name the arguments do not hold comes from the macro's own body."""
+    desc = sc._descriptors(symbol)
+    if not desc or span[0] >= len(lines) or (len(desc) > 1 and desc[-2][0] == desc[-1][0]):
+        return False
+    name, token = desc[-1][0].split("<")[0], sc._text(lines, span)
+    rest = "\n".join([lines[span[2]][span[3] :], *lines[span[2] + 1 : span[2] + 40]]).lstrip()
+    if token == name or not re.fullmatch(r"\w+", token) or not rest.startswith("("):
+        return False
+    depth = 0
+    for end, ch in enumerate(rest):
+        depth += {"(": 1, ")": -1}.get(ch, 0)
+        if depth == 0:
+            break
+    args, word = rest[: end + 1], rf"(?<!\w){re.escape(name)}(?!\w)"
+    return bool(re.search(word, args)) and not re.search(word + r"\s*(<[^()]*>)?\s*[({]", args)
 
 
 def is_call(lines: list[str], span: tuple[int, int, int, int], lang: str, symbol: str = "") -> bool:

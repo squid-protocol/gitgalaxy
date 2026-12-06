@@ -388,6 +388,8 @@ def _is_call(lines: list[str], span: tuple[int, int, int, int], lang: str = "", 
     if lang in _LANG_CONVENTIONS:
         import scip_lang
 
+        if lang in _C_LANGS and scip_lang.passed_in_macro(lines, span, symbol):
+            return False
         if scip_lang.is_call(lines, span, lang, symbol):
             return True
     line, end = span[2], span[3]
@@ -506,7 +508,13 @@ def contract_from_index(data: bytes, root: Path, lang: str) -> dict[str, Any]:
             if callee is not None:
                 callees = [callee]
                 if lang in _C_LANGS and sym in same_symbol:  # this file's body, else every one
-                    callees = [k for k in same_symbol[sym] if k[0] == d.path] or same_symbol[sym]
+                    callees = [k for k in same_symbol[sym] if k[0] == d.path]
+                    if not callees:
+                        callees = same_symbol[sym]
+                        if lang == "c":
+                            import scip_lang
+
+                            callees = scip_lang.link_group(root, d.path, lines, callees)
                 if _is_call(lines, span, lang, o.symbol):
                     for target in callees:
                         if target != caller:

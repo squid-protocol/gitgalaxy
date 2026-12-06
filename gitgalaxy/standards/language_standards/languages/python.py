@@ -382,7 +382,7 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![.\w])(?<!def )(?:raw_input|input|getpass\.getpass)[ \t]*\("
             r"|\.(?:read_text|write_text|read_bytes|write_bytes|glob|rglob|iterdir|read|readline|readlines|write|writelines|mkdir|copyfile)[ \t]*\("
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Implicit public defaults (undercased root definitions) + explicit __all__.
         "api": re.compile(
             r"^[ \t]*(?:async[ \t]+)?def\s+[^_]\w+|^[ \t]*class\s+[^_]\w+|^__all__[ \t]*=|@(?:app|router|blueprint)\.(?:get|post|put|delete)"
@@ -662,7 +662,7 @@ DEFINITION: dict[str, Any] = {
             # `finally:`) and the `del` statement, not only the call forms
             r"|\bwith\s+[\w.]+\s*(?:\(|:|\bas\b)|\bfinally\s*:|\bdel\s+[\w.\[(]"
         ),  # #2888 C1: `def close(self):` declares (embedded_python twin)
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # Captures protected/private members via underscore convention.
         # #2766: declaration-position only. The `_` marker is part of the identifier,
         # so the old bare-word form counted every USAGE of a private name (massive

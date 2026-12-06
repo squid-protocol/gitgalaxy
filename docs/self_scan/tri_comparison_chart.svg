@@ -1312,15 +1312,15 @@
 <rect class="bar-track" x="682" y="2279" width="88" height="34" rx="2"/>
 <text class="lang-label" x="20" y="2343.5">shell</text>
 <rect class="bar-track" x="154" y="2323" width="88" height="34" rx="2"/>
-<rect x="154" y="2323" width="70.9" height="10" rx="2" fill="#2a78d6"/>
-<text class="bar-value-label" x="198.0" y="2331">833</text>
+<rect x="154" y="2323" width="83.3" height="10" rx="2" fill="#2a78d6"/>
+<text class="bar-value-label" x="198.0" y="2331">979</text>
 <rect x="154" y="2335" width="82.6" height="10" rx="2" fill="#eb6834"/>
 <text class="bar-value-label" x="198.0" y="2343">970</text>
 <rect x="154" y="2347" width="88.0" height="10" rx="2" fill="#1baf7a"/>
 <text class="bar-value-label" x="198.0" y="2355">1034</text>
 <rect class="bar-track" x="286" y="2323" width="88" height="34" rx="2"/>
 <rect x="286" y="2323" width="87.9" height="10" rx="2" fill="#2a78d6"/>
-<text class="bar-value-label" x="330.0" y="2331">832/833</text>
+<text class="bar-value-label" x="330.0" y="2331">978/979</text>
 <rect x="286" y="2335" width="88.0" height="10" rx="2" fill="#eb6834"/>
 <text class="bar-value-label" x="330.0" y="2343">970/970</text>
 <rect x="286" y="2347" width="83.8" height="10" rx="2" fill="#1baf7a"/>
@@ -1331,9 +1331,9 @@
 <rect class="bar-track" x="550" y="2323" width="88" height="34" rx="2"/>
 <rect class="bar-track" x="682" y="2323" width="88" height="34" rx="2"/>
 <rect x="682" y="2323" width="88.0" height="10" rx="2" fill="#2a78d6"/>
-<text class="bar-value-label" x="726.0" y="2331">817</text>
+<text class="bar-value-label" x="726.0" y="2331">963</text>
 <rect x="682" y="2335" width="88.0" height="10" rx="2" fill="#eb6834"/>
-<text class="bar-value-label" x="726.0" y="2343">817</text>
+<text class="bar-value-label" x="726.0" y="2343">963</text>
 <rect class="stripe" x="16" y="2362" width="780" height="44"/>
 <text class="lang-label" x="20" y="2387.5">solidity</text>
 <rect class="bar-track" x="154" y="2367" width="88" height="34" rx="2"/>

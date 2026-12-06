@@ -115,6 +115,61 @@ def test_short_form_inside_a_module_is_a_unit_9200():
     assert _names(src) == ["g", "h", "sq"]
 
 
+def _args(src: str) -> dict[str, int]:
+    return {f["name"]: f["args"] for f in _splice(src)["functions"] if f["name"] != "__global_context__"}
+
+
+def test_short_form_args_are_counted_9200():
+    src = (
+        "zero() = 1\n"
+        "one(x) = x\n"
+        "sq(x, y) = x * y\n"
+        "Base.show(io::IO, p::P) = print(io, p)\n"
+        "kw(a, b; c=1, d=2) = a\n"
+        "dflt(x, y=f(1, 2)) = x\n"
+        "gen{T}(a::T, b::T) where {T} = a\n"
+        "Base.@propagate_inbounds Base.getindex(itr::R, i::Int) = itr[i]\n"
+    )
+    assert _args(src) == {
+        "zero": 0,
+        "one": 1,
+        "sq": 2,
+        "show": 2,
+        "kw": 4,
+        "dflt": 2,
+        "gen": 2,
+        "getindex": 2,
+    }
+
+
+def test_function_head_args_with_nested_parens_and_kwargs_9200():
+    src = "function g(io::IO, d::Dict{String,Int}, x=h(1, 2))\n  1\nend\nfunction k(a, b; c=1, d=2)\n  a\nend\n"
+    assert _args(src) == {"g": 3, "k": 4}
+
+
+def test_multi_line_short_form_head_is_one_unit_9200():
+    src = (
+        "Base.push!(df::DataFrame, row::DataFrameRow;\n"
+        "           cols::Symbol=:setequal) =\n"
+        "    foo(df)\n"
+        "escapedprint(io::IO, x::Any) =\n"
+        "    escapedprint(io, sprint(print, x))\n"
+        "after(x) = x\n"
+    )
+    fns = {f["name"]: f for f in _splice(src)["functions"] if f["name"] != "__global_context__"}
+    assert sorted(fns) == ["after", "escapedprint", "push!"]
+    assert (fns["push!"]["start_line"], fns["push!"]["end_line"]) == (1, 2)
+    assert (fns["after"]["start_line"], fns["after"]["end_line"]) == (6, 6)
+    assert fns["push!"]["args"] == 3
+    assert "after(x) =" in _hits("func_start", src)
+    assert any(h.startswith("Base.push!(") for h in _hits("func_start", src))
+
+
+def test_multi_line_calls_are_not_short_form_units_9200():
+    src = "println(io,\n        x) == y\nfoo(a,\n    b)\nbar(a,\n    b) => 2\nz = baz(a,\n        b)\n"
+    assert [n for n in _names(src) if n != "Anonymous_Block"] == []
+
+
 def test_function_spans_follow_end_and_index_end_opens_nothing():
     fns = {f["name"]: (f["start_line"], f["end_line"]) for f in _splice(SRC)["functions"]}
     # `[x for x in ...  if ...]` and `xs[end]` / `xs[end-1]` do not unbalance the unit

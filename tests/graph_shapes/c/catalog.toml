@@ -1,0 +1,248 @@
+# The C graph shape catalog (#3641 step 4). Format and statuses: tests/graph_shapes/README.md.
+# Run: python tests/tools/graph_shapes.py c
+# An id is permanent: never renumber or reuse one. Every fixture is our own code.
+
+[[case]]
+id = "IMP-C-001"
+kind = "import"
+title = "include of a header beside the file"
+shape = "import:include-local"
+status = "supported"
+expect = ["app/main.c -> app/x.h"]
+[case.files]
+"app/main.c" = "#include \"x.h\"\n\nint main(void) { return 0; }\n"
+"app/x.h" = "int x(void);\n"
+
+[[case]]
+id = "IMP-C-002"
+kind = "import"
+title = "include of a header in a subdirectory"
+shape = "import:include-local"
+status = "supported"
+expect = ["app/main.c -> app/sub/x.h"]
+[case.files]
+"app/main.c" = "#include \"sub/x.h\"\n\nint main(void) { return 0; }\n"
+"app/sub/x.h" = "int x(void);\n"
+
+[[case]]
+id = "IMP-C-003"
+kind = "import"
+title = "include of a header up a directory"
+shape = "import:include-local"
+status = "supported"
+expect = ["app/sub/main.c -> app/x.h"]
+[case.files]
+"app/sub/main.c" = "#include \"../x.h\"\n\nint main(void) { return 0; }\n"
+"app/x.h" = "int x(void);\n"
+
+[[case]]
+id = "IMP-C-004"
+kind = "import"
+title = "angle include of a project header"
+shape = "import:include-sys"
+status = "supported"
+expect = ["app/main.c -> include/x.h"]
+[case.files]
+"app/main.c" = "#include <x.h>\n\nint main(void) { return 0; }\n"
+"include/x.h" = "int x(void);\n"
+
+[[case]]
+id = "IMP-C-005"
+kind = "import"
+title = "angle include with a directory"
+shape = "import:include-sys"
+status = "supported"
+expect = ["app/main.c -> include/proj/x.h"]
+[case.files]
+"app/main.c" = "#include <proj/x.h>\n\nint main(void) { return 0; }\n"
+"include/proj/x.h" = "int x(void);\n"
+
+[[case]]
+id = "IMP-C-006"
+kind = "import"
+title = "angle include of a system header (no project file)"
+shape = "import:include-sys"
+status = "supported"
+expect = []
+[case.files]
+"app/main.c" = "#include <stdio.h>\n\nint main(void) { return 0; }\n"
+
+[[case]]
+id = "IMP-C-007"
+kind = "import"
+title = "include of a header that does not exist"
+shape = "import:include-local"
+status = "supported"
+expect = []
+[case.files]
+"app/main.c" = "#include \"missing.h\"\n\nint main(void) { return 0; }\n"
+
+[[case]]
+id = "IMP-C-008"
+kind = "import"
+title = "include computed by a macro"
+shape = "import:include+dynamic"
+status = "gap"
+issue = 10127
+expect = ["app/main.c -> app/x.h"]
+observed = []
+[case.files]
+"app/main.c" = "#define HDR \"x.h\"\n#include HDR\n\nint main(void) { return 0; }\n"
+"app/x.h" = "int x(void);\n"
+
+[[case]]
+id = "CALL-C-001"
+kind = "call"
+title = "call to a function declared in a shared header"
+shape = "call:name+in-fn"
+status = "supported"
+expect = ["app/main.c:main -> app/util.c:util"]
+[case.files]
+"app/util.h" = "int util(int x);\nint other(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.c" = "#include \"util.h\"\n\nint main(void) {\n    return util(1);\n}\n"
+
+[[case]]
+id = "CALL-C-002"
+kind = "call"
+title = "call with arguments across lines"
+shape = "call:name+in-fn+multiline"
+status = "supported"
+expect = ["app/main.c:main -> app/util.c:util"]
+[case.files]
+"app/util.h" = "int util(int x);\nint other(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.c" = "#include \"util.h\"\n\nint main(void) {\n    return util(\n        1);\n}\n"
+
+[[case]]
+id = "CALL-C-003"
+kind = "call"
+title = "call to a function in the same file"
+shape = "call:name+in-fn"
+status = "supported"
+expect = ["app/main.c:main -> app/main.c:local"]
+[case.files]
+"app/main.c" = "static int local(void) { return 1; }\n\nint main(void) {\n    return local();\n}\n"
+
+[[case]]
+id = "CALL-C-004"
+kind = "call"
+title = "call through a function-pointer field"
+shape = "call:selector+dot+in-fn"
+status = "gap"
+issue = 10127
+expect = ["app/main.c:main -> app/util.c:util"]
+observed = ["app/main.c:main -> app/util.c:util [reference]"]
+[case.files]
+"app/util.h" = "int util(int x);\nint other(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.c" = "#include \"util.h\"\n\nstruct ops { int (*cb)(int); };\n\nint main(void) {\n    struct ops s = { util };\n    return s.cb(1);\n}\n"
+
+[[case]]
+id = "CALL-C-005"
+kind = "call"
+title = "call through a pointer to a struct"
+shape = "call:selector+arrow+in-fn"
+status = "gap"
+issue = 10127
+expect = ["app/main.c:main -> app/util.c:util"]
+observed = ["app/main.c:main -> app/util.c:util [reference]"]
+[case.files]
+"app/util.h" = "int util(int x);\nint other(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.c" = "#include \"util.h\"\n\nstruct ops { int (*cb)(int); };\n\nint main(void) {\n    struct ops s = { util };\n    struct ops *p = &s;\n    return p->cb(1);\n}\n"
+
+[[case]]
+id = "CALL-C-006"
+kind = "call"
+title = "call through a dereferenced function pointer"
+shape = "call:other+in-fn"
+status = "gap"
+issue = 10127
+expect = ["app/main.c:main -> app/util.c:util"]
+observed = []
+[case.files]
+"app/util.h" = "int util(int x);\nint other(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.c" = "#include \"util.h\"\n\nint main(void) {\n    int (*fp)(int) = util;\n    return (*fp)(1);\n}\n"
+
+[[case]]
+id = "CALL-C-007"
+kind = "call"
+title = "call to a function named by a macro"
+shape = "call:name+in-fn"
+status = "supported"
+expect = ["app/main.c:main -> app/util.c:util"]
+[case.files]
+"app/util.h" = "int util(int x);\nint other(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.c" = "#include \"util.h\"\n#define RUN(x) util(x)\n\nint main(void) {\n    return RUN(1);\n}\n"
+
+[[case]]
+id = "IMP-C-009"
+kind = "import"
+title = "include in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app/main.c" = "const char *s = \"#include \\\"x.h\\\"\";\n"
+"app/x.h" = "int x(void);\n"
+
+[[case]]
+id = "IMP-C-010"
+kind = "import"
+title = "include in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app/main.c" = "// #include \"x.h\"\n/* #include <x.h> */\n"
+"app/x.h" = "int x(void);\n"
+
+[[case]]
+id = "IMP-C-011"
+kind = "import"
+title = "a variable named like the directive"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app/main.c" = "int include = 1;\nint x_h = 2;\n"
+"app/x.h" = "int x(void);\n"
+
+[[case]]
+id = "CALL-C-008"
+kind = "call"
+title = "call in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app/main.c" = "const char *s = \"util(1)\";\n"
+"app/util.h" = "int util(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\n"
+
+[[case]]
+id = "CALL-C-009"
+kind = "call"
+title = "call in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app/main.c" = "// util(1);\n/* util(2); */\n"
+"app/util.h" = "int util(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\n"
+
+[[case]]
+id = "CALL-C-010"
+kind = "call"
+title = "a variable named like the function"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app/main.c" = "#include \"util.h\"\n\nint main(void) {\n    int util = 1;\n    return util;\n}\n"
+"app/util.h" = "int util(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\n"

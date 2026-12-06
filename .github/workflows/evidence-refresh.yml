@@ -10,7 +10,8 @@ name: Evidence Refresh
 #
 # #4703: the rendered evidence report (docs/language_status/evidence_report/) is derived output. It is regenerated HERE, on
 # main, and not in feature PRs (which would conflict on the same generated files); per-PR CI only prints the level deltas
-# (smoke-test.yml, advisory) and the release gate (publish.yml) requires `evidence_report.py --check --live` clean.
+# (smoke-test.yml, advisory) and the release gate (publish.yml, release_evidence_gate.py) requires a refresh of this job
+# merged at most 7 days before the tag.
 # This job runs on every push to main, nightly, and on demand. It always works from the CURRENT main, and its
 # concurrency group lets a running refresh finish and keeps only the newest push queued behind it (a refresh takes
 # ~1 h; cancelling on every push starved it on busy merge days, so no refresh ever completed). When nothing changed it opens no PR. Otherwise it

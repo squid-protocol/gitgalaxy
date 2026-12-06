@@ -154,7 +154,7 @@ No burned mainframe estate needs any of these gaps. Each is what the pinned repo
 | language | what the engine misses or gets wrong |
 |---|---|
 | fsharp | an external namespace matches a repo file by its last segment (`open Newtonsoft.Json` draws an edge to `Json.fs`); a module whose name differs from its file name is not found; a namespace `open` draws an edge to a like-named file (the open C# shape, contract C7) |
-| scheme | only the first import set of `(import ...)` is captured, as its last name part; `include` and `include-library-declarations` are not captured; precision is high, recall very low |
+| scheme | none measured on the pinned sample (precision and recall 100%): every import set, `include` / `include-library-declarations` and the load words are read, and a library resolves to the file that declares it, not the file named for it (#10109, #10300). Open: Racket `lib` / `planet` paths, Guile renamers, `load` with a computed path, and a path-qualified import resolving to a same-named file that declares another library (catalog IMP-SC-027) |
 | embedded_python | `from . import x` resolves to the package's `__init__.py`, not the submodule `x` (the capture is narrower than python's) |
 | sqlite | no disagreement on the pinned repos, which only use `.read`; the sample is small |
 | css | unquoted `.sass` imports, `*.import.scss` files, `meta.load-css()` and configured load paths are not read; outside Sass a target is read as a URL, so a package or bundler search path draws no edge |

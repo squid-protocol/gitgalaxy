@@ -154,3 +154,60 @@ def test_postgresql_all_branch_word_and_call_prefix_boundaries():
 )
 def test_postgresql_cross_family_negative_controls(family: str, negative_src: str):
     assert _hits(family, negative_src) == 0
+
+
+# --- #9550: nested block comments, both streams ---
+_NESTED_LANG = "postgresql"
+
+
+@pytest.fixture(scope="module")
+def nested_prism():
+    return Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS)
+
+
+def _nested_code(nested_prism, text):
+    return nested_prism.split_streams(text, _NESTED_LANG)["code_stream"]
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "/* outer /* inner */ IF x > 0 THEN */\n",
+        "/* a /* b /* c */ IF d */ IF e */\n",
+        "/* a\n/* b\nIF x\n*/\nIF y\n*/\n",
+        "/* a /* b */ /* c */ IF z */\n",
+        "/*/ IF x */\n",
+    ],
+)
+def test_nested_block_comment_leaves_no_nested_code(nested_prism, src):
+    code = _nested_code(nested_prism, src)
+    assert "IF" not in code
+    assert code.count("\n") == src.count("\n")
+
+
+def test_code_after_the_outer_close_survives(nested_prism):
+    code = _nested_code(nested_prism, "/* a /* b */ c */ SELECT 1;\n")
+    assert "SELECT 1;" in code
+    assert " c " not in code
+
+
+def test_comment_markers_inside_strings_are_not_comments(nested_prism):
+    for src in ("SELECT '/* x' , 1;\n", "SELECT E'\\'/*', 1;\n", 'SELECT "a/*" , 1;\n', "SELECT 'it''s /*', 1;\n"):
+        assert ", 1;" in _nested_code(nested_prism, src), src
+
+
+def test_line_comment_hides_an_opener(nested_prism):
+    code = _nested_code(nested_prism, "-- /* not a block\nSELECT 1;\n")
+    assert "SELECT 1;" in code
+
+
+def test_unclosed_nested_opener_does_not_hang_or_lose_earlier_code(nested_prism):
+    code = _nested_code(nested_prism, "SELECT 1;\n/* a /* b */ IF x\n")
+    assert "SELECT 1;" in code
+
+
+def test_positional_comment_stream_keeps_nested_comment_and_line_count(nested_prism):
+    src = "SELECT 1; /* a /* b */ IF x */\nSELECT 2;\n"
+    pos = nested_prism.split_positional_comment_stream(src, _NESTED_LANG)
+    assert "IF x" in pos
+    assert pos.count("\n") == src.count("\n")

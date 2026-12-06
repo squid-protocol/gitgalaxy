@@ -910,6 +910,54 @@ def test_command_code_c_before_lower_ssas_answers_the_same_on_both_runtimes(tmp_
     assert cobol_db == java_db
 
 
+# #4893: command code C after unqualified D SSAs, calls appended to DLICMD (so after Q82). Written from IBM IMS 15.4
+# Application Programming APIs, "C command code", before either runtime ran it: "Only one SSA with a concatenated key is
+# allowed for each call. To return segments to your program in the path to the segment specified by the concatenated key,
+# you can use unqualified SSA containing the D command code", with the example `PATIENT *D` then `ILLNESS *C(key)`; and
+# "D command code": each D-coded SSA's segment is returned, then the last segment, one after another in the I/O area
+# (DEPT, EMP and SKILL are 20, 20 and 8 bytes; SHOWP shows bytes 1-4, 21-24 and 41-42).
+CPATH_D_STEPS = [
+    (
+        "GU",
+        "C-DD C-CE1",
+        "IOP",
+        "SHOWP",
+        "[  ] D100/E001/",
+    ),  # IBM's example shape: DEPT *D, then the EMP's concatenated key
+    (
+        "GU",
+        "C-DD C-CS2",
+        "IOP",
+        "SHOWP",
+        "[  ] D100/S2JA/",
+    ),  # a three-level key: the EMP is not D-coded, so not returned
+    ("GU", "C-ED C-CS2", "IOP", "SHOWP", "[  ] E001/S2JA/"),  # D on a level that is not the root
+    ("GU", "C-DD C-ED C-CS2", "IOP", "SHOWP", "[  ] D100/E001/S2"),  # D on every level above the C segment
+    (
+        "GU",
+        "C-DD C-CX9",
+        "IOP",
+        "SHOWP",
+        "[GE]     /    /",
+    ),  # the key names no EMP: nothing found, the area is untouched
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GN", "C-DD C-CE2", "IOP", "SHOWP", "[  ] D100/E002/"),  # GN: forward from D100, the EMP the key names
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GHN", "C-DD C-CE2", "IOP", "SHOWP", "[  ] D100/E002/"),  # GHN: the path call holds the last segment
+]
+CPATH_D_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CPATH_D_STEPS, 83)]
+
+
+@E2E
+def test_command_code_c_after_unqualified_d_ssas_answers_the_same_on_both_runtimes(tmp_path):
+    edit = _cpath(CPATH_D_STEPS)
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CPATH_D_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CPATH_D_EXPECTED
+    assert cobol_db == java_db
+
+
 # #4893: command code C alone on a GNP / GHNP, calls appended to DLICMD (so after Q82). Written from IBM IMS 15.4
 # Application Programming APIs before either runtime ran it: Table 57 "Command codes and related calls" marks C for GNP /
 # GHNP; "C command code": the concatenated key "is the equivalent of giving all the SSA in the path to the segment
@@ -1529,7 +1577,9 @@ def _swaps(*pairs: tuple[str, str]):
          "the command code F on a GN"),
         (_swap("IOA S-DEPT S-EMP C-SKL", "IOA C-CE2 C-CS2"), "the command code C other than"),  # a second C
         # IBM's *D-before-*C path call: C not on the first SSA
-        (_swap("IOA S-DEPT S-EMP C-SKL", "IOA C-DD C-CE2"), "the command code C other than"),
+        # (C-DD before a C naming an EMP is now accepted, #4893: CPATH_D_STEPS) a D SSA that is not an ancestor of the C segment, or is qualified
+        (_swap("IOA S-DEPT S-EMP C-SKL", "IOA C-ED C-CE2"), "the command code C other than"),
+        (_swap("IOA S-DEPT S-EMP C-SKL", "IOA C-DDQ C-CE2"), "the command code C other than"),
         (_swap("IOA S-DEPT C-EL", "IOA C-CE2 C-EL"), "the command code C beside another SSA with a command code"),
         (_swap("F-ISRT PCB1 IOA C-DQ C-EF", "F-ISRT PCB1 IOA C-CE2"), "the command code C on an ISRT's object segment"),
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-CE2", "CALL 'CBLTDLI' USING F-GU PCB1 IOA C-CDE"),

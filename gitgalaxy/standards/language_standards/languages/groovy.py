@@ -340,7 +340,7 @@ DEFINITION: dict[str, Any] = {
             # file(...) call form are the io constructs.
             r"\b(File|Files|Paths|FileReader|FileWriter|Socket|Connection|ResultSet)\b|\bfile\s*\("
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Groovy classes/methods are implicitly public by default, making the whole file highly exposed.
         # BUG FIX #2730 (api contract): a bare `\bpublic\b` counted the
         # access modifier ANYWHERE in the code stream -- inside a string
@@ -618,7 +618,7 @@ DEFINITION: dict[str, Any] = {
         "immutability_locks": re.compile(r"\bfinal\b|@Immutable"),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(r"\b(close|dispose|shutdown)\b\s*\("),
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|protected)\b"),
         # 48. listeners (Event Listeners / Observers)
         "listeners": re.compile(r"\b(addListener|on[" + CAPITAL + r"][" + ID_CONTINUE + r"]*|subscribe)\b"),

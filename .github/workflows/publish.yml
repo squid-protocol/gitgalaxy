@@ -9,9 +9,12 @@ permissions:
   contents: read
 
 jobs:
-  # #4703: the rendered evidence report is refreshed by a bot on main, not in PRs; nothing is published while it is stale.
+  # The release gate on evidence (owner 2026-11-05, 7 days chosen 2026-12-06; was #4703's `evidence_report.py --check
+  # --live` at the tag, which no commit could pass while translator PRs land during the 2-3 h refresh): the newest
+  # evidence refresh in the tag's history merged at most 7 days before it, and the commit it measured is in that
+  # history. The job summary names that commit; the release note cites it. The limit lives in release_evidence_gate.py.
   evidence-report-current:
-    name: Evidence report is current
+    name: Evidence refresh is recent
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -19,26 +22,15 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0  # the gate walks the tag's history back to the newest refresh
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
-      - name: Install GitGalaxy
-        run: |
-          tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r ci/requirements/bootstrap.txt
-          tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e .
-
-      - name: Fetch the coverage-ledger receipts from the generated branch (#8033)
-        # the published report was built with them; without them the release gate would see every harness-only re-check as stale
-        run: python tests/tools/generated_branch.py fetch tests/equivalence/det_sweep_receipts.json
-
-      - name: Check the committed evidence reports against the repo
-        env:
-          GITGALAXY_LICENSE_KEY: COMMUNITY_FREE_TIER
-          PYTHONUTF8: "1"
-        run: python tests/tools/evidence_report.py --check --live
+      - name: Check the newest evidence refresh is recent and in the tag's history
+        run: python tests/tools/release_evidence_gate.py "$GITHUB_SHA"
 
   pypi-publish:
     needs: evidence-report-current

@@ -1,11 +1,13 @@
 ---
 name: cut-release
-description: Cut and publish a GitGalaxy release (a vX.Y.Z tag -> PyPI + GitLab / Bitbucket / Azure mirrors). Covers the version source (the tag; there is no version file), what a tag push starts, the preflight that must pass BEFORE tagging (the evidence report must be current at the tagged commit, or publish.yml stops before PyPI), checking that the evidence-refresh bot PR is not stuck, the safe order (tag, watch PyPI, then publish the release page), drafting the note cheaply on a large release, and what to do when publish fails. Use when the owner says "release", "version bump", "cut vX.Y.Z", "publish to PyPI", or a publish.yml run failed.
+description: Cut and publish a GitGalaxy release (a vX.Y.Z tag -> PyPI + GitLab / Bitbucket / Azure mirrors). Covers the version source (the tag; there is no version file), what a tag push starts, the preflight that must pass BEFORE tagging (an evidence refresh merged at most 7 days before the tagged commit, or publish.yml stops before PyPI), checking that the evidence-refresh bot PR is not stuck, the safe order (tag, watch PyPI, then publish the release page), drafting the note cheaply on a large release, and what to do when publish fails. Use when the owner says "release", "version bump", "cut vX.Y.Z", "publish to PyPI", or a publish.yml run failed.
 ---
 
 Release notes' tone and template: the `release-notes` skill and `docs/how_to_write_release_notes.md`. This skill is
 the mechanics. Learned on v2.12.0 (2026-11-04): its GitHub release went public, but publish.yml stopped at its first
-job, so the package never reached PyPI. Preflight step 1 below would have caught it.
+job, so the package never reached PyPI. That job then required the evidence to be current at the tagged commit, which no
+commit could meet while translator PRs landed during the 2-3 h refresh; since 2026-12-06 it requires a RECENT refresh
+(owner decision 2026-11-05, 7 days chosen 2026-12-06).
 
 ## How a release works
 
@@ -13,7 +15,7 @@ job, so the package never reached PyPI. Preflight step 1 below would have caught
   no file to bump. Pushing `vX.Y.Z` on a main commit is the release.
 - **A `v*` tag push starts three workflows:**
   - `.github/workflows/publish.yml`: `evidence-report-current` runs
-    `python tests/tools/evidence_report.py --check --live`, and only if it passes does the rest run: `pypi-publish`
+    `python tests/tools/release_evidence_gate.py <tag sha>`, and only if it passes does the rest run: `pypi-publish`
     (refuses a tag that is not on main) and then the GitLab, Bitbucket and Azure syncs, which force-push main and
     prune tags.
   - `.github/workflows/full-suite-gate.yml`
@@ -25,11 +27,13 @@ job, so the package never reached PyPI. Preflight step 1 below would have caught
 
 ## Preflight: before tagging
 
-1. **The evidence report must be current at the commit you will tag.** Run publish's own check there, in a clean
-   worktree of that commit: `python tests/tools/evidence_report.py --check --live`.
-   - It fails with `stale level: ... L4*` and `not current: <report file>` lines when a harness or oracle change
-     landed after the last refresh merged.
-   - If it fails, do not tag. Go to step 2.
+1. **An evidence refresh merged at most 7 days before the commit you will tag.** Run publish's own gate on it:
+   `python tests/tools/release_evidence_gate.py <sha>`. It prints `evidence as of commit X`: the commit the newest
+   refresh measured. The release note quotes the ladder as of X and names it. The 7-day limit is `MAX_AGE_DAYS` in that
+   file and nowhere else.
+   - It fails when the newest refresh is older than 7 days. Go to step 2.
+   - `evidence_report.py --check --live` is no longer the gate. It fails on almost every commit because translator PRs
+     land during the refresh; use it (or `--deltas --live`) only to see what is stale.
 2. **The evidence-refresh bot PR must not be stuck.** The refresh reaches main only through the bot PR on branch
    `auto/evidence-refresh-full` (auto-merge on):
    `gh pr list --state all --search "head:auto/evidence-refresh-full" -L 5`
@@ -45,8 +49,8 @@ job, so the package never reached PyPI. Preflight step 1 below would have caught
      (`gh pr update-branch <n>`, or the next refresh run). Re-running its old checks reuses the old merge commit.
 3. **Main is healthy:** the last smoke-test run on main that was not cancelled passed, and so did the last nightly
    full-suite-gate: `gh run list -w smoke-test.yml -b main -L 5` and `gh run list -w full-suite-gate.yml -L 3`.
-4. **Pick the commit:** the evidence bot PR's merge commit, or a main commit soon after it with no harness or oracle
-   change in between. Main moves dozens of times a day, and the next harness change makes the report stale again.
+4. **Pick the commit:** any main commit after the newest refresh merged, within the 7 days. Numbers in the note come
+   from the generated reports, which describe the measured commit X, not the tag.
 
 ## Order: tag first, release page last
 
@@ -67,11 +71,11 @@ GitHub gives a draft a new `untagged-...` URL on every edit. Check there is only
 
 - **At `evidence-report-current`:** PyPI and the mirrors were skipped, so nothing went out and nothing needs
   retracting.
-  - Re-running the workflow does not help: it checks the tagged commit, whose report is fixed.
-  - Fix the refresh (preflight step 2), then release the next patch version from a commit where step 1 passes.
+  - The newest refresh is older than 7 days: the bot PR is stuck (preflight step 2). Get it merged, then release the
+    next patch version from a commit after it.
   - If the release page is already public, add one line to it saying which version brings the PyPI package.
-  - Never skip or edit out the check: it is the rule that no package ships with evidence the repo marks out of
-    date (#4703).
+  - Never skip or edit out the check, and never raise the limit to get one release out: change `MAX_AGE_DAYS` only by
+    an owner decision.
 - **At `pypi-publish` or a mirror sync:** read that job's log before anything else. A version PyPI accepted cannot
   be uploaded again: fix forward with the next patch version.
 

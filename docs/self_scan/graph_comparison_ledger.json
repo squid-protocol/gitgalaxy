@@ -34771,17 +34771,17 @@
         "fn:receiver-qualified-call": 6
       },
       "fortran": {
-        "fn:bare-name-call": 8,
+        "fn:bare-name-call": 7,
         "fn:engine-attributes-past-unit-end": 107,
         "fn:engine-attributes-to-another-function": 2,
         "fp:array-the-file-sizes": 7,
         "fp:empty-argument-call": 2,
-        "fp:function-of-this-file": 28,
-        "fp:indexed-assignment-target": 9,
+        "fp:function-of-this-file": 25,
+        "fp:indexed-assignment-target": 8,
         "fp:intrinsic-function": 10,
         "fp:keyword-argument-call": 3,
         "fp:non-integer-argument-call": 4,
-        "fp:not-a-call-in-ts": 132,
+        "fp:not-a-call-in-ts": 93,
         "fp:outside-ts-function": 2,
         "fp:use-only-imported-name": 2
       },
@@ -34870,17 +34870,17 @@
       "powershell": {
         "fn:engine-attributes-inside-attribute": 8,
         "fn:engine-attributes-to-another-function": 22,
-        "fn:fragment-read-as-command": 4,
+        "fn:fragment-read-as-command": 1,
         "fn:keyword-read-as-call": 10,
         "fn:no-callee-field": 55,
         "fp:braced-variable-name": 28,
         "fp:comment-word": 10,
         "fp:module-qualifier": 4,
         "fp:nested-named-function": 1,
-        "fp:new-object-constructor": 4,
+        "fp:new-object-constructor": 6,
         "fp:not-a-call-in-ts": 19,
         "fp:outside-ts-function": 2,
-        "fp:ts-parse-error": 3
+        "fp:ts-parse-error": 1
       },
       "python": {
         "fn:bare-name-call": 10,
@@ -34893,12 +34893,12 @@
         "fp:outside-ts-function": 58
       },
       "rust": {
-        "fp:nested-named-function": 3,
-        "fp:not-a-call-in-ts": 269
+        "fp:nested-named-function": 4,
+        "fp:not-a-call-in-ts": 275
       },
       "scala": {
         "fn:bare-name-call": 1,
-        "fn:engine-attributes-to-another-function": 1,
+        "fn:engine-attributes-to-another-function": 10,
         "fp:nested-named-function": 4,
         "fp:not-a-call-in-ts": 4,
         "fp:outside-ts-function": 27
@@ -34949,10 +34949,10 @@
         "fn:computed-callee-call": 5,
         "fn:computed-callee-call+generic": 1,
         "fn:engine-attributes-to-another-function": 42,
-        "fn:receiver-qualified-call": 12,
+        "fn:receiver-qualified-call": 13,
         "fp:callback-attribution": 10,
         "fp:nested-named-function": 5,
-        "fp:not-a-call-in-ts": 12,
+        "fp:not-a-call-in-ts": 31,
         "fp:outside-ts-function": 5
       },
       "zig": {

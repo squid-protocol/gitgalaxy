@@ -3741,8 +3741,8 @@ class GalaxyIR:
             return []
 
     def _group_sets(self, name: str | None, order: Sequence[str], depth: int = 1) -> list | None:
-        """#4891: the SET rows INCLUDE group `name` assigns, nested groups in place, for a group that holds nothing
-        but SET, OUTPUT and INCLUDE statements; else None (not spliced). Read from the member's source: a statement
+        """#4891: the SET and DD rows INCLUDE group `name` holds, nested groups in place, for a group that holds nothing
+        but SET, OUTPUT, DD and INCLUDE statements; else None (not spliced). Read from the member's source: a statement
         the scan records no row for must not pass unseen. Without the source only an OUTPUT-only group is answered."""
         member, _cands = self._jcl_member(name, False, order)
         mf = self.files.get(member or "")
@@ -3751,13 +3751,18 @@ class GalaxyIR:
         text = self._jcl_text(mf)
         if text is None:
             return [] if mf.job_flow and all(r.kind == "OUTPUT" for r in mf.job_flow) else None
-        if {s[2] for s in _statements(text)} - {"SET", "OUTPUT", "INCLUDE"}:
+        ops = [s[2] for s in _statements(text)]
+        if set(ops) - {"SET", "OUTPUT", "INCLUDE", "DD"}:
+            return None
+        # a DD the scan records no row for, or one that names a step or a symbol, is not carried
+        dds = [r for r in mf.job_flow if r.kind in _DD_KINDS]
+        if len(dds) != ops.count("DD") or any(r.step_name or "&" in str((r.dsn, r.disp, r.sysout)) for r in dds):
             return None
         if any(line.strip() and not line.startswith(("//", "/*")) for line in text.splitlines()):
             return None  # in-stream data
         out: list = []
         for r in mf.job_flow:
-            if r.kind == "SET":
+            if r.kind == "SET" or r.kind in _DD_KINDS:
                 out.append(r)
             elif r.kind == "INCLUDE":
                 inner = self._group_sets(r.name, order, depth + 1)
@@ -4691,13 +4696,19 @@ class GalaxyIR:
         statements (`_with_group_sets`), so one that uses it is not answered."""
         order = self._jcllib(ef, job_rows)
         assigned: set[str] = set()
+        last_step = None  # the job-level step a group's DD statements follow
         for r in rows:
+            if r.kind == "STEP" and not r.in_proc:
+                last_step = r
             if r.kind != "INCLUDE":
                 continue
             sets = self._group_sets(r.name, order)
             if sets is None or (sets and r.in_proc):
                 return f"uses INCLUDE MEMBER={r.name}, whose statements are not applied to the forged job"
-            assigned |= {x.name.upper() for x in sets if x.name}
+            # a DD after a procedure call overrides that call's DD, and one before any step belongs to none
+            if any(x.kind in _DD_KINDS for x in sets) and (last_step is None or last_step.proc):
+                return f"uses INCLUDE MEMBER={r.name}, whose statements are not applied to the forged job"
+            assigned |= {x.name.upper() for x in sets if x.kind == "SET" and x.name}
         own = {x.name.upper() for x in ef.job_flow if x.kind == "SET" and x.name}
         for r in job_rows:
             if r.kind not in ("STEP", *_DD_KINDS):

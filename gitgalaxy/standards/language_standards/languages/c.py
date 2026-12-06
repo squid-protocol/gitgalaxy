@@ -271,7 +271,7 @@ DEFINITION: dict[str, Any] = {
             r"|(?:in|out)[bwl]|copy_(?:to|from)_user|__copy_(?:to|from)_user"
             r"|bus_space_(?:read|write)_\w+)\s*\("
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Linker-visible global exports.
         "api": re.compile(
             # =====================================================================
@@ -563,7 +563,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(free|fclose|close|munmap|destroy|shutdown|remove)\b\s*\("
             r"|\b(?:kfree|vfree|devm_kfree|kmem_cache_free|mutex_destroy|iounmap)\s*\("
         ),  # #2888/#2843: remove() destroys external state, the sqlite DROP TABLE precedent
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # Physical Reality: Static functions/variables are internal/private to the translation unit.
         "encapsulation": re.compile(r"^[ \t]*static\b", re.M),
         # 48. listeners (Event Listeners / Observers)

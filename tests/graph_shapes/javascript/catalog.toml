@@ -1787,3 +1787,36 @@ expect = ["app.js -> helpers.js"]
 [case.files]
 "app.js" = "const r = /[\"`]/;\nconst s = \"import\";\nimport { run } from './helpers';\n"
 "helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-113"
+kind = "call"
+title = "zx tag named $"
+shape = "call:name+tagged"
+status = "supported"
+expect = ["app.js:main -> helpers.js:$"]
+[case.files]
+"app.js" = "import { $ } from './helpers';\nexport function main(d) {\n  return $`ls ${d}`;\n}\n"
+"helpers.js" = "export function $() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-114"
+kind = "call"
+title = "bare $( call"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:main -> helpers.js:$"]
+[case.files]
+"app.js" = "import { $ } from './helpers';\nexport function main() {\n  return $('#a');\n}\n"
+"helpers.js" = "export function $() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-115"
+kind = "call"
+title = "call to $name, not name"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:main -> helpers.js:$emit"]
+[case.files]
+"app.js" = "import { $emit, emit } from './helpers';\nexport function main() {\n  return $emit(1);\n}\n"
+"helpers.js" = "export function $emit() {\n  return 1;\n}\nexport function emit() {\n  return 2;\n}\n"

@@ -50,6 +50,10 @@ BOTH = {
     "regex_multiline_open_line": "x = /\n  {}\n/x\n",
     "regex_multiline_argument": "foo(/a\n{}\n/)\n",
     "regex_multiline_in_array": "x = [1, /a\n{}\n/, 2]\n",
+    "regex_multiline_command": "puts /a\n{}\n/\n",
+    "regex_multiline_command_modifier": "match? /a\n{}\n/x if y\n",
+    "regex_multiline_after_plus": "x = a + /a\n{}\n/.source\n",
+    "regex_multiline_after_then": "case a\nwhen 1 then /a\n{}\n/\nend\n",
     "regex_multiline_match": "s =~ /a\n{}\n/\n",
 }
 RUBY_ONLY = {
@@ -87,8 +91,18 @@ CASES = [(lang, name) for lang in LANGS for name in BOTH] + [("ruby", name) for 
 def test_a_load_spelled_in_literal_text_is_no_import(lang, name):
     template = {**BOTH, **RUBY_ONLY}[name]
     for load in LOADS[lang]:
-        if "\n" in load and name.startswith(("regex_command", "regex_after")):
-            continue  # only a regex after `=`, `(`, `,`, `[` or `=~` is read over lines
+        if load.startswith("\n") and name in (
+            "regex_command_argument",
+            "regex_command_argument_more",
+            "regex_command_argument_modifier",
+            "regex_command_argument_comment",
+            "regex_after_greater",
+            "regex_after_plus",
+            "regex_after_hash_rocket",
+            "regex_after_then",
+            "regex_after_else",
+        ):
+            continue  # a one-line template with a newline load: a `/` then a newline opens no regex here (sibling gap)
         source = _spell(template, load)
         assert _imports(lang, source) == set(), source
         if name != "end_marker":  # a real load after the literal is still read
@@ -113,6 +127,8 @@ REAL = [
     'def /(o)\nend\nrequire "real"\ny = c / d\n',
     'x = [:+, :/]\nrequire "real"\ny = c / d\n',
     'x = (/never\nrequire "real"\n',
+    'x = foo /2\nrequire "real"\ny = bar /3\n',
+    'x = a + /b\nrequire "real"\ny = c /d\n',
 ]
 RUBY_REAL = [  # crystal reads a `require` only at the start of a line
     'x = "a # b"; require "real"\n',

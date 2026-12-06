@@ -1358,3 +1358,99 @@ Import and decorator tokens with no shape: 196.
 | 15 | `@/captured_pattern` | `@` as an operator |
 | 11 | `mod/token_tree` | a word inside a macro body is not parsed as code |
 | 2 | `use/use_bounds` | `use<..>` names captured generics, loads no module |
+
+## php
+
+Source: `language-crucible@v1.9.0`, `guzzle/guzzle@93939470950a9b11e2e84204166ef5e048c55fe4`, `composer/composer@3a5137b86c8cbc184815f8235e436ce54bef6cdc` (808 files).
+
+77 shapes, 56 uncovered; 65076 of 76882 occurrences (84.6%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 15031 | 15019 | 0 | `call:selector+in-method` | receiver-qualified-call | CALL-PHP-003 |
+| 9204 | 0 | 0 | `call:self+in-method` | self-receiver-call | CALL-PHP-005 |
+| 9147 | 9147 | 0 | `call:name+in-method` | bare-name-call | CALL-PHP-009 |
+| 8041 | 8030 | 0 | `call:this+in-method` | self-receiver-call | CALL-PHP-004 |
+| 7371 | 0 | 0 | `call:new+in-method` | constructor-call | CALL-PHP-002 |
+| 4213 | 0 | 4213 | `import:use` | scoped-name | IMP-PHP-001 |
+| 4035 | 0 | 0 | `call:scoped+in-method` | scoped-call | CALL-PHP-001 |
+| 3566 | 3561 | 0 | `call:chained+in-method` | bare-name-call | CALL-PHP-008 |
+| 2766 | 0 | 0 | `call:qualified+in-method` | bare-name-call | CALL-PHP-010 |
+| 2441 | 2441 | 0 | `call:name+in-fn` | bare-name-call | **UNCOVERED** |
+| 1796 | 0 | 0 | `call:new+in-method+qualified` | bare-name-call | **UNCOVERED** |
+| 1107 | 335 | 0 | `call:other+in-method` | other-call-shape | **UNCOVERED** |
+| 863 | 861 | 0 | `call:selector+in-method+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 795 | 795 | 0 | `call:name` | bare-name-call | CALL-PHP-012 |
+| 704 | 700 | 0 | `call:selector+in-closure` | receiver-qualified-call | **UNCOVERED** |
+| 703 | 0 | 0 | `call:self+in-method+multiline` | self-receiver-call | **UNCOVERED** |
+| 502 | 502 | 0 | `call:name+in-closure` | bare-name-call | CALL-PHP-011 |
+| 458 | 0 | 0 | `call:scoped+in-method+multiline` | scoped-call | **UNCOVERED** |
+| 436 | 436 | 0 | `call:name+in-method+multiline` | bare-name-call | **UNCOVERED** |
+| 388 | 388 | 0 | `call:this+in-method+multiline` | self-receiver-call | **UNCOVERED** |
+| 360 | 0 | 360 | `import:require+concat` | path-with-dirs | **UNCOVERED** |
+| 270 | 0 | 0 | `call:self+in-closure` | self-receiver-call | **UNCOVERED** |
+| 258 | 258 | 0 | `call:chained+in-method+multiline` | bare-name-call | **UNCOVERED** |
+| 232 | 0 | 0 | `call:parent+in-method` | self-receiver-call | CALL-PHP-006 |
+| 211 | 0 | 0 | `call:new+in-closure` | constructor-call | **UNCOVERED** |
+| 206 | 20 | 0 | `call:other+in-method+multiline` | other-call-shape | **UNCOVERED** |
+| 171 | 0 | 0 | `call:scoped+in-closure` | scoped-call | **UNCOVERED** |
+| 167 | 166 | 0 | `call:this+in-closure` | self-receiver-call | **UNCOVERED** |
+| 142 | 0 | 0 | `call:new+in-closure+qualified` | bare-name-call | **UNCOVERED** |
+| 134 | 18 | 0 | `call:other+in-closure` | other-call-shape | **UNCOVERED** |
+| 118 | 0 | 0 | `call:qualified+in-closure` | bare-name-call | **UNCOVERED** |
+| 98 | 98 | 0 | `call:chained+in-closure` | chained-call | **UNCOVERED** |
+| 96 | 96 | 0 | `call:name+in-fn+multiline` | bare-name-call | **UNCOVERED** |
+| 94 | 0 | 0 | `call:static+in-method` | self-receiver-call | **UNCOVERED** |
+| 81 | 81 | 0 | `call:selector+in-fn` | receiver-qualified-call | **UNCOVERED** |
+| 71 | 0 | 0 | `call:qualified+in-method+multiline` | bare-name-call | **UNCOVERED** |
+| 68 | 0 | 68 | `import:use+alias` | scoped-name | IMP-PHP-002 |
+| 58 | 0 | 0 | `call:new+dynamic+in-method` | constructor-call | **UNCOVERED** |
+| 51 | 0 | 51 | `import:trait` | bare-name | IMP-PHP-011 |
+| 31 | 31 | 0 | `call:name+in-closure+multiline` | bare-name-call | **UNCOVERED** |
+| 27 | 27 | 0 | `call:selector` | receiver-qualified-call | **UNCOVERED** |
+| 24 | 0 | 0 | `call:qualified` | bare-name-call | **UNCOVERED** |
+| 24 | 0 | 0 | `call:scoped` | scoped-call | **UNCOVERED** |
+| 24 | 24 | 0 | `call:selector+in-closure+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 23 | 0 | 0 | `call:scoped+in-fn` | bare-name-call | **UNCOVERED** |
+| 22 | 0 | 0 | `call:new` | constructor-call | **UNCOVERED** |
+| 21 | 0 | 21 | `import:require-once+concat` | path-with-dirs | IMP-PHP-006 |
+| 20 | 0 | 0 | `call:new+in-fn` | constructor-call | **UNCOVERED** |
+| 19 | 19 | 0 | `call:name+multiline` | bare-name-call | CALL-PHP-013 |
+| 19 | 11 | 0 | `call:other+in-fn` | bare-name-call | **UNCOVERED** |
+| 19 | 0 | 0 | `call:self+in-closure+multiline` | self-receiver-call | **UNCOVERED** |
+| 17 | 0 | 0 | `call:static+in-closure` | self-receiver-call | **UNCOVERED** |
+| 16 | 16 | 0 | `call:chained` | bare-name-call | **UNCOVERED** |
+| 13 | 0 | 13 | `import:include+concat` | path-with-dirs | **UNCOVERED** |
+| 13 | 0 | 13 | `import:require+dynamic` | bare-name | **UNCOVERED** |
+| 12 | 0 | 0 | `call:new+qualified` | bare-name-call | **UNCOVERED** |
+| 10 | 0 | 0 | `call:qualified+in-fn` | bare-name-call | **UNCOVERED** |
+| 9 | 9 | 0 | `call:chained+in-closure+multiline` | chained-call | **UNCOVERED** |
+| 9 | 1 | 0 | `call:other+in-closure+multiline` | other-call-shape | **UNCOVERED** |
+| 8 | 6 | 0 | `call:other` | bare-name-call | CALL-PHP-014 |
+| 8 | 0 | 0 | `call:parent+in-method+multiline` | self-receiver-call | **UNCOVERED** |
+| 4 | 4 | 0 | `call:chained+in-fn` | chained-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:qualified+in-closure+multiline` | bare-name-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:scoped+in-closure+multiline` | scoped-call | **UNCOVERED** |
+| 4 | 0 | 4 | `import:include+dynamic` | bare-name | **UNCOVERED** |
+| 3 | 3 | 0 | `call:chained+multiline` | bare-name-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:static+in-method+multiline` | self-receiver-call | **UNCOVERED** |
+| 3 | 3 | 0 | `call:this+in-closure+multiline` | self-receiver-call | **UNCOVERED** |
+| 3 | 0 | 3 | `import:include-once+dynamic` | bare-name | **UNCOVERED** |
+| 2 | 0 | 0 | `call:new+in-fn+qualified` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:parent+in-closure` | self-receiver-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:selector+in-method+nullsafe` | self-receiver-call | CALL-PHP-007 |
+| 2 | 2 | 0 | `call:selector+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 2 | 0 | 2 | `import:use+function` | scoped-name | IMP-PHP-004 |
+| 1 | 0 | 0 | `call:qualified+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 1 | `import:include` | path-with-dirs | IMP-PHP-007 |
+| 1 | 0 | 1 | `import:require-once+dynamic` | bare-name | IMP-PHP-010 |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 948.
+
+| count | node structure | why |
+|---:|---|---|
+| 792 | `use/anonymous_function_use_clause` | a closure's `use (...)` binds variables, loads no file |
+| 155 | `@/error_suppression_expression` | `@` as an operator |
+| 1 | `use/ERROR` | the grammar did not parse the statement (a syntax error in the file) |

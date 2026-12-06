@@ -422,18 +422,18 @@
   "scala": {
     "families": {
       "fn:bare-name-call": 1,
-      "fn:engine-attributes-to-another-function": 10,
+      "fn:engine-attributes-to-another-function": 1,
       "fp:nested-named-function": 4,
-      "fp:not-a-call-in-ts": 4,
+      "fp:not-a-call-in-ts": 11,
       "fp:outside-ts-function": 27
     },
-    "fn": 11,
-    "fp": 35,
+    "fn": 2,
+    "fp": 42,
     "matched_functions": 575,
     "parse_failures": 0,
-    "precision_pct": 99.0,
-    "recall_pct": 99.7,
-    "tp": 3455
+    "precision_pct": 98.8,
+    "recall_pct": 99.9,
+    "tp": 3464
   },
   "scheme": {
     "families": {

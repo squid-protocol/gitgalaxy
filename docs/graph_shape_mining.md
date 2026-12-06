@@ -1093,3 +1093,77 @@ Import and decorator tokens with no shape: 14.
 | 1 | `extend/call` | a method with a receiver, not a load or mixin |
 | 1 | `extend/call` | the mixin's argument is not a constant |
 | 1 | `include/method` | a method definition |
+
+## go
+
+Source: `language-crucible@v1.9.0`, `spf13/cobra@adbc8813901bba65827259daa8e22ff94ec1f30e`, `gin-gonic/gin@43fe48e8a0f44af783116cdb010725e6bb50255f`, `prometheus/client_golang@95ea5b861424a273ed9c7abde4b217a1f5789993` (312 files).
+
+61 shapes, 46 uncovered; 24199 of 32497 occurrences (74.5%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 15487 | 15487 | 0 | `call:selector+in-func` | receiver-qualified-call | CALL-GO-003, CALL-GO-004 |
+| 6466 | 6466 | 0 | `call:name+in-func` | bare-name-call | CALL-GO-001, CALL-GO-002 |
+| 2790 | 2790 | 0 | `call:selector+in-literal` | receiver-qualified-call | **UNCOVERED** |
+| 2318 | 2318 | 0 | `call:builtin+in-func` | bare-name-call | **UNCOVERED** |
+| 1099 | 1099 | 0 | `call:chained+in-func` | chained-call | CALL-GO-016 |
+| 1009 | 1009 | 0 | `call:selector+in-func+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 708 | 708 | 0 | `call:name+in-literal` | bare-name-call | CALL-GO-007 |
+| 450 | 450 | 0 | `call:name+in-func+multiline` | bare-name-call | **UNCOVERED** |
+| 307 | 307 | 0 | `call:builtin+in-literal` | bare-name-call | **UNCOVERED** |
+| 228 | 0 | 0 | `call:other+in-func` | bare-name-call | **UNCOVERED** |
+| 219 | 219 | 0 | `call:chained+in-literal` | chained-call | **UNCOVERED** |
+| 190 | 0 | 190 | `import:decl+grouped` | path-with-dirs | IMP-GO-002 |
+| 176 | 176 | 0 | `call:selector+in-defer+in-func` | receiver-qualified-call | **UNCOVERED** |
+| 90 | 90 | 0 | `call:selector+in-literal+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 76 | 76 | 0 | `call:selector` | receiver-qualified-call | **UNCOVERED** |
+| 74 | 0 | 74 | `import:decl+alias+grouped` | path-with-dirs | IMP-GO-006 |
+| 63 | 0 | 0 | `call:literal+in-func+in-go` | bare-name-call | **UNCOVERED** |
+| 59 | 0 | 0 | `call:literal+in-defer+in-func` | bare-name-call | **UNCOVERED** |
+| 57 | 57 | 0 | `call:name+in-literal+multiline` | bare-name-call | **UNCOVERED** |
+| 56 | 56 | 0 | `call:builtin+in-func+spread` | bare-name-call | **UNCOVERED** |
+| 45 | 0 | 0 | `call:other` | bare-name-call | **UNCOVERED** |
+| 43 | 43 | 0 | `call:chained+in-func+multiline` | chained-call | **UNCOVERED** |
+| 38 | 38 | 0 | `call:selector+in-func+spread` | receiver-qualified-call | CALL-GO-012 |
+| 37 | 37 | 0 | `call:builtin+in-func+multiline` | bare-name-call | **UNCOVERED** |
+| 35 | 35 | 0 | `call:name` | bare-name-call | CALL-GO-013 |
+| 31 | 31 | 0 | `call:name+in-literal+spread` | bare-name-call | **UNCOVERED** |
+| 27 | 27 | 0 | `call:name+in-func+spread` | bare-name-call | **UNCOVERED** |
+| 26 | 26 | 0 | `call:name+in-defer+in-func` | bare-name-call | CALL-GO-006 |
+| 25 | 0 | 0 | `call:indexed+in-func` | bare-name-call | CALL-GO-014 |
+| 23 | 23 | 0 | `call:name+in-func+in-go` | bare-name-call | CALL-GO-005 |
+| 23 | 23 | 0 | `call:selector+in-literal+spread` | receiver-qualified-call | **UNCOVERED** |
+| 21 | 0 | 0 | `call:other+in-literal` | other-call-shape | **UNCOVERED** |
+| 21 | 21 | 0 | `call:selector+in-defer+in-literal` | receiver-qualified-call | **UNCOVERED** |
+| 20 | 20 | 0 | `call:chained+in-func+spread` | chained-call | **UNCOVERED** |
+| 19 | 19 | 0 | `call:name+in-func+type-args` | other-call-shape | **UNCOVERED** |
+| 19 | 0 | 19 | `import:decl` | path-with-dirs | IMP-GO-001, IMP-GO-008 |
+| 16 | 16 | 0 | `call:builtin+in-literal+spread` | bare-name-call | **UNCOVERED** |
+| 16 | 0 | 0 | `call:literal+in-defer+in-literal` | bare-name-call | **UNCOVERED** |
+| 15 | 15 | 0 | `call:selector+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 13 | 0 | 0 | `call:literal+in-go+in-literal` | bare-name-call | **UNCOVERED** |
+| 8 | 8 | 0 | `call:builtin` | bare-name-call | **UNCOVERED** |
+| 7 | 0 | 0 | `call:literal+in-func` | bare-name-call | CALL-GO-015 |
+| 6 | 6 | 0 | `call:selector+in-func+in-go` | receiver-qualified-call | **UNCOVERED** |
+| 5 | 5 | 0 | `call:name+in-func+multiline+spread` | bare-name-call | **UNCOVERED** |
+| 4 | 4 | 0 | `call:builtin+in-literal+multiline` | bare-name-call | **UNCOVERED** |
+| 4 | 4 | 0 | `call:chained` | chained-call | **UNCOVERED** |
+| 4 | 4 | 0 | `call:chained+multiline` | chained-call | **UNCOVERED** |
+| 4 | 4 | 0 | `call:name+in-go+in-literal` | bare-name-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:literal` | bare-name-call | **UNCOVERED** |
+| 2 | 2 | 0 | `call:chained+in-func+multiline+spread` | chained-call | **UNCOVERED** |
+| 2 | 2 | 0 | `call:chained+in-literal+multiline` | chained-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:literal+in-literal` | bare-name-call | **UNCOVERED** |
+| 2 | 2 | 0 | `call:name+in-defer+in-literal` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 2 | `import:decl+alias+blank+grouped` | path-with-dirs | **UNCOVERED** |
+| 1 | 1 | 0 | `call:builtin+in-defer+in-literal` | bare-name-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:name+in-func+in-go+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:other+in-func+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:selector+in-func+multiline+spread` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 1 | `import:decl+alias` | path-with-dirs | IMP-GO-003 |
+| 1 | 0 | 1 | `import:decl+blank+grouped` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:decl+cgo` | bare-name | IMP-GO-012 |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 0.

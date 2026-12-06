@@ -16,7 +16,7 @@ FB80 = {"lrecl": 80, "recfm": "FB"}
 
 
 def _forge(dds: list[dict], sysin: str = " SORT FIELDS=(1,4,CH,A)\n", program: str = "SORT", symnames: str = "",
-           other: list[dict] | None = None) -> BatchForge:  # fmt: skip
+           other: list[dict] | None = None, estate: list[dict] | None = None) -> BatchForge:  # fmt: skip
     steps = [
         {"step": "PRE", "ordinal": 1, "line": 2, "program": "POSTIT"},
         {"step": "SRT", "ordinal": 2, "line": 4, "program": program},
@@ -24,6 +24,7 @@ def _forge(dds: list[dict], sysin: str = " SORT FIELDS=(1,4,CH,A)\n", program: s
     decks = [("SYSIN", sysin)] + ([("SYMNAMES", symnames)] if symnames else [])
     facts = [{"file": FILE, "ordinal": 2, "proc_step": None, **d} for d in dds]
     facts += [{"file": FILE, "ordinal": 1, "proc_step": None, **d} for d in other or []]
+    facts += [{"file": "jcl/OTHER.jcl", "ordinal": 1, "proc_step": None, **d} for d in estate or []]  # another job
     sections = {
         "job_steps": {"facts": [{"file": FILE, "job": "SRTJOB", "steps": steps}]},
         "job_dds": {"facts": facts},
@@ -359,4 +360,47 @@ def test_a_variable_sortout_fd_refuses():
 
 def test_with_outrec_the_sortout_fd_is_not_the_input_length():
     st = _fd_forge_out({"record_contains": [80, 80]}, {"record_contains": [100, 100]}, rebuilt=True)
+    assert st.refused is None and "80-byte" in st.lowered_note
+
+
+# #4890: a SORT reading a dataset another job of the estate wrote (a GDG's writer is another job: CardDemo COMBTRAN /
+# SORTTEST read TRANSACT.BKUP(0), which TRANBKP writes with LRECL=350,RECFM=FB) takes the DCB those jobs state.
+def _written(dsn: str, generation: str = "+1", **dcb) -> dict:
+    return {"dd": "FILEOUT", "dsn": dsn, "generation": generation, **dcb}
+
+
+def test_a_sort_input_written_by_another_job_takes_the_dcb_that_job_states():
+    st = _step(_forge(_sort_in(generation="0"), estate=[_written("APP.IN", **FB80)]))
+    assert st.refused is None and "80-byte" in st.lowered_note and "other jobs of the estate" in st.lowered_note
+
+
+def test_two_writers_that_state_the_same_dcb_agree():
+    est = [_written("APP.IN", **FB80), _written("APP.IN", "+1", **FB80)]
+    assert _step(_forge(_sort_in(), estate=est)).refused is None
+
+
+@pytest.mark.parametrize(
+    "estate",
+    [
+        [_written("APP.IN", lrecl=80, recfm="FB"), _written("APP.IN", lrecl=100, recfm="FB")],  # writers disagree
+        [_written("APP.IN", lrecl=80)],  # no RECFM
+        [_written("APP.IN", lrecl=80, recfm="VB")],  # variable records
+        [_written("APP.IN")],  # the other job states nothing
+        [_written("APP.OTHER", **FB80)],  # another dataset
+    ],
+)
+def test_a_dcb_the_other_jobs_do_not_state_cleanly_still_refuses(estate):
+    st = _step(_forge(_sort_in(), estate=estate))
+    assert st.lowered is None and st.refused
+
+
+def test_every_concatenated_input_dataset_must_be_stated_by_another_job():
+    dds = [{"dd": "SORTIN", "dsn": "APP.IN"}, {"dd": "SORTIN", "dsn": "APP.IN2"}, {"dd": "SORTOUT", "dsn": "APP.OUT"}]
+    assert _step(_forge(dds, estate=[_written("APP.IN", **FB80)])).lowered is None
+    both = [_written("APP.IN", **FB80), _written("APP.IN2", **FB80)]
+    assert _step(_forge(dds, estate=both)).refused is None
+
+
+def test_this_jobs_own_dcb_comes_before_the_other_jobs():
+    st = _step(_forge(_sort_in(lrecl=80, recfm="FB"), estate=[_written("APP.IN", lrecl=100, recfm="FB")]))
     assert st.refused is None and "80-byte" in st.lowered_note

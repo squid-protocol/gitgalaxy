@@ -154,6 +154,11 @@ pick one candidate:
 - Sibling modules (`service_a/` vs `service_b/`) are not variants and stay ambiguous (#261).
 - An importer in a shared tree (`src/main/scala/`) compiles against every variant, so no single
   copy is its own and it draws no edge.
+- C-family includes (`include_names_file_literally`): when the token's path context picks none of several
+  same-named headers (a bare `"Utilities.h"`, or a framework prefix no directory has, `<AsyncDisplayKit/X.h>`),
+  the header in the importer's own tree is the one its include path reaches (the #6266 rule, #10128). It needs a
+  shared directory and no tie; a header only a sibling module holds (`<SDWebImage/X.h>` for a file under
+  `SDWebImageMapKit/`) stays unmatched.
 
 **C9 · A file glob is an edge to each file it names** (#10123). Crystal's `require "./d/*"` is every
 `.cr` file directly in `d`, and `require "./d/**"` every one in the tree under it; the compiler itself

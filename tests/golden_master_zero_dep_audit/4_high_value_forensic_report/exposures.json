@@ -223,6 +223,11 @@
     "safety_score": {
       "highest": [
         {
+          "name": "config3270.sh",
+          "path": "shell/linux/config3270.sh",
+          "value": 99.6642
+        },
+        {
           "name": "generate_ids_from_drivers.sh",
           "path": "shell/haiku/generate_ids_from_drivers.sh",
           "value": 99.3176
@@ -230,12 +235,7 @@
         {
           "name": "join_inplace.jl",
           "path": "julia/dataframes_jl/join_inplace.jl",
-          "value": 99.0677
-        },
-        {
-          "name": "build-toolchain.sh",
-          "path": "shell/haiku/build-toolchain.sh",
-          "value": 98.7716
+          "value": 98.9939
         }
       ],
       "lowest": [

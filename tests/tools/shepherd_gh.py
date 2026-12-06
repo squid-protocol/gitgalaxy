@@ -80,6 +80,7 @@ OWNER_TEXT = (
     "Workflows: read and write. The shepherd will not try again while `" + OWNER + "` is set; remove the label to "
     "let it retry."
 )
+UNKNOWN = "?"  # #9887: _perm's value when the lookup failed or came back empty (never a real GitHub permission)
 WRITE = {"admin", "maintain", "write"}  # the collaborator permissions that may set a request label
 INFRA_RERUNS = 3  # an outage (Docker Hub 429/504, 2026-10-09) outlasts one rerun
 RETRY_GAP = 15 * 60  # seconds between reruns of the same run's failed jobs
@@ -156,6 +157,11 @@ def writer(permission: str | None) -> bool:
     return permission in WRITE
 
 
+def unverified(permission: str | None) -> bool:
+    """#9887: the lookup failed (UNKNOWN). That is no answer: the label stays and the next pass retries."""
+    return permission == UNKNOWN
+
+
 def _gates(check: str) -> bool:
     """Whether a check's result holds the merge (#6919): not the shepherd's own jobs, not an ADVISORY check."""
     own = check == "shepherd" or check.startswith(
@@ -197,7 +203,16 @@ def decide(s: dict[str, Any]) -> list[dict[str, Any]]:
     acts: list[dict[str, Any]] = []
     labels = set(s["labels"])
     ev_label, sender = s.get("event_label"), s.get("sender")
-    if ev_label in REQUESTS and sender is not None and not writer(sender.get("permission")):
+    actors = s.get("label_actors") or {}
+    lookup_failed = unverified((sender or {}).get("permission")) or any(
+        unverified((a or {}).get("permission")) for n_, a in actors.items() if n_ in labels
+    )
+    if (
+        ev_label in REQUESTS
+        and sender is not None
+        and not writer(sender.get("permission"))
+        and not unverified(sender.get("permission"))
+    ):
         labels.discard(ev_label)
         acts.append({"op": "unlabel", "label": ev_label})
         acts.append(
@@ -207,9 +222,10 @@ def decide(s: dict[str, Any]) -> list[dict[str, Any]]:
                 f"write access to this repository, so it was removed. Maintainers set these labels ({DOCS}).",
             }
         )
-    actors = s.get("label_actors") or {}
     for name in sorted(labels & set(REQUESTS)):  # the timeline's labeler, for labels this event did not add
         actor = actors.get(name)
+        if actor is not None and unverified(actor.get("permission")):
+            continue  # #9887: a failed lookup is not a negative answer
         if actor is None or not writer(actor.get("permission")):
             labels.discard(name)
             who = f"@{actor['login']}" if actor and actor.get("login") else "an unknown user (no labeled event found)"
@@ -227,7 +243,7 @@ def decide(s: dict[str, Any]) -> list[dict[str, Any]]:
         acts.append({"op": "rerun_det", "sha": s["head_sha"]})
     dropped = False
     pending = bool(s.get("pending_update"))
-    if MERGE in labels and not pending and not s.get("approved") and not s.get("awaiting"):
+    if MERGE in labels and not pending and not s.get("approved") and not s.get("awaiting") and not lookup_failed:
         # the head moved since a maintainer's label, or was never approved: nothing merges the unreviewed head
         labels.discard(MERGE)
         dropped = True
@@ -305,6 +321,8 @@ def decide(s: dict[str, Any]) -> list[dict[str, Any]]:
         acts.append(
             {"op": "note", "msg": f"{MERGE}: awaiting approval marker; re-add the label to approve (no action)"}
         )
+    if lookup_failed and MERGE in labels and not s.get("approved") and not s.get("awaiting"):
+        blocked.append("the labeler's permission could not be read (retried next pass)")  # #9887
     if s.get("record_approval") and MERGE in labels and not s.get("carried"):
         actor = (s.get("label_actors") or {}).get(MERGE) or {}
         acts.append({"op": "approve", "sha": sha, "login": actor.get("login") or "shepherd"})
@@ -477,9 +495,9 @@ def trusted_bots(api: Api) -> set[str]:
 
 def _perm(api: Api, login: str) -> str | None:
     try:
-        return api(f"repos/{REPO_SLUG}/collaborators/{login}/permission").get("permission")
-    except SystemExit:
-        return None  # unreadable: not a writer
+        return api(f"repos/{REPO_SLUG}/collaborators/{login}/permission").get("permission") or UNKNOWN
+    except (SystemExit, AttributeError):
+        return UNKNOWN  # unreadable: neither writer nor non-writer (#9887); nothing is approved, the label is kept
 
 
 def head_pushed_at(api: Api, sha: str) -> str | None:

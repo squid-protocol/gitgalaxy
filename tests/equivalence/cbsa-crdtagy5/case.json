@@ -203,6 +203,20 @@
     }
    ],
    "why": "the DELAY fails (INVREQ RESP2 6) and ABNDPROC's WRITE to ABNDFILE then fails DISABLED: it takes its write-error path (DISPLAY and RETURN) and the abend PLOP follows"
+  },
+  {
+   "name": "delay-total-task-1",
+   "commarea": null,
+   "taskn": 1,
+   "channel": {
+    "name": "CIPCREDCHANN",
+    "containers": {
+     "CIPA": {
+      "text": "CUST9876540000000042Mrs Fiona K Laidlaw"
+     }
+    }
+   },
+   "why": "a normal task whose DELAY amount (2 * RANDOM(seed 1) + 1 seconds) is now compared as the task's total DELAY time"
   }
  ]
 }

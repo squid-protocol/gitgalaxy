@@ -25,6 +25,7 @@ NESTED_FAMILIES = (
     "recursive_block_rexx",
     "recursive_block_ml",
     "recursive_block_fsharp",
+    "recursive_block_sql",
 )
 
 # Scheme reader tokens that can hide or open a `#;` datum comment (#10128): a string, a `#\x` character, a `|bar|`
@@ -182,6 +183,8 @@ class NestedComments:
             combined_pattern = self._fsharp_combined_pattern(s_line)
         elif family == "recursive_block_ml":
             combined_pattern = self._ml_combined_pattern()
+        elif family == "recursive_block_sql":
+            combined_pattern = self._sql_combined_pattern(s_line)
         elif family == "recursive_block_lisp":
             combined_pattern = self._lisp_combined_pattern(s_line)
         elif family == "recursive_block_rexx":
@@ -263,6 +266,20 @@ class NestedComments:
             r"#\\(?:[a-zA-Z0-9][a-zA-Z0-9-]{0,31}|[^\s])"
             r'|(?<!\\)"(?:\\.|[^"\\])*"' + rf"|{re.escape(s_line)}[^\n]*",
             re.S | re.M,
+        )
+
+    @staticmethod
+    def _sql_combined_pattern(s_line: str) -> "re.Pattern[str]":
+        """Literal shield for PostgreSQL's nesting `/* ... */` blocks (#9550, SQL Lexical Structure 4.1.5).
+
+        Claimed atomically, leftmost first: an `E'...'` string (backslash escapes), a `'...'` string (quote
+        doubled, may span lines), a `"ident"` (quote doubled), then the `--` line comment. Dollar-quoted
+        bodies stay visible: a comment inside a function body is a real comment. Bounded quantifiers only."""
+        return re.compile(
+            r"\b[eE]'(?:\\.|''|[^'\\]){0,20000}'"
+            r"|'(?:''|[^']){0,20000}'"
+            r'|"(?:""|[^"]){0,2000}"' + rf"|{re.escape(s_line)}[^\n]*",
+            re.S,
         )
 
     @staticmethod
@@ -376,6 +393,8 @@ class NestedComments:
             combined_pattern = self._fsharp_combined_pattern(s_line)
         elif family == "recursive_block_ml":
             combined_pattern = self._ml_combined_pattern()
+        elif family == "recursive_block_sql":
+            combined_pattern = self._sql_combined_pattern(s_line)
         elif family == "recursive_block_lisp":
             combined_pattern = self._lisp_combined_pattern(s_line)
         elif family == "recursive_block_rexx":

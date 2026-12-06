@@ -29,11 +29,13 @@ from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import load_galaxy_ir  # noqa: E40
 
 
 def _chain(levels: int) -> dict[str, list[str]]:
-    """A job calling P1, which calls P2 ... which calls P<levels>, whose step runs a program."""
+    """A job calling P1, which calls P2 ... which calls P<levels>, whose step runs a program. The members are `.jcl`
+    under `proc/` (still procedures): the aperture drops the 16th tiny file of a directory unless its extension is
+    exempt, and which one it drops follows the OS walk order, so a `.prc` chain refused a different P<n> per platform."""
     files = {"jcl/J.jcl": ["//J        JOB 1", "//S1       EXEC P1"]}
     for n in range(1, levels + 1):
         step = f"//X        EXEC P{n + 1}" if n < levels else "//X        EXEC PGM=IEFBR14"
-        files[f"proc/P{n}.prc"] = [f"//P{n}       PROC", step]
+        files[f"proc/P{n}.jcl"] = [f"//P{n}       PROC", step]
     return files
 
 
@@ -69,7 +71,7 @@ _IN_GROUP = "uses INCLUDE MEMBER="
 CASES = {
     # invalid (pp. 32, 376): up to 15 levels; the 15th runs, the 16th is refused
     "procedures_15_levels": (_chain(15), None),
-    "procedures_16_levels": (_chain(16), "nests a call of procedure P2, which is not expanded"),
+    "procedures_16_levels": (_chain(16), "nests procedure P16 in itself or past 15 levels, which is invalid"),
     "include_groups_15_levels": (_groups(15), None),
     "include_groups_16_levels": (_groups(16), _IN_GROUP + "M1"),
     # invalid (p. 376): an INCLUDE group holds no JOB, PROC, PEND or JCLLIB statement
@@ -152,6 +154,8 @@ def _run(tmp_path: Path, files: dict[str, list[str]]):
     for path, lines in files.items():
         proc._write(repo / path, lines)
     ir = load_galaxy_ir(scan_to_db(repo, tmp_path / "scan"))
+    # the aperture must keep every member: a dropped one changes which procedure a refusal names, by platform
+    assert {f.replace("\\", "/") for f in ir.files} == set(files), "the scan dropped a file"
     ir.source_root = repo  # JCLLIB ORDER and INCLUDE groups are read from the source
     (fact,) = (j for j in ir.job_steps() if j["file"] == "jcl/J.jcl")
     return proc._plan(fact, ir.job_dds())

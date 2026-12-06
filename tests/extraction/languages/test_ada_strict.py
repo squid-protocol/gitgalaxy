@@ -936,7 +936,8 @@ def test_ada_unit_ends_stay_linear_10128():
         text = "procedure Go is begin\n" * n + "end Go;\n" * n
         _ada_unit_ends(text, list(ADA_RULES["func_start"].finditer(text)))
 
-    assert_scales_linearly(nested, 4_000, 32_000)
+    # #10251: the small case is 50+ ms of CPU, so a loaded runner cannot skew the denominator
+    assert_scales_linearly(nested, 16_000, 64_000)
 
 
 # #10128: subprogram headers. A body with any return form or an operator name is its own unit, so its calls
@@ -1049,3 +1050,44 @@ def test_ada_header_patterns_stay_linear_10128():
 )
 def test_ada_a_spec_with_an_aspect_clause_is_no_unit_10128(source, expected):
     assert _units(source) == expected
+
+
+def test_ada_unit_ends_of_a_same_name_sequence_stay_linear_10251():
+    def sequence(n: int) -> None:
+        text = "procedure Go is begin null; end Go;\n" * n
+        _ada_unit_ends(text, list(ADA_RULES["func_start"].finditer(text)))
+
+    assert_scales_linearly(sequence, 16_000, 64_000)
+
+
+def _reference_unit_ends(text: str) -> list[int | None]:
+    """The claim rule written plainly: innermost header first, each takes the first unclaimed `end <same name>;` after it."""
+    headers = [(m.end(m.lastindex), m.group(m.lastindex).casefold()) for m in ADA_RULES["func_start"].finditer(text)]
+    ends = [(m.start(), m.end(), m.group(1).casefold()) for m in re.finditer(r"\bend[ \t]+([A-Za-z_]\w*)[ \t]*;", text)]
+    claimed: set[int] = set()
+    out: list[int | None] = [None] * len(headers)
+    for i in range(len(headers) - 1, -1, -1):
+        after, name = headers[i]
+        for k, (start, stop, end_name) in enumerate(ends):
+            if end_name == name and start >= after and k not in claimed:
+                claimed.add(k)
+                out[i] = stop
+                break
+    return out
+
+
+@pytest.mark.parametrize("seed", range(30))
+def test_ada_unit_ends_match_the_plain_claim_rule_10251(seed):
+    import random
+
+    rng = random.Random(seed)
+    names = ["Go", "Stop", "Wait"]
+
+    def block(depth: int) -> str:
+        name = rng.choice(names)
+        inner = "".join(block(depth + 1) for _ in range(rng.randint(0, 2))) if depth < 3 else ""
+        return f"procedure {name} is\n{inner}begin\n   null;\nend {name};\n"
+
+    text = "".join(block(0) for _ in range(rng.randint(1, 4)))
+    got = _ada_unit_ends(text, list(ADA_RULES["func_start"].finditer(text)))
+    assert got == _reference_unit_ends(text)

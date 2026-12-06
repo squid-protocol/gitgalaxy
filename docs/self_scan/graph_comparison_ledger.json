@@ -1814,7 +1814,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-04T17:49:52Z",
+      "last_reconciled_at": "2026-12-06T02:47:55Z",
       "last_seen_count": 714,
       "last_seen_examples": [
         {
@@ -1876,33 +1876,9 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-04T17:49:52Z",
-      "last_seen_count": 405,
+      "last_reconciled_at": "2026-12-06T02:47:55Z",
+      "last_seen_count": 180,
       "last_seen_examples": [
-        {
-          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf52/nrf-device.adb",
-          "name": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf52/nrf-device.adb -> arch/ARM/cortex_m/src/cm0/cortex_m_svd-debug.ads (+3)",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf51/nrf-interrupts.ads",
-          "name": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf51/nrf-interrupts.ads -> arch/ARM/cortex_m/src/nvic_cm0/cortex_m-nvic.ads (+1)",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf52/nrf-interrupts.ads",
-          "name": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf52/nrf-interrupts.ads -> arch/ARM/cortex_m/src/nvic_cm0/cortex_m-nvic.ads (+1)",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
         {
           "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf_common/nrf-clock.adb",
           "name": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf_common/nrf-clock.adb -> arch/ARM/Nordic/drivers/nrf51/nrf-tasks.ads (+1)",
@@ -1914,6 +1890,30 @@
         {
           "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf_common/nrf-clock.adb",
           "name": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf_common/nrf-clock.adb -> arch/ARM/Nordic/svd/nrf51/nrf_svd-clock.ads (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf_common/nrf-gpio-tasks_and_events.adb",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf_common/nrf-gpio-tasks_and_events.adb -> arch/ARM/Nordic/svd/nrf51/nrf_svd-gpiote.ads (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf_common/nrf-gpio.adb",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf_common/nrf-gpio.adb -> arch/ARM/Nordic/svd/nrf51/nrf_svd-gpio.ads (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf_common/nrf-radio.adb",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf_common/nrf-radio.adb -> arch/ARM/Nordic/svd/nrf51/nrf_svd-radio.ads (+1)",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -1940,7 +1940,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-04T17:49:52Z",
+      "last_reconciled_at": "2026-12-06T02:47:55Z",
       "last_seen_count": 149,
       "last_seen_examples": [
         {
@@ -2004,7 +2004,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-04T17:49:52Z",
+      "last_reconciled_at": "2026-12-06T02:47:55Z",
       "last_seen_count": 635,
       "last_seen_examples": [
         {
@@ -2066,7 +2066,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-04T17:49:52Z",
+      "last_reconciled_at": "2026-12-06T02:47:55Z",
       "last_seen_count": 554,
       "last_seen_examples": [
         {
@@ -35149,8 +35149,8 @@
     },
     "import": {
       "ada": {
-        "fn:several-files-no-path-pick/bare-name": 55,
-        "fn:several-files-no-path-pick/no-token": 350
+        "fn:several-files-no-path-pick/bare-name": 52,
+        "fn:several-files-no-path-pick/no-token": 128
       },
       "c": {},
       "cpp": {

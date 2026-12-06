@@ -37,8 +37,8 @@ _RB_LOAD_CALL = (
 _RB_OWN_DIR = r"(?:__dir__|File\.dirname\([ \t]*__FILE__[ \t]*\))"
 _RB_PART = r"[^'\"\n#]{1,300}['\"]"
 _RB_DIR_PREFIX = (
-    r"(?:(?:::)?File\.join[ \t]*\([ \t\n]*" + _RB_OWN_DIR + r"[ \t]*,[ \t\n]*['\"]/?"
-    r"(?=" + _RB_PART + r"[ \t\n]*\))"
+    r"(?:(?:::)?File\.join(?:[ \t]*\([ \t\n]*|[ \t]++)" + _RB_OWN_DIR + r"[ \t]*,[ \t\n]*['\"]/?"
+    r"(?=" + _RB_PART + r"(?:[ \t\n]*\)|[ \t]*+(?:$|;|\b(?:if|unless)\b)))"
     r"|(?:::)?File\.expand_path[ \t]*\([ \t\n]*['\"](?=" + _RB_PART + r"[ \t]*,[ \t\n]*" + _RB_OWN_DIR + r"[ \t\n]*\))"
     # against `__FILE__` itself the first `../` only steps from the file to its directory
     r"|(?:::)?File\.expand_path[ \t]*\([ \t\n]*['\"]\.\./(?=" + _RB_PART + r"[ \t]*,[ \t\n]*__FILE__[ \t\n]*\))"
@@ -384,7 +384,9 @@ DEFINITION: dict[str, Any] = {
         # 24. import (Dependency Inclusions)
         "import": re.compile(
             # `load` as a command only: not a receiver call (`YAML.load`) nor an assignment (`load = 1`) (#9438)
-            _RB_KEYWORD_GUARD + r"(?:require|require_relative|load|autoload)\b(?![ \t]*=(?![=~>]))[^'\"]*['\"]",
+            r"(?:\bautoload\b|"
+            + _RB_KEYWORD_GUARD
+            + r"(?:require|require_relative|load)\b)(?![ \t]*=(?![=~>]))[^'\"]*['\"]",
             re.M,
         ),
         "_dependency_capture": re.compile(

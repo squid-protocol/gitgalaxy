@@ -563,6 +563,10 @@ LEXICAL_FAMILY_HEURISTICS = {
         # family). Strings (`"..."`, `@"..."`, `"""..."""`) and char literals are shielded; `(*)` is an operator.
         # Examples: fsharp.
         "recursive_block_fsharp": {"delimiters": ["//", "(*", "*)"]},
+        # 2g. Recursive Block, SQL dialect (#9550)
+        # PostgreSQL's `--` line comment plus `/* ... */` blocks that nest (SQL Lexical Structure 4.1.5).
+        # Strings ('' doubling, E'' escapes) and "quoted identifiers" are shielded. Examples: postgresql.
+        "recursive_block_sql": {"delimiters": ["--", "/*", "*/"]},
         # 3. Line Exclusive
         # The language possesses no native multi-line block syntax. The engine ignores closing tags.
         # Examples: Python, Shell, Makefile, Ruby, Perl, Assembly.

@@ -70,7 +70,7 @@ DEFINITION: dict[str, Any] = {
         re.I | re.M,
     ),
     "shebangs": [],
-    "lexical_family": "multi_style_dash",
+    "lexical_family": "recursive_block_sql",
     # Mode E units are statement buckets, so the positional contract applies as for db2_sql/sqlite
     # (#2866 corollary 4; the language-addition audit enforces it for every Mode E slicer).
     "invocation_model": "positional",

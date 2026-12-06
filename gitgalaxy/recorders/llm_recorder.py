@@ -2091,10 +2091,8 @@ class LLMRecorder:
             out_names = ", ".join([Path(x).name for x in outbound[:8]]) + ("..." if len(outbound) > 8 else "")
 
             lines.append("* *Network Topology:*")
-            lines.append(f"  * `Ecosystem Role:` {eco_role} | `Dependency Blast Radius (PageRank):` {blast_rad}")
-            lines.append(
-                f"  * `Choke Point (Betweenness):` {between_score} | `Ripple Effect (Closeness):` {close_score}"
-            )
+            lines.append(f"  * `Ecosystem Role:` {eco_role} | `Blast Radius (PageRank, structural):` {blast_rad}")
+            lines.append(f"  * `Betweenness (structural):` {between_score} | `Closeness (structural):` {close_score}")
             lines.append(f"  * `Imports (Out-Degree: {out_d}):` {out_names if out_names else 'None'}")
             lines.append(
                 f"  * `Imported By (In-Degree: {in_d}):` {'(Excluded from Brief to save tokens)' if in_d > 0 else 'None (Orphan / Entrypoint)'}"
@@ -2271,9 +2269,9 @@ class LLMRecorder:
             # this section's own display name mistakenly used as the lookup too.
             hoc = sys_bots.get("fragile_dependency_chain", [])
             if hoc and hoc[0]["score"] > 0:
-                lines.append("### 🃏 House of Cards (Closeness * Error Risk)")
+                lines.append("### 🃏 Close-Reach Files (Closeness * Error Exposure, structural)")
                 lines.append(
-                    "These files are deeply embedded (1 or 2 hops from the entire codebase) but possess high error exposure. A runtime exception here will cascade instantly across the application.\n"
+                    "These files are deeply embedded (1 or 2 hops from the entire codebase) but carry high error exposure. This is a structural ranking (closeness times error-handling exposure), not a validated fix-risk predictor (#8957).\n"
                 )
                 for h in hoc:
                     if h["score"] > 0:

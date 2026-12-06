@@ -201,7 +201,7 @@ def test_house_of_cards_section_reads_fragile_dependency_chain(recorder, mock_pi
 
     md_text = recorder._build_markdown(parsed, unparsable, summary, session, forensic_report)
 
-    assert "House of Cards" in md_text
+    assert "Close-Reach Files" in md_text
     assert "src/core/config_loader.py" in md_text
     assert "Severity: 12.5" in md_text
 

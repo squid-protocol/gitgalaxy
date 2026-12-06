@@ -1425,6 +1425,95 @@ def kotlin_shapes(source: bytes) -> list[Shape]:
     return found
 
 
+# ------------------------------------------------------------------------------------------------ swift
+
+_SW_FUNCTIONS = {
+    "function_declaration": "in-method",
+    "init_declaration": "in-init",
+    "deinit_declaration": "in-init",
+    "lambda_literal": "in-lambda",
+    "computed_property": "in-accessor",
+    "computed_getter": "in-accessor",
+    "computed_setter": "in-accessor",
+}
+
+
+def _sw_import(node: Any) -> tuple[str, str]:
+    """(shape key, the token) of an `import` declaration."""
+    features = set()
+    if any(c.type in ("struct", "class", "enum", "protocol", "func", "var", "let", "typealias") for c in node.children):
+        features.add("kind")
+    if any(c.type == "modifiers" for c in node.children):
+        features.add("attribute")
+    target = next((c for c in node.named_children if c.type == "identifier"), None)
+    return _key("import", "import", features), _text(target)
+
+
+def _sw_call(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the called name) of a call expression or a generic constructor call."""
+    features = set()
+    for ancestor in reversed(ancestors):
+        if ancestor.type in _SW_FUNCTIONS:
+            features.add(_SW_FUNCTIONS[ancestor.type])
+            break
+    suffix = next((c for c in node.named_children if c.type in ("call_suffix", "constructor_suffix")), None)
+    callee = node.named_children[0]
+    if node.type == "constructor_expression":
+        head = "generic"
+        name = _text(callee.named_children[0] if callee.named_children else callee)
+    elif callee.type == "simple_identifier":
+        head, name = "name", _text(callee)
+    elif callee.type == "navigation_expression":
+        receiver = callee.named_children[0]
+        tail = callee.named_children[-1]
+        name = _text(tail.named_children[-1]) if tail.named_children else ""
+        if any(c.type == "?" for c in callee.children):
+            features.add("nullsafe")
+        if receiver.type == "self_expression":
+            head = "self"
+        elif receiver.type == "super_expression":
+            head = "super"
+        elif receiver.type in ("simple_identifier", "navigation_expression"):
+            head = "selector"
+        elif receiver.type == "call_expression":
+            head = "chained"
+        else:
+            head = "other"
+    elif callee.type == "prefix_expression":
+        head, name = "implicit-member", _text(callee.named_children[-1])
+    else:
+        head, name = "other", ""
+    if suffix is not None:
+        if any(c.type == "lambda_literal" for c in suffix.children):
+            features.add("trailing-closure")
+        values = next((c for c in suffix.children if c.type == "value_arguments"), suffix)
+        if values.start_point[0] != values.end_point[0]:
+            features.add("multiline")
+    return _key("call", head, features), name
+
+
+def swift_shapes(source: bytes) -> list[Shape]:
+    import tree_sitter_language_pack  # lazy: only mining needs it
+
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root = tree_sitter_language_pack.get_parser("swift").parse(source).root_node
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type == "import_declaration":
+            key, token = _sw_import(node)
+            found.append(Shape(key, import_shape(token), line, anchor=_span(node)))
+        elif node.type in ("call_expression", "constructor_expression"):
+            key, name = _sw_call(node, ancestors)
+            suffix = next((c for c in node.named_children if c.type in ("call_suffix", "constructor_suffix")), None)
+            row = (suffix or node).start_point[0]
+            found.append(Shape(key, shape_family(lines[row], name), line, _span(node)))
+    return found
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -1437,6 +1526,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "c": ((".c", ".h"), c_shapes),
     "csharp": ((".cs",), csharp_shapes),
     "kotlin": ((".kt", ".kts"), kotlin_shapes),
+    "swift": ((".swift",), swift_shapes),
     "scheme": ((".scm", ".ss", ".sld", ".sls", ".sps", ".sch"), scheme_shapes),
 }
 
@@ -1535,6 +1625,7 @@ _HEAD_WORDS = {
     "php": frozenset({"use", "include", "include_once", "require", "require_once"}),
     "csharp": frozenset({"using"}),
     "kotlin": frozenset({"import"}),
+    "swift": frozenset({"import"}),
     "scheme": frozenset({"import", "use-modules", "define-module", "require", *_SCM_LOADS}),
 }
 # words that are a name, not a keyword: they head an import only as the thing called
@@ -1552,7 +1643,7 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
         if node.is_named and node.type not in ("identifier", "import", "symbol"):
             continue  # a comment, a string's content, a property name
         word = _text(node) if node.is_named else node.type
-        if word == "@" and lang != "ruby":
+        if word == "@" and lang not in ("ruby", "swift"):  # a Swift attribute heads no import: `import` confirms it
             found.append((word, node, ancestors))
             continue
         if word not in words:

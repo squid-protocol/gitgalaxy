@@ -441,6 +441,38 @@ def test_kotlin_keys_cover_imports_and_every_call_head():
     assert not any(name in key for key in keys for name in ("Foo", "run", "importCount"))
 
 
+def test_swift_keys_cover_imports_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b"import Foundation\nimport struct Mod.Thing\n@testable import Foo\nclass K: Base {\n  init(y: Int) { super.init(y); self.init() }\n"
+        b"  func m() {\n    f()\n    a.b()\n    a?.b()\n    a.b().c()\n    self.d()\n    super.e()\n    Foo(1)\n    run { 1 }\n"
+        b"    run(\n      1)\n    g<Int>()\n    a!.b()\n  }\n}\n"
+    )
+    keys = [s.key for s in miner.swift_shapes(source)]
+    assert sorted(keys) == sorted(
+        [
+            "call:chained+in-method",
+            "call:generic+in-method",
+            "call:name+in-method",
+            "call:name+in-method",
+            "call:name+in-method+multiline",
+            "call:name+in-method+trailing-closure",
+            "call:other+in-method",
+            "call:self+in-init",
+            "call:self+in-method",
+            "call:selector+in-method",
+            "call:selector+in-method",
+            "call:selector+in-method+nullsafe",
+            "call:super+in-init",
+            "call:super+in-method",
+            "import:import",
+            "import:import+attribute",
+            "import:import+kind",
+        ]
+    )
+    assert not any(name in key for key in keys for name in ("Foo", "run", "importCount"))
+
+
 def test_ruby_keys_cover_loads_receivers_and_bare_words():
     pytest.importorskip("tree_sitter_language_pack")
     source = (
@@ -505,6 +537,10 @@ CALL_FIXTURES = {
     "rust": b"fn f() {\n    g();\n    a::b();\n    a.b();\n    a.b().c();\n    self.g();\n    run(\n      1);\n}\n",
     "kotlin": (
         b"class P {\n  fun f() {\n    g()\n    a.b()\n    a?.b()\n    a.b().c()\n    this.g()\n    G(1)\n    run(\n      1)\n  }\n}\n"
+    ),
+    "swift": (
+        b"class P {\n  func f() {\n    g()\n    a.b()\n    a?.b()\n    a.b().c()\n    self.g()\n    G(1)\n    run { 1 }\n"
+        b"    run(\n      1)\n  }\n}\n"
     ),
     "csharp": (
         b"class P {\n  void f() {\n    g();\n    a.b();\n    a?.b();\n    a.b().c();\n    this.g();\n    base.g();\n"
@@ -605,6 +641,10 @@ HEAD_FIXTURES = {
         b"extern crate e;\n"
     ),
     "kotlin": b"import a.B\nimport a.b.C\nimport a.*\nimport a.b.*\nimport a.C as D\nimport a.b.E as F\nimport a.G\nimport a.b.H\nimport a.I.*\nimport a.b.J.*\nclass P\n",
+    "swift": (
+        b"import A\nimport a.b\n@testable import B\n@_exported import C\nimport struct A.S\nimport class a.C\nimport func A.f\n"
+        b"import enum a.b.E\nimport protocol A.P\nclass P {}\n"
+    ),
     "csharp": b"using A.B;\nusing a.b.C;\nusing static A.C;\nusing static a.b.C;\nusing D = A.E;\nusing G = a.b.H;\nglobal using F;\nglobal using static A.C;\nclass P {}\n",
     "php": (
         b"<?php\nnamespace N;\nuse a\\B;\nuse a\\B as C;\nuse a\\{D, E as F};\nuse function a\\f;\nuse const a\\K;\n"
@@ -738,6 +778,7 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
         ("php", b"<?php\n// use a\\B;\n$s = 'use a\\B; require \"c.php\";';\n$use_it = 1;\n$require = 2;\n"),
         ("c", b'// #include <a.h>\n/* #include "b.h" */\nconst char *s = "#include <c.h>";\n'),
         ("rust", b'// use a::B;\nfn f() { let s = "use a::B; mod m;"; let use_it = 1; let mod_count = 2; }\n'),
+        ("swift", b'// import A\nlet s = "import A"\nlet importCount = 1\nlet import_it = 2\n'),
         ("java", b'// import a.B;\nclass P { String s = "import a.B;"; int importCount; }\n'),
         ("go", b'package p\n// import "a"\nvar x = "import \\"b\\""\nvar y = `import "c"`\nvar importPath = 1\n'),
     ],

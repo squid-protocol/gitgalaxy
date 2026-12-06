@@ -175,3 +175,32 @@ def test_a_referback_stays_inside_its_proc_scope():
             "//R EXEC PROC=P\n//S1 EXEC PGM=Y\n//IN DD DSN=A.I,DCB=*.S1.OUT\n")  # fmt: skip
     rows = [r for r in jcl_job_flow(text) if r["kind"] == "DD"]
     assert "lrecl" not in rows[-1]
+
+
+# #4890: `DCB=dsn` names a model dataset; the job's own earlier DD of that dataset is where its length is stated.
+@pytest.mark.parametrize("model", ["DCB=A.OUT", "DCB=(A.OUT)", "DCB=(a.out)"])
+def test_a_dcb_model_dataset_the_job_states_lends_its_lrecl_and_recfm(model):
+    got = _dds("//S1 EXEC PGM=X", FB80_DD, "//S2 EXEC PGM=Y", f"//IN DD DSN=A.IN,DISP=SHR,{model}")
+    assert got[1] == ("S2", "IN", {"lrecl": 80, "recfm": "FB"})
+
+
+def test_what_the_dd_codes_wins_over_the_model_and_a_model_the_job_never_states_lends_nothing():
+    got = _dds("//S1 EXEC PGM=X", FB80_DD, "//IN DD DSN=A.I,DCB=(A.OUT,LRECL=100)", "//V DD DSN=A.V,DCB=NOT.STATED")
+    assert got[1][2] == {"lrecl": 100, "recfm": "FB"}
+    assert got[2][2] == {}
+
+
+def test_a_model_dataset_the_job_states_two_ways_lends_nothing_for_that_field():
+    got = _dds(
+        "//S1 EXEC PGM=X",
+        FB80_DD,
+        "//S2 EXEC PGM=X",
+        "//OUT DD DSN=A.OUT,DISP=OLD,DCB=(LRECL=100,RECFM=FB)",
+        "//IN DD DSN=A.IN,DCB=A.OUT",
+    )
+    assert got[2][2] == {"recfm": "FB"}  # two lengths: none lent; one format agreed on
+
+
+def test_a_later_dd_and_a_symbol_are_not_a_model():
+    got = _dds("//S1 EXEC PGM=X", "//IN DD DSN=A.IN,DCB=A.OUT", FB80_DD, "//S DD DSN=A.S,DCB=&MODEL")
+    assert got[0][2] == {} and got[2][2] == {}

@@ -213,3 +213,30 @@ def test_no_stop_is_claimed_unless_sortout_states_a_longer_fixed_lrecl(sortout):
 
 def test_a_sort_without_outrec_is_never_ended_by_it():
     assert _step(_forge(_out(lrecl=20, recfm="FB"))).ice043a == ""
+
+
+# #4890: a SORT whose SORTIN is `DCB=model` and whose own DDs state no LRECL is lowered with the length the job states
+# for the model dataset (the whole path: JCL text -> job-flow DD rows -> the forge); disagreeing sources still refuse.
+def _sort_dds_from_jcl(*models: str) -> list[dict]:
+    from gitgalaxy.core.job_flow import jcl_job_flow
+
+    jcl = "//J JOB 1\n//S0 EXEC PGM=POSTIT\n" + "".join(models)
+    jcl += "//SRT EXEC PGM=SORT\n//SORTIN DD DSN=APP.IN,DISP=SHR,DCB=APP.MODEL\n//SORTOUT DD DSN=APP.OUT,DISP=NEW\n"
+    rows = [r for r in jcl_job_flow(jcl) if r["kind"] == "DD" and r["step_name"] == "SRT"]
+    return [{"dd": r["dd_name"], **{k: r[k] for k in ("dsn", "lrecl", "recfm") if k in r}} for r in rows]
+
+
+def test_a_sort_with_no_stated_lrecl_is_lowered_with_the_length_of_its_dcb_model():
+    dds = _sort_dds_from_jcl("//MODEL DD DSN=APP.MODEL,DISP=NEW,DCB=(LRECL=80,RECFM=FB)\n")
+    assert dds[0] == {"dd": "SORTIN", "dsn": "APP.IN", "lrecl": 80, "recfm": "FB"}
+    st = _step(_forge(dds))
+    assert st.lowered and "80-byte fixed records" in st.lowered_note
+
+
+def test_a_sort_whose_dcb_model_is_stated_two_ways_still_refuses():
+    dds = _sort_dds_from_jcl(
+        "//M1 DD DSN=APP.MODEL,DISP=NEW,DCB=(LRECL=80,RECFM=FB)\n",
+        "//M2 DD DSN=APP.MODEL,DISP=OLD,DCB=(LRECL=100,RECFM=FB)\n",
+    )
+    assert "lrecl" not in dds[0]
+    assert "no record length (LRECL)" in _line(_forge(dds))

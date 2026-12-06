@@ -380,8 +380,8 @@ def _has_body(lines: list[str], enclosing: list[int], after: tuple[int, int], la
 
 
 def _is_call(lines: list[str], span: tuple[int, int, int, int], lang: str = "") -> bool:
-    """The reference is followed by an argument list: `f(`, `f<T>(`, or preceded by `new`
-    (Kotlin also without one: scip_lang.is_call)."""
+    """The reference is followed by an argument list: `f(`, `f<T>(`, Go's `f[T](`, or preceded
+    by `new` (Kotlin also without one: scip_lang.is_call)."""
     if lang in _LANG_CONVENTIONS:
         import scip_lang
 
@@ -393,10 +393,12 @@ def _is_call(lines: list[str], span: tuple[int, int, int, int], lang: str = "") 
     s = rest.lstrip()
     if s.startswith("::<"):  # rust turbofish `f::<T>(`
         s = s[2:]
-    if s.startswith("<"):  # explicit type arguments: skip a balanced <...>
+    # explicit type arguments: skip a balanced <...> (Go: [...], and a function cannot be indexed)
+    opener, closer = ("[", "]") if lang == "go" else ("<", ">")
+    if s.startswith(opener):
         depth = 0
         for k, ch in enumerate(s):
-            depth += {"<": 1, ">": -1}.get(ch, 0)
+            depth += {opener: 1, closer: -1}.get(ch, 0)
             if depth == 0:
                 s = s[k + 1 :].lstrip()
                 break
@@ -503,7 +505,7 @@ def contract_from_index(data: bytes, root: Path, lang: str) -> dict[str, Any]:
                 external.add((caller, ext))
 
     # Python redeclarations (overloads, a property's setter) share one symbol: every body is a def
-    redeclared = {k for spans in scopes.values() for _span_, k in spans} if lang == "python" else set()
+    redeclared = {k for spans in scopes.values() for _span_, k in spans} if lang in ("python", "go") else set()
     all_defs = sorted(set(defs_by_symbol.values()) | redeclared)
     return {
         "tool": tool.get("name", "scip"),

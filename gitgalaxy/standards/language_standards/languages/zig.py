@@ -35,6 +35,9 @@ DEFINITION: dict[str, Any] = {
     # #3553: `@import("x.zig")` is a path relative to the importing file, so the network
     # resolver tries dirname(importer)/x.zig before a name search.
     "imports_resolve_from_importer_dir": True,
+    # #10126: receiver types for the call resolver: a receiver written with a `std` type (`var g: std.Io.Group`)
+    # is the standard library's, never a repo function (core/receiver_types.py).
+    "calls_out_receiver_types": True,
     "rules": {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a

@@ -717,6 +717,19 @@ _HASH_COMMENT_LANGS = ("ruby", "crystal")
 _TRIPLE_QUOTE_LANGS = ("swift", "kotlin", "scala", "dart", "groovy")
 _SLASH_REGEX_LANGS = ("ruby", "crystal", "groovy")
 _SLASH_REGEX_KEYWORDS = frozenset({"if", "unless", "when", "while", "until", "and", "or", "not", "return", "case"})
+# After one of these and a blank (an operator), or after one of these words, ruby / crystal expect a value, so a `/`
+# opens a regex. On top of `_value_position`, which groovy and the hole walkers share.
+_RB_REGEX_OPERATORS = frozenset("<>+-*^%")
+_RB_REGEX_KEYWORDS = frozenset({"then", "else", "elsif", "in", "do", "begin"})
+# Words before a blank that are values or definitions, never a paren-less command taking an argument.
+_RB_NOT_COMMANDS = frozenset({"alias", "def", "end", "false", "nil", "self", "true", "undef", "__FILE__", "__LINE__"})
+# What may follow a regex's flags. A `/` read as a closer but followed by anything else was division (or a path).
+_RB_REGEX_FOLLOWS_RE = re.compile(
+    r"(?:[ \t]*(?:\r?$|[).,\]};?:{]|&&|\|\||=[=~]|![=~]|(?:if|unless|while|until|then|else|end|do|and|or)\b)|[ \t]+#(?!\{))",
+    re.M,
+)
+# A regex spanning lines is looked for this far only (a bound on the walk).
+_MAX_REGEX_SPAN = 2000
 # `<<~SQL`, `<<-'END'`, `<<EOF` (not the append `a << b`): a ruby/crystal heredoc opener. Its body is left to the
 # literal shield.
 _HEREDOC_OPEN_RE = re.compile(r"""<<(?:[~-]['"`]?|['"`]|(?=[A-Z]))([A-Za-z_]\w{0,60})['"`]?""")
@@ -957,10 +970,11 @@ def _body_holes(text: str, i: int, end: int) -> list[str]:
     return [text[a:b] for a, b in _hole_spans(text, i, end)]
 
 
-def _slash_regex_end(text: str, i: int) -> int | None:
-    """Index after the closing `/` (and flags) of the regex opening at `i`, or None when it does not close on its
-    line. A `/` in a `[...]` class or in a hole does not close it."""
-    j, stop, in_class = i + 1, _line_end(text, i), False
+def _slash_regex_end(text: str, i: int, stop: int) -> tuple[int | None, int]:
+    """`(index after the closing `/` and flags, index of that `/`)` of the regex opening at `i`, looked for before
+    `stop`. The first is None when it does not close there; the second is then `stop`. A `/` in a `[...]` class or in
+    a hole does not close it."""
+    j, in_class = i + 1, False
     while j < stop:
         ch = text[j]
         if ch == "\\":
@@ -969,7 +983,7 @@ def _slash_regex_end(text: str, i: int) -> int | None:
         if text.startswith("#{", j):
             close = _hole_close(text, j + 2, "ruby", False, 1)
             if close is None:
-                return None
+                break
             j = close + 1
             continue
         if ch == "[":
@@ -977,12 +991,55 @@ def _slash_regex_end(text: str, i: int) -> int | None:
         elif ch == "]":
             in_class = False
         elif ch == "/" and not in_class:
-            j += 1
-            while j < len(text) and text[j] in "imsxo":
+            slash, j = j, j + 1
+            while j < len(text) and text[j] in "imxouesn":
                 j += 1
-            return j
+            return j, slash
         j += 1
-    return None
+    return None, stop
+
+
+def _word_before(text: str, i: int) -> tuple[str, int]:
+    """The word (`?` / `!` included) ending before the blanks at `i`, and where it starts."""
+    end = i
+    while end and text[end - 1] in " \t":
+        end -= 1
+    start = end - 1 if end and text[end - 1] in "?!" else end
+    while start and (text[start - 1].isalnum() or text[start - 1] == "_"):
+        start -= 1
+    return text[start:end], start
+
+
+def _after_operator(text: str, i: int) -> bool:
+    """Whether the `/` at `i` follows a binary operator or a keyword that takes a value, with a blank between."""
+    if text[i - 1 : i] not in (" ", "\t"):
+        return False
+    k = i
+    while k and text[k - 1] in " \t":
+        k -= 1
+    return text[k - 1 : k] in _RB_REGEX_OPERATORS or _word_before(text, i)[0] in _RB_REGEX_KEYWORDS
+
+
+def _command_argument(text: str, i: int) -> bool:
+    """Whether the `/` at `i` can open the first argument of a paren-less call (`puts /re/`): a blank before it and
+    a method name before that. Ruby reads this as a regex unless the name is a local variable, which is why the
+    closer is checked too (`_RB_REGEX_FOLLOWS_RE`)."""
+    if text[i - 1 : i] not in (" ", "\t"):
+        return False
+    word, start = _word_before(text, i)
+    if not word or not (word[0].islower() or word[0] == "_") or word in _RB_NOT_COMMANDS:
+        return False
+    if text[start - 1 : start] in ("@", "$", ":"):  # a variable or a symbol
+        return False
+    return _word_before(text, start)[0] != "def"
+
+
+def _may_span_lines(text: str, i: int) -> bool:
+    """Whether a regex opening at `i` may be spaced or span lines: only right after `=`, `(`, `,`, `[` or `=~`."""
+    k = i
+    while k and text[k - 1] in " \t":
+        k -= 1
+    return text[k - 1 : k] in ("=", "(", ",", "[", "~")
 
 
 # (start, end, holes) of a literal; `holes` is None for a comment
@@ -992,11 +1049,12 @@ _Record = Callable[[int, int, list[tuple[int, int]] | None], None]
 def blank_literal_text(text: str, lang: str, record: _Record | None = None) -> str:
     """`text` (a ruby or crystal unit; any other language is returned as is) with its literal text blanked where the
     literal shield reads it as code (#10123): heredoc bodies, `%literals`, `/regex/` and quoted strings that span
-    lines. Each becomes `""` followed by its interpolation holes, which are code; the line count is kept.
+    lines. Each becomes `""` followed by its interpolation holes, which are code; the line count is kept. A regex
+    is also read as a command argument (`puts /re/`) and after an operator or `then` / `else` / `in` / `do`.
 
     A literal that never closes (or a heredoc with no terminator line) is left as it is, so a misread opener
-    (`a <<B`, a stray `/`) cannot blank real code. A command-argument regex (`puts /re/`) reads like division and is
-    left too. Linear: a failed opener is not retried.
+    (`a <<B`, a stray `/`) cannot blank real code. A command-argument regex that spans lines is left. Linear: a failed
+    opener is not retried.
 
     `record` is told every literal and comment the walk recognises (`import_view`); it does not change the result."""
     if lang not in _HASH_COMMENT_LANGS:
@@ -1006,7 +1064,7 @@ def blank_literal_text(text: str, lang: str, record: _Record | None = None) -> s
     terminators: dict[str, list[tuple[int, int]]] | None = None
     dead_quotes: dict[str, int] = {}
     dead_percent: set[str] = set()
-    dead_regex = 0
+    dead_regex = dead_span = 0
     i, n = 0, len(text)
 
     def blanked(start: int, end: int, holes: list[str]) -> str:
@@ -1075,18 +1133,22 @@ def blank_literal_text(text: str, lang: str, record: _Record | None = None) -> s
             out.append(ch)
             i += 1
             continue
-        # not `:/` (the symbol), `}/` or an operator followed by a space
-        if (
-            ch == "/"
-            and i >= dead_regex
-            and text[i + 1 : i + 2] not in ("", " ", "=", "\n")
-            and text[i - 1 : i] not in (":", "}")
-            and _value_position(text, i)
-        ):
-            regex_end = _slash_regex_end(text, i)
-            if regex_end is None:
-                dead_regex = _line_end(text, i)
-            else:
+        # not `:/` (the symbol), `}/` or `/=`
+        if ch == "/" and text[i + 1 : i + 2] not in ("", "=") and text[i - 1 : i] not in (":", "}"):
+            regex_end = None
+            if i >= dead_regex and text[i + 1] not in " \r\n":
+                value = _value_position(text, i)
+                if value or _after_operator(text, i) or _command_argument(text, i):
+                    regex_end = _slash_regex_end(text, i, _line_end(text, i))[0]
+                    if regex_end is None:
+                        dead_regex = _line_end(text, i)
+                    elif not value and not _RB_REGEX_FOLLOWS_RE.match(text, regex_end):
+                        regex_end = None
+            if regex_end is None and i >= dead_span and _may_span_lines(text, i):
+                regex_end, slash = _slash_regex_end(text, i, min(n, i + _MAX_REGEX_SPAN))
+                if regex_end is None or not _RB_REGEX_FOLLOWS_RE.match(text, regex_end):
+                    regex_end, dead_span = None, slash  # no other opener before there is tried
+            if regex_end is not None:
                 if record:
                     record(i, regex_end, _hole_spans(text, i + 1, regex_end))
                 out.append(blanked(i, regex_end, _body_holes(text, i + 1, regex_end)))

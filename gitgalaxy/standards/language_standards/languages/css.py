@@ -41,6 +41,9 @@ DEFINITION: dict[str, Any] = {
     # #10126: a `.scss` / `.sass` file's load rules resolve by Sass's own lookup
     # (partials, index files), not the name search. Read by network_risk_sensor.
     "imports_follow_sass_loading": True,
+    # #10126: load rules are read whole (galaxyscope.css_import_tokens); outside Sass a target is a URL,
+    # never a name to search for. Read by galaxyscope and network_risk_sensor.
+    "imports_follow_css_rules": True,
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_UNSUPPORTED,

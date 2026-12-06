@@ -947,7 +947,7 @@
         "Add_Version_Pin@224": 1,
         "Confirm_And_Commit@38": 1,
         "Convert_Ref_To_Commit@396": 0,
-        "Finalize@539": 0,
+        "Finalize@539": 1,
         "Finalize@541": 0,
         "Find_Updatable@97": 0,
         "New_Root@24": 1,
@@ -971,7 +971,7 @@
         "Call_Gprbuild@146": 0,
         "Check_Dir@1243": 0,
         "Check_Stored@702": 1,
-        "Commit@2085": 0,
+        "Commit@2085": 1,
         "Commit@2091": 0,
         "Compiler@338": 1,
         "Compute_Build_Hashes@926": 0,
@@ -1541,10 +1541,10 @@
         "Try_To_Result_With_Param@80": 1
       },
       "ada/functional/functional-try.ads": {
-        "Map_Exception@121": 0,
-        "Map_Exception@82": 0,
-        "New_Error@102": 0,
-        "New_Error@80": 0,
+        "Map_Exception@121": 2,
+        "Map_Exception@82": 2,
+        "New_Error@102": 2,
+        "New_Error@80": 2,
         "Ok@101": 2,
         "Ok@79": 2
       },

@@ -8312,20 +8312,6 @@
           "Structural Impact": 10.4
         },
         {
-          "Control Flow Branches": 3,
-          "Control Flow Ratio": "42.9%",
-          "End Line": 366,
-          "Function Name": "Force_Delete",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 91,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 276,
-          "Structural Impact": 10.2
-        },
-        {
           "Control Flow Branches": 2,
           "Control Flow Ratio": "33.3%",
           "End Line": 1019,
@@ -8450,6 +8436,20 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 159,
           "Structural Impact": 7.1
+        },
+        {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "66.7%",
+          "End Line": 366,
+          "Function Name": "Force_Delete",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 91,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 276,
+          "Structural Impact": 6.7
         },
         {
           "Control Flow Branches": 3,
@@ -8590,6 +8590,20 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 860,
           "Structural Impact": 3.2
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "20.0%",
+          "End Line": 299,
+          "Function Name": "Delete_Links",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 18,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 282,
+          "Structural Impact": 2.9
         },
         {
           "Control Flow Branches": 1,
@@ -8771,20 +8785,6 @@
           "Lines of Code (LOC)": 1,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 75,
-          "Structural Impact": 1.1
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 282,
-          "Function Name": "Delete_Links",
-          "Has Header Comment": 1,
-          "Input Parameters": 0,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 1,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 282,
           "Structural Impact": 1.1
         }
       ],
@@ -11938,6 +11938,20 @@
           "Structural Impact": 4.0
         },
         {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "25.0%",
+          "End Line": 562,
+          "Function Name": "Finalize",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 24,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 539,
+          "Structural Impact": 4.0
+        },
+        {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
           "End Line": 378,
@@ -11992,20 +12006,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 530,
           "Structural Impact": 1.6
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 539,
-          "Function Name": "Finalize",
-          "Has Header Comment": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 1,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 539,
-          "Structural Impact": 1.5
         },
         {
           "Control Flow Branches": 0,
@@ -12726,6 +12726,20 @@
         {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
+          "End Line": 2111,
+          "Function Name": "Commit",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 27,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 2085,
+          "Structural Impact": 2.8
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
           "End Line": 1425,
           "Function Name": "New_Root",
           "Has Header Comment": 1,
@@ -12960,20 +12974,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 2163,
           "Structural Impact": 1.7
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 2087,
-          "Function Name": "Commit",
-          "Has Header Comment": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 3,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 2085,
-          "Structural Impact": 1.6
         },
         {
           "Control Flow Branches": 0,
@@ -19417,16 +19417,16 @@
         {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
-          "End Line": 42,
+          "End Line": 33,
           "Function Name": "Map_Exception",
           "Has Header Comment": 0,
           "Input Parameters": 1,
           "Is Documented": 0,
           "Is Public": 0,
-          "Lines of Code (LOC)": 11,
+          "Lines of Code (LOC)": 2,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 32,
-          "Structural Impact": 2.0
+          "Structural Impact": 1.5
         }
       ],
       "ada/functional/functional-try.adb": [
@@ -19519,55 +19519,13 @@
         {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
-          "End Line": 173,
-          "Function Name": "Map_Exception",
-          "Has Header Comment": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 53,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 121,
-          "Structural Impact": 4.1
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 101,
-          "Function Name": "Map_Exception",
-          "Has Header Comment": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 20,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 82,
-          "Structural Impact": 2.4
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 120,
-          "Function Name": "New_Error",
-          "Has Header Comment": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 19,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 102,
-          "Structural Impact": 2.4
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 80,
+          "End Line": 79,
           "Function Name": "Ok",
           "Has Header Comment": 0,
           "Input Parameters": 1,
           "Is Documented": 0,
           "Is Public": 0,
-          "Lines of Code (LOC)": 2,
+          "Lines of Code (LOC)": 1,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 79,
           "Structural Impact": 1.5
@@ -19575,13 +19533,13 @@
         {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
-          "End Line": 81,
+          "End Line": 80,
           "Function Name": "New_Error",
           "Has Header Comment": 0,
           "Input Parameters": 1,
           "Is Documented": 0,
           "Is Public": 0,
-          "Lines of Code (LOC)": 2,
+          "Lines of Code (LOC)": 1,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 80,
           "Structural Impact": 1.5
@@ -19589,15 +19547,57 @@
         {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
-          "End Line": 102,
-          "Function Name": "Ok",
+          "End Line": 83,
+          "Function Name": "Map_Exception",
           "Has Header Comment": 0,
           "Input Parameters": 1,
           "Is Documented": 0,
           "Is Public": 0,
           "Lines of Code (LOC)": 2,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 82,
+          "Structural Impact": 1.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 101,
+          "Function Name": "Ok",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 101,
+          "Structural Impact": 1.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 102,
+          "Function Name": "New_Error",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 102,
+          "Structural Impact": 1.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 122,
+          "Function Name": "Map_Exception",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 2,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 121,
           "Structural Impact": 1.5
         }
       ],

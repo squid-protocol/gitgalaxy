@@ -109,4 +109,4 @@ def test_real_markup_is_captured_and_resolved():
 def test_other_languages_keep_the_name_search():
     assert _edges(["only-elsewhere.js"], lang="javascript", importer="site/pages/index.js") == set()
     assert _edges(["./main"], lang="javascript", importer="site/pages/index.js") == {"site/pages/main.js"}
-    assert _edges(["only-elsewhere.js"], lang="css", importer="site/pages/a.css") == {"other/only-elsewhere.js"}
+    assert _edges(["only-elsewhere"], lang="shell", importer="site/pages/a.sh") == {"other/only-elsewhere.js"}

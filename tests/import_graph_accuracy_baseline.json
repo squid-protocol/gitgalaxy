@@ -534,20 +534,17 @@
     "repos": "circe/circe"
   },
   "scheme": {
-    "engine_edges": 1816,
-    "families": {
-      "fn:token-unresolved/path-with-dirs": 1,
-      "fn:truth-names-several-files/path-with-dirs": 2
-    },
+    "engine_edges": 1819,
+    "families": {},
     "files": 662,
-    "fn": 3,
+    "fn": 0,
     "fp": 0,
     "hub_overlap_at_10": 1.0,
     "hub_repos": 1,
     "hub_spearman": 1.0,
     "imports": 1825,
     "precision_pct": 100.0,
-    "recall_pct": 99.8,
+    "recall_pct": 100.0,
     "repos": "ashinn/chibi-scheme"
   },
   "shell": {

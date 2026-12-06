@@ -14,7 +14,7 @@
     "I/O & Config Routines": "15.1% (9357)",
     "Interface Declarations": "15.3% (9507)",
     "Many-Argument Workhorses": "6.6% (4110)",
-    "Parameter Forwarders": "12.8% (7948)",
+    "Parameter Forwarders": "12.8% (7950)",
     "State Mutators": "9.1% (5625)",
     "Stateful Encapsulated Methods": "4.1% (2567)",
     "Type Conversions": "3.2% (1980)"

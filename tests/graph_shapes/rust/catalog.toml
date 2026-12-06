@@ -1,0 +1,372 @@
+# The Rust graph shape catalog (#3641 step 4). Format and statuses: tests/graph_shapes/README.md.
+# Run: python tests/tools/graph_shapes.py rust
+# An id is permanent: never renumber or reuse one. Every fixture is our own code.
+
+[[case]]
+id = "IMP-RS-001"
+kind = "import"
+title = "mod declaration of a sibling file"
+shape = "import:mod"
+status = "supported"
+expect = ["src/main.rs -> src/util.rs"]
+[case.files]
+"src/main.rs" = "mod util;\n\nfn main() {}\n"
+"src/util.rs" = "pub fn run() -> i32 {\n    1\n}\npub fn other() -> i32 {\n    2\n}\n"
+
+[[case]]
+id = "IMP-RS-002"
+kind = "import"
+title = "mod declaration of a directory module (mod.rs)"
+shape = "import:mod"
+status = "supported"
+expect = ["src/main.rs -> src/util/mod.rs"]
+[case.files]
+"src/main.rs" = "mod util;\n\nfn main() {}\n"
+"src/util/mod.rs" = "pub fn run() -> i32 {\n    1\n}\npub fn other() -> i32 {\n    2\n}\n"
+
+[[case]]
+id = "IMP-RS-003"
+kind = "import"
+title = "pub mod declaration"
+shape = "import:mod+pub"
+status = "supported"
+expect = ["src/lib.rs -> src/util.rs"]
+[case.files]
+"src/lib.rs" = "pub mod util;\n"
+"src/util.rs" = "pub fn run() -> i32 {\n    1\n}\npub fn other() -> i32 {\n    2\n}\n"
+
+[[case]]
+id = "IMP-RS-004"
+kind = "import"
+title = "use of a function through crate::"
+shape = "import:use+crate"
+status = "supported"
+expect = ["src/main.rs -> src/util.rs"]
+[case.files]
+"src/main.rs" = "mod util;\nuse crate::util::run;\n\nfn main() { run(); }\n"
+"src/util.rs" = "pub fn run() -> i32 {\n    1\n}\npub fn other() -> i32 {\n    2\n}\n"
+
+[[case]]
+id = "IMP-RS-005"
+kind = "import"
+title = "use with a brace list"
+shape = "import:use+crate+list"
+status = "supported"
+expect = ["src/main.rs -> src/util.rs"]
+[case.files]
+"src/main.rs" = "mod util;\nuse crate::util::{other, run};\n\nfn main() { run(); other(); }\n"
+"src/util.rs" = "pub fn run() -> i32 {\n    1\n}\npub fn other() -> i32 {\n    2\n}\n"
+
+[[case]]
+id = "IMP-RS-006"
+kind = "import"
+title = "glob use"
+shape = "import:use+crate+wildcard"
+status = "supported"
+expect = ["src/main.rs -> src/util.rs"]
+[case.files]
+"src/main.rs" = "mod util;\nuse crate::util::*;\n\nfn main() { run(); }\n"
+"src/util.rs" = "pub fn run() -> i32 {\n    1\n}\npub fn other() -> i32 {\n    2\n}\n"
+
+[[case]]
+id = "IMP-RS-007"
+kind = "import"
+title = "use with an alias"
+shape = "import:use+alias+crate"
+status = "supported"
+expect = ["src/main.rs -> src/util.rs"]
+[case.files]
+"src/main.rs" = "mod util;\nuse crate::util::run as go;\n\nfn main() { go(); }\n"
+"src/util.rs" = "pub fn run() -> i32 {\n    1\n}\npub fn other() -> i32 {\n    2\n}\n"
+
+[[case]]
+id = "IMP-RS-008"
+kind = "import"
+title = "pub use re-export"
+shape = "import:use+crate+pub"
+status = "supported"
+expect = ["src/lib.rs -> src/util.rs"]
+[case.files]
+"src/lib.rs" = "mod util;\npub use crate::util::run;\n"
+"src/util.rs" = "pub fn run() -> i32 {\n    1\n}\npub fn other() -> i32 {\n    2\n}\n"
+
+[[case]]
+id = "IMP-RS-009"
+kind = "import"
+title = "use through self::"
+shape = "import:use+self"
+status = "supported"
+expect = ["src/lib.rs -> src/util.rs"]
+[case.files]
+"src/lib.rs" = "mod util;\nuse self::util::run;\n\npub fn go() { run(); }\n"
+"src/util.rs" = "pub fn run() -> i32 {\n    1\n}\npub fn other() -> i32 {\n    2\n}\n"
+
+[[case]]
+id = "IMP-RS-010"
+kind = "import"
+title = "use through super::"
+shape = "import:use+super"
+status = "supported"
+expect = ["src/lib.rs -> src/util.rs", "src/lib.rs -> src/child.rs", "src/child.rs -> src/util.rs"]
+[case.files]
+"src/lib.rs" = "mod util;\nmod child;\n"
+"src/util.rs" = "pub fn run() -> i32 {\n    1\n}\npub fn other() -> i32 {\n    2\n}\n"
+"src/child.rs" = "use super::util::run;\n\npub fn go() { run(); }\n"
+
+[[case]]
+id = "IMP-RS-011"
+kind = "import"
+title = "nested module file declared from a directory module"
+shape = "import:mod"
+status = "supported"
+expect = ["src/lib.rs -> src/a/mod.rs", "src/a/mod.rs -> src/a/b.rs"]
+[case.files]
+"src/lib.rs" = "mod a;\n"
+"src/a/mod.rs" = "mod b;\n"
+"src/a/b.rs" = "pub fn run() -> i32 {\n    1\n}\npub fn other() -> i32 {\n    2\n}\n"
+
+[[case]]
+id = "IMP-RS-012"
+kind = "import"
+title = "use of an external crate path"
+shape = "import:use"
+status = "supported"
+expect = []
+[case.files]
+"src/main.rs" = "use std::collections::HashMap;\n\nfn main() { let _m: HashMap<i32, i32> = HashMap::new(); }\n"
+"src/util.rs" = "pub fn run() -> i32 {\n    1\n}\npub fn other() -> i32 {\n    2\n}\n"
+
+[[case]]
+id = "IMP-RS-013"
+kind = "import"
+title = "extern crate declaration"
+shape = "import:extern-crate"
+status = "gap"
+issue = 10127
+expect = []
+observed = ["src/main.rs -> src/util.rs"]
+[case.files]
+"src/main.rs" = "extern crate util;\n\nfn main() {}\n"
+"src/util.rs" = "pub fn run() -> i32 {\n    1\n}\npub fn other() -> i32 {\n    2\n}\n"
+
+[[case]]
+id = "IMP-RS-014"
+kind = "import"
+title = "a use path in a string"
+decoy = "string"
+status = "gap"
+issue = 10127
+expect = []
+observed = ["src/main.rs -> src/util.rs"]
+[case.files]
+"src/main.rs" = "fn main() { let _s = \"use crate::util::run;\"; }\n"
+"src/util.rs" = "pub fn run() -> i32 {\n    1\n}\npub fn other() -> i32 {\n    2\n}\n"
+
+[[case]]
+id = "IMP-RS-015"
+kind = "import"
+title = "a use declaration in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"src/main.rs" = "// use crate::util::run;\nfn main() {}\n"
+"src/util.rs" = "pub fn run() -> i32 {\n    1\n}\npub fn other() -> i32 {\n    2\n}\n"
+
+[[case]]
+id = "IMP-RS-016"
+kind = "import"
+title = "identifiers that start with use"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"src/main.rs" = "fn main() { let use_util = 1; let _ = use_util; }\n"
+"src/util.rs" = "pub fn run() -> i32 {\n    1\n}\npub fn other() -> i32 {\n    2\n}\n"
+
+[[case]]
+id = "CALL-RS-001"
+kind = "call"
+title = "free function called by bare name"
+shape = "call:name+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/lib.rs:helper"]
+[case.files]
+"src/lib.rs" = "fn helper() {}\n\npub fn go() {\n    helper();\n}\n"
+
+[[case]]
+id = "CALL-RS-002"
+kind = "call"
+title = "imported function called by bare name"
+shape = "call:name+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/util.rs:run"]
+[case.files]
+"src/lib.rs" = "mod util;\nuse crate::util::run;\n\npub fn go() {\n    run();\n}\n"
+"src/util.rs" = "pub fn run() -> i32 {\n    1\n}\npub fn other() -> i32 {\n    2\n}\n"
+
+[[case]]
+id = "CALL-RS-003"
+kind = "call"
+title = "function called through its module path"
+shape = "call:scoped+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/util.rs:run"]
+[case.files]
+"src/lib.rs" = "mod util;\n\npub fn go() {\n    util::run();\n}\n"
+"src/util.rs" = "pub fn run() -> i32 {\n    1\n}\npub fn other() -> i32 {\n    2\n}\n"
+
+[[case]]
+id = "CALL-RS-004"
+kind = "call"
+title = "function called through crate::"
+shape = "call:scoped+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/util.rs:run"]
+[case.files]
+"src/lib.rs" = "mod util;\n\npub fn go() {\n    crate::util::run();\n}\n"
+"src/util.rs" = "pub fn run() -> i32 {\n    1\n}\npub fn other() -> i32 {\n    2\n}\n"
+
+[[case]]
+id = "CALL-RS-005"
+kind = "call"
+title = "method called through self"
+shape = "call:self+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/lib.rs:helper"]
+[case.files]
+"src/lib.rs" = "pub struct K;\n\nimpl K {\n    fn helper(&self) {}\n    pub fn go(&self) {\n        self.helper();\n    }\n}\n"
+
+[[case]]
+id = "CALL-RS-006"
+kind = "call"
+title = "associated function called through Self"
+shape = "call:self-type+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/lib.rs:make"]
+[case.files]
+"src/lib.rs" = "pub struct K;\n\nimpl K {\n    fn make() -> K {\n        K\n    }\n    pub fn go() -> K {\n        Self::make()\n    }\n}\n"
+
+[[case]]
+id = "CALL-RS-007"
+kind = "call"
+title = "associated function called through the type name"
+shape = "call:scoped+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/util.rs:make"]
+[case.files]
+"src/lib.rs" = "mod util;\nuse crate::util::Tool;\n\npub fn go() {\n    Tool::make();\n}\n"
+"src/util.rs" = "pub struct Tool;\n\nimpl Tool {\n    pub fn make() -> Tool {\n        Tool\n    }\n}\n"
+
+[[case]]
+id = "CALL-RS-008"
+kind = "call"
+title = "method called on a local value"
+shape = "call:selector+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/util.rs:spin"]
+[case.files]
+"src/lib.rs" = "mod util;\nuse crate::util::Tool;\n\npub fn go() {\n    let t = Tool;\n    t.spin();\n}\n"
+"src/util.rs" = "pub struct Tool;\n\nimpl Tool {\n    pub fn spin(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-009"
+kind = "call"
+title = "chained method call"
+shape = "call:chained+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/lib.rs:first"]
+[case.files]
+"src/lib.rs" = "fn first() -> Option<i32> {\n    Some(1)\n}\n\npub fn go() {\n    first().map(|x| x + 1).unwrap();\n}\n"
+
+[[case]]
+id = "CALL-RS-010"
+kind = "call"
+title = "call inside a closure"
+shape = "call:name+in-closure"
+status = "supported"
+expect = ["src/lib.rs:go -> src/lib.rs:helper"]
+[case.files]
+"src/lib.rs" = "fn helper() {}\n\npub fn go() {\n    let f = || helper();\n    f();\n}\n"
+
+[[case]]
+id = "CALL-RS-011"
+kind = "call"
+title = "call with a turbofish"
+shape = "call:name+in-fn+turbofish"
+status = "supported"
+expect = ["src/lib.rs:go -> src/lib.rs:parse"]
+[case.files]
+"src/lib.rs" = "fn parse<T>() {}\n\npub fn go() {\n    parse::<i32>();\n}\n"
+
+[[case]]
+id = "CALL-RS-012"
+kind = "call"
+title = "call whose arguments span lines"
+shape = "call:name+in-fn+multiline"
+status = "supported"
+expect = ["src/lib.rs:go -> src/lib.rs:helper"]
+[case.files]
+"src/lib.rs" = "fn helper(a: i32, b: i32) {}\n\npub fn go() {\n    helper(\n        1,\n        2,\n    );\n}\n"
+
+[[case]]
+id = "CALL-RS-013"
+kind = "call"
+title = "call of an async function with await"
+shape = "call:name+await+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/lib.rs:helper"]
+[case.files]
+"src/lib.rs" = "async fn helper() {}\n\npub async fn go() {\n    helper().await;\n}\n"
+
+[[case]]
+id = "CALL-RS-014"
+kind = "call"
+title = "call of a macro_rules macro"
+shape = "call:macro+in-fn"
+status = "supported"
+expect = []
+[case.files]
+"src/lib.rs" = "macro_rules! shout {\n    () => {};\n}\n\npub fn go() {\n    shout!();\n}\n"
+
+[[case]]
+id = "CALL-RS-015"
+kind = "call"
+title = "call in a const initialiser"
+shape = "call:name+in-const"
+status = "gap"
+issue = 10127
+expect = ["src/lib.rs:<module> -> src/lib.rs:size"]
+observed = []
+[case.files]
+"src/lib.rs" = "const fn size() -> usize {\n    1\n}\n\npub const N: usize = size();\n"
+
+[[case]]
+id = "CALL-RS-016"
+kind = "call"
+title = "call named in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"src/lib.rs" = "fn helper() {}\n\npub fn go() {\n    let _s = \"helper()\";\n}\n"
+
+[[case]]
+id = "CALL-RS-017"
+kind = "call"
+title = "call named in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"src/lib.rs" = "fn helper() {}\n\npub fn go() {\n    // helper();\n}\n"
+
+[[case]]
+id = "CALL-RS-018"
+kind = "call"
+title = "a variable named like a function"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"src/lib.rs" = "fn helper() {}\n\npub fn go() {\n    let helper = 1;\n    let _ = helper;\n}\n"

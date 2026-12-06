@@ -37,7 +37,15 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 TOOLS = Path(__file__).resolve().parent
 SHAPES = REPO_ROOT / "tests" / "graph_shapes"
 
-LANG_CODES = {"python": "PY", "javascript": "JS", "typescript": "TS", "ruby": "RB", "go": "GO", "java": "JV"}
+LANG_CODES = {
+    "python": "PY",
+    "javascript": "JS",
+    "typescript": "TS",
+    "ruby": "RB",
+    "go": "GO",
+    "java": "JV",
+    "rust": "RS",
+}
 KINDS = {"import": "IMP", "call": "CALL"}
 STATUSES = ("supported", "gap", "out-of-contract", "truth-bug")
 DECOYS = ("string", "comment", "name")

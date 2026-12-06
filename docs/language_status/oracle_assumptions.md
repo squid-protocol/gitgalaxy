@@ -7421,9 +7421,13 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
       only when the segment has no key or a non-unique key" (APIs p.206).
     - DIFFERS, `L` on a root SSA of a GU: "IMS disregards L at the root level" (APIs p.206). Both runtimes answer the last
       root, and `DLICMD` pins that answer.
+    - MATCHED, `L` on a root SSA of a GN / GHN, unqualified or qualified (#4893): "IMS disregards L at the root level"
+      (APIs p.206), so both runtimes answer the plain call (the next root going forward that satisfies it); the proof is
+      `test_det_dli.py` (`L_ROOT_STEPS`), expected output written before either runtime ran it. On a GNP a root SSA is
+      still refused (a segment outside the parent).
     Refused by name on both runtimes, with the code in
     the message: `F` on a GN / GNP, `L` on a path SSA,
-    on a root SSA of a GN or a qualified one of a GU, qualified on an ISRT, and every other code
+    on a qualified root SSA of a GU, qualified on an ISRT, and every other code
     (`N 1-9` and any other letter), even later in a list. `P` is modelled on a GU / GHU / GN / GHN (below); on any
     other call it is refused by name. No burned program uses one: the proof is the fixture
     `DLICMD` on both runtimes (`tests/equivalence/ims/fixture`, expected output written from IBM's documentation).

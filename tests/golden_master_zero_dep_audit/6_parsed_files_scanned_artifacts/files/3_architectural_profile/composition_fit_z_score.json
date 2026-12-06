@@ -4179,7 +4179,7 @@
       "scheme/racket/cpnanopass.ss": 1.801,
       "scheme/racket/eval.c": 0.379,
       "scheme/racket/fun.c": 0.197,
-      "scheme/racket/io.ss": 1.58,
+      "scheme/racket/io.ss": 1.617,
       "scheme/racket/schemify.rkt": -0.197,
       "scheme/racket/thread.rkt": 0.881
     },

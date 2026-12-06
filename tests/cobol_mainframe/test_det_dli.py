@@ -917,11 +917,29 @@ def test_command_code_c_before_lower_ssas_answers_the_same_on_both_runtimes(tmp_
 # "D command code": each D-coded SSA's segment is returned, then the last segment, one after another in the I/O area
 # (DEPT, EMP and SKILL are 20, 20 and 8 bytes; SHOWP shows bytes 1-4, 21-24 and 41-42).
 CPATH_D_STEPS = [
-    ("GU", "C-DD C-CE1", "IOP", "SHOWP", "[  ] D100/E001/"),  # IBM's example shape: DEPT *D, then the EMP's concatenated key
-    ("GU", "C-DD C-CS2", "IOP", "SHOWP", "[  ] D100/S2JA/"),  # a three-level key: the EMP is not D-coded, so not returned
+    (
+        "GU",
+        "C-DD C-CE1",
+        "IOP",
+        "SHOWP",
+        "[  ] D100/E001/",
+    ),  # IBM's example shape: DEPT *D, then the EMP's concatenated key
+    (
+        "GU",
+        "C-DD C-CS2",
+        "IOP",
+        "SHOWP",
+        "[  ] D100/S2JA/",
+    ),  # a three-level key: the EMP is not D-coded, so not returned
     ("GU", "C-ED C-CS2", "IOP", "SHOWP", "[  ] E001/S2JA/"),  # D on a level that is not the root
     ("GU", "C-DD C-ED C-CS2", "IOP", "SHOWP", "[  ] D100/E001/S2"),  # D on every level above the C segment
-    ("GU", "C-DD C-CX9", "IOP", "SHOWP", "[GE]     /    /"),  # the key names no EMP: nothing found, the area is untouched
+    (
+        "GU",
+        "C-DD C-CX9",
+        "IOP",
+        "SHOWP",
+        "[GE]     /    /",
+    ),  # the key names no EMP: nothing found, the area is untouched
     ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
     ("GN", "C-DD C-CE2", "IOP", "SHOWP", "[  ] D100/E002/"),  # GN: forward from D100, the EMP the key names
     ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),

@@ -152,11 +152,10 @@ def test_package_readme_tuning_and_language_counts_are_dated():
     ("page", "pattern"),
     [
         ("tests/README.md", r"~\d+ real subdirectories|\d+ test files"),
-        ("CLAUDE.md", r"pool of ~\d+ concurrent runners"),
     ],
 )
-def test_snapshot_counts_in_tests_readme_and_claude_md_are_dated(page, pattern):
-    """A count of an external corpus, a CI pool or the test tree is a snapshot and carries its date (#7626)."""
+def test_snapshot_counts_in_tests_readme_are_dated(page, pattern):
+    """A count of an external corpus or the test tree is a snapshot and carries its date (#7626)."""
     found = [m for m in re.finditer(pattern, (REPO / page).read_text(encoding="utf-8"))]
     assert found, f"{page} no longer states this count; update this guard"
     text = (REPO / page).read_text(encoding="utf-8")

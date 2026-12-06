@@ -55,3 +55,18 @@ def test_no_tool_override_targets_below_the_floor():
         if int(match.group(1) or match.group(2)) < 11
     ]
     assert not below, below
+
+
+DOCS = ("README.md", "CONTRIBUTING.md", "gitgalaxy/README.md")
+
+
+def test_docs_state_the_floor():
+    spec = _cfg()["project"]["requires-python"]
+    floor = _version_tuple(spec.lstrip(">="))
+    stated = re.compile(rf"Python {floor[0]}\.{floor[1]} or newer")
+    lower = re.compile(r"Python (\d+)\.(\d+)(?:\+| or newer)")
+    for name in DOCS:
+        text = (PYPROJECT.parent / name).read_text(encoding="utf-8")
+        assert stated.search(text), f"{name} does not state the Python {floor} floor"
+        below = [m.group(0) for m in lower.finditer(text) if (int(m.group(1)), int(m.group(2))) < floor]
+        assert not below, (name, below)

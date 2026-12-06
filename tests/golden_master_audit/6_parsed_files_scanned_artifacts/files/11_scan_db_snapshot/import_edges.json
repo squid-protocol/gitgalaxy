@@ -140,7 +140,6 @@
         "fcall:ada/functional/test_try_map_to_result.adb"
       ],
       "ada/functional/functional-try.ads": [
-        "fcall:ada/functional/functional-try.adb",
         "import:ada/functional/functional-option.ads",
         "import:ada/functional/functional-result.ads"
       ],

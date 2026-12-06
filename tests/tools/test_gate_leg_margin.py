@@ -221,3 +221,31 @@ def test_a_rerun_does_not_hide_the_leg_the_first_attempt_cut(monkeypatch):
     monkeypatch.setattr(glm.ci_rerun_stats, "_gh", fake_gh)
     assert glm.run_jobs(7) == [cut, kept, rerun]
     assert "filter=all" in asked[0]
+
+
+W312P3OF3 = "full-suite-matrix (windows-latest, 3.12, 3, 3, true, 27, 24)"
+W312P3OF4 = "full-suite-matrix (windows-latest, 3.12, 3, 4, true, 27, 24)"
+W312P3_KEY = ("windows-latest", "3.12", 3)
+
+
+def test_a_cut_under_a_superseded_part_count_is_not_judged_against_the_current_plan():
+    # the 2026-12-06 report: a 3-part plan's cut at 24.1 min, since rebalanced to 4 parts (4 runs of it measured)
+    by_run = [*_runs(W312P3OF4, 16.1, 17.4, 19.3), [_job(W312P3OF3, 24.1, conclusion="failure")]]
+    assert glm.tight(glm.margins(by_run, "", replan=True), 3) == []
+    assert glm.tight(glm.margins(by_run, ""), 3) == [W312P3_KEY]  # without --replan nothing is skipped
+
+
+def test_a_cut_stays_tight_while_the_larger_part_count_has_too_few_runs():
+    by_run = [*_runs(W312P3OF4, 16.1, 17.4), [_job(W312P3OF3, 24.1, conclusion="failure")]]
+    assert glm.tight(glm.margins(by_run, "", replan=True), 3) == [W312P3_KEY]
+
+
+def test_a_cut_at_the_current_part_count_stays_tight():
+    by_run = [*_runs(W312P3OF4, 16.1, 17.4, 19.3), [_job(W312P3OF4, 24.1, conclusion="failure")]]
+    assert glm.tight(glm.margins(by_run, "", replan=True), 3) == [W312P3_KEY]
+
+
+def test_another_leg_does_not_supersede_a_cut():
+    other = "full-suite-matrix (windows-latest, 3.11, 3, 4, true, 27, 24)"
+    by_run = [*_runs(other, 16, 17, 18), [_job(W312P3OF3, 24.1, conclusion="failure")]]
+    assert glm.tight(glm.margins(by_run, "", replan=True), 3) == [W312P3_KEY]

@@ -21,6 +21,13 @@ that survey's adapter conventions, ported into the gate so its lanes score what 
     callee's name -- not a property read through a getter, an operator or a delegate -- and it is a
     call without a `(` too (a trailing lambda, an infix call), except a `::f` reference or a KDoc
     `[f]` link.
+
+C and C++ (scip-clang 0.4.3, the #10127 pilot; a one-off comparison with clang_callgraph.py, no gate
+lane): no `enclosing_range`, no symbol kinds, so `c_extent()` reads a body from the source (a
+prototype and `= default` / `delete` / `0` have none). Names follow clang_callgraph: bare, `Class::name`
+for a method written outside its class, `name` for a body written `MACRO(name) {` and for a gtest
+`TEST(suite, name)`. A reference to a constructor or to an operator is a call without a `(`
+(`Foo x;`, `a == b`). `compile_commands()` writes the compilation database with that tool's flags.
 """
 
 from __future__ import annotations
@@ -34,11 +41,13 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+import clang_callgraph as cc
 import scip_callgraph as sc
 
 from gitgalaxy.core.source_text import read_source
 
 LANGS = frozenset({"csharp", "kotlin", "php"})
+C_LANGS = frozenset({"c", "cpp"})  # not gate lanes: no M3 scope
 # each language's constructor names in its SCIP symbols (scip-java's Kotlin: `<init>`, as Java)
 CONSTRUCTOR_NAMES = {"csharp": frozenset({".ctor", ".cctor"}), "php": frozenset({"__construct"})}
 
@@ -215,6 +224,159 @@ def source_extent(lines: list[str], after: tuple[int, int], lang: str, def_line:
     return []
 
 
+# ----------------------------------------------------------------------------- C and C++
+
+# a comment, a raw / plain string or char literal, a word, `::`, or one character
+_C_TOKEN = re.compile(
+    r"""(?P<line>//)|(?P<block>/\*)|(?P<raw>(?:u8|[uUL])?R"(?P<delim>[^ ()\\]*)\()"""
+    r"""|(?P<str>(?:u8|[uUL])?(?:"(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\])*'))"""
+    r"""|(?P<word>(?:\d(?:'?\w)*)|\w+)|(?P<punct>::|\S)"""
+)
+
+
+def c_extent(lines: list[str], after: tuple[int, int]) -> list[int]:
+    """[l0, c0, l1, c1] from the end of a function's name to the `}` that closes its body; [] for a
+    declaration without one. Preprocessor lines are skipped, and every `#if` arm starts from the brace
+    depth the `#if` was met at, so arms that each open the same block count it once. A `{` after a
+    member's name or `>` in a constructor's initialiser list is that member's, not the body's."""
+    ln, c = after
+    paren = braces = 0
+    init = closed = False  # in a ctor initialiser list; the parameter list has closed
+    prev = ""  # the last significant token
+    closing = ""  # the terminator of an open block comment or raw string
+    saved: list[tuple[int, int]] = []
+    directive = False  # on a preprocessor line continued by a backslash
+    while ln < len(lines):
+        s = lines[ln]
+        if not closing and (directive or (c == 0 and s.lstrip().startswith("#"))):
+            word = re.match(r"\s*#\s*(\w+)", s)
+            if not directive and word:
+                if word[1].startswith("if"):
+                    saved.append((paren, braces))
+                elif word[1].startswith("el") and saved:
+                    paren, braces = saved[-1]
+                elif word[1] == "endif" and saved:
+                    saved.pop()
+            directive = s.endswith("\\")
+            ln, c = ln + 1, 0
+            continue
+        while c < len(s):
+            if closing:
+                k = s.find(closing, c)
+                if k < 0:
+                    break
+                c, closing = k + len(closing), ""
+                continue
+            m = _C_TOKEN.search(s, c)
+            if not m:
+                break
+            c = m.end()
+            if m["line"]:
+                break
+            if m["block"]:
+                closing = "*/"
+                continue
+            if m["raw"]:
+                closing = f'){m["delim"]}"'
+                continue
+            tok = m.group(0)
+            if tok in ("(", "["):
+                paren += 1
+            elif tok in (")", "]"):
+                paren -= 1
+                closed = closed or (tok == ")" and paren == 0)
+            elif tok == "{":
+                brace_init = init and (prev == ">" or prev.replace("_", "a").isalnum())
+                if not braces and not brace_init and paren <= 0:
+                    braces = 1
+                    init = False
+                else:
+                    braces += 1
+            elif tok == "}":
+                braces -= 1
+                if braces < 0:
+                    return []  # left the enclosing scope
+                if braces == 0 and not init and paren <= 0:
+                    return [after[0], after[1], ln, c]
+            elif tok == ";" and paren <= 0 and braces == 0:
+                return []
+            elif tok == ":" and closed and paren <= 0 and braces == 0:
+                init = True
+            prev = tok
+        ln, c = ln + 1, 0
+    return []
+
+
+def c_name(lines: list[str], span: tuple[int, int, int, int], symbol: str) -> str | None:
+    """clang_callgraph's name for the C / C++ definition at `span`, or None to keep the symbol's own."""
+    desc = sc._descriptors(symbol)
+    if not desc or span[0] >= len(lines):
+        return None
+    last, line = desc[-1][0], lines[span[0]]
+    if last == "TestBody" and (test := cc.GTEST_MACRO.search(line)):
+        return test[1]
+    # `TEST_IMPL(kill) {`: the symbol is `run_test_kill`, its range the macro's name
+    macro = cc.IMPL_MACRO.match(line)
+    if macro and last.endswith(macro[1]) and not line[span[1] :].startswith(last):
+        return macro[1]
+    head = line[: span[1]].rstrip().removesuffix("~").rstrip()
+    if len(desc) > 1 and desc[-2][1] == "#" and head.endswith("::"):  # written outside its class
+        return f"{desc[-2][0].split('<')[0]}::{cc.engine_member_name(last, True)}"
+    # a specialization is spelled with its arguments (`buffer<T>`), as libclang spells it (#9328)
+    return cc.engine_member_name(last, True) if "<" in last or last.startswith("operator ") else None
+
+
+def _gtest_member(lines: list[str], span: tuple[int, int, int, int], name: str) -> bool:
+    """A gtest `TEST(...)` also declares the class's own members at the macro's token: only `TestBody` has
+    the braces that follow."""
+    token = lines[span[0]][span[1] :] if span[0] < len(lines) else ""
+    return name != "TestBody" and cc.GTEST_MACRO.match(token) is not None
+
+
+def _called_without_parens(lines: list[str], span: tuple[int, int, int, int], symbol: str) -> bool:
+    """C++: a reference to a constructor (`Foo x;`, `Foo{}`) or to an operator (`a == b`) runs it."""
+    desc = sc._descriptors(symbol)
+    if len(desc) > 1 and desc[-2] == (desc[-1][0], "#"):
+        return True
+    if not desc or not re.match(r"operator\W", desc[-1][0]):
+        return False
+    head = lines[span[0]][: span[1]].rstrip() if span[0] < len(lines) else ""
+    return not head.endswith(("::", "&", "operator"))
+
+
+def compile_commands(root: Path, lang: str) -> list[dict[str, Any]]:
+    """The compilation database scip-clang reads, with clang_callgraph's flags, so both tools parse the
+    same program. A Windows-only C source gets the Windows defines, as there. The compiler is named by
+    its absolute path: scip-clang asks it where the builtin and system headers are."""
+    root = root.resolve()
+    suffixes, headers = ({".c"}, {".h"}) if lang == "c" else (cc.CPP_SOURCES, cc.CPP_HEADERS)
+    compiler = shutil.which("gcc" if lang == "c" else "g++")
+    if not compiler:
+        raise SystemExit("scip_lang: no host gcc / g++ for the compilation database")
+    sources, include_dirs = [], set()
+    for p in cc._walk(root, frozenset({".git"}) if lang == "c" else cc.SKIP_DIRS):
+        if p.suffix in suffixes:
+            sources.append(p)
+        elif p.suffix in headers:
+            dirs = (p.parent,) if lang == "c" else (p.parent, *p.parent.parents)
+            include_dirs.update(str(d) for d in dirs if d == root or root in d.parents)
+    if lang == "c":
+        builtin = cc.builtin_include()
+        flags = ["-x", "c", "-w", f"-I{root}", *(f"-I{d}" for d in sorted(include_dirs))]
+        flags += [f"-idirafter{builtin}"] if builtin else []
+    else:
+        # clang_callgraph also names g++'s own header dirs; here the compiler supplies them
+        flags = [*(a for a in cc.CPP_ARGS if a != "-ferror-limit=0"), f"-I{root}"]
+        flags += [f"-idirafter{d}" for d in sorted(include_dirs)]
+    out = []
+    for src in sources:
+        windows = lang == "c" and cc._is_windows_source(root, src)
+        extra = [*cc.PLATFORMS[cc.WINDOWS][0], "-D_MSC_VER=1800"] if windows else []
+        argv = [compiler, *flags, *extra, "-ferror-limit=0", "-c", str(src)]
+        out.append({"directory": str(root), "file": str(src), "arguments": argv})
+    return out
+
+
 # ----------------------------------------------------------------------------- definitions and references
 
 _COMMENT_LINE = re.compile(r"\s*(/\*|\*|//|$)")
@@ -286,6 +448,11 @@ def normalize(docs: list[sc.Document], sources: dict[str, list[str]], lang: str)
             if not o.is_definition or o.enclosing:
                 continue
             span = sc._span(o.range)
+            if lang in C_LANGS:
+                desc = sc._descriptors(o.symbol)
+                if desc and desc[-1][1] == "()." and not _gtest_member(lines, span, desc[-1][0]):
+                    o.enclosing = c_extent(lines, (span[2], span[3]))
+                continue
             o.enclosing = source_extent(lines, (span[2], span[3]), lang, span[0])
             if lang == "csharp" and o.enclosing:
                 start = span[0]  # the engine's start_line is the first attribute line above the name
@@ -314,9 +481,11 @@ def name(symbol: str, lang: str) -> str | None:
     return None
 
 
-def is_call(lines: list[str], span: tuple[int, int, int, int], lang: str) -> bool:
+def is_call(lines: list[str], span: tuple[int, int, int, int], lang: str, symbol: str = "") -> bool:
     """Kotlin: a call needs no `(` (a trailing lambda, an infix call); a `::f` reference and a KDoc
-    `[f]` link are not calls. Other languages: the shared rule only."""
+    `[f]` link are not calls. C++: a constructor or operator needs none. Others: the shared rule only."""
+    if lang == "cpp":
+        return _called_without_parens(lines, span, symbol)
     if lang != "kotlin":
         return False
     head = lines[span[0]][: span[1]] if span[0] < len(lines) else ""

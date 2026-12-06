@@ -1046,7 +1046,9 @@
         "Del@66": [
           "Exclude"
         ],
-        "Delete_Links@282": [],
+        "Delete_Links@282": [
+          "Exists"
+        ],
         "Delete_Links@284": [
           "Iterate",
           "Kind",
@@ -1122,13 +1124,13 @@
           "Scrub"
         ],
         "Force_Delete@276": [
-          "Exists",
-          "Delete_Links",
           "Recoverable_User_Error",
+          "Exists",
           "Kind",
           "Debug",
           "Delete_File",
           "Ensure_Deletable",
+          "Delete_Links",
           "Delete_Tree",
           "Raise_Checked_Error",
           "Log_Exception",
@@ -1657,6 +1659,7 @@
           "Image"
         ],
         "To_GPR_Declaration@504": [
+          "To_String",
           "Image"
         ],
         "To_String@56": [
@@ -2426,7 +2429,9 @@
           "Raise_Checked_Error",
           "URL"
         ],
-        "Finalize@539": [],
+        "Finalize@539": [
+          "Finalize_Exception"
+        ],
         "Finalize@541": [
           "With_Name",
           "Debug",
@@ -2590,7 +2595,10 @@
         ],
         "Commit@2085": [
           "Load_Root",
-          "Path"
+          "Path",
+          "Crate_File",
+          "Lock_File",
+          "Sync_From_Manifest"
         ],
         "Commit@2091": [
           "Backup_If_Existing",
@@ -3874,7 +3882,9 @@
           "To_Mixed_Case",
           "Clear",
           "Append_Line",
-          "Append_To_Last_Line"
+          "Append_To_Last_Line",
+          "Simple_Name",
+          "Path_Of"
         ],
         "Default_Timeout@41": [
           "Duration"
@@ -5443,20 +5453,9 @@
         ]
       },
       "ada/functional/functional-try.ads": {
-        "Map_Exception@121": [
-          "Option",
-          "Result",
-          "Action",
-          "Try_To_Result_With_Param",
-          "Try_To_Option_With_Param"
-        ],
+        "Map_Exception@121": [],
         "Map_Exception@82": [],
-        "New_Error@102": [
-          "Map_Exception",
-          "Action",
-          "Try_To_Any_Result_With_Param",
-          "Result"
-        ],
+        "New_Error@102": [],
         "New_Error@80": [],
         "Ok@101": [],
         "Ok@79": []

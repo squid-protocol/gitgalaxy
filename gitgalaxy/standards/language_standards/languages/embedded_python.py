@@ -245,7 +245,12 @@ DEFINITION: dict[str, Any] = {
         # identical trap), dropping the trailing `\b` so it fires on the
         # realistic `def test_<name>` shape.
         # #2852 contract C1: the assert statement is the runtime guard -- safety's hit (#2626 applied to the twin)
-        "test": re.compile(r"\b(unittest|pytest|setUp|tearDown|Mock)\b|def[ \t]+test_"),
+        # #9623: an import line naming a framework, and a dotted chain (`unittest.mock`), are one site each (as python)
+        "test": re.compile(
+            r"(?m:^)[ \t]*(?:from|import)[ \t]+[^\n]{0,300}?\b(?:unittest|pytest|setUp|tearDown|Mock)\b[^\n]{0,300}"
+            r"|\b(?:unittest|pytest|setUp|tearDown|Mock)(?!\w)(?:\.\w{1,60}){0,6}"
+            r"|def[ \t]+test_"
+        ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
         "concurrency": re.compile(

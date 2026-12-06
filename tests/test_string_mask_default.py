@@ -380,3 +380,30 @@ def test_marker_inside_a_multiline_literal_is_not_a_comment(lang, src):
 )
 def test_comment_after_a_multiline_literal_still_counts(lang, src):
     assert _hits(lang, "planned_debt", src) == 1
+
+
+def test_heredoc_body_with_interpolation_and_a_quote_does_not_carry_into_the_next_function():
+    # An unquoted heredoc body classes `${x}` spans as code, so a body line is not a clean literal
+    # prefix. A stray `"` on such a line must not open a quote carry that swallows what follows.
+    src = (
+        'f() {\n x=$(\n cat <<- EOI\n ${a}\n echo "${U}:1" >> /f # TODO in data\n EOI\n )\n}\ng() { :; }\n# TODO real\n'
+    )
+    ref = _PRISM.split_streams(src, "shell")
+    assert "g() { :; }" in ref["code_stream"]
+    assert "TODO real" in ref["comment_stream"]
+    assert "TODO in data" not in ref["comment_stream"]
+
+
+def test_shell_heredoc_body_apostrophes_do_not_hide_the_terminator_from_the_detector():
+    from gitgalaxy.core.detector import StructuralExtractor, _blank_shell_heredoc_bodies
+    from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+
+    src = "m_head() {\n\ted -s - <<'CMDS'\n'am$\n'ad\nCMDS\n\tcat x\n}\nm_body() { :; }\n"
+    blanked = _blank_shell_heredoc_bodies(src)
+    assert len(blanked) == len(src) and blanked.count("\n") == src.count("\n")
+    assert "'am$" not in blanked and "CMDS" in blanked
+    # an opener inside a string, and a heredoc that never terminates, change nothing
+    assert _blank_shell_heredoc_bodies('echo "<<EOF"\nx\n') == 'echo "<<EOF"\nx\n'
+    assert _blank_shell_heredoc_bodies("cat <<EOF\nx\n") == "cat <<EOF\nx\n"
+    shielded = StructuralExtractor("shell", LANGUAGE_DEFINITIONS)._apply_literal_shield(src, "shell")
+    assert shielded.count("\n") == src.count("\n")

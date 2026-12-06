@@ -1614,14 +1614,20 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
         for line in normalized_text.split("\n"):
             head = ""
             if lit_mask is not None and carry_quote is None and line and lit_mask[line_off] in _IN_LITERAL:
-                stop = 0
-                while stop < len(line) and lit_mask[line_off + stop] in _IN_LITERAL:
-                    stop += 1
-                head, line = line[:stop], line[stop:]
-                if not line:
-                    code.append(head)
-                    line_off += stop + 1
-                    continue
+                # The mask decides the whole line (an unquoted heredoc body has `${x}` interpolation spans
+                # classed as code, so the literal is not a clean prefix): the first comment-class character
+                # is the real comment start, and no comment-class character means the line is all data.
+                # The legacy quote-carry below must not see such a line: a `"` inside the data would open a
+                # bogus carry and run the enclosing function to end of file.
+                span = lit_mask[line_off : line_off + len(line)]
+                cut = span.index(literal_shields.MASK_COMMENT) if literal_shields.MASK_COMMENT in span else -1
+                if cut < 0:
+                    code.append(line)
+                else:
+                    code.append(line[:cut])
+                    comments.append(line[cut:])
+                line_off += len(line) + 1
+                continue
             if carry_quote is not None:
                 close_pattern = self.CARRY_QUOTE_CLOSE_PATTERNS[carry_quote]
                 m = close_pattern.match(line)

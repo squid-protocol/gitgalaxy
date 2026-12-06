@@ -60,11 +60,11 @@ def _value(tokens: list[str], pos: int, variables: dict[str, list[list[str]]], d
         raise ValueError("too deep")
     result: Any = None
     while True:
-        token = tokens[pos] if pos < len(tokens) else ""
+        lexeme = tokens[pos] if pos < len(tokens) else ""
         term: Any
-        if token.startswith('"'):
-            term = token[1:-1]
-        elif token == "(":
+        if lexeme.startswith('"'):
+            term = lexeme[1:-1]
+        elif lexeme == "(":
             term, pos = [], pos + 1
             while pos < len(tokens) and tokens[pos] != ")":
                 item, pos = _value(tokens, pos, variables, depth + 1)
@@ -73,14 +73,14 @@ def _value(tokens: list[str], pos: int, variables: dict[str, list[list[str]]], d
                     pos += 1
             if pos >= len(tokens):
                 raise ValueError("unclosed list")
-        elif token.lower().endswith("'source_dirs"):
+        elif lexeme.lower().endswith("'source_dirs"):
             term = []  # its directories are already in the closure (or in the union, for `Project'`)
-        elif token.lower() == "project'project_dir":
+        elif lexeme.lower() == "project'project_dir":
             term = "./"
         else:
-            assigned = variables.get(token.lower(), [])
+            assigned = variables.get(lexeme.lower(), [])
             if not assigned or any(a != assigned[0] for a in assigned):
-                raise ValueError(token)
+                raise ValueError(lexeme)
             term, _ = _value(assigned[0], 0, variables, depth + 1)
         pos += 1
         if result is None:
@@ -116,9 +116,7 @@ def _parse(text: str, directory: str) -> _Project:
             cases += -1 if i and low[i - 1] == "end" else 1
         elif word in ("abstract", "aggregate") and ahead in ("project", "library"):
             sourceless = True
-        elif word == "package" and ahead == "naming":
-            project.opaque = True
-        elif word == "for" and ahead in _OPAQUE_ATTRIBUTES:
+        elif (word == "package" and ahead == "naming") or (word == "for" and ahead in _OPAQUE_ATTRIBUTES):
             project.opaque = True
         elif word == "for" and ahead == "source_dirs":
             statements.append(i + 3)
@@ -191,9 +189,7 @@ class AdaProjects:
         for here, subdirs, names in os.walk(self._root):
             subdirs[:] = sorted(d for d in subdirs if d != ".git")
             rel = os.path.relpath(here, self._root).replace(os.sep, "/")
-            found += [
-                posixpath.normpath(posixpath.join(rel, n)) for n in sorted(names) if n.lower().endswith(".gpr")
-            ]
+            found += [posixpath.normpath(posixpath.join(rel, n)) for n in sorted(names) if n.lower().endswith(".gpr")]
             if len(found) > _MAX_PROJECTS:
                 return []
         projects: dict[str, _Project] = {}

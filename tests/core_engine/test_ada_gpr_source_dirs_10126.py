@@ -54,9 +54,7 @@ def _pick(tmp_path, projects, importer=APP, candidates=(F4, F7)):
         # a recursive source dir
         {"all.gpr": _prj(_dirs("demo/**", "dev/f4/**"))},
         # string variables and `&`
-        {
-            "boards/f4.gpr": _prj('Root : String := "..";\nfor Source_Dirs use (Root & "/dev/f4/", Root & "/demo/src");')
-        },
+        {"boards/f4.gpr": _prj('Root : String := "..";\nfor Source_Dirs use (Root & "/dev/f4/", Root & "/demo/src");')},
         # `X'Source_Dirs &` and `Project'Project_Dir`
         {
             "demo/demo.gpr": _prj(
@@ -67,7 +65,8 @@ def _pick(tmp_path, projects, importer=APP, candidates=(F4, F7)):
         # scenario branches that all give the one candidate
         {
             "all.gpr": _prj(
-                _dirs("demo/src") + '\ncase Mode is\n when "a" => for Source_Dirs use Project\'Source_Dirs & ("dev/f4");'
+                _dirs("demo/src")
+                + '\ncase Mode is\n when "a" => for Source_Dirs use Project\'Source_Dirs & ("dev/f4");'
                 '\n when "b" => for Source_Dirs use Project\'Source_Dirs & ("dev/f4", "extra");\nend case;'
             )
         },

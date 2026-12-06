@@ -3251,7 +3251,7 @@
       "perl/exiftool/Makefile.PL": 0,
       "perl/exiftool/README": 0,
       "perl/exiftool/RandomAccess.pm": 0,
-      "perl/exiftool/exiftool": 5
+      "perl/exiftool/exiftool": 7
     },
     "perl/mojo": {
       "perl/mojo/IOLoop.pm": 0,
@@ -4400,7 +4400,7 @@
       "shell/linux/autoload.sh": 6,
       "shell/linux/boot__install.sh": 30,
       "shell/linux/check-fpatchable-function-entry.sh": 2,
-      "shell/linux/config3270.sh": 34,
+      "shell/linux/config3270.sh": 62,
       "shell/linux/deflate_xip_data.sh": 15,
       "shell/linux/gen_compat_vdso_offsets.sh": 0,
       "shell/linux/gen_vdso32_offsets.sh": 0,

@@ -1186,9 +1186,9 @@
       "perl/bugzilla/Requirements.pm": 77
     },
     "perl/exiftool": {
-      "perl/exiftool/ExifTool.pm": 4396,
+      "perl/exiftool/ExifTool.pm": 4468,
       "perl/exiftool/RandomAccess.pm": 214,
-      "perl/exiftool/exiftool": 805
+      "perl/exiftool/exiftool": 2803
     },
     "perl/mojo": {
       "perl/mojo/IOLoop.pm": 42,
@@ -1773,7 +1773,7 @@
     "shell/linux": {
       "shell/linux/autoload.sh": 3,
       "shell/linux/boot__install.sh": 5,
-      "shell/linux/config3270.sh": 19,
+      "shell/linux/config3270.sh": 22,
       "shell/linux/deflate_xip_data.sh": 19,
       "shell/linux/generic-board-config.sh": 27,
       "shell/linux/install.sh": 6,

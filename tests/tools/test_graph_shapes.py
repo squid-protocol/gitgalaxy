@@ -246,6 +246,39 @@ def test_java_keys_cover_imports_and_every_call_head():
     assert not any(name in key for key in keys for name in ("Util", "Foo", "run"))
 
 
+def test_rust_keys_cover_imports_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b"use a::b::{c, d as e};\npub use a::*;\nuse crate::x;\nextern crate foo;\nmod m;\nmod inline { fn z() { q(); } }\n"
+        b"fn f() {\n    g(); a::b(); Self::new(); x.y(); self.z(); x.y().z(); println!(1); std::println!(1);\n"
+        b"    let _ = |a| h(a); s.c::<T>(); k::<T>(); v[0](1); run(\n      1);\n}\n"
+    )
+    keys = [s.key for s in miner.rust_shapes(source)]
+    assert sorted(keys) == [
+        "call:chained+in-fn",
+        "call:macro+in-fn",
+        "call:macro+in-fn+scoped",
+        "call:name+in-closure",
+        "call:name+in-fn",
+        "call:name+in-fn",
+        "call:name+in-fn+multiline",
+        "call:name+in-fn+turbofish",
+        "call:other+in-fn",
+        "call:scoped+in-fn",
+        "call:selector+in-fn",
+        "call:selector+in-fn",
+        "call:selector+in-fn+turbofish",
+        "call:self+in-fn",
+        "call:self-type+in-fn",
+        "import:extern-crate",
+        "import:mod",
+        "import:use+alias+list",
+        "import:use+crate",
+        "import:use+pub+wildcard",
+    ]
+    assert not any(name in key for key in keys for name in ("println", "foo", "inline"))
+
+
 def test_ruby_keys_cover_loads_receivers_and_bare_words():
     pytest.importorskip("tree_sitter_language_pack")
     source = (
@@ -307,6 +340,7 @@ CALL_FIXTURES = {
     "javascript": b"f();\na.b();\na.b().c();\nnew Foo(1);\nrun(\n  1,\n);\ntag`x`;\na.tag`y`;\n",
     "typescript": b"f<T>();\na.b();\na!.b().c();\nnew Foo<T>(1);\nrun(\n  1,\n);\na.tag`y`;\n",
     "ruby": b"f()\na.b\na.b.c\nFoo.new(1)\nrun(\n  1\n)\n",
+    "rust": b"fn f() {\n    g();\n    a::b();\n    a.b();\n    a.b().c();\n    self.g();\n    run(\n      1);\n}\n",
     "java": b"class P {\n  void f() {\n    g();\n    a.b();\n    a.b().c();\n    this.g();\n    new G(1);\n    run(\n      1);\n  }\n}\n",
     "go": b"package p\nfunc f() {\n\tg()\n\ta.b()\n\ta.b().c()\n\tgo g()\n\tdefer a.b()\n\tfunc() { g() }()\n\th[0](1)\n\trun(\n\t\t1,\n\t)\n}\n",
 }
@@ -391,6 +425,10 @@ HEAD_FIXTURES = {
         b"require 'a'\nrequire_relative('../b')\nload './c.rb'\nautoload :D, 'd'\nKernel.require 'e'\n"
         b"require File.join(x, 'f')\nclass G\n  include H\n  extend I::J\n  prepend(K)\nend\n"
     ),
+    "rust": (
+        b"use a::B;\npub use a::{b, c as d};\nuse a::*;\nuse crate::x;\nuse self::y;\nuse super::z;\nmod m;\npub mod n;\n"
+        b"extern crate e;\n"
+    ),
     "java": (
         b"import a.B;\nimport static a.B.c;\nimport a.*;\nimport static a.B.*;\nimport a.b.C;\nimport a.b.*;\n"
         b"import static a.b.C.d;\nimport static a.b.*;\nclass P {}\n"
@@ -447,6 +485,15 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
         ("ruby", b"YAML.load(a)\n", "load/call", "a method with a receiver, not a load or mixin"),
         ("ruby", b"include Module.new\n", "include/call", "the mixin's argument is not a constant"),
         ("ruby", b"x = load\n", "load/assignment", "`load` is named, not called"),
+        ("rust", b"m!(use a::b;);\n", "use/token_tree", "a word inside a macro body is not parsed as code"),
+        (
+            "rust",
+            b"fn f() -> impl Iterator + use<'a> {}\n",
+            "use/use_bounds",
+            "`use<..>` names captured generics, loads no module",
+        ),
+        ("rust", b"mod inline { fn q() {} }\n", "mod/mod_item", "an inline module loads no file"),
+        ("rust", b'extern "C" { fn c(); }\n', "extern/extern_modifier", "`extern` ABI or block loads no crate"),
     ],
 )
 def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tmp_path):
@@ -462,6 +509,7 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
         ("javascript", b"// import a\n/* @b require('c') */\nx = 'import d';\ny = `@e from f`;\n"),
         ("typescript", b"// import a\nx = \"require('b')\";\ny.import(1);\n"),
         ("ruby", b"# require 'a'\nx = \"include B\"\ny = :require\nz = { load: 1 }\n"),
+        ("rust", b'// use a::B;\nfn f() { let s = "use a::B; mod m;"; let use_it = 1; let mod_count = 2; }\n'),
         ("java", b'// import a.B;\nclass P { String s = "import a.B;"; int importCount; }\n'),
         ("go", b'package p\n// import "a"\nvar x = "import \\"b\\""\nvar y = `import "c"`\nvar importPath = 1\n'),
     ],

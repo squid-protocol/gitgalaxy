@@ -161,6 +161,8 @@ No burned mainframe estate needs any of these gaps. Each is what the pinned repo
 | html | `<base href>` is not read; a file name holding a comma or ` as ` is split at capture; inline `import` statements and import maps are not read; `<link rel>` values that load nothing (`canonical`, `alternate`) are captured too |
 | ada | a unit declared by several files draws an edge only when the path or the `.gpr` `Source_Dirs` pick one: no edge for a source shared by projects that take different files, or under a project with computed or external directories, `Naming`, or excluded or listed source files; a build defined outside the repo's `.gpr` files is not seen |
 | makefile | no disagreement on the pinned repo |
+| hcl | no disagreement on the pinned repo (#10126): a relative module `source` is an edge to each `.tf` file of the folder (contract C7, R and HCL exception); a registry address or git URL draws none; `.hcl` and `.tfvars` files in the folder are not targets, and a `source` in Terragrunt `terraform {}` blocks is not captured |
+| r | no disagreement on the pinned repo (#10126): `library(pkg)` of a package whose `DESCRIPTION` is in the repo is an edge to each `R/*.R` file; `source()` of a script is not captured by the engine, and a package built from a `DESCRIPTION` outside the scan has no edge |
 
 Not measured, with the reason: apex has only the reflective `Type.forName(`, which names a class at run
 time; dockerfile's capture names images and build stages, not files in the repo.

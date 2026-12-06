@@ -211,3 +211,23 @@ def test_the_manifest_reader():
     assert (m.lib_name, m.lib_path, m.build, m.edition_2015) == ("render_backend", "lib/root.rs", "../build.rs", False)
     assert m.deps == {"common": ("../common", False), "math": (None, True), "wad": ("../../wad", False)}
     assert m.rel(m.deps["wad"][0]) == "wad"
+
+
+_RAW_STRING_THEN_TEST_MOD = (
+    'pub const DOC: &str = r#"\nsee file://{host}{path} and "quoted" text\n"#;\n'
+    "pub const FLAGS: u8 = 1;\n"
+    "#[cfg(test)]\nmod tests {\n    use super::*;\n}\n"
+)
+
+
+def test_a_raw_string_with_slashes_leaves_the_inline_module_spans_intact_10128():
+    """A `//` inside `r#"..."#` is text: read as a comment it desynced the quote pairing, the inline `mod tests`
+    span was lost, and its `use super::*` stayed a parent-module glob (ripgrep: flags/defs.rs read as flags/mod.rs)."""
+    from gitgalaxy.core.prism import Prism
+    from gitgalaxy.standards import gitgalaxy_config as cfg
+
+    prism = Prism(cfg.LEXICAL_FAMILY_HEURISTICS, getattr(cfg, "LANGUAGE_DEFINITIONS", {}))
+    code = prism.split_streams(_RAW_STRING_THEN_TEST_MOD, "rust")["code_stream"]
+    assert "file://{host}{path}" in code
+    assert len(inline_module_spans(code)) == 1
+    assert extract_raw_imports(_RUST["rules"]["_dependency_capture"], code, _RUST) == {"self::*"}

@@ -51,13 +51,11 @@ _INCLUDE, _NESTED_SET = "uses INCLUDE MEMBER=", "holds a SET statement"
 _NO_DSN = "with a statement that names none"
 # reason -> the resolve ids refused for it
 _REFUSED_FOR = [
-    # a group holding an EXEC (or a nested group that does), or any group inside a procedure, is not spliced; a job-level
-    # group of SET, OUTPUT and DD statements is (`GROUPS` pins it)
+    # a group inside a procedure that holds an EXEC is not spliced; a job-level group of SET, OUTPUT, DD and EXEC
+    # statements is (`GROUPS` and `EXEC_GROUPS` pin it), a SET of it reaching a call of the same group
     (
         _INCLUDE,
         """include-in-proc-nested-groups-order-lib-a-first include-in-proc-nested-groups-order-lib-b-first
-        include-group-with-set-and-exec-values-hold-after include-group-exec-runs-with-its-set
-        include-group-nested-group-calls-a-procedure include-group-set-holds-after-the-group
         proc-include-group-with-set-exec-and-a-nested-group-is-spliced""",
     ),
     # its values do reach each level, but X.456.789 has qualifiers starting with a digit, which this path takes for
@@ -673,11 +671,12 @@ def test_a_symbol_in_a_condition_refuses_the_job_flow(unapplied, job):
     assert forge._run_tasklet(planned, step, "D").startswith('steps.utility("S", "S", null, null, null,')
 
 
-def test_conditions_with_no_symbol_still_run(unapplied):
+def test_conditions_with_no_symbol_are_not_refused_for_one(unapplied):
+    """No symbol, so no symbol refusal: the job's own COND=(4,LT) is refused by name for IBM's missing answer (#10025)."""
     forge, planned = unapplied[0]["OK"]
     (step,) = planned.steps
-    assert not step.job_refused
-    assert forge._run_tasklet(planned, step, "D").startswith('steps.program("S", "S", "(4,LT)", "(0,NE)",')
+    assert "&" not in step.job_refused and "JOB statement codes COND=(4,LT)" in step.job_refused
+    assert forge._run_tasklet(planned, step, "D").startswith('steps.utility("S", "S", null, null, null,')
 
 
 @pytest.mark.parametrize("abended", [False, True])

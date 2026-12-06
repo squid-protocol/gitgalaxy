@@ -127,9 +127,8 @@ dialect that predates the channel is not a missing-key error. It then propagates
 - **Schema: the `FactChannel` entry's `ddl` (`CREATE TABLE IF NOT EXISTS <name>_data (…, file_id INTEGER, …,
   FOREIGN KEY(file_id) REFERENCES file_data(id) ON DELETE CASCADE)`), `extra_columns` (one
   `_ensure_columns` group per tuple, for a column added after the table first shipped) and `indexes`
-  (`idx_<name>_file_id`, `idx_<name>_snapshot`).** Then add one
-  `create_channel_table(cursor, "<name>", _ensure_columns)` line in `record_keeper`
-  beside the other channels (the call order is the `sqlite_master` order, so it stays explicit). The FK cascade is load-bearing: the idempotent per-snapshot wipe deletes
+  (`idx_<name>_file_id`, `idx_<name>_snapshot`).** `record_keeper` creates every registry table in one loop over `CHANNELS` (registry order, so a new
+  channel adds no line there). The FK cascade is load-bearing: the idempotent per-snapshot wipe deletes
   `file_data` rows and your children go with them — no explicit DELETE needed.
 - **Insert: add one `FactChannel` entry to `CHANNELS` in `gitgalaxy/core/fact_channels.py` (#3383).**
   It names the `table`, the `payload_key`, the `columns` *after* the standard
@@ -180,7 +179,7 @@ It also checks the report and comparison tables against the registry: every per-
 `_NO_AUDIT_SECTION` / `_NO_LLM_LINE`), and a channel the differential compares sets `differential="<SetChannel
 language>"` on its own registry entry (every `SET_CHANNELS` language must be claimed by exactly one channel).
 So the full list of a new channel's edits is: its extractor and tests, its registry entry (which carries the
-schema, insert, restore, `ir_field` and `differential`), one `create_channel_table` line, one row each in
+schema, insert, restore, `ir_field` and `differential`), one row each in
 `AUDIT_SECTIONS` / `FACT_LINES`, one `SetChannel` / `DraftSection` when compared, and the recipe-table and README
 rows. Those last rows are separate tables the tests check, not generated from the registry (#3383 remaining).
 

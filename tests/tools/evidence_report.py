@@ -66,8 +66,10 @@ committed. The rendered text never calls a program or estate "proven", "verified
 quoted from other tools is reworded to this report's vocabulary.
 
 A level whose coverage is the ledger's last measurement, stale on a SCHEDULED input (harness / oracle), is kept and marked
-(`L3*`, #4730); stale on a BLOCKING input (case, corpus) it drops as before. `--check --live` (the release gate) fails
-while any level is stale; `--deltas` reports stale vs current.
+(`L3*`, #4730); stale on a BLOCKING input (case, corpus) it drops as before. `--check --live` fails while any level
+is stale; `--deltas` reports stale vs current. The release gate is release_evidence_gate.py since 2026-12-06 (a recent
+refresh, named in the note); the rendered report text below still describes the older gate until its fixtures are
+re-blessed.
 
 report.json (`gitgalaxy-evidence-report/1`): {format, estate, burned, bars, levels, oracle, not_measured, measured,
 summary, programs: [{program, level, level_current, stale_since, stale_inputs, next, translation, equivalence, coverage, oracle_backing, assumptions,

@@ -1613,7 +1613,12 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
         line_off = 0
         for line in normalized_text.split("\n"):
             head = ""
-            if lit_mask is not None and carry_quote is None and line and lit_mask[line_off] in _IN_LITERAL:
+            if (
+                lit_mask is not None
+                and carry_quote is None
+                and line
+                and self._mask_decides_line(lit_mask, line_off, line)
+            ):
                 # The mask decides the whole line (an unquoted heredoc body has `${x}` interpolation spans
                 # classed as code, so the literal is not a clean prefix): the first comment-class character
                 # is the real comment start, and no comment-class character means the line is all data.
@@ -1670,6 +1675,16 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
             line_off += len(head) + len(line) + 1
 
         return "\n".join(code), "\n".join(comments)
+
+    @staticmethod
+    def _mask_decides_line(lit_mask: bytearray, line_off: int, line: str) -> bool:
+        """True when the literal mask must cut this line: it starts inside a literal, or a literal on the line holds a `#` the legacy per-line search would read as a comment (`%w[a # TODO]`, `~s(a # TODO)`, #9640)."""
+        span = lit_mask[line_off : line_off + len(line)]
+        if span[0] in _IN_LITERAL:
+            return True
+        if "#" not in line:
+            return False
+        return any(line[i] == "#" and span[i] in _IN_LITERAL for i in range(len(line)))
 
     def _mask_line_literals(self, line: str, pattern: str | None = None) -> tuple[str, list[str]]:
         """Replaces each string/char literal on a single line with a `__MASK_N__` placeholder, returning the masked line and the literals in match order. `pattern` overrides the default LITERAL_MASK_PATTERN (e.g. #259's ABAP mask, which must not treat `"` as a quote)."""

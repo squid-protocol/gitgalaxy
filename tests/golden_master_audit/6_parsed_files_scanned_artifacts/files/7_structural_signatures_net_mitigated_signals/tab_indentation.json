@@ -4363,7 +4363,7 @@
       "shell/illumos-gate/newvers.sh": 0,
       "shell/illumos-gate/nfsfind.sh": 2,
       "shell/illumos-gate/process_msg_template.sh": 2,
-      "shell/illumos-gate/shareall.sh": 33,
+      "shell/illumos-gate/shareall.sh": 34,
       "shell/illumos-gate/unshareall.sh": 15
     },
     "shell/kubernetes": {

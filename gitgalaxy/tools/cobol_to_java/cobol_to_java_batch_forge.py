@@ -418,6 +418,16 @@ class BatchForge:
         if not why and bias != "JOB" and any(d.get("generation") for st in steps for d in st.dds):
             why = (f"the JOB statement codes GDGBIAS={bias}, and the generated job resolves a relative generation "
                    "number once per job (GDGBIAS=JOB) only")  # fmt: skip
+        if not why and j.get("restart"):  # #4891: the generated job always starts at the first step
+            why = (f"the JOB statement codes RESTART={j['restart']}, and the generated job runs from its first step "
+                   "(a restart is answered by jcl_restart, not forged)")  # fmt: skip
+        if not why and (
+            rd := [
+                (x.get("step"), x["rd"]) for s in j["steps"] for x in (s, *(s.get("expands_to") or [])) if x.get("rd")
+            ]
+        ):
+            why = (f"EXEC {rd[0][0]} codes RD={rd[0][1]}, and checkpoint / automatic restart is not modelled "
+                   "(refused by name)")  # fmt: skip
         why = (
             why
             or flow_refusal(

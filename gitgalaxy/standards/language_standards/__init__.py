@@ -60,7 +60,7 @@ for the same metrics tracked over time across pushes to main.
 | Powershell | 100.0% | 100.0% | 100.0% | 100.0% |
 | Python | 100.0% | 99.6% | 100.0% | 100.0% |
 | R | 98.2% | 96.9% | N/A | N/A |
-| Ruby | 98.3% | 99.6% | 100.0% | 98.9% |
+| Ruby | 98.7% | 99.6% | 100.0% | 98.9% |
 | Rust | 100.0% | 100.0% | 100.0% | 100.0% |
 | Scala | 99.0% | 100.0% | 97.9% | 100.0% |
 | Shell | 99.3% | 98.4% | N/A | N/A |

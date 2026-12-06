@@ -1241,13 +1241,13 @@
       "cpp/mlir/tf_tfl_translate.cc": 7284.01
     },
     "cpp/powertoys": {
-      "cpp/powertoys/FancyZones.cpp": -1719.56,
-      "cpp/powertoys/FancyZones.h": -2020.75,
-      "cpp/powertoys/ImageResizerExt.cpp": -2005.88,
-      "cpp/powertoys/centralized_kb_hook.cpp": -2459.54,
-      "cpp/powertoys/logger.cpp": -1659.21,
-      "cpp/powertoys/main.cpp": -1760.45,
-      "cpp/powertoys/powertoy_module.h": -1223.59
+      "cpp/powertoys/FancyZones.cpp": -1719.75,
+      "cpp/powertoys/FancyZones.h": -2020.93,
+      "cpp/powertoys/ImageResizerExt.cpp": -2006.06,
+      "cpp/powertoys/centralized_kb_hook.cpp": -2459.73,
+      "cpp/powertoys/logger.cpp": -1659.39,
+      "cpp/powertoys/main.cpp": -1760.64,
+      "cpp/powertoys/powertoy_module.h": -1223.77
     },
     "cpp/serenity_ak_siphash_cpu": {
       "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": -6466.21,
@@ -1573,7 +1573,7 @@
       "elixir/elixir_stdlib/calendar_naive_datetime.ex": 2481.8,
       "elixir/elixir_stdlib/calendar_time.ex": 2020.68,
       "elixir/elixir_stdlib/calendar_time_zone_database.ex": 2923.38,
-      "elixir/elixir_stdlib/code_fragment.ex": 2741.95
+      "elixir/elixir_stdlib/code_fragment.ex": 2741.96
     },
     "elixir/elixir_tests": {
       "elixir/elixir_tests/access_test.exs": 5771.64,
@@ -1765,7 +1765,7 @@
       "go/kubernetes/scheduler.go": -3991.39
     },
     "go/kubernetes_kubectl_tls": {
-      "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 11991.06
+      "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 11992.41
     },
     "groovy": {
       "groovy/SOURCES.md": -9790.81
@@ -2270,11 +2270,11 @@
       "html/baseline/control_standard.html": -11060.47
     },
     "html/cesium_sandcastle": {
-      "html/cesium_sandcastle/CesiumViewer_index.html": -1620.3,
-      "html/cesium_sandcastle/HelloWorld.html": -1258.57,
-      "html/cesium_sandcastle/LICENSE.md": -1504.13,
-      "html/cesium_sandcastle/bucket.html": -1130.07,
-      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": -1506.74
+      "html/cesium_sandcastle/CesiumViewer_index.html": -1620.45,
+      "html/cesium_sandcastle/HelloWorld.html": -1258.71,
+      "html/cesium_sandcastle/LICENSE.md": -1504.27,
+      "html/cesium_sandcastle/bucket.html": -1130.21,
+      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": -1506.88
     },
     "html/cpython_jinja": {
       "html/cpython_jinja/LICENSE.txt": 6995.72,
@@ -2380,8 +2380,8 @@
       "javascript/SOURCES.md": 6201.35
     },
     "javascript/cesium_particle_emitters": {
-      "javascript/cesium_particle_emitters/CircleEmitter.js": -1746.59,
-      "javascript/cesium_particle_emitters/LICENSE.md": -2023.86
+      "javascript/cesium_particle_emitters/CircleEmitter.js": -1746.76,
+      "javascript/cesium_particle_emitters/LICENSE.md": -2024.02
     },
     "javascript/javascript_algorithms_bits": {
       "javascript/javascript_algorithms_bits/fullAdder.js": -11483.81
@@ -2414,7 +2414,7 @@
       "javascript/react/build.js": 3254.46
     },
     "javascript/react_error_codes": {
-      "javascript/react_error_codes/extract-errors.js": -1277.65
+      "javascript/react_error_codes/extract-errors.js": -1277.77
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 6206.43,
@@ -3038,7 +3038,7 @@
       "markdown/kubernetes_client_go/ARCHITECTURE.md": 7106.25
     },
     "matlab": {
-      "matlab/SOURCES.md": -1636.55
+      "matlab/SOURCES.md": -1636.69
     },
     "matlab/eeglab": {
       "matlab/eeglab/README.md": -7722.04,
@@ -3078,7 +3078,7 @@
       "matlab/fieldtrip_plotting_utils/utilities_ft_datatype_comp.m": -3819.19
     },
     "mlir": {
-      "mlir/SOURCES.md": 12079.46
+      "mlir/SOURCES.md": 12080.8
     },
     "mlir/tensorflow/compiler/mlir/tfrt/tests": {
       "mlir/tensorflow/compiler/mlir/tfrt/tests/runtime_lowering_gpu.mlir": 2400.16,
@@ -3251,7 +3251,7 @@
       "perl/exiftool/Makefile.PL": -9522.57,
       "perl/exiftool/README": -9795.7,
       "perl/exiftool/RandomAccess.pm": -10041.23,
-      "perl/exiftool/exiftool": -9129.9
+      "perl/exiftool/exiftool": -9123.58
     },
     "perl/mojo": {
       "perl/mojo/IOLoop.pm": 5003.47,
@@ -3261,14 +3261,14 @@
       "perl/mojo/WebSocket.pm": 5879.71
     },
     "perl/spamassassin": {
-      "perl/spamassassin/AsyncLoop.pm": 10290.29,
-      "perl/spamassassin/Bayes.pm": 9933.23,
-      "perl/spamassassin/HTML.pm": 10507.96,
-      "perl/spamassassin/Makefile.PL": 11225.9,
-      "perl/spamassassin/Message.pm": 10652.27,
-      "perl/spamassassin/Parser.pm": 10190.77,
-      "perl/spamassassin/PerMsgStatus.pm": 10994.67,
-      "perl/spamassassin/SpamAssassin.pm": 10931.52
+      "perl/spamassassin/AsyncLoop.pm": 10290.54,
+      "perl/spamassassin/Bayes.pm": 9933.29,
+      "perl/spamassassin/HTML.pm": 10508.5,
+      "perl/spamassassin/Makefile.PL": 11226.95,
+      "perl/spamassassin/Message.pm": 10652.71,
+      "perl/spamassassin/Parser.pm": 10190.78,
+      "perl/spamassassin/PerMsgStatus.pm": 10995.57,
+      "perl/spamassassin/SpamAssassin.pm": 10932.48
     },
     "php": {
       "php/SOURCES.md": -11677.0
@@ -3297,14 +3297,14 @@
       "php/laravel_validation_rules/LICENSE.md": -11249.59
     },
     "php/magento2": {
-      "php/magento2/AbstractBlock.php": -682.53,
-      "php/magento2/AbstractModel.php": -1266.81,
-      "php/magento2/Application.php": -451.57,
-      "php/magento2/Http.php": -1083.26,
-      "php/magento2/Interceptor.php": -274.21,
-      "php/magento2/LICENSE.txt": -1412.05,
-      "php/magento2/Mysql.php": -990.51,
-      "php/magento2/ObjectManager.php": -1286.35
+      "php/magento2/AbstractBlock.php": -682.63,
+      "php/magento2/AbstractModel.php": -1266.91,
+      "php/magento2/Application.php": -451.67,
+      "php/magento2/Http.php": -1083.36,
+      "php/magento2/Interceptor.php": -274.3,
+      "php/magento2/LICENSE.txt": -1412.15,
+      "php/magento2/Mysql.php": -990.61,
+      "php/magento2/ObjectManager.php": -1286.45
     },
     "php/symfony": {
       "php/symfony/Application.php": 7341.47,
@@ -4016,19 +4016,19 @@
       "ruby/SOURCES.md": 7297.49
     },
     "ruby/homebrew_ruby": {
-      "ruby/homebrew_ruby/LICENSE.txt": -1708.71,
-      "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": -1588.41,
-      "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": -1710.47,
-      "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": -1838.58,
-      "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": -1478.11,
-      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": -1130.79,
-      "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": -1047.05,
-      "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": -974.88,
-      "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": -742.28,
-      "ruby/homebrew_ruby/Library_Homebrew_test_support_fixtures_cask_Casks_missing-name.rb": -740.15,
-      "ruby/homebrew_ruby/Library_Homebrew_test_unpack_strategy_cvs_spec.rb": -1088.91,
-      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_base64-0.3.0_lib_base64.rb": -1618.72,
-      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_concurrent-ruby-1.3.6_lib_concurrent-ruby_concurrent_utility_native_extension_loader.rb": -887.88
+      "ruby/homebrew_ruby/LICENSE.txt": -1708.99,
+      "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": -1588.7,
+      "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": -1710.92,
+      "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": -1839.03,
+      "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": -1478.25,
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": -1130.85,
+      "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": -1046.83,
+      "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": -974.78,
+      "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": -741.93,
+      "ruby/homebrew_ruby/Library_Homebrew_test_support_fixtures_cask_Casks_missing-name.rb": -739.8,
+      "ruby/homebrew_ruby/Library_Homebrew_test_unpack_strategy_cvs_spec.rb": -1088.82,
+      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_base64-0.3.0_lib_base64.rb": -1619.21,
+      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_concurrent-ruby-1.3.6_lib_concurrent-ruby_concurrent_utility_native_extension_loader.rb": -887.6
     },
     "ruby/rails": {
       "ruby/rails/MIT-LICENSE": -6991.17,
@@ -4400,7 +4400,7 @@
       "shell/linux/autoload.sh": 8086.91,
       "shell/linux/boot__install.sh": 8023.93,
       "shell/linux/check-fpatchable-function-entry.sh": 8845.83,
-      "shell/linux/config3270.sh": 8486.27,
+      "shell/linux/config3270.sh": 8487.27,
       "shell/linux/deflate_xip_data.sh": 8255.44,
       "shell/linux/gen_compat_vdso_offsets.sh": 7815.74,
       "shell/linux/gen_vdso32_offsets.sh": 7649.51,
@@ -4633,11 +4633,11 @@
       "sqlite/prisma_typed_sql/getString.sql": -10184.68
     },
     "sqlite/sqitch_sqlite_engine": {
-      "sqlite/sqitch_sqlite_engine/LICENSE.md": 11194.35,
-      "sqlite/sqitch_sqlite_engine/engine_sqlite.sql": 11579.83,
-      "sqlite/sqitch_sqlite_engine/t_upgradable_registry.sql": 10914.2,
-      "sqlite/sqitch_sqlite_engine/upgrade_sqlite-1.0.sql": 11403.46,
-      "sqlite/sqitch_sqlite_engine/upgrade_sqlite-1.1.sql": 11567.66
+      "sqlite/sqitch_sqlite_engine/LICENSE.md": 11195.71,
+      "sqlite/sqitch_sqlite_engine/engine_sqlite.sql": 11581.19,
+      "sqlite/sqitch_sqlite_engine/t_upgradable_registry.sql": 10915.56,
+      "sqlite/sqitch_sqlite_engine/upgrade_sqlite-1.0.sql": 11404.82,
+      "sqlite/sqitch_sqlite_engine/upgrade_sqlite-1.1.sql": 11569.02
     },
     "sqlite/sqlite_cli_scripts": {
       "sqlite/sqlite_cli_scripts/LICENSE.md": -4534.59,

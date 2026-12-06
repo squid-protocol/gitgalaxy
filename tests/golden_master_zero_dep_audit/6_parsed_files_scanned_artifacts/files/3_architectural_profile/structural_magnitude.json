@@ -1573,7 +1573,7 @@
       "elixir/elixir_stdlib/calendar_naive_datetime.ex": 236.14,
       "elixir/elixir_stdlib/calendar_time.ex": 180.74,
       "elixir/elixir_stdlib/calendar_time_zone_database.ex": 8.78,
-      "elixir/elixir_stdlib/code_fragment.ex": 740.7
+      "elixir/elixir_stdlib/code_fragment.ex": 741.7
     },
     "elixir/elixir_tests": {
       "elixir/elixir_tests/access_test.exs": 7.82,
@@ -3246,12 +3246,12 @@
       "perl/bugzilla/Requirements.pm": 283.64
     },
     "perl/exiftool": {
-      "perl/exiftool/ExifTool.pm": 9388.8,
+      "perl/exiftool/ExifTool.pm": 9474.0,
       "perl/exiftool/META.json": 16.1,
       "perl/exiftool/Makefile.PL": 16.02,
       "perl/exiftool/README": 5.4,
       "perl/exiftool/RandomAccess.pm": 406.8,
-      "perl/exiftool/exiftool": 2919.94
+      "perl/exiftool/exiftool": 5008.44
     },
     "perl/mojo": {
       "perl/mojo/IOLoop.pm": 195.66,
@@ -3263,7 +3263,7 @@
     "perl/spamassassin": {
       "perl/spamassassin/AsyncLoop.pm": 677.72,
       "perl/spamassassin/Bayes.pm": 64.16,
-      "perl/spamassassin/HTML.pm": 2282.76,
+      "perl/spamassassin/HTML.pm": 2360.36,
       "perl/spamassassin/Makefile.PL": 365.2,
       "perl/spamassassin/Message.pm": 994.86,
       "perl/spamassassin/Parser.pm": 1399.56,
@@ -4021,7 +4021,7 @@
       "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": 1.64,
       "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": 4.74,
       "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 27.8,
-      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 52.86,
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 55.26,
       "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": 35.3,
       "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": 2.4,
       "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": 23.38,
@@ -4363,7 +4363,7 @@
       "shell/illumos-gate/newvers.sh": 9.24,
       "shell/illumos-gate/nfsfind.sh": 11.96,
       "shell/illumos-gate/process_msg_template.sh": 18.2,
-      "shell/illumos-gate/shareall.sh": 53.78,
+      "shell/illumos-gate/shareall.sh": 53.8,
       "shell/illumos-gate/unshareall.sh": 26.9
     },
     "shell/kubernetes": {
@@ -4400,7 +4400,7 @@
       "shell/linux/autoload.sh": 10.0,
       "shell/linux/boot__install.sh": 27.52,
       "shell/linux/check-fpatchable-function-entry.sh": 2.88,
-      "shell/linux/config3270.sh": 40.8,
+      "shell/linux/config3270.sh": 46.66,
       "shell/linux/deflate_xip_data.sh": 34.6,
       "shell/linux/gen_compat_vdso_offsets.sh": 2.24,
       "shell/linux/gen_vdso32_offsets.sh": 2.86,

@@ -68926,12 +68926,15 @@
           "parse_set_cookie"
         ],
         "from_client_headers@32": [
+          "new",
           "tap"
         ],
         "from_headers@16": [
+          "new",
           "tap"
         ],
         "from_server_headers@49": [
+          "new",
           "tap"
         ],
         "has_key?@130": [
@@ -69351,6 +69354,7 @@
           "parse_request_line",
           "is_a?",
           "parse_headers_and_body",
+          "new",
           "method",
           "resource",
           "http_version",
@@ -174482,6 +174486,7 @@
           "dispatch",
           "any?",
           "build",
+          "new",
           "call",
           "env"
         ],

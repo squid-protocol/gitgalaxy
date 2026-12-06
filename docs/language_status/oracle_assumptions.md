@@ -7403,14 +7403,17 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     (null, ignored anywhere), `F` and `L`. On a GU / GHU, `F` is the default start and changes nothing; `L` on the last
     SSA answers the last twin of that type under the parent the path found, and on a qualified SSA below the root the last
     of those twins that satisfies the qualification. On an ISRT both are ignored (every modelled sequence field is
-    unique). On a GN / GHN / GNP / GHNP, `L` is modelled on the last SSA below the root, qualified or not, in a call with no `U`
-    or `V`: of the first occurrence found going forward (that satisfies the qualification; on a GNP, under the established
+    unique). On a GN / GHN / GNP / GHNP, `L` is modelled on the last SSA below the root, qualified or not, beside `U` or `V` too: of the first occurrence found going forward (that satisfies the qualification; on a GNP, under the established
     parent), the last twin under the same parent that satisfies it. IBM check (#4893):
     - MATCHED, `L` on an unqualified SSA of a GN / GHN / GNP / GHNP: the command-code table allows it on every get (IMS 15.4 APIs,
       Table 57), and "the qualification is the segment type or the qualification statement of the SSA" (APIs p.218).
     - MATCHED, `L` on a qualified SSA of a GU / GHU / GN / GHN / GNP / GHNP: "Using L with GU, GN, and GNP indicates to IMS that you want the last
       occurrence of the segment type that satisfies the qualification you have provided" (IMS 13 Application Programming
       APIs, SC19-3647-04, "L command code", p.218).
+    - ASSUMPTION, `L` beside `U` / `V` on a GU / GHU / GN / GHN (#4893): the text read does not mention U or V next to L.
+      Both runtimes let U / V qualify their own levels by the current position and L take the last twin that satisfies all
+      of it. The proof is `test_det_dli.py` (`L_CURRENT_STEPS`), expected output written before either runtime ran it. A
+      GNP with U / V at or above its parent level stays refused (a GNP whose SSAs name a segment outside its parent).
     - MATCHED, `F` on a GU: "Using it with GU calls is redundant (and is disregarded)" (APIs p.205).
     - MATCHED, `F` / `L` on an ISRT with a unique key: "If the segment type you are inserting has a unique key field, the
       place where IMS adds the new segment occurrence depends on the value of its key field" (APIs p.24); "Use L with ISRT
@@ -7419,7 +7422,7 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
       root, and `DLICMD` pins that answer.
     Refused by name on both runtimes, with the code in
     the message: `F` on a GN / GNP, `L` on a path SSA,
-    on a root SSA of a GN or a qualified one of a GU, qualified on an ISRT, on a GN, a GNP or a qualified GU with `U` or `V`, and every other code
+    on a root SSA of a GN or a qualified one of a GU, qualified on an ISRT, and every other code
     (`N 1-9` and any other letter), even later in a list. `P` is modelled on a GU / GHU / GN / GHN (below); on any
     other call it is refused by name. No burned program uses one: the proof is the fixture
     `DLICMD` on both runtimes (`tests/equivalence/ims/fixture`, expected output written from IBM's documentation).

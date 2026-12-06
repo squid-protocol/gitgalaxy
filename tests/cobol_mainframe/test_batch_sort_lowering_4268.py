@@ -240,3 +240,72 @@ def test_a_sort_whose_dcb_model_is_stated_two_ways_still_refuses():
     )
     assert "lrecl" not in dds[0]
     assert "no record length (LRECL)" in _line(_forge(dds))
+
+
+# #4890: a SORT whose job states no LRECL takes the record length from the FD of the program that writes / reads the
+# same dataset (SELECT ... ASSIGN TO ddname, FD RECORD CONTAINS n); an FD and a DCB that disagree, and an FD that is
+# not fixed-length, refuse.
+def _fd_forge_built(fd: dict, dcb: dict | None = None, assign: str = "UT-S-OUTFILE", sortin: dict | None = None):
+    steps = [
+        {"step": "PRE", "ordinal": 1, "line": 2, "program": "WRITER"},
+        {"step": "SRT", "ordinal": 2, "line": 4, "program": "SORT"},
+    ]
+    facts = [
+        {"file": FILE, "ordinal": 2, "proc_step": None, "dd": "SORTIN", "dsn": "APP.IN", **(sortin or {})},
+        {"file": FILE, "ordinal": 2, "proc_step": None, "dd": "SORTOUT", "dsn": "APP.OUT"},
+        {"file": FILE, "ordinal": 1, "proc_step": None, "dd": "OUTFILE", "dsn": "APP.IN", **(dcb or {})},
+    ]
+    sections = {
+        "job_steps": {"facts": [{"file": FILE, "job": "SRTJOB", "steps": steps}]},
+        "job_dds": {"facts": facts},
+        "job_sysin": {
+            "facts": [
+                {"file": FILE, "ordinal": 2, "proc_step": None, "dd": "SYSIN", "body": " SORT FIELDS=(1,4,CH,A)\n"}
+            ]
+        },
+    }
+    writer = {
+        "program": {"program_ids": ["WRITER"], "file": "cbl/WRITER.cbl"},
+        "sections": {"file_control": {"facts": [{"select_name": "OUT-FILE", "assign": assign, "fd_clauses": fd}]}},
+    }
+    forge = BatchForge({"WRITER": writer}, {"sections": sections}, "com.gitgalaxy", load_target(None))
+    return _step(forge)
+
+
+def test_a_sort_with_no_dcb_takes_the_record_length_of_the_fd_of_the_program_that_writes_its_input():
+    st = _fd_forge_built({"record_contains": [80, 80], "recording_mode": "F"})
+    assert st.refused is None and "80-byte" in st.lowered_note and "FD of WRITER (OUT-FILE)" in st.lowered_note
+
+
+def test_an_fd_and_a_dcb_that_agree_are_taken():
+    st = _fd_forge_built({"record_contains": [80, 80]}, dcb=FB80)
+    assert st.refused is None and "80-byte" in st.lowered_note
+
+
+@pytest.mark.parametrize("dcb", [{"lrecl": 100, "recfm": "FB"}, {"lrecl": 100}])
+def test_an_fd_and_a_dcb_that_disagree_refuse(dcb):
+    st = _fd_forge_built({"record_contains": [80, 80]}, dcb=dcb)
+    assert st.lowered is None and "FD of WRITER" in st.refused and "100" in st.refused and "not taken" in st.refused
+
+
+def test_an_fd_that_disagrees_with_the_sort_steps_own_dcb_refuses():
+    st = _fd_forge_built({"record_contains": [80, 80]}, sortin={"lrecl": 100, "recfm": "FB"})
+    assert st.lowered is None and "says 80 bytes" in st.refused
+
+
+@pytest.mark.parametrize(
+    "fd",
+    [
+        {"record_contains": [10, 80]},
+        {"varying": {"from": 1, "to": 80, "depending": "LEN"}},
+        {"record_contains": [80, 80], "recording_mode": "V"},
+    ],
+)
+def test_an_fd_that_is_not_fixed_length_refuses_even_beside_a_fixed_dcb(fd):
+    st = _fd_forge_built(fd, dcb=FB80)
+    assert st.lowered is None and "variable-length records" in st.refused
+
+
+def test_an_fd_of_another_ddname_says_nothing_about_the_dataset():
+    st = _fd_forge_built({"record_contains": [80, 80]}, assign="UT-S-OTHER")
+    assert st.lowered is None and "record length" in st.refused

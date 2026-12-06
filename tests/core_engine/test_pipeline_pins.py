@@ -370,7 +370,7 @@ def test_our_own_pipelines_are_clean(path):
 
 OPEN_SYSTEM_PACKAGE_INSTALLS = {
     ".github/workflows/doom-rosetta.yml": {(117, "apt")},
-    ".github/workflows/tri-comparison-audit.yml": {(142, "apt")},
+    ".github/workflows/tri-comparison-audit.yml": {(144, "apt")},
     ".github/workflows/tri-comparison-history.yml": {(147, "apt")},
 }
 

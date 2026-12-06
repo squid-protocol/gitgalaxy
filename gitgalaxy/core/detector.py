@@ -553,7 +553,7 @@ class ScopeParsingRegistry:
             "oneline_opener": (
                 r"(?m:^)[ \t]*(?:(?:[A-Za-z_]\w*\.)?@[A-Za-z_]\w*[ \t]+)*"
                 r"(?!(?:if|elseif|for|while|let|return|function|macro|struct|module|using|import|export|catch)\b)"
-                r"((?:[A-Za-z_]\w*\.)*[^\W\d]\w*!?)(?:\{[^}\n]*\})?\([^)\n]*\)[ \t]*(?:::[^=\n]+?)?[ \t]*"
+                r"((?:[A-Za-z_]\w*\.)*[^\W\d]\w*!?)(?:\{[^}\n]*\})?\((?:[^()]|\([^()]*\)){0,2000}\)[ \t]*(?:::[^=\n]+?)?[ \t]*"
                 r"(?:where[ \t]+[^=\n]+?[ \t]*)?=(?![=>])"
             ),
             "class_opener": r"(?m:^)[ \t]*(?:(?:mutable[ \t]+)?struct|(?:bare)?module)\b",
@@ -12727,21 +12727,29 @@ class StructuralExtractor:
             # depth>0 gate.
             oneline_src = config.get("oneline_opener")
             oneline_pattern = re.compile(oneline_src, flags) if oneline_src else None
+            oneline_resume = 0
             for i in range(n):
-                if oneline_pattern is not None and net_changes[i] <= 0:
-                    om = oneline_pattern.match(safe_lines[i])
+                if oneline_pattern is not None and net_changes[i] <= 0 and i >= oneline_resume:
+                    # #9200: a head whose parameter list spans lines (`Base.push!(df, row;` ... `) =`) is matched over
+                    # the joined lines (capped); the one-liner pattern matches one line when its parens close.
+                    head_text = safe_lines[i]
+                    if head_text.count("(") > head_text.count(")"):
+                        head_text = "".join(safe_lines[i : i + 40])  # keepends lines
+                    om = oneline_pattern.match(head_text)
                     if om:
-                        # #9200: the definition is its own one-line node, at any depth (a module wraps most files).
-                        line = original_lines[i].strip()
+                        # #9200: the definition is its own node (its head lines), at any depth (a module wraps most files).
+                        last = i + head_text.count("\n", 0, om.end())
+                        oneline_resume = last + 1
+                        line = block_join_sep.join(original_lines[i : last + 1]).strip()
                         sat, mag = self._calculate_block_metrics(
                             om.group(1).rsplit(".", 1)[-1],
                             line,
-                            1,
+                            last - i + 1,
                             offset + i + 1,
-                            offset + i + 1,
+                            offset + last + 1,
                             rules,
                             line_char_starts[i],
-                            line_char_starts[i] + len(original_lines[i]),
+                            line_char_starts[last] + len(original_lines[last]),
                             spatial_map,
                         )
                         satellites.append(sat)
@@ -14349,7 +14357,8 @@ class StructuralExtractor:
                     pass
                 elif depth > 0:
                     depth -= 1
-            elif ch == "," and depth == 0:
+            # #9200: Julia's `;` opens the keyword parameters (`f(a, b; c=1)`), which are parameters like the rest.
+            elif (ch == "," or (ch == ";" and self.primary_lang_id == "julia")) and depth == 0:
                 segments.append(body[seg_start:i])
                 seg_start = i + 1
             i += 1

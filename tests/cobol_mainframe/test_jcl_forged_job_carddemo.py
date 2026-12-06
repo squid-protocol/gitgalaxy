@@ -193,12 +193,27 @@ def test_a_synthetic_job_forges_its_steps_in_order_with_each_cond():
         {"ordinal": i, "step": n, "program": "P", "proc": None, "cond": c, "if_cond": None, "line": i}
         for i, (n, c) in enumerate([("S1", None), ("S2", "(0,NE)"), ("S3", "(4,LT,S1)")], 1)
     ]
-    got = _forged_steps(_forge("j/X.jcl", "X", "(8,LE)", steps))
+    got = _forged_steps(_forge("j/X.jcl", "X", None, steps))
     assert got == [
-        {"name": "S1", "job_cond": "(8,LE)", "cond": None, "if_cond": None},
-        {"name": "S2", "job_cond": "(8,LE)", "cond": "(0,NE)", "if_cond": None},
-        {"name": "S3", "job_cond": "(8,LE)", "cond": "(4,LT,S1)", "if_cond": None},
+        {"name": "S1", "job_cond": None, "cond": None, "if_cond": None},
+        {"name": "S2", "job_cond": None, "cond": "(0,NE)", "if_cond": None},
+        {"name": "S3", "job_cond": None, "cond": "(4,LT,S1)", "if_cond": None},
     ]
+
+
+def test_a_job_statement_cond_refuses_every_step_of_the_forged_job():
+    """#10025: IBM gives no answer for the JOB COND against EXEC COND / EVEN / ONLY / IF; `jcl_flow` refuses it too."""
+    from gitgalaxy.core.jcl_flow import job_cond_refusal
+
+    steps = [
+        {"ordinal": i, "step": n, "program": "P", "proc": None, "cond": None, "if_cond": None, "line": i}
+        for i, n in enumerate(["S1", "S2"], 1)
+    ]
+    forge = _forge("j/X.jcl", "X", "(8,LE)", steps)
+    (job,) = forge.jobs
+    why = job_cond_refusal("(8,LE)")
+    assert why and "COND=(8,LE)" in why
+    assert [st.job_refused for st in job.steps] == [why, why]
 
 
 @needs_corpus

@@ -1398,6 +1398,80 @@ def test_command_code_l_beside_u_or_v_takes_the_last_twin_on_both_runtimes(tmp_p
     assert cobol_db == java_db
 
 
+# #4893: command code P on an ISRT, calls appended to DLICMD (so after Q82). Written from IBM IMS 15.4 Application
+# Programming APIs before either runtime ran it: Table 57 "Command codes and related calls" marks P for ISRT, so IMS
+# accepts it on the parent SSA or on the object segment's own SSA, and the insert is the one without P. Where IMS leaves
+# parentage after an ISRT is not stated in the text read, so both runtimes leave it open (a GNP after it is refused).
+ISRT_P_STEPS = [
+    ("ISRT", "C-DQ C-EP", "N-PE", "SHOWC", "[  ]"),  # P on the object segment's SSA
+    ("GU", "C-DQ C-EL", "IOA", "SHOW1", "[  ] E060PAT"),
+    ("ISRT", "C-DQ C-EP", "N-PE", "SHOWC", "[II]"),  # the same key again
+    ("ISRT", "C-DQP S-EMP", "N-PF", "SHOWC", "[  ]"),  # P on the parent SSA
+    ("GU", "C-DQ C-EL", "IOA", "SHOW1", "[  ] E061PAT"),
+    ("ISRT", "C-DQP S-EMP", "N-PF", "SHOWC", "[II]"),
+]
+ISRT_P_ITEMS = """       01  N-PE                  PIC X(20) VALUE 'E060PAT'.
+       01  N-PF                  PIC X(20) VALUE 'E061PAT'.
+"""
+
+
+def _isrt_p(s: str) -> str:
+    s = _swap("       LINKAGE SECTION.", ISRT_P_ITEMS + "       LINKAGE SECTION.")(s)
+    status_only = "       SHOWC.\n           DISPLAY 'Q' W-Q ' [' P1-STATUS ']'.\n"
+    return _appended(ISRT_P_STEPS)(_swap("       SHOW1.\n", status_only + "       SHOW1.\n")(s))
+
+
+@E2E
+def test_command_code_p_on_an_isrt_answers_the_same_on_both_runtimes(tmp_path):
+    expected = CMD_EXPECTED + [f"Q{q} {answer}" for q, (*_, answer) in enumerate(ISRT_P_STEPS, 83)]
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=_isrt_p)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=_isrt_p)
+    assert _lines(cobol_out) == expected
+    assert _lines(java_out) == expected
+    assert cobol_db == java_db
+
+
+# #4893: command code L on a root SSA of a GN / GHN, calls appended to DLICMD (so after Q82). IBM IMS 13 Application
+# Programming APIs (SC19-3647-04), "L command code", p. 206: "IMS disregards L at the root level", so the call is the plain
+# GN: the next DEPT going forward, not the last one. (A GU on a root keeps answering the last root: register I5, DIFFERS.)
+# Written from that text before either runtime ran it.
+L_ROOT_SSAS = """       01  C-DGE.
+           05 FILLER             PIC X(11) VALUE 'DEPT    *L('.
+           05 FILLER             PIC X(8) VALUE 'DEPTNO'.
+           05 FILLER             PIC X(2) VALUE '>='.
+           05 FILLER             PIC X(4) VALUE 'D200'.
+           05 FILLER             PIC X VALUE ')'.
+"""
+L_ROOT_STEPS = [
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GN", "C-DL", "IOA", "SHOW1", "[  ] D200OPS"),
+    ("GN", "C-DL", "IOA", "SHOW1", "[  ] D300HR"),
+    # qualified: the first DEPT from D100 going forward with DEPTNO >= D200 is D200, not the last such (D500)
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GN", "C-DGE", "IOA", "SHOW1", "[  ] D200OPS"),
+    ("GN", "C-DGE", "IOA", "SHOW1", "[  ] D300HR"),
+    # GHN: the hold is on the segment found
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GHN", "C-DL", "IOA", "SHOW1", "[  ] D200OPS"),
+    ("REPL", "", "IOA", "SHOW1", "[  ] D200OPS"),
+]
+L_ROOT_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(L_ROOT_STEPS, 83)]
+
+
+def _l_root(s: str) -> str:
+    s = _appended(L_ROOT_STEPS)(s)
+    return _swap("       LINKAGE SECTION.", L_ROOT_SSAS + "       LINKAGE SECTION.")(s)
+
+
+@E2E
+def test_command_code_l_on_a_root_ssa_of_a_gn_is_disregarded_on_both_runtimes(tmp_path):
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=_l_root)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=_l_root)
+    assert _lines(cobol_out) == CMD_EXPECTED + L_ROOT_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + L_ROOT_EXPECTED
+    assert cobol_db == java_db
+
+
 def _swap(old: str, new: str):
     def edit(s: str) -> str:
         assert old in s
@@ -1447,9 +1521,6 @@ def _swaps(*pairs: tuple[str, str]):
         (_swap("PIC X(4) VALUE 'REPL'", "PIC X(4) VALUE 'DLET'"), "a DLET after a path call"),
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GN PCB1 IOA C-DF"),
          "the command code F on a GN"),
-        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GN PCB1 IOA C-DL"),
-         "the command code L other than"),
-        (_swap("F-ISRT PCB1 IOA C-DQ C-EF", "F-ISRT PCB1 IOA C-DQ C-EP"), "the command code P on a ISRT"),
         (_swap("IOA S-DEPT S-EMP C-SKL", "IOA C-CE2 C-CS2"), "the command code C other than"),  # a second C
         # IBM's *D-before-*C path call: C not on the first SSA
         (_swap("IOA S-DEPT S-EMP C-SKL", "IOA C-DD C-CE2"), "the command code C other than"),
@@ -1459,10 +1530,8 @@ def _swaps(*pairs: tuple[str, str]):
          "the command code D beside C"),
         (_swap("IOA S-DEPT C-EL", "IOA C-DL C-EL"), "the command code L other than"),  # L on a path SSA
         (_swap("IOA C-DQ C-EL", "IOA C-DQL C-EL"), "the command code L other than"),  # qualified L on a path SSA
-        # a qualified L: on the root of a GU or a GN (IBM disregards it there), on an ISRT
+        # a qualified L: on the root of a GU (answered as the last root, I5), on an ISRT
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DQL"),
-         "the command code L other than"),
-        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GN PCB1 IOA C-DQL"),
          "the command code L other than"),
         (_swap("F-ISRT PCB1 IOA C-DQ C-EF", "F-ISRT PCB1 IOA C-DQ C-EQL"), "the command code L other than"),
     ],

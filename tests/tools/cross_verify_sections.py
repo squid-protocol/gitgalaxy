@@ -141,7 +141,7 @@ from collections.abc import Callable
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mainframe_corpus as mc  # noqa: E402
-from cross_verify import FIXED_FORMAT_RULES, load_key, parse_answers  # noqa: E402
+from cross_verify import FIXED_FORMAT_RULES, load_key, parse_answers, truth_path, write_truth  # noqa: E402
 from key_text import read_key_text  # noqa: E402 -- #3869: independent of the engine's decoder
 
 REPO_ROOT = mc.REPO_ROOT
@@ -3520,6 +3520,9 @@ def main() -> int:
     c.add_argument("--corpus", required=True)
     c.add_argument("--out", type=Path, required=True)
     c.add_argument("--stage", type=Path, required=True)
+    c.add_argument(
+        "--truth-out", type=Path, help="truth.json goes to TRUTH_OUT/batch_NN/ (default: sibling batch_NN.truth, #9240)"
+    )
     c.add_argument("--max-items", type=int, default=70)
     c.add_argument(
         "--suite",
@@ -3583,6 +3586,9 @@ def main() -> int:
         s = sub.add_parser(name)
         s.add_argument("--corpus", required=True)
         s.add_argument("--dir", type=Path, required=True)
+        s.add_argument(
+            "--truth-dir", type=Path, help="directory holding truth.json (default: sibling .truth, else --dir)"
+        )
         if name == "sign":
             s.add_argument("--by", required=True)
     args = ap.parse_args()
@@ -3672,7 +3678,7 @@ def main() -> int:
                 d.mkdir(parents=True, exist_ok=True)
                 brief, truth = render_plimoves(key, staged, ws, i, len(groups))
                 (d / "brief.md").write_text(brief, encoding="utf-8")
-                (d / "truth.json").write_text(json.dumps(truth, indent=2) + "\n", encoding="utf-8")
+                write_truth(d, truth, args.truth_out)
                 print(f"{d}: {len(ws)} windows, {sum(len(v) for v in truth['facts']['moves'].values())} key facts")
             return 0
         if suite == "pliresources":
@@ -3745,7 +3751,7 @@ def main() -> int:
                 d.mkdir(parents=True, exist_ok=True)
                 brief, truth = render_lineage(key, staged, fs, ws, i, len(groups))
                 (d / "brief.md").write_text(brief, encoding="utf-8")
-                (d / "truth.json").write_text(json.dumps(truth, indent=2) + "\n", encoding="utf-8")
+                write_truth(d, truth, args.truth_out)
                 n = sum(len(v) for t in truth["facts"].values() for v in t.values())
                 print(f"{d}: {len(fs)} IMS files, {len(ws)} windows, {n} key facts")
             return 0
@@ -3795,12 +3801,12 @@ def main() -> int:
             }.get(suite, render)
             brief, truth = make(key, staged, batch, i, len(packed))
             (d / "brief.md").write_text(brief, encoding="utf-8")
-            (d / "truth.json").write_text(json.dumps(truth, indent=2) + "\n", encoding="utf-8")
+            write_truth(d, truth, args.truth_out)
             n = sum(len(v) for t in truth["facts"].values() for v in t.values())
             print(f"{d}: {len(batch)} files, {n} key facts")
         return 0
 
-    truth = json.loads((args.dir / "truth.json").read_text(encoding="utf-8"))
+    truth = json.loads(truth_path(args.dir, args.truth_dir).read_text(encoding="utf-8"))
     root = Path(truth["root"])
     answers = parse_answers((args.dir / "answers.json").read_text(encoding="utf-8"))
     if args.cmd == "grade":

@@ -1825,7 +1825,7 @@
       "groovy/gradle/DefaultTask.java": 6.538
     },
     "groovy/gradle_buildlogic_groovy": {
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 7.083,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 7.156,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChange.groovy": 4.926,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChanges.groovy": 6.684,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy": 4.991,
@@ -2274,7 +2274,7 @@
       "html/cesium_sandcastle/HelloWorld.html": 5.211,
       "html/cesium_sandcastle/LICENSE.md": 0.0,
       "html/cesium_sandcastle/bucket.html": 4.454,
-      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": 5.986
+      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": 6.637
     },
     "html/cpython_jinja": {
       "html/cpython_jinja/LICENSE.txt": 0.0,
@@ -2296,7 +2296,7 @@
       "html/jquery_test_fixtures/name.html": 4.526,
       "html/jquery_test_fixtures/qunit-fixture.html": 5.79,
       "html/jquery_test_fixtures/table.html": 6.021,
-      "html/jquery_test_fixtures/trusted-html.html": 5.664
+      "html/jquery_test_fixtures/trusted-html.html": 5.829
     },
     "html/odoo_mako": {
       "html/odoo_mako/LICENSE.txt": 0.0,
@@ -2332,17 +2332,17 @@
       "html/revealjs_decks/math.html": 3.553
     },
     "html/threejs_shader_examples": {
-      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 6.947,
-      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 6.915,
-      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 6.948,
-      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 7.153,
-      "html/threejs_shader_examples/webgl_custom_attributes.html": 6.948
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 6.899,
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 6.867,
+      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 6.9,
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 7.13,
+      "html/threejs_shader_examples/webgl_custom_attributes.html": 6.934
     },
     "html/vscode_webviews": {
       "html/vscode_webviews/LICENSE.txt": 0.0,
       "html/vscode_webviews/build_builtin_index.html": 2.607,
       "html/vscode_webviews/github_auth_media_index.html": 6.161,
-      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 7.493,
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 7.669,
       "html/vscode_webviews/webview_pre_index.html": 2.607,
       "html/vscode_webviews/workbench.html": 5.85
     },

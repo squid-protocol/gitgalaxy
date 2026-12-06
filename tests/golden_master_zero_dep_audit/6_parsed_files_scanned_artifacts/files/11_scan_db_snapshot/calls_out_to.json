@@ -68926,15 +68926,12 @@
           "parse_set_cookie"
         ],
         "from_client_headers@32": [
-          "new",
           "tap"
         ],
         "from_headers@16": [
-          "new",
           "tap"
         ],
         "from_server_headers@49": [
-          "new",
           "tap"
         ],
         "has_key?@130": [
@@ -69354,7 +69351,6 @@
           "parse_request_line",
           "is_a?",
           "parse_headers_and_body",
-          "new",
           "method",
           "resource",
           "http_version",
@@ -109161,7 +109157,6 @@
       "html/jquery_test_fixtures/trusted-html.html": {
         "createHTML@48": [],
         "runTests@22": [
-          "runTests",
           "jQuery",
           "getHtmlWrapper",
           "append",
@@ -109173,11 +109168,8 @@
           "join",
           "html"
         ],
-        "toString@65": [
-          "toString"
-        ],
+        "toString@65": [],
         "wrapInTrustedHtml@53": [
-          "wrapInTrustedHtml",
           "createHTML"
         ]
       }
@@ -109185,12 +109177,10 @@
     "html/playwright_dom_fixtures": {
       "html/playwright_dom_fixtures/dynamic-oopif.html": {
         "goLocal@14": [
-          "goLocal",
           "querySelector",
           "replace"
         ],
         "goRemote@18": [
-          "goRemote",
           "querySelector",
           "URL",
           "toString"
@@ -109200,14 +109190,12 @@
     "html/threejs_shader_examples": {
       "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": {
         "animate@157": [
-          "animate",
           "now",
           "sin",
           "render",
           "update"
         ],
         "init@72": [
-          "init",
           "PerspectiveCamera",
           "Scene",
           "TextureLoader",
@@ -109233,20 +109221,17 @@
           "addEventListener"
         ],
         "onWindowResize@148": [
-          "onWindowResize",
           "updateProjectionMatrix",
           "setSize"
         ]
       },
       "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": {
         "animate@163": [
-          "animate",
           "now",
           "render",
           "update"
         ],
         "init@94": [
-          "init",
           "createElement",
           "appendChild",
           "PerspectiveCamera",
@@ -109272,20 +109257,17 @@
           "addEventListener"
         ],
         "onWindowResize@154": [
-          "onWindowResize",
           "updateProjectionMatrix",
           "setSize"
         ]
       },
       "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": {
         "animate@164": [
-          "animate",
           "now",
           "render",
           "update"
         ],
         "init@81": [
-          "init",
           "getElementById",
           "PerspectiveCamera",
           "Scene",
@@ -109308,14 +109290,12 @@
           "addEventListener"
         ],
         "onWindowResize@153": [
-          "onWindowResize",
           "updateProjectionMatrix",
           "setSize"
         ]
       },
       "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": {
         "addLines@101": [
-          "addLines",
           "BufferGeometry",
           "Float32Array",
           "random",
@@ -109333,18 +109313,15 @@
           "updateCount"
         ],
         "animate@221": [
-          "animate",
           "now",
           "render",
           "update"
         ],
         "hideLines@170": [
-          "hideLines",
           "random",
           "updateCount"
         ],
         "init@72": [
-          "init",
           "Scene",
           "PerspectiveCamera",
           "Stats",
@@ -109358,16 +109335,13 @@
           "setAnimationLoop"
         ],
         "onWindowResize@212": [
-          "onWindowResize",
           "updateProjectionMatrix",
           "setSize"
         ],
         "showAllLines@195": [
-          "showAllLines",
           "updateCount"
         ],
         "updateCount@163": [
-          "updateCount",
           "getElementById",
           "replace",
           "B"
@@ -109375,12 +109349,10 @@
       },
       "html/threejs_shader_examples/webgl_custom_attributes.html": {
         "animate@153": [
-          "animate",
           "render",
           "update"
         ],
         "init@82": [
-          "init",
           "PerspectiveCamera",
           "Scene",
           "Color",
@@ -109404,7 +109376,6 @@
           "addEventListener"
         ],
         "onWindowResize@144": [
-          "onWindowResize",
           "updateProjectionMatrix",
           "setSize"
         ],
@@ -109421,8 +109392,8 @@
     "html/vscode_webviews": {
       "html/vscode_webviews/webWorkerExtensionHostIframe.html": {
         "createWorker@92": [
-          "createWorker",
           "Blob",
+          "stringify",
           "join",
           "Worker",
           "createObjectURL",
@@ -109451,11 +109422,9 @@
           "createWorker"
         ],
         "sendError@59": [
-          "sendError",
           "postMessage"
         ],
         "start@70": [
-          "start",
           "postMessage"
         ]
       }
@@ -174513,7 +174482,6 @@
           "dispatch",
           "any?",
           "build",
-          "new",
           "call",
           "env"
         ],

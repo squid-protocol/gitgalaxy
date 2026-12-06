@@ -78,6 +78,7 @@ calls to `Foo` / `Some` / `uint32` / `Py_DECREF` / `AC_DEFUN`. A go conversion t
 class, type, variant or macro definition, or labels it `external`. A language whose indexing is
 spelled exactly like a call (matlab `x(1)`) cannot tell the two apart without types. That is an
 inherent limit, recorded per language, not something a rule fix can reach.
+JavaScript in a host file (a `<script>` block of an html file, #10124) is read with the JS call forms of a `.js` file: template-literal holes, tagged templates, JSX tags, keyword-named members, `$` calls, the module unit and the recursion rule. The scan takes the segment's language for these, not the host's (`StructuralExtractor._call_lang`). Open: the detector's segment split has no `<!-- -->` comment guard (prism has one, #9554), so a commented-out `<script>` is still read.
 A JSX / TSX element naming a component is a call to it (#10124, decided by Joe 2026-12-04, CALL-JS-030 /
 CALL-TS-015): `<Foo />`, `<Foo>…</Foo>` and `<UI.Button />` call `Foo` / `Button`. A lowercase intrinsic tag
 (`<div>`, `<motion.div>`) and a fragment are not calls. The engine draws it only on positive evidence from the file

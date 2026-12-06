@@ -18,7 +18,7 @@ Context: DSL / config
 | Detection | not measured | | | | |
 | Functions | not measured | | | | |
 | Call links | not measured | | | | |
-| Imports | 0% recall | 30 imports | tree-sitter | import statements in terraform-aws-modules/terraform-aws-eks | `tests/import_graph_accuracy_baseline.json` |
+| Imports | 100% precision / 100% recall | 30 imports | tree-sitter | import statements in terraform-aws-modules/terraform-aws-eks | `tests/import_graph_accuracy_baseline.json` |
 | Keywords | decoy test only (35) |  | decoy-test |  | `tests/family_validity_baseline.json` |
 | Rosetta | not measured | | | | |
 | Answer key | not measured | | | | |

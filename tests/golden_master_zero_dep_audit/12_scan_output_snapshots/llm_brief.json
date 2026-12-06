@@ -228,7 +228,7 @@
     "| serialization | 1042 | 202 | 0 | `cobol/cics-banking-sample-application-cbsa/BNK1DCS.cbl` |",
     "| regex | 4409 | 363 | 0 | `perl/exiftool/ExifTool.pm` |",
     "| events | 3992 | 546 | 1 | `m4/curl/configure.ac` |",
-    "| tests | 7382 | 531 | 2 | `cobol/gnucobol_internals/syn_misc.at` |",
+    "| tests | 7359 | 531 | 2 | `cobol/gnucobol_internals/syn_misc.at` |",
     "| docs | 60829 | 1003 | 11 | `dart/flutter/framework.dart` |",
     "| debt | 10602 | 1201 | 5 | `shell/curl/ech_tests.sh` |",
     "| mutation | 276301 | 3012 | 139 | `typescript/typescript_compiler/checker.ts` |",

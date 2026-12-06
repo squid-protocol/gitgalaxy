@@ -404,3 +404,56 @@ def test_every_concatenated_input_dataset_must_be_stated_by_another_job():
 def test_this_jobs_own_dcb_comes_before_the_other_jobs():
     st = _step(_forge(_sort_in(lrecl=80, recfm="FB"), estate=[_written("APP.IN", lrecl=100, recfm="FB")]))
     assert st.refused is None and "80-byte" in st.lowered_note
+
+
+# #4890: a SORT input no DCB states (CardDemo CREASTMT reads TRANSACT.VSAM.KSDS, which POSTTRAN's CBTRN02C opens through
+# its own FD) takes the length of the FD of a program of ANOTHER job that opens the dataset; disagreement refuses.
+def _fd_other_job(*fds: dict | None, sortin: dict | None = None, rebuilt: bool = False):
+    jobs, dds, progs = (
+        [],
+        [{"file": FILE, "ordinal": 1, "proc_step": None, "dd": "SORTIN", "dsn": "APP.IN", **(sortin or {})}],
+        {},
+    )
+    dds.append({"file": FILE, "ordinal": 1, "proc_step": None, "dd": "SORTOUT", "dsn": "APP.OUT"})
+    jobs.append({"file": FILE, "job": "SRTJOB", "steps": [{"step": "SRT", "ordinal": 1, "line": 2, "program": "SORT"}]})
+    for i, fd in enumerate(fds):
+        f, name = f"jcl/OTHER{i}.jcl", f"READER{i}"
+        jobs.append({"file": f, "job": f"OTH{i}", "steps": [{"step": "S", "ordinal": 1, "line": 2, "program": name}]})
+        dds.append({"file": f, "ordinal": 1, "proc_step": None, "dd": "INFILE", "dsn": "APP.IN"})
+        found = [{"select_name": "F", "assign": "UT-S-INFILE", "fd_clauses": fd}] if fd else []
+        progs[name] = {
+            "program": {"program_ids": [name], "file": f"cbl/{name}.cbl"},
+            "sections": {"file_control": {"facts": found}},
+        }
+    body = " SORT FIELDS=(1,4,CH,A)\n" + (" OUTREC FIELDS=(1,4)\n" if rebuilt else "")
+    sections = {
+        "job_steps": {"facts": jobs},
+        "job_dds": {"facts": dds},
+        "job_sysin": {"facts": [{"file": FILE, "ordinal": 1, "proc_step": None, "dd": "SYSIN", "body": body}]},
+    }
+    forge = BatchForge(progs, {"sections": sections}, "com.gitgalaxy", load_target(None))
+    return next(st for j in forge.jobs if j.job == "SRTJOB" for st in j.steps if st.program == "SORT")
+
+
+def test_a_sort_input_takes_the_length_of_the_fd_of_a_program_of_another_job():
+    st = _fd_other_job({"record_contains": [80, 80]})
+    assert st.refused is None and "80-byte" in st.lowered_note and "FD of READER0" in st.lowered_note
+
+
+def test_a_sort_input_whose_fds_in_other_jobs_disagree_refuses():
+    st = _fd_other_job({"record_contains": [80, 80]}, {"record_contains": [100, 100]})
+    assert st.lowered is None and "different record lengths" in st.refused
+
+
+def test_a_variable_fd_in_another_job_refuses():
+    st = _fd_other_job({"record_contains": [10, 80]})
+    assert st.lowered is None and "variable-length records" in st.refused
+
+
+def test_an_fd_of_another_job_that_disagrees_with_the_sort_steps_own_dcb_refuses():
+    st = _fd_other_job({"record_contains": [80, 80]}, sortin={"lrecl": 100, "recfm": "FB"})
+    assert st.lowered is None and "says 80 bytes" in st.refused
+
+
+def test_another_job_with_no_fd_clause_states_nothing():
+    assert "no record length" in _fd_other_job(None).refused

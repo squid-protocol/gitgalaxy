@@ -159,7 +159,7 @@ No burned mainframe estate needs any of these gaps. Each is what the pinned repo
 | sqlite | no disagreement on the pinned repos, which only use `.read`; the sample is small |
 | css | unquoted `.sass` imports, `*.import.scss` files, `meta.load-css()` and configured load paths are not read; outside Sass a target is read as a URL, so a package or bundler search path draws no edge |
 | html | `<base href>` is not read; a file name holding a comma or ` as ` is split at capture; inline `import` statements and import maps are not read; `<link rel>` values that load nothing (`canonical`, `alternate`) are captured too |
-| ada | a unit declared by several files that the path does not pick (alternative sources chosen by a `.gpr` file) draws no edge; `.gpr` files are not read |
+| ada | a unit declared by several files draws an edge only when the path or the `.gpr` `Source_Dirs` pick one: no edge for a source shared by projects that take different files, or under a project with computed or external directories, `Naming`, or excluded or listed source files; a build defined outside the repo's `.gpr` files is not seen |
 | makefile | no disagreement on the pinned repo |
 
 Not measured, with the reason: apex has only the reflective `Type.forName(`, which names a class at run

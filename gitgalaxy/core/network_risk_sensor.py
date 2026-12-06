@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote
 
+from gitgalaxy.core.ada_projects import AdaProjects
 from gitgalaxy.core.copy_libraries import (
     CopyLibraries,
     DirectoryIndex,
@@ -353,6 +354,7 @@ class NetworkRiskSensor:
         self._matlab: MatlabPackages | None = None
         self._csharp: CSharpNamespaces | None = None
         self._fsharp: FSharpModules | None = None
+        self._ada_projects: AdaProjects | None = None
         # #3665: the scanned directory, when the caller has one (galaxyscope sets
         # it). Only used to tell two same-named candidates apart as ONE file: a
         # symlinked header (`include/X.h -> ../Core/X.h`) is scanned at both paths.
@@ -465,6 +467,8 @@ class NetworkRiskSensor:
             if any(str(f.get("lang_id", "")).lower() in CSHARP_NAMESPACE_LANGS for f in files)
             else None
         )
+        # #10126: reads the `.gpr` files only when a unit is first left ambiguous (core/ada_projects.py).
+        self._ada_projects = AdaProjects(self.root)
         self._fsharp = (
             FSharpModules(files, self.root)
             if any(str(f.get("lang_id", "")).lower() in FSHARP_MODULE_LANGS for f in files)
@@ -1600,8 +1604,9 @@ class NetworkRiskSensor:
         """#3641: the one file declaring the compilation unit `target_token`, or None.
 
         A spec (`.ads`) stands for its unit over the body. Several remaining declarers are picked
-        by the path only: the importer's own directory, else its parallel tree (contract C8).
-        No nearest-tree guess: alternative sources for one unit are chosen by a build file (#261).
+        by the path: the importer's own directory, else its parallel tree (contract C8), and
+        where the path says nothing by the GNAT project files (#10126, core/ada_projects.py).
+        No nearest-tree guess (#261).
         """
         key = target_token.casefold() if src_lang in CASE_INSENSITIVE_IMPORT_LANGS else target_token
         hits = [
@@ -1617,9 +1622,12 @@ class NetworkRiskSensor:
             return hits[0] if hits else None
         here = posixpath.dirname(curr_path.replace("\\", "/"))
         beside = [c for c in hits if posixpath.dirname(c.replace("\\", "/")) == here]
-        if beside:
-            return beside[0] if len(beside) == 1 else None
-        return self._build_variant(hits, curr_path, named=False)
+        if len(beside) == 1:
+            return beside[0]
+        picked = None if beside else self._build_variant(hits, curr_path, named=False)
+        if picked is None and src_lang == "ada" and self._ada_projects is not None:
+            picked = self._ada_projects.pick(curr_path, hits)
+        return picked
 
     def _resolve_declaration(
         self,

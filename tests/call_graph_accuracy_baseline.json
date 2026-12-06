@@ -397,17 +397,17 @@
   },
   "ruby": {
     "families": {
-      "fn:bare-name-call": 47,
-      "fn:engine-attributes-to-another-function": 3,
-      "fp:outside-ts-function": 57
+      "fn:bare-name-call": 45,
+      "fn:engine-attributes-to-another-function": 7,
+      "fp:outside-ts-function": 58
     },
-    "fn": 50,
-    "fp": 57,
-    "matched_functions": 441,
+    "fn": 52,
+    "fp": 58,
+    "matched_functions": 442,
     "parse_failures": 0,
     "precision_pct": 95.5,
-    "recall_pct": 96.1,
-    "tp": 1219
+    "recall_pct": 96.0,
+    "tp": 1233
   },
   "rust": {
     "families": {
@@ -461,7 +461,7 @@
   "shell": {
     "families": {
       "fn:bare-name-call": 17,
-      "fn:engine-attributes-to-another-function": 5,
+      "fn:engine-attributes-to-another-function": 4,
       "fn:in-ts-parse-error": 3,
       "fn:keyword-read-as-call": 2,
       "fn:pattern-read-as-command": 2,
@@ -472,13 +472,13 @@
       "fp:outside-ts-function": 3,
       "fp:ts-parse-error": 2
     },
-    "fn": 32,
+    "fn": 31,
     "fp": 29,
-    "matched_functions": 819,
+    "matched_functions": 965,
     "parse_failures": 0,
-    "precision_pct": 98.3,
-    "recall_pct": 98.2,
-    "tp": 1711
+    "precision_pct": 98.5,
+    "recall_pct": 98.4,
+    "tp": 1917
   },
   "solidity": {
     "families": {

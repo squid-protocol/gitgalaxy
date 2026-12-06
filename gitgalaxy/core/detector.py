@@ -12400,7 +12400,12 @@ class StructuralExtractor:
         # `crucible_check.py` to change nothing for the languages other than
         # matlab (their gates were already vacuous, now genuinely active with
         # no observed corpus diff).
-        safe_code = self._apply_literal_shield(code, lang_id)
+        # #10123: ruby / crystal literal text the legacy shield reads as code (a quoted `<<~'TAG'` body, a multi-line
+        # string, crystal `%w[]` and regex text) is blanked first, as the call and import scans already do. Line count is kept.
+        if lang_id in ("ruby", "crystal"):
+            safe_code = self._apply_literal_shield(template_holes.blank_literal_text(code, lang_id), lang_id)
+        else:
+            safe_code = self._apply_literal_shield(code, lang_id)
 
         # 2. Split both into parallel arrays
         original_lines = code.splitlines(keepends=True)

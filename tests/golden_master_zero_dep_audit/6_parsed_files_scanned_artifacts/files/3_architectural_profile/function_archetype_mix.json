@@ -13163,7 +13163,7 @@
       "ruby/rails_http_token_auth/http_token_authentication_test.rb": {
         "Callbacks & Closures": 4,
         "Interface Declarations": 4,
-        "Parameter Forwarders": 1
+        "Parameter Forwarders": 3
       }
     },
     "ruby/selenium_ruby": {

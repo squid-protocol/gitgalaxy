@@ -2669,7 +2669,7 @@
       "julia/dataframes_jl/join_inplace.jl": 109,
       "julia/dataframes_jl/other_broadcasting.jl": 274,
       "julia/dataframes_jl/other_index.jl": 371,
-      "julia/dataframes_jl/other_metadata.jl": 416,
+      "julia/dataframes_jl/other_metadata.jl": 418,
       "julia/dataframes_jl/other_names.jl": 7,
       "julia/dataframes_jl/other_precompile.jl": 69
     },

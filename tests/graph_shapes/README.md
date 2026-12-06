@@ -2,14 +2,14 @@
 
 Numbered syntactic shapes of imports and calls, each a tiny multi-file fixture with the edges it should produce
 (#3641 step 4). The accuracy tools measure rates on pinned repositories; this catalog pins behaviour per shape, so a
-change that moves one shape fails by its ID. Python, JavaScript, TypeScript and Ruby are seeded.
+change that moves one shape fails by its ID. Python, JavaScript, TypeScript, Ruby, Go and Java are seeded.
 
 ```bash
 python tests/tools/graph_shapes.py python                  # the grid
 python tests/tools/graph_shapes.py python --only IMP-PY-006
 python -m pytest -q tests/tools/test_graph_shapes.py       # the per-PR gate
 python tests/tools/graph_shape_miner.py <dir> --uncovered  # shapes real code uses that have no entry
-python tests/tools/graph_shape_miner.py --pinned --lang ruby  # the same, over the pinned local corpora
+python tests/tools/graph_shape_miner.py --pinned --lang java  # the same, over the pinned local corpora
 ```
 
 ## An entry
@@ -78,11 +78,12 @@ listed by node types, as `UNSEEN` (the miner has a blind spot: fix the extractor
 **Token check** (run with it). For imports and decorators it reads the grammar's leaf tokens (`import`, the `from` of a
 re-export, `require` and the Ruby load and mixin words, `@`), not the node types the extractors switch on. Each is paired
 with the shape that holds it; one with no shape is listed as `UNSEEN` or with the reason (`import.meta`, a method with a
-receiver, ...). Both checks share the grammar's parse, so neither can show what the walk and the check both miss.
+receiver, ...). `test_the_recorded_report_leaves_no_token_unseen` fails the committed report if any
+`UNSEEN` row is recorded. Both checks share the grammar's parse, so neither can show what the walk and the check both miss.
 
 **Recorded run.** `--pinned` reads only tracked files of language-crucible and the `tests/import_graph_corpus.json`
 repos, and refuses a missing, off-pin or modified checkout (`IMPORT_GRAPH_CORPUS_PATH` overrides where the repos are;
-`import_graph_accuracy.py --fetch-only` fetches them). Record all four languages with
+`import_graph_accuracy.py --fetch-only` fetches them). Record every seeded language with
 `python tests/tools/graph_shape_miner.py --write docs/graph_shape_mining.md`
 ([the report](../../docs/graph_shape_mining.md), a snapshot: nothing in CI regenerates it).
 

@@ -18,6 +18,7 @@
 # every member has a dataset to list; `job_flow`'s UNCARRIED mark (#10086) or a mix of DD kinds refuses it.
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from gitgalaxy.core.jcl_flow import FlowResult
@@ -113,8 +114,13 @@ def _sysout(
     return {"dd_class": cls, **({"output": refs} if refs else {})}
 
 
+_MEMBER = re.compile(r"\([A-Z@#$][A-Z0-9@#$]{0,7}\)$")
+
+
 def _temporary(temps: dict[str, dict[str, Any]], row: dict[str, Any], key: str, step: str) -> None:
-    name = row["dsn"]
+    # z/OS MVS JCL Reference (SA23-1385), DSNAME: `&&LIB(MEMBER)` names a member of the temporary partitioned data set
+    # `&&LIB`: the data set is one temporary (created, passed and deleted as a whole), the member is not a data set.
+    name = _MEMBER.sub("", row["dsn"])
     t = temps.get(name)
     gone = t is None or t["deleted_after"] is not None
     # z/OS MVS JCL Reference (SA23-1385), DISP, status subparameter: MOD for a data set the system finds no volume for

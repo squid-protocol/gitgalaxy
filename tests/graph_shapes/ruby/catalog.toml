@@ -2032,3 +2032,146 @@ expect = []
 [case.files]
 "app.rb" = "require File.join __dir__, \"helpers\", name\n"
 "helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-121"
+kind = "call"
+title = "Const.new(x) inside a brace block"
+shape = "call:new+in-block+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:initialize"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(xs)\n  xs.each { |x| Greeter.new(x) }\nend\n"
+"greeter.rb" = "class Greeter\n  def initialize(n = 0)\n    @n = n\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-122"
+kind = "call"
+title = "paren-less Const.new inside a brace block"
+shape = "call:new+in-block+no-parens"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:initialize"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(xs)\n  xs.each { |x| Greeter.new }\nend\n"
+"greeter.rb" = "class Greeter\n  def initialize(n = 0)\n    @n = n\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-123"
+kind = "call"
+title = "Const.new two blocks deep"
+shape = "call:new+in-block+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:initialize"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(xs)\n  xs.each do |x|\n    x.each do |y|\n      Greeter.new(y)\n    end\n  end\nend\n"
+"greeter.rb" = "class Greeter\n  def initialize(n = 0)\n    @n = n\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-124"
+kind = "call"
+title = "Const.new inside a lambda do block"
+shape = "call:new+in-block+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:initialize"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main\n  f = lambda do |x|\n    Greeter.new(x)\n  end\nend\n"
+"greeter.rb" = "class Greeter\n  def initialize(n = 0)\n    @n = n\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-125"
+kind = "call"
+title = "Const.new inside a stabby lambda"
+shape = "call:new+in-block+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:initialize"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main\n  f = ->(x) { Greeter.new(x) }\nend\n"
+"greeter.rb" = "class Greeter\n  def initialize(n = 0)\n    @n = n\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-126"
+kind = "call"
+title = "Const.new inside Thread.new do"
+shape = "call:new+block+no-parens"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:initialize"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main\n  Thread.new do\n    Greeter.new(1)\n  end\nend\n"
+"greeter.rb" = "class Greeter\n  def initialize(n = 0)\n    @n = n\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-127"
+kind = "call"
+title = "Const.new inside a block in a def self. method"
+shape = "call:new+in-block+parenthesized"
+status = "supported"
+expect = ["app.rb:run -> greeter.rb:initialize"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\nclass App\n  def self.run(xs)\n    xs.each do |x|\n      Greeter.new(x)\n    end\n  end\nend\n"
+"greeter.rb" = "class Greeter\n  def initialize(n = 0)\n    @n = n\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-128"
+kind = "call"
+title = "Const.new taking a do block, inside a block"
+shape = "call:new+block+in-block+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:initialize"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(xs)\n  xs.each do |x|\n    Greeter.new(x) do |g|\n      g\n    end\n  end\nend\n"
+"greeter.rb" = "class Greeter\n  def initialize(n = 0)\n    @n = n\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-129"
+kind = "call"
+title = "bare method with a brace block inside a brace block"
+shape = "call:name+block+in-block+no-parens"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:wrap"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main(xs)\n  xs.each { |x| wrap { x } }\nend\n"
+"helpers.rb" = "def wrap\n  yield\nend\n\ndef each_thing(x)\n  yield x\nend\n"
+
+[[case]]
+id = "CALL-RB-130"
+kind = "call"
+title = "bare method with arguments and a do block, inside a block"
+shape = "call:name+block+in-block+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:each_thing"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main(xs)\n  xs.each do |x|\n    each_thing(x) do |z|\n      z\n    end\n  end\nend\n"
+"helpers.rb" = "def wrap\n  yield\nend\n\ndef each_thing(x)\n  yield x\nend\n"
+
+[[case]]
+id = "CALL-RB-131"
+kind = "call"
+title = "paren-less arguments and a do block, inside a block"
+shape = "call:name+block+command+in-block"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:each_thing"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main(xs)\n  xs.each do |x|\n    each_thing x do |z|\n      z\n    end\n  end\nend\n"
+"helpers.rb" = "def wrap\n  yield\nend\n\ndef each_thing(x)\n  yield x\nend\n"
+
+[[case]]
+id = "CALL-RB-132"
+kind = "call"
+title = "bare method with a block, inside a block in an instance method"
+shape = "call:name+block+in-block+no-parens"
+status = "supported"
+expect = ["app.rb:run -> helpers.rb:wrap"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\nclass App\n  def run(xs)\n    xs.each do |x|\n      wrap do\n        x\n      end\n    end\n  end\nend\n"
+"helpers.rb" = "def wrap\n  yield\nend\n\ndef each_thing(x)\n  yield x\nend\n"
+
+[[case]]
+id = "CALL-RB-133"
+kind = "call"
+title = "construction spelled in a string inside a block"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(xs)\n  xs.each do |x|\n    puts \"Greeter.new(x)\"\n  end\nend\n"
+"greeter.rb" = "class Greeter\n  def initialize(n = 0)\n    @n = n\n  end\nend\n"

@@ -48,8 +48,10 @@ _EXTRACTORS: dict[str, StructuralExtractor] = {}
 
 
 def _args_from_functions(res: dict[str, Any]) -> int:
-    """Sum of the declared-parameter counts of the snippet's functions (`functions[].args`, the arity the parser oracle uses)."""
-    return sum(int(f.get("args") or 0) for f in res.get("functions") or [])
+    """Sum of the declared-parameter counts of the snippet's functions (`functions[].args`, the arity the parser oracle uses) plus the unnamed literals' (`anonymous_literals`)."""
+    named = sum(int(f.get("args") or 0) for f in res.get("functions") or [])
+    # #9890: an anonymous function literal / lambda is no unit; its declared parameters ride `anonymous_literals`
+    return named + sum(int(a.get("args") or 0) for a in res.get("anonymous_literals") or [])
 
 
 # Families whose count is not `equations[family]`. `args` is the engine's per-parameter-LIST hit count in

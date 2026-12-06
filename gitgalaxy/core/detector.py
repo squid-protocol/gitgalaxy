@@ -20,7 +20,7 @@ import logging
 import math
 import re
 import time
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from keyword import kwlist
 from typing import Any, ClassVar, TypedDict, cast
 
@@ -1671,6 +1671,45 @@ def _cpp_declared_arities(body: str) -> dict[str, list[list[int | None]]]:
             ranges = out.setdefault(m.group("n"), [])
             if [fewest, most, count] not in ranges:
                 ranges.append([fewest, most, count])
+    return out
+
+
+def _split_params(text: str, angle: bool = False) -> int:
+    """#9890: how many parameters a parameter-list body declares: its top-level comma segments (nesting `()[]{}`, and `<>` when `angle`)."""
+    if not text.strip():
+        return 0
+    depth = count = 0
+    prev = ""
+    for ch in text:
+        if ch in "([{" or (angle and ch == "<"):
+            depth += 1
+        elif ch in ")]}" or (angle and ch == ">" and prev not in "-="):
+            depth -= 1
+        elif ch == "," and depth == 0:
+            count += 1
+        prev = ch
+    last = text.rstrip()
+    return count + (0 if last.endswith(",") and depth == 0 else 1)
+
+
+def _anonymous_literals(stream: str, spec: dict[str, Any], units: Sequence[Mapping[str, Any]]) -> list[dict[str, int]]:
+    """#9890: the unnamed callables (`_anonymous_literals` registry key) in a literal-shielded `stream`, as
+    `{start_idx, args}`. A callable no unit owns has no `functions[]` entry, so its declared parameters sit in no unit's
+    `args`; this is the extra surface that carries them. A match whose text before it, back to its unit's start, holds no
+    `(){}[],;` is that unit's own header (`name = (v) =>`): the unit's `args` already counts it."""
+    pattern = spec["pattern"]
+    reject = spec.get("reject_before")
+    angle = bool(spec.get("angle"))
+    starts = sorted(int(u["start_idx"]) for u in units if isinstance(u.get("start_idx"), int))
+    out: list[dict[str, int]] = []
+    for m in pattern.finditer(stream):
+        pos = m.start()
+        if reject is not None and reject.search(stream, max(0, pos - 200), pos):
+            continue
+        i = bisect.bisect_right(starts, pos) - 1
+        if i >= 0 and not re.search(r"[(){}\[\],;]", stream[starts[i] : pos]):
+            continue
+        out.append({"start_idx": pos, "args": _split_params(m.group(1) or "", angle)})
     return out
 
 
@@ -5635,6 +5674,46 @@ def _matlab_scope_net_changes(safe_lines: list[str]) -> tuple[list[int], list[st
     return net_changes, scope_lines
 
 
+_SHELL_HEREDOC_OPENER = re.compile(r"<<-?[ \t]*['\"]?\\?([A-Za-z_]\w*)['\"]?")
+
+
+def _blank_shell_heredoc_bodies(text: str) -> str:
+    """Blank each shell heredoc body (opener and terminator lines stay, line count is kept).
+
+    An opener counts only where `literal_shields` classes the `<<` as code, so `echo "<<EOF"` and a comment
+    open nothing; a heredoc whose terminator never appears is left alone. #9640.
+    """
+    if "<<" not in text:
+        return text
+    mask = literal_shields.literal_mask(text, "shell")
+    if mask is None or len(mask) != len(text):
+        return text
+    lines = text.split("\n")
+    out: list[str] = []
+    off = 0
+    i = 0
+    changed = False
+    while i < len(lines):
+        line = lines[i]
+        out.append(line)
+        start = off
+        off += len(line) + 1
+        i += 1
+        m = _SHELL_HEREDOC_OPENER.search(line)
+        if not m or "<<<" in line or mask[start + m.start()] != literal_shields.MASK_CODE:
+            continue
+        delim = m.group(1)
+        end = next((k for k in range(i, len(lines)) if lines[k].strip() == delim), None)
+        if end is None:
+            continue
+        for k in range(i, end):
+            out.append(" " * len(lines[k]))
+            off += len(lines[k]) + 1
+        i = end
+        changed = True
+    return "\n".join(out) if changed else text
+
+
 class StructuralExtractor:
     """
     GitGalaxy Structural Extractor (Primary Heuristic Logic & Function Mapper).
@@ -5746,6 +5825,9 @@ class StructuralExtractor:
         self._c_obj_macro_calls: dict[str, tuple[frozenset[str], int, int]] = {}
         self._c_local_macro_calls: dict[str, tuple[frozenset[str], int, int]] = {}
         self._jsx_components: frozenset[str] = frozenset()  # #10124: names a JSX tag may call, per JS/TS file
+        # #10124: the language of the segment being sliced; a JS/TS segment in a host file (`<script>` in html)
+        # reads JS call forms although the host is the primary language
+        self._scan_lang: str = self.primary_lang_id
         self._det_dispatch: dict[int, str] = {}  # #8151: det-port paragraph number -> method
         # #8161 (X5): the file's renamed imports, local name -> imported name (core/import_renames.py)
         self._name_renames: dict[str, str] = {}
@@ -6964,10 +7046,20 @@ class StructuralExtractor:
                         exclude_spans.append((s_i, e_i))
                 cpp_free_arities = _cpp_free_declared_arities(class_safe_stream, exclude_spans)
 
+            anon_spec = self._rules_of(self.languages.get(self.primary_lang_id, {})).get("_anonymous_literals")
+            anonymous_literals = (
+                _anonymous_literals(
+                    self._build_brace_safe_stream(code_stream, self.primary_lang_id), anon_spec, functions
+                )
+                if anon_spec
+                else []
+            )
+
             result_payload = {
                 "equations": equations,
                 "classes": classes,
                 "functions": functions,
+                **({"anonymous_literals": anonymous_literals} if anonymous_literals else {}),
                 **({"free_func_arities": cpp_free_arities} if cpp_free_arities else {}),
                 "logic_density": logic_density,
                 "sum_fxn_impact": sum_fxn_impact,
@@ -8095,6 +8187,11 @@ class StructuralExtractor:
             # `# COUNT 'EM, RESET RUPT`), so pairing quotes blanked the jump target; only `#` comments go.
             return _AGC_COMMENT.sub("", text)
 
+        if lang_id in ("shell", "bash"):
+            # #9640: the quote pass below pairs apostrophes across a heredoc body (`'am$` .. `'ad` in an `ed`
+            # script), blanks the terminator, and the state machine then never closes the body.
+            text = _blank_shell_heredoc_bodies(text)
+
         t_start = time.time()
 
         # #1184: comments are folded into the SAME alternation as the quote
@@ -8558,10 +8655,9 @@ class StructuralExtractor:
             self._nested_decl_candidates = []
             self._call_scans = []
             # #10124: read from the whole file, so a unit's tags see the module's and outer functions' bindings
+            self._scan_lang = lang_id
             self._jsx_components = (
-                template_holes.jsx_component_names(code)
-                if self.primary_lang_id in ("typescript", "javascript")
-                else frozenset()
+                template_holes.jsx_component_names(code) if self._call_lang() in _JS_MODULE_LANGS else frozenset()
             )
 
             if integration_mode == "mode_d":
@@ -8790,7 +8886,7 @@ class StructuralExtractor:
                         sats, impact = self._slice_by_braces(code, lang_id, rules, offset, spatial_map)
                         # #10124 (CALL-JS-008): the code outside every unit calls too. JS/TS only: the module
                         # text filter reads their syntax.
-                        if lang_id in _JS_MODULE_LANGS and self.primary_lang_id in _JS_MODULE_LANGS:
+                        if lang_id in _JS_MODULE_LANGS:
                             module_sat = self._module_level_unit(code, sats, rules, offset)
                             if module_sat is not None and module_sat["calls_out_to"]:  # only for its edges (#4302)
                                 sats.append(module_sat)
@@ -11993,7 +12089,7 @@ class StructuralExtractor:
         route registration and wiring with them. None when nothing is left.
         """
         text = self._module_text(code, satellites)
-        if self.primary_lang_id in _JS_MODULE_LANGS:
+        if self._call_lang() in _JS_MODULE_LANGS:
             text = self._js_module_text(text)
         if not text.strip():
             return None
@@ -14604,6 +14700,10 @@ class StructuralExtractor:
             i += 1
         return count
 
+    def _call_lang(self) -> str:
+        """#10124: the language the `calls_out` scan reads as: a JS/TS segment's own, else the file's primary."""
+        return self._scan_lang if self._scan_lang in _JS_MODULE_LANGS else self.primary_lang_id
+
     def _call_scan_shield(self, text: str) -> str:
         """The literal shield for the `calls_out` scan. #6266: a C# interpolated string's holes are code, so they are
         exposed first (`csharp_interpolation`); every other language shields as before. #8161 (X6): so are a JS/TS
@@ -14611,7 +14711,7 @@ class StructuralExtractor:
         of ruby, crystal, swift, kotlin, scala, dart and groovy strings."""
         if self.primary_lang_id == "csharp":
             text = csharp_interpolation.expose_holes(text)
-        elif self.primary_lang_id in ("typescript", "javascript"):
+        elif self._call_lang() in _JS_MODULE_LANGS:
             text = template_holes.expose_js_holes(text, self._jsx_components)  # #10124: and JSX component tags
         elif self.primary_lang_id == "python":
             text = template_holes.expose_python_holes(text)
@@ -14657,12 +14757,12 @@ class StructuralExtractor:
             kept: dict[str, list[str]] = {}
             for m in pattern.finditer(safe):
                 callee = m.group(1) if pattern.groups == 1 else next((g for g in m.groups() if g), "")
-                if not callee or _is_operator_word(safe, m.start(1), callee, self.primary_lang_id):
+                if not callee or _is_operator_word(safe, m.start(1), callee, self._call_lang()):
                     continue
                 seen = kept.setdefault(callee, [])
                 if has_qualifiers:
-                    name_start = _member_start(safe, m.start(1), self.primary_lang_id)
-                    qualifier = _call_qualifier(safe, name_start, _qualifier_separators(self.primary_lang_id))
+                    name_start = _member_start(safe, m.start(1), self._call_lang())
+                    qualifier = _call_qualifier(safe, name_start, _qualifier_separators(self._call_lang()))
                     qualifier = _mark_macro_qualifier(self.primary_lang_id, safe, m.end(1), qualifier)
                     # #8161: the rescan marks a scope path as the first scan does (`ns::f()`, Rust `Type::f()`)
                     qualifier = _mark_scope_qualifier(self.primary_lang_id, safe, m.start(1), qualifier)
@@ -15090,7 +15190,7 @@ class StructuralExtractor:
         expr_chains_seen: dict[str, list[str]] = {}
         # #3835: argument counts per callee, where overloads are chosen by them
         arities_seen: dict[str, list[int]] = {}
-        track_arities = bool(self.languages.get(self.primary_lang_id, {}).get("calls_out_arities"))
+        track_arities = bool(self.languages.get(self._call_lang(), {}).get("calls_out_arities"))
         char_widths_seen: dict[str, list[str]] = {}
         arg0_kinds_seen: dict[str, list[str]] = {}
         receiver_text: str | None = None
@@ -15104,14 +15204,14 @@ class StructuralExtractor:
         kept_super = False
         # #3641: the ignored names that are still calls when written as members (`p.catch(`)
         member_ignored: frozenset[str] = frozenset()
-        if self.primary_lang_id in _KEYWORD_MEMBER_SEPARATORS:
+        if self._call_lang() in _KEYWORD_MEMBER_SEPARATORS:
             member_ignored = (
-                _CALLS_OUT_GLOBAL_IGNORE - _CALLS_OUT_GLOBAL_IGNORE_NOT_KEYWORDS.get(self.primary_lang_id, frozenset())
+                _CALLS_OUT_GLOBAL_IGNORE - _CALLS_OUT_GLOBAL_IGNORE_NOT_KEYWORDS.get(self._call_lang(), frozenset())
             ) | (rules.get("_calls_out_ignore") or frozenset())
         member_kept: set[str] = set()
         # #5699: an Objective-C method header (`- (int)f:(int)a`) is no call match, so its first bare `f(` is a body call
         own_header_seen = self.primary_lang_id == "objective-c" and block.lstrip()[:1] in ("-", "+")
-        arrow_header = self.primary_lang_id in ("typescript", "javascript")
+        arrow_header = self._call_lang() in _JS_MODULE_LANGS
         if invocation_pattern:
             # Apply literal shield to avoid capturing words inside strings
             safe_block = self._call_scan_shield(block)
@@ -15204,18 +15304,18 @@ class StructuralExtractor:
                     ):
                         tilde = safe_block.rindex("~", 0, callee_pos)
                         callee, callee_pos = "~" + callee, tilde
-                    if _is_operator_word(safe_block, callee_pos, callee, self.primary_lang_id):
+                    if _is_operator_word(safe_block, callee_pos, callee, self._call_lang()):
                         continue
-                    name_start = _member_start(safe_block, callee_pos, self.primary_lang_id)
+                    name_start = _member_start(safe_block, callee_pos, self._call_lang())
                     if callee in member_ignored:
-                        if _is_member_name(safe_block, name_start, self.primary_lang_id):
+                        if _is_member_name(safe_block, name_start, self._call_lang()):
                             member_kept.add(callee)
                         elif callee != "super":  # a bare `super(` is kept below (#3772)
                             continue  # the bare keyword adds no qualifier or arity
                     if is_send:
                         qualifier = _message_receiver(m.group(2))
                     else:
-                        qualifier = _call_qualifier(safe_block, name_start, _qualifier_separators(self.primary_lang_id))
+                        qualifier = _call_qualifier(safe_block, name_start, _qualifier_separators(self._call_lang()))
                     qualifier = _mark_macro_qualifier(
                         self.primary_lang_id, safe_block, callee_pos + len(callee), qualifier
                     )
@@ -15270,7 +15370,7 @@ class StructuralExtractor:
                         chain = extract_expr_chain(
                             safe_block,
                             name_start,
-                            _qualifier_separators(self.primary_lang_id),
+                            _qualifier_separators(self._call_lang()),
                             cpp=self.primary_lang_id == "cpp",
                         )
                         if chain:
@@ -15467,7 +15567,7 @@ class StructuralExtractor:
         # names and program names are separate namespaces in JCL).
         self_name = (
             None
-            if self.languages.get(self.primary_lang_id, {}).get("invocation_model") == INVOCATION_POSITIONAL
+            if self.languages.get(self._call_lang(), {}).get("invocation_model") == INVOCATION_POSITIONAL
             or name_is_macro_argument  # #9327: `TEST_IMPL(f) { f(); }` calls a `f` that is not the unit
             else name
         )

@@ -154,7 +154,7 @@ DEFINITION: dict[str, Any] = {
         # 9. io (I/O & Network Boundaries)
         # Hardware I/O bridging to the Command/Lunar Module.
         "io": re.compile(r"\b(DSKY|CHANNEL|READ|WRITE|V\d+N\d+|OUT\d+|IN\d+)\b", re.I),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Global labels and externally visible entry points.
         # BUG FIX #2730 (api contract): the second alternative counted
         # `EXTEND` and `BEXT`, which are AGC *instructions* (the extracode
@@ -300,7 +300,7 @@ DEFINITION: dict[str, Any] = {
         "cleanup": re.compile(
             r"\b(ENDOFJOB|RESUME)\b", re.I
         ),  # #2888 C2: EXIT is a control transfer; ENDOFJOB releases the job core set, RESUME the interrupt context
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # Internal task-local labels or non-global tags.
         # BUG FIX: required a lowercase-starting label, but authentic
         # AGC assembly source is uppercase-only (per this section's own

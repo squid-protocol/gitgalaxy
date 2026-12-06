@@ -26,6 +26,7 @@ def _calls(lang, body):
 
 # Each body spells `zz(` only as literal text, and `after(1)` follows it.
 BOTH = {
+    "heredoc_in_string_hole": '  x = "#{f(<<-SQL)}"\n    zz(1)\n  SQL\n',
     "heredoc_dash": "  x = <<-SQL\n    zz(1)\n  SQL\n",
     "heredoc_dash_single": "  x = <<-'SQL'\n    zz(1)\n  SQL\n",
     "heredoc_in_call": "  q(<<-'A', 1)\n  zz(1)\n  A\n",

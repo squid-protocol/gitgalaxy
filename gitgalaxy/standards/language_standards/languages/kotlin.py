@@ -73,6 +73,7 @@ DEFINITION: dict[str, Any] = {
             "short_circuit": "outside_literals",
             # #9330: `and` / `or` in a message string is not an operator
             "bitwise_ops": "outside_literals",
+            "args": "outside_literals",  # #9784: a signature inside a raw string declares nothing
         },
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_KOTLIN,  # #3359 C1 annotation guard; #4124 `X<T>(`; #6266 `x.f { .. }`
@@ -237,7 +238,7 @@ DEFINITION: dict[str, Any] = {
             r"|inputStream|outputStream|listFiles|openConnection|openStream)\b"
             r"|(?<![\w.])(?:readLine|readln|readlnOrNull)\("
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Exposed surface. Implicit public/internal defaults + Ktor/Spring routes.
         # BUG FIX #2730 (api contract): a bare `\bpublic|internal\b` counted the
         # access modifier ANYWHERE in the code stream -- inside a string
@@ -487,7 +488,7 @@ DEFINITION: dict[str, Any] = {
         ),  # #2772 C1: `val` is kotlin's ordinary binding; `const val` is the added compile-time lock
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(r"\b(close|dispose|shutdown|use|cleanup)\b\s*\("),
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|protected|internal)\b"),
         # 48. listeners (Event Listeners / Observers)
         # BUG FIX: required a literal `(`, but the idiomatic Kotlin

@@ -161,6 +161,8 @@ No burned mainframe estate needs any of these gaps. Each is what the pinned repo
 | html | `<base href>` is not read; a file name holding a comma or ` as ` is split at capture; inline `import` statements and import maps are not read; `<link rel>` values that load nothing (`canonical`, `alternate`) are captured too |
 | ada | a unit declared by several files draws an edge only when the path or the `.gpr` `Source_Dirs` pick one: no edge for a source shared by projects that take different files, or under a project with computed or external directories, `Naming`, or excluded or listed source files; a build defined outside the repo's `.gpr` files is not seen |
 | makefile | no disagreement on the pinned repo |
+| hcl | no disagreement on the pinned repo (#10126): a relative module `source` is an edge to each `.tf` file of the folder (contract C7, R and HCL exception); a registry address or git URL draws none; `.hcl` and `.tfvars` files in the folder are not targets, and a `source` in Terragrunt `terraform {}` blocks is not captured |
+| r | no disagreement on the pinned repo (#10126): `library(pkg)` of a package whose `DESCRIPTION` is in the repo is an edge to each `R/*.R` file; `source()` of a script is not captured by the engine, and a package built from a `DESCRIPTION` outside the scan has no edge |
 
 Not measured, with the reason: apex has only the reflective `Type.forName(`, which names a class at run
 time; dockerfile's capture names images and build stages, not files in the repo.
@@ -477,6 +479,49 @@ python tests/tools/scip_callgraph.py compare <clang_callgraph.json> scip.json
 - Per-platform files define one external name; a call links the bodies of its own build only
   (a Windows-only caller links Windows bodies; a file naming `_WIN32` links all). One compdb
   entry is written per platform build a file names, with `-D_MSC_VER=1800` for Windows-only sources.
+
+### The SCIP pilot for Ruby (#10127)
+
+**Verdict (2026-12-06): scip-ruby is a usable Level-2 reference for Ruby, and it is a lower bound.** Ruby
+has no incumbent reference (Level 1 only, against tree-sitter), so the comparison side is the engine's own call
+graph, with a source check of both sides' disagreements. A one-off measurement, not a gate: nothing in the
+engine, the baselines or a golden changed, and Ruby is not a gate lane. Whether to build the lane is the owner's call.
+
+Pinned: `scip-ruby` 0.5.1 (`scip-ruby-x86_64-linux` release binary, sha256
+`3b0eec58c00d2c742e182fc9070a048d933ff6485098bcc3e3c8b28fbcf32c8e`, Sorbet 0.6 inside; no Ruby install needed). Corpus: the pinned
+`rack/rack` (`a9833c8f`) of `tests/import_graph_corpus.json` (95 `.rb` files, `lib/` and `test/`). Index a **copy**:
+
+```sh
+scip-ruby --index-file index.scip --gem-metadata rack@3.2 .          # in the copy; 0.3 s
+python tests/tools/scip_callgraph.py contract index.scip <copy> --lang ruby > scip.json
+python tests/tools/scip_callgraph.py compare <engine-contract.json> scip.json
+```
+
+| | defs | edges | in both | share of the side's edges |
+|---|---|---|---|---|
+| gitgalaxy (engine) | 817 | 694 | 351 | 50.6% |
+| scip-ruby | 779 | 530 | 351 | 66.2% |
+
+- **scip-ruby's extra edges are real.** 24 scip-only edges (a fixed-seed hash order) were read in source: all 24
+  are calls (paren-less `forwarded_priority.each`, `hash[k] = v` as `[]=`, `include?` resolved through an alias, a call
+  in a default argument, `self.new(...)` as `initialize`).
+- **The engine-only edges are mostly name matches.** Of 24 engine-only edges read in source, about 5 are real
+  (`req.POST`, `@h.update` on a `Rack::Headers`, `parser.result`, `default_query_parser.new_depth_limit`); the rest link
+  `headers.each`, `params.map`, `lines.size`, `body.bytesize`, `@env.has_key?` or `@condition.call` to a same-named rack
+  method although the receiver is an array, hash, string or lambda. That puts the engine's correct edges near 420 and
+  scip-ruby's raw coverage of them near 83% (a sample estimate, not a ruled ledger).
+- **scip-ruby misses calls on a receiver Sorbet cannot type** (an instance variable assigned elsewhere): the five real
+  engine-only edges are of that kind. It is a precision reference, and its recall is a lower bound.
+- **Engine gaps this found** (no gate or burned estate needs them): no def at all for `lib/rack/directory.rb` (scip-ruby
+  has 10); a `def self.[](...)` operator def is named `self`, and `def []`, `[]=`, `<<`, `=~` are missing; the engine counts
+  the inline JavaScript of `show_exceptions.rb` and workflow YAML steps as defs.
+
+**Traps** (the adapter, `scip_lang.py`, handles them; tests in `test_scip_lang.py`):
+- scip-ruby writes an `enclosing_range` for an `attr_accessor` line, a `let` and a spec block (`<it '...'>`) as well as a
+  `def ... end`; only a range that starts with `def` is a body.
+- It writes no symbol kinds, and a reference to a method is a call with no `(` (`obj.name`, `name?`, `puts x`); a symbol
+  literal (`:name`, `method(:name)`) is not one.
+- A singleton method is `` Mod#`<Class:Mod>`#name(). ``; the engine names it `name`.
 
 ## Call resolution in C (#3784)
 

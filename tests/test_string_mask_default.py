@@ -347,3 +347,63 @@ def test_a_python_dunder_author_assignment_still_counts_as_ownership():
 def test_a_perl_pod_author_block_still_counts_as_ownership_but_a_string_does_not():
     assert _hits("perl", "ownership", "print 1;\n\n=head1 AUTHOR\n\nCopyright 2003, Phil\n\n=cut\n") >= 1
     assert _hits("perl", "ownership", 'my $x = "Author: Bob";\n') == 0
+
+
+# --- #9640: a line that starts inside a multi-line literal is data, not a comment ---------------------
+
+
+@pytest.mark.parametrize(
+    "lang, src",
+    [
+        ("shell", "cat <<EOF\n# TODO inner\nEOF\n"),
+        ("shell", 'x="a\n# TODO inner\nb"\n'),
+        ("perl", 'my $x = "a\n# TODO inner\n";\n'),
+        ("perl", 'print <<"E";\n# TODO x\nE\n'),
+        ("ruby", "x = <<~E\n  # TODO x\nE\n"),
+        ("elixir", 'x = """\n# TODO x\n"""\n'),
+        ("elixir", 'x = "a\n# TODO inner\n"\n'),
+    ],
+)
+def test_marker_inside_a_multiline_literal_is_not_a_comment(lang, src):
+    assert _hits(lang, "planned_debt", src) == 0
+
+
+@pytest.mark.parametrize(
+    "lang, src",
+    [
+        ("shell", 'x="a\nb" # TODO real\n'),
+        ("shell", "cat <<EOF\nbody\nEOF\n# TODO real\n"),
+        ("perl", 'my $x = "a\nb"; # TODO real\n'),
+        ("ruby", "x = <<~E\n  body\nE\n# TODO real\n"),
+        ("elixir", 'x = """\nbody\n"""\n# TODO real\n'),
+    ],
+)
+def test_comment_after_a_multiline_literal_still_counts(lang, src):
+    assert _hits(lang, "planned_debt", src) == 1
+
+
+def test_heredoc_body_with_interpolation_and_a_quote_does_not_carry_into_the_next_function():
+    # An unquoted heredoc body classes `${x}` spans as code, so a body line is not a clean literal
+    # prefix. A stray `"` on such a line must not open a quote carry that swallows what follows.
+    src = (
+        'f() {\n x=$(\n cat <<- EOI\n ${a}\n echo "${U}:1" >> /f # TODO in data\n EOI\n )\n}\ng() { :; }\n# TODO real\n'
+    )
+    ref = _PRISM.split_streams(src, "shell")
+    assert "g() { :; }" in ref["code_stream"]
+    assert "TODO real" in ref["comment_stream"]
+    assert "TODO in data" not in ref["comment_stream"]
+
+
+def test_shell_heredoc_body_apostrophes_do_not_hide_the_terminator_from_the_detector():
+    from gitgalaxy.core.detector import StructuralExtractor, _blank_shell_heredoc_bodies
+    from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+
+    src = "m_head() {\n\ted -s - <<'CMDS'\n'am$\n'ad\nCMDS\n\tcat x\n}\nm_body() { :; }\n"
+    blanked = _blank_shell_heredoc_bodies(src)
+    assert len(blanked) == len(src) and blanked.count("\n") == src.count("\n")
+    assert "'am$" not in blanked and "CMDS" in blanked
+    # an opener inside a string, and a heredoc that never terminates, change nothing
+    assert _blank_shell_heredoc_bodies('echo "<<EOF"\nx\n') == 'echo "<<EOF"\nx\n'
+    assert _blank_shell_heredoc_bodies("cat <<EOF\nx\n") == "cat <<EOF\nx\n"
+    shielded = StructuralExtractor("shell", LANGUAGE_DEFINITIONS)._apply_literal_shield(src, "shell")
+    assert shielded.count("\n") == src.count("\n")

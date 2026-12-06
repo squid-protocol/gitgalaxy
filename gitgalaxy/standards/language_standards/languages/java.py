@@ -136,6 +136,8 @@ DEFINITION: dict[str, Any] = {
         "_scope_filters": {
             "branch": "outside_literals",
             "short_circuit": "outside_literals",
+            # #9784: a signature-shaped line inside a text block or string declares nothing.
+            "args": "outside_literals",
             "io": "outside_literals+typed_receiver",
             "concurrency": "outside_literals+typed_receiver",
             "events": "outside_literals+typed_receiver",

@@ -1,0 +1,341 @@
+# The Java graph shape catalog (#3641 step 4). Format and statuses: tests/graph_shapes/README.md.
+# Run: python tests/tools/graph_shapes.py java
+# An id is permanent: never renumber or reuse one. Every fixture is our own code.
+
+[[case]]
+id = "IMP-JV-001"
+kind = "import"
+title = "single-type import"
+shape = "import:decl"
+status = "supported"
+expect = ["app/Main.java -> util/Util.java"]
+[case.files]
+"app/Main.java" = "package app;\n\nimport util.Util;\n\npublic class Main {\n    public static void main(String[] a) { Util.run(); }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public static int run() { return 1; }\n    public int inst() { return 2; }\n}\n"
+
+[[case]]
+id = "IMP-JV-002"
+kind = "import"
+title = "static member import"
+shape = "import:decl+static"
+status = "supported"
+expect = ["app/Main.java -> util/Util.java"]
+[case.files]
+"app/Main.java" = "package app;\n\nimport static util.Util.run;\n\npublic class Main {\n    public static void main(String[] a) { run(); }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public static int run() { return 1; }\n    public int inst() { return 2; }\n}\n"
+
+[[case]]
+id = "IMP-JV-003"
+kind = "import"
+title = "on-demand (wildcard) import of a package"
+shape = "import:decl+wildcard"
+status = "gap"
+issue = 10127
+expect = ["app/Main.java -> util/Util.java"]
+observed = []
+[case.files]
+"app/Main.java" = "package app;\n\nimport util.*;\n\npublic class Main {\n    public static void main(String[] a) { Util.run(); }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public static int run() { return 1; }\n    public int inst() { return 2; }\n}\n"
+
+[[case]]
+id = "IMP-JV-004"
+kind = "import"
+title = "static on-demand import of a class's members"
+shape = "import:decl+static+wildcard"
+status = "supported"
+expect = ["app/Main.java -> util/Util.java"]
+[case.files]
+"app/Main.java" = "package app;\n\nimport static util.Util.*;\n\npublic class Main {\n    public static void main(String[] a) { run(); }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public static int run() { return 1; }\n    public int inst() { return 2; }\n}\n"
+
+[[case]]
+id = "IMP-JV-005"
+kind = "import"
+title = "import of a nested class"
+shape = "import:decl"
+status = "supported"
+expect = ["app/Main.java -> util/Outer.java"]
+[case.files]
+"app/Main.java" = "package app;\n\nimport util.Outer.Inner;\n\npublic class Main {\n    Inner i;\n}\n"
+"util/Outer.java" = "package util;\n\npublic class Outer {\n    public static class Inner {}\n}\n"
+
+[[case]]
+id = "IMP-JV-006"
+kind = "import"
+title = "import under a src/main/java source root"
+shape = "import:decl"
+status = "supported"
+expect = ["src/main/java/app/Main.java -> src/main/java/util/Util.java"]
+[case.files]
+"src/main/java/app/Main.java" = "package app;\n\nimport util.Util;\n\npublic class Main {\n    Util u;\n}\n"
+"src/main/java/util/Util.java" = "package util;\n\npublic class Util {\n    public static int run() { return 1; }\n    public int inst() { return 2; }\n}\n"
+
+[[case]]
+id = "IMP-JV-007"
+kind = "import"
+title = "import of a JDK class is not the repo's same-named class"
+shape = "import:decl"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.java" = "package app;\n\nimport java.util.List;\n\npublic class Main {\n    List<String> l;\n}\n"
+"util/List.java" = "package util;\n\npublic interface List<T> {}\n"
+
+[[case]]
+id = "IMP-JV-008"
+kind = "import"
+title = "an import path in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.java" = "package app;\n\n\npublic class Main {\n    String s = \"import util.Util;\";\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public static int run() { return 1; }\n    public int inst() { return 2; }\n}\n"
+
+[[case]]
+id = "IMP-JV-009"
+kind = "import"
+title = "an import in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.java" = "package app;\n\n// import util.Util;\n\npublic class Main {\n    int x;\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public static int run() { return 1; }\n    public int inst() { return 2; }\n}\n"
+
+[[case]]
+id = "IMP-JV-010"
+kind = "import"
+title = "identifiers that start with import"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.java" = "package app;\n\n\npublic class Main {\n    int importUtil = 1;\n    int importCount() { return importUtil; }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public static int run() { return 1; }\n    public int inst() { return 2; }\n}\n"
+
+[[case]]
+id = "CALL-JV-001"
+kind = "call"
+title = "unqualified call of a method in the same class"
+shape = "call:name+in-method"
+status = "supported"
+expect = ["Main.java:main -> Main.java:helper"]
+[case.files]
+"Main.java" = "public class Main {\n    static void helper() {}\n    public static void main(String[] a) { helper(); }\n}\n"
+
+[[case]]
+id = "CALL-JV-002"
+kind = "call"
+title = "call through the class name"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["Main.java:main -> Util.java:run"]
+[case.files]
+"Main.java" = "public class Main {\n    public static void main(String[] a) { Util.run(); }\n}\n"
+"Util.java" = "public class Util {\n    public static int run() { return 1; }\n    public int inst() { return 2; }\n}\n"
+
+[[case]]
+id = "CALL-JV-003"
+kind = "call"
+title = "call through this"
+shape = "call:this+in-method"
+status = "supported"
+expect = ["Main.java:go -> Main.java:helper"]
+[case.files]
+"Main.java" = "public class Main {\n    void helper() {}\n    void go() { this.helper(); }\n}\n"
+
+[[case]]
+id = "CALL-JV-004"
+kind = "call"
+title = "call through super"
+shape = "call:super+in-method"
+status = "supported"
+expect = ["Child.java:go -> Base.java:helper"]
+[case.files]
+"Child.java" = "public class Child extends Base {\n    void go() { super.helper(); }\n}\n"
+"Base.java" = "public class Base {\n    void helper() {}\n}\n"
+
+[[case]]
+id = "CALL-JV-005"
+kind = "call"
+title = "method called on the result of a call"
+shape = "call:chained+in-method"
+status = "supported"
+expect = ["Main.java:main -> Main.java:make", "Main.java:main -> Main.java:run", "Main.java:make -> Main.java:Main"]
+[case.files]
+"Main.java" = "public class Main {\n    static Main make() { return new Main(); }\n    int run() { return 1; }\n    public static void main(String[] a) { make().run(); }\n}\n"
+
+[[case]]
+id = "CALL-JV-006"
+kind = "call"
+title = "constructor call with new"
+shape = "call:new+in-method"
+status = "supported"
+expect = ["Main.java:main -> Util.java:Util"]
+[case.files]
+"Main.java" = "public class Main {\n    public static void main(String[] a) { new Util(); }\n}\n"
+"Util.java" = "public class Util {\n    public Util() {}\n}\n"
+
+[[case]]
+id = "CALL-JV-007"
+kind = "call"
+title = "call of a method on a local variable"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["Main.java:main -> Util.java:inst", "Main.java:main -> Util.java:Util"]
+[case.files]
+"Main.java" = "public class Main {\n    public static void main(String[] a) {\n        Util u = new Util();\n        u.inst();\n    }\n}\n"
+"Util.java" = "public class Util {\n    public static int run() { return 1; }\n    public int inst() { return 2; }\n}\n"
+
+[[case]]
+id = "CALL-JV-008"
+kind = "call"
+title = "this(...) in a constructor"
+shape = "call:this-ctor+in-ctor"
+status = "supported"
+expect = ["Main.java:Main -> Main.java:Main@3"]
+[case.files]
+"Main.java" = "public class Main {\n    Main() { this(1); }\n    Main(int x) {}\n}\n"
+
+[[case]]
+id = "CALL-JV-009"
+kind = "call"
+title = "super(...) in a constructor"
+shape = "call:super-ctor+in-ctor"
+status = "supported"
+expect = ["Child.java:Child -> Base.java:Base"]
+[case.files]
+"Child.java" = "public class Child extends Base {\n    Child() { super(1); }\n}\n"
+"Base.java" = "public class Base {\n    Base(int x) {}\n}\n"
+
+[[case]]
+id = "CALL-JV-010"
+kind = "call"
+title = "call inside a lambda"
+shape = "call:name+in-lambda"
+status = "supported"
+expect = ["Main.java:main -> Main.java:helper"]
+[case.files]
+"Main.java" = "public class Main {\n    static void helper() {}\n    public static void main(String[] a) {\n        Runnable r = () -> helper();\n        r.run();\n    }\n}\n"
+
+[[case]]
+id = "CALL-JV-011"
+kind = "call"
+title = "call inside a static initialiser"
+shape = "call:name+in-static-init"
+status = "gap"
+issue = 10127
+expect = ["Main.java:<module> -> Main.java:helper"]
+observed = []
+[case.files]
+"Main.java" = "public class Main {\n    static void helper() {}\n    static { helper(); }\n}\n"
+
+[[case]]
+id = "CALL-JV-012"
+kind = "call"
+title = "call in a field initialiser"
+shape = "call:name+in-field-init"
+status = "gap"
+issue = 10127
+expect = ["Main.java:<module> -> Main.java:helper"]
+observed = []
+[case.files]
+"Main.java" = "public class Main {\n    static int helper() { return 1; }\n    int value = helper();\n}\n"
+
+[[case]]
+id = "CALL-JV-013"
+kind = "call"
+title = "call with explicit type arguments"
+shape = "call:selector+in-method+type-args"
+status = "gap"
+issue = 10127
+expect = ["Main.java:main -> Util.java:id"]
+observed = []
+[case.files]
+"Main.java" = "public class Main {\n    public static void main(String[] a) { Util.<String>id(\"x\"); }\n}\n"
+"Util.java" = "public class Util {\n    public static <T> T id(T x) { return x; }\n}\n"
+
+[[case]]
+id = "CALL-JV-014"
+kind = "call"
+title = "call with the arguments on several lines"
+shape = "call:name+in-method+multiline"
+status = "supported"
+expect = ["Main.java:main -> Main.java:helper"]
+[case.files]
+"Main.java" = "public class Main {\n    static void helper(int a, int b) {}\n    public static void main(String[] a) {\n        helper(\n            1,\n            2);\n    }\n}\n"
+
+[[case]]
+id = "CALL-JV-015"
+kind = "call"
+title = "call inside an anonymous class body (the caller is its method)"
+shape = "call:name+in-method"
+status = "supported"
+expect = ["Main.java:run -> Main.java:helper"]
+[case.files]
+"Main.java" = "public class Main {\n    static void helper() {}\n    public static void main(String[] a) {\n        Runnable r = new Runnable() {\n            public void run() { helper(); }\n        };\n    }\n}\n"
+
+[[case]]
+id = "CALL-JV-016"
+kind = "call"
+title = "overloaded methods"
+shape = "call:name+in-method"
+status = "supported"
+expect = ["Main.java:main -> Main.java:f@2", "Main.java:main -> Main.java:f@3"]
+[case.files]
+"Main.java" = "public class Main {\n    static void f() {}\n    static void f(int x) {}\n    public static void main(String[] a) { f(); f(1); }\n}\n"
+
+[[case]]
+id = "CALL-JV-017"
+kind = "call"
+title = "call of an imported static method by its bare name"
+shape = "call:name+in-method"
+status = "gap"
+issue = 10127
+expect = ["app/Main.java:main -> util/Util.java:run"]
+observed = []
+[case.files]
+"app/Main.java" = "package app;\n\nimport static util.Util.run;\n\npublic class Main {\n    public static void main(String[] a) { run(); }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public static int run() { return 1; }\n    public int inst() { return 2; }\n}\n"
+
+[[case]]
+id = "CALL-JV-018"
+kind = "call"
+title = "call through a fully qualified name"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["app/Main.java:main -> util/Util.java:run"]
+[case.files]
+"app/Main.java" = "package app;\n\n\npublic class Main {\n    public static void main(String[] a) { util.Util.run(); }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public static int run() { return 1; }\n    public int inst() { return 2; }\n}\n"
+
+[[case]]
+id = "CALL-JV-019"
+kind = "call"
+title = "call named in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"Main.java" = "public class Main {\n    static void helper() {}\n    String s = \"helper()\";\n}\n"
+
+[[case]]
+id = "CALL-JV-020"
+kind = "call"
+title = "call named in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"Main.java" = "public class Main {\n    static void helper() {}\n    // helper();\n}\n"
+
+[[case]]
+id = "CALL-JV-021"
+kind = "call"
+title = "a name that only contains a method name"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"Main.java" = "public class Main {\n    static void helper() {}\n    int helperCount = 1;\n    int x = helperCount;\n}\n"

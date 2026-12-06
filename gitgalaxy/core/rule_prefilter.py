@@ -43,33 +43,18 @@ run the rule as today") rather than toward cleverness:
   case-insensitive. Folding a case-sensitive literal is sound -- it can only
   make the gate pass more often, never reject a real match.
 
-`re._parser` (3.11+) with an `sre_parse` fallback (<=3.10; also the escape
-hatch if the private module moves again) -- both produce the same node shapes.
-If neither import works, every derivation returns None and the engine simply
+`re._parser` (3.11+; a private module). If it moves, every derivation returns None and the engine simply
 runs ungated, byte-identical to pre-#3069 behavior.
 """
 
 import re
 from typing import Any
 
-# On 3.11+ the sre internals live as re submodules, already loaded by re's
-# own __init__ -- reach them as attributes (getattr, because on <=3.10 the
-# missing attribute raises AttributeError, which a `from re import ...`
-# ImportError guard would miss). CodeQL also dislikes mixing `import re` with
-# `from re import ...` in one module.
+# The sre internals live as re submodules, already loaded by re's own __init__.
+# CodeQL dislikes mixing `import re` with `from re import ...` in one module, so
+# reach them as attributes (None if a future Python moves them).
 _sre_parser: Any = getattr(re, "_parser", None)
-if _sre_parser is None:  # pragma: no cover -- exercised only on <=3.10
-    try:
-        import sre_parse as _sre_parser  # type: ignore[no-redef]
-    except ImportError:
-        _sre_parser = None
-
 _sre_constants: Any = getattr(re, "_constants", None)
-if _sre_constants is None:  # pragma: no cover -- exercised only on <=3.10
-    try:
-        import sre_constants as _sre_constants  # type: ignore[no-redef]
-    except ImportError:
-        _sre_constants = None
 
 # A gate is (literals, needs_casefold): literals ordered shortest-first so the
 # common case -- a hot rule whose gate passes -- short-circuits `any()` on the
@@ -77,8 +62,7 @@ if _sre_constants is None:  # pragma: no cover -- exercised only on <=3.10
 Gate = tuple[tuple[str, ...], bool]
 
 # Opcodes that consume no derivable fixed text. They contribute nothing to the
-# gate and merely break the current literal run. ATOMIC_GROUP/POSSESSIVE_REPEAT
-# only exist on 3.11+; getattr keeps the 3.9/3.10 import path alive.
+# gate and merely break the current literal run.
 _C = _sre_constants
 if _C is not None:
     _LITERAL = _C.LITERAL

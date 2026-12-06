@@ -48,6 +48,7 @@ from gitgalaxy.core.package_self_reference import (
     workspace_packages,
 )
 from gitgalaxy.core.path_proximity import proximity_rank
+from gitgalaxy.core.r_packages import RPackages
 from gitgalaxy.core.rust_modules import RustModules
 from gitgalaxy.core.source_text import read_source
 from gitgalaxy.core.unicode_paths import nfc
@@ -355,6 +356,7 @@ class NetworkRiskSensor:
         self._csharp: CSharpNamespaces | None = None
         self._fsharp: FSharpModules | None = None
         self._ada_projects: AdaProjects | None = None
+        self._r_packages: RPackages | None = None
         # #3665: the scanned directory, when the caller has one (galaxyscope sets
         # it). Only used to tell two same-named candidates apart as ONE file: a
         # symlinked header (`include/X.h -> ../Core/X.h`) is scanned at both paths.
@@ -469,6 +471,7 @@ class NetworkRiskSensor:
         )
         # #10126: reads the `.gpr` files only when a unit is first left ambiguous (core/ada_projects.py).
         self._ada_projects = AdaProjects(self.root)
+        self._r_packages = RPackages(self.root)
         self._fsharp = (
             FSharpModules(files, self.root)
             if any(str(f.get("lang_id", "")).lower() in FSHARP_MODULE_LANGS for f in files)
@@ -1905,6 +1908,34 @@ class NetworkRiskSensor:
             return ranked[0]
         return None
 
+    def _folder_targets(self, token: Any, curr_path: str, src_lang: str) -> list[str] | None:
+        """#10126 (import contract, R and HCL exception): a package or module is its folder, so an import of one
+        held in the repo is an edge to each file of the folder. None when the language has no such import.
+
+        HCL: a module `source` of `./m`, `../m`, `.` or `..` is the `.tf` files directly in that directory; a
+        registry address or git URL names nothing in the scan, so []. R: `library(pkg)` of a package whose
+        `DESCRIPTION` is in the repo is that package's `R/*.R` files (core/r_packages.py); any other name is [].
+        """
+        if src_lang not in ("hcl", "r") or not isinstance(token, str):
+            return None
+        if src_lang == "r":
+            if self._r_packages is None:
+                return []
+            paths = list(self._by_norm_path.values())
+            return [t for t in self._r_packages.targets(token, curr_path, paths) if t != curr_path]
+        spec = nfc(token)
+        if not (spec.startswith(("./", "../")) or spec in (".", "..")):
+            return []
+        base = posixpath.normpath(posixpath.join(posixpath.dirname(curr_path.replace("\\", "/")), spec))
+        if base == ".." or base.startswith("../"):
+            return []
+        prefix = "" if base == "." else base + "/"
+        return sorted(
+            path
+            for norm, path in self._by_norm_path.items()
+            if norm.startswith(prefix) and norm.endswith(".tf") and "/" not in norm[len(prefix) :] and path != curr_path
+        )
+
     def _glob_targets(self, token: Any, curr_path: str, src_lang: str) -> list[str] | None:
         """#10123 (import contract C9): the files a file-glob import names, or None when `token` is no glob.
 
@@ -1912,6 +1943,9 @@ class NetworkRiskSensor:
         the importer itself. Only a glob relative to the importer expands: any other names a search path
         outside the scan (stdlib, a shard), so it is [] and never falls back to a name search.
         """
+        folder = self._folder_targets(token, curr_path, src_lang)
+        if folder is not None:
+            return folder
         definition = LANGUAGE_DEFINITIONS.get(src_lang, {})
         if not definition.get("imports_expand_globs") or not isinstance(token, str):
             return None

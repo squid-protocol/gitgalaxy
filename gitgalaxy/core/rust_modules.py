@@ -20,8 +20,8 @@ path is resolved here the way rustc does it, as far as the scanned files can sho
 * An item a module only re-exports (`pub use self::x::Thing;`, `pub use x::*;`) is followed
   to the module that defines it, at most two hops.
 
-Manifests are read with a small line reader, never `tomllib`: Python 3.10 has none, and
-the graph must not depend on the interpreter. It reads only the keys named above.
+Manifests are read with a small line reader, never `tomllib`: the graph must not depend on the
+interpreter or a strict parse. It reads only the keys named above.
 """
 
 from __future__ import annotations

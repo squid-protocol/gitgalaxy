@@ -1060,8 +1060,8 @@ public final class DetDli {
             if (s[i].cat != null && (!(gu || gn || gnp || isrt) || i != 0 || s[i].last)) {
                 throw refuse("the command code C other than on the first SSA of a GU, GN, GNP or ISRT, without L");
             }
-            if (s[i].cat != null && gnp && (s.length != 1 || s[i].par || s[i].enq)) {
-                throw refuse("the command code C on a GNP beside another SSA or command code"); // #4893: alone only
+            if (s[i].cat != null && gnp && (s[i].par || s[i].enq)) {
+                throw refuse("the command code C on a GNP beside another command code"); // #4893: lower SSAs may follow, no other code
             }
             if (s[i].cat != null && isrt && s.length == 1) {
                 throw refuse("the command code C on an ISRT's object segment"); // IBM: the object segment must be unqualified

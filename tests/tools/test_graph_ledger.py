@@ -2,14 +2,18 @@
 plumbing (a symbol type's merge never stales the other's shapes; verdicts move the
 validated numbers only as the credit geometry says)."""
 
+import ast
 import importlib.util
 import sys
 from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+TOOLS = Path(__file__).resolve().parent
+sys.path.insert(0, str(TOOLS))
 
+import accuracy_audit_plan as aap
+import graph_accuracy_plan as gap
 import graph_ledger as gl
 import import_graph_accuracy as iga
 
@@ -379,3 +383,77 @@ def test_every_baseline_row_is_family_gated(name):
     for lang, r in base.items():
         if r.get("families"):
             assert sum(r["families"].values()) == r["fp"] + r["fn"], lang
+
+
+# -- #10127: every module a graph audit's gate imports starts that audit
+
+# The tools each audit's --ci gates run.
+GRAPH_ROOTS = ("import_graph_accuracy", "call_graph_resolution", "span_anchor_audit")
+CALL_ROOTS = ("call_graph_accuracy",)
+# Import edges no --ci gate of these audits executes (the last one is a known gap), each with its reason.
+NOT_GATED = {
+    ("graph_ledger", "tri_comparison_ledger"): "--ledger / --buckets only, never --ci",
+    ("graph_ledger", "tri_comparison_reconcile"): "--ledger / --buckets only, never --ci",
+    ("call_graph_resolution", "mainframe_corpus"): "the `cobol` mode, which has no CI gate",
+    ("call_graph_resolution", "cobol_answer_key"): "the `cobol` mode, which has no CI gate",
+    ("callgraph_refs", "import_graph_accuracy"): "open gap: the call gates read its corpus manifest helpers",
+}
+
+
+def _tool_imports(module):
+    """The sibling tests/tools modules `module` imports, at module top or inside a function."""
+    tree = ast.parse((TOOLS / f"{module}.py").read_text(encoding="utf-8"))
+    names = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names.update(a.name for a in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            names.add(node.module)
+    return {n for n in names if (TOOLS / f"{n}.py").is_file()}
+
+
+def _gated_closure(roots):
+    seen, todo = set(roots), list(roots)
+    while todo:
+        module = todo.pop()
+        for name in _tool_imports(module) - seen:
+            if (module, name) not in NOT_GATED:
+                seen.add(name)
+                todo.append(name)
+    return sorted(f"{gap.T}{m}.py" for m in seen)
+
+
+def test_every_module_a_graph_accuracy_gate_imports_is_filtered_and_planned():
+    paths, corpus = gap._workflow_paths(), gap.corpus_languages()
+    files = _gated_closure(GRAPH_ROOTS)
+    assert f"{gap.T}graph_ledger.py" in files
+    assert [f for f in files if not gap._glob(f, paths)] == []
+    assert [f for f in files if not gap.gates_for(f, corpus)] == []
+
+
+def test_every_module_the_call_graph_audit_imports_is_filtered_and_planned():
+    paths = aap.workflow_paths(aap.CALL)
+    files = _gated_closure(CALL_ROOTS)
+    assert f"{gap.T}graph_ledger.py" in files
+    assert [f for f in files if not gap._glob(f, paths)] == []
+    skipped = [
+        f for f in files if not aap.plan([f], "pull_request", aap.CALL, lambda _: [], baseline=frozenset())["run"]
+    ]
+    assert skipped == []
+
+
+@pytest.mark.parametrize(
+    ("module", "expected"),
+    [
+        ("graph_ledger", {gap.IMPORT, *gap.CALL}),
+        ("launcher_exe", set(gap.CALL)),
+        ("maven_exe", {"call-java", "call-rust", "call-csharp", "call-kotlin"}),
+    ],
+)
+def test_a_shared_gate_helper_selects_exactly_its_gates(module, expected):
+    assert set(gap.plan([f"{gap.T}{module}.py"], "pull_request")["gates"]) == expected
+
+
+@pytest.mark.parametrize(("importer", "imported"), sorted(NOT_GATED))
+def test_an_exempt_import_edge_still_exists(importer, imported):
+    assert imported in _tool_imports(importer)

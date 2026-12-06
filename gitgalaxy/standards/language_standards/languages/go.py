@@ -783,5 +783,16 @@ DEFINITION: dict[str, Any] = {
         # config-mutation primitive -- config writes are ordinary file I/O or
         # exec of external tools (io's / high_risk_execution's).
         "system_config_mutation": None,
+        # #9890: a function literal (`f := func(n int) bool {`, `go func(x int) {`, `defer func() {`) is no unit, so its
+        # parameters are in no `functions[].args`; detector.py lists each as `anonymous_literals`. The lookahead demands
+        # what a literal has and the other `func` forms lack: an optional single result, then `{`. That drops a method
+        # (`func (s *S) run() {`: the receiver is followed by a NAME and a `(`) and a function type (`func(int) int)`).
+        "_anonymous_literals": {
+            "pattern": re.compile(
+                r"\bfunc[ \t]*\(((?:[^()]|\([^()]*\))*)\)(?=[ \t]*(?:(?:\*|\[\])*[\w.]+(?:\[[^\]\n]*\])?"
+                r"|\((?:[^()]|\([^()]*\))*\))?[ \t]*\{)"
+            ),
+            "reject_before": None,
+        },
     },
 }

@@ -1674,6 +1674,45 @@ def _cpp_declared_arities(body: str) -> dict[str, list[list[int | None]]]:
     return out
 
 
+def _split_params(text: str, angle: bool = False) -> int:
+    """#9890: how many parameters a parameter-list body declares: its top-level comma segments (nesting `()[]{}`, and `<>` when `angle`)."""
+    if not text.strip():
+        return 0
+    depth = count = 0
+    prev = ""
+    for ch in text:
+        if ch in "([{" or (angle and ch == "<"):
+            depth += 1
+        elif ch in ")]}" or (angle and ch == ">" and prev not in "-="):
+            depth -= 1
+        elif ch == "," and depth == 0:
+            count += 1
+        prev = ch
+    last = text.rstrip()
+    return count + (0 if last.endswith(",") and depth == 0 else 1)
+
+
+def _anonymous_literals(stream: str, spec: dict[str, Any], units: list[dict[str, Any]]) -> list[dict[str, int]]:
+    """#9890: the unnamed callables (`_anonymous_literals` registry key) in a literal-shielded `stream`, as
+    `{start_idx, args}`. A callable no unit owns has no `functions[]` entry, so its declared parameters sit in no unit's
+    `args`; this is the extra surface that carries them. A match whose text before it, back to its unit's start, holds no
+    `(){}[],;` is that unit's own header (`name = (v) =>`): the unit's `args` already counts it."""
+    pattern = spec["pattern"]
+    reject = spec.get("reject_before")
+    angle = bool(spec.get("angle"))
+    starts = sorted(int(u["start_idx"]) for u in units if isinstance(u.get("start_idx"), int))
+    out: list[dict[str, int]] = []
+    for m in pattern.finditer(stream):
+        pos = m.start()
+        if reject is not None and reject.search(stream, max(0, pos - 200), pos):
+            continue
+        i = bisect.bisect_right(starts, pos) - 1
+        if i >= 0 and not re.search(r"[(){}\[\],;]", stream[starts[i] : pos]):
+            continue
+        out.append({"start_idx": pos, "args": _split_params(m.group(1) or "", angle)})
+    return out
+
+
 def _cpp_free_declared_arities(
     stream: str,
     exclude_spans: list[tuple[int, int]],
@@ -6964,10 +7003,20 @@ class StructuralExtractor:
                         exclude_spans.append((s_i, e_i))
                 cpp_free_arities = _cpp_free_declared_arities(class_safe_stream, exclude_spans)
 
+            anon_spec = self._rules_of(self.languages.get(self.primary_lang_id, {})).get("_anonymous_literals")
+            anonymous_literals = (
+                _anonymous_literals(
+                    self._build_brace_safe_stream(code_stream, self.primary_lang_id), anon_spec, functions
+                )
+                if anon_spec
+                else []
+            )
+
             result_payload = {
                 "equations": equations,
                 "classes": classes,
                 "functions": functions,
+                **({"anonymous_literals": anonymous_literals} if anonymous_literals else {}),
                 **({"free_func_arities": cpp_free_arities} if cpp_free_arities else {}),
                 "logic_density": logic_density,
                 "sum_fxn_impact": sum_fxn_impact,

@@ -3979,20 +3979,20 @@
       "avg_exposures": {
         "api_exposure": 11.16,
         "churn": 0.0,
-        "cognitive_load": 41.9,
-        "concurrency": 20.86,
-        "dead_code": 0.7,
+        "cognitive_load": 41.97,
+        "concurrency": 20.9,
+        "dead_code": 0.88,
         "documentation": 86.05,
-        "safety_score": 39.54,
+        "safety_score": 39.49,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 73.1,
+        "state_flux": 73.48,
         "tech_debt": 13.47,
         "verification": 38.49
       },
       "file_count": 43,
-      "total_mass": 9401.14
+      "total_mass": 9384.1
     },
     "lua/darwin-xnu": {
       "avg_exposures": {

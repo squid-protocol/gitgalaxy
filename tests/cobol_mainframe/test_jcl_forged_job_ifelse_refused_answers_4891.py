@@ -8,13 +8,11 @@ a real scan, read back through `galaxy_ir`, then forged:
   * a refused construct makes the forged job refuse WHOLE, by a reason that names it (`jcl_flow.flow_refusal`, shared with
     the engine, so a refused job carries the same sentence in the plan's step TODOs);
   * a `not_refused` construct is planned without a refusal and its IF text reaches the step unchanged;
-  * ONE listed construct is NOT refused by the forge: an IF naming a calling stepname whose procedure steps are expanded.
-    The engine refuses it when it evaluates (`jcl_flow.evaluate_if`); `flow_refusal` is static and only sees a stepname
-    used twice, so the forged job plans it and the generated `JclConditions` reads the calling stepname as a step with no
-    return code, which is false: the guarded step is silently bypassed. `KNOWN_GAPS` pins that as the measurement (the test
-    fails when the forge starts refusing it, so the list cannot go stale); the fix is a forge change, not made here.
+  * an IF naming a calling stepname whose procedure steps are expanded refuses the job whole too
+    (`jcl_flow.flow_refusal`): the generated `JclConditions` would read the calling stepname as a step with no return
+    code and silently bypass the guarded step.
 
-The decision of the accepted forms and of the gap is held to the generated `JclConditions` Java (needs a JDK).
+The decision of the accepted forms and of the refused one (the Java alone still has the gap the forge now closes) is held to the generated `JclConditions` Java (needs a JDK).
 """
 
 from __future__ import annotations
@@ -53,6 +51,7 @@ def _if(expression: str, step: str = "T") -> list[str]:
     return [f"//         IF ({expression}) THEN", f"//{step:<9}EXEC PGM=T", "//         ENDIF"]
 
 
+CALLING = "a calling stepname once its procedure steps are expanded, or stepname.procstepname while they are not"
 # `refused` construct (its text in the answer file) -> (files, a piece of the forge's reason)
 REFUSED = {
     "a bare RUN with no stepname": (_job(*_if("RUN")), "RUN"),
@@ -64,13 +63,12 @@ REFUSED = {
         _job(*_if("A.ABENDCC = 0C7")),
         "ABENDCC",
     ),
+    CALLING: (_job(*_if("C.RC = 0"), proc=True), "calls a procedure whose steps are expanded"),
     "AND and OR mixed in one IF without parentheses": (
         _job(*_if("A.RC = 0 & C.RC = 0 | A.RC = 4")),
         "AND and OR",
     ),
 }
-CALLING = "a calling stepname once its procedure steps are expanded, or stepname.procstepname while they are not"
-KNOWN_GAPS = {CALLING: _job(*_if("C.RC = 0"), proc=True)}
 # `not_refused` construct -> (files, the IF text the planned step carries)
 ACCEPTED = {
     "stepname.procstepname.RC / .RUN / .ABEND on a step inside a procedure": (
@@ -87,8 +85,7 @@ def _whys(planned) -> list[str]:
 
 
 def test_the_answer_file_lists_exactly_the_constructs_pinned_here():
-    assert [c["construct"] for c in ANSWERS["refused"]] == [*list(REFUSED)[:3], CALLING, *list(REFUSED)[3:]]
-    assert set(KNOWN_GAPS) == {CALLING}
+    assert [c["construct"] for c in ANSWERS["refused"]] == list(REFUSED)
     assert [c["construct"] for c in ANSWERS["not_refused"]] == list(ACCEPTED)
 
 
@@ -110,14 +107,6 @@ def test_each_accepted_if_construct_is_planned_and_its_text_reaches_the_step(tmp
     assert any(text in " ".join(row[1] for row in st.if_chain) for st in planned.steps), construct
 
 
-def test_a_calling_stepname_over_expanded_steps_is_not_refused_by_the_forge_yet(tmp_path):
-    """The gap (see the module docstring): planned, no refusal, the IF text on the step as written."""
-    _forge, planned = refused_proc._run(tmp_path, KNOWN_GAPS[CALLING])
-    assert not any(_whys(planned)), "the forge now refuses it: move the construct to REFUSED"
-    guarded = [st for st in planned.steps if any("C.RC = 0" in row[1] for row in st.if_chain)]
-    assert [st.jcl for st in guarded] == ["T"]
-
-
 # JclConditions.holds(expression, rcs, abends): each row is (IF text, step -> RC, step -> abend code, answer). The answers
 # are IBM's: RUN is true for a step that started; a bare ABEND means = TRUE; NOT and the not-sign negate; NG is <=.
 HOLDS = [
@@ -131,7 +120,7 @@ HOLDS = [
     ("A.RC \u00ac> 4", {"A": 8}, {}, "false"),
     ("C.S.RC = 0", {"C.S": 0}, {}, "true"),
     ("C.S.RC = 0", {"C.S": 4}, {}, "false"),
-    # the gap: the calling stepname has no return code of its own, so the relation is false although C.S ended 0
+    # the Java alone: the calling stepname has no return code of its own, so the relation is false although C.S ended 0
     ("C.RC = 0", {"C.S": 0}, {}, "false"),
 ]
 DRIVER = """package {pkg};

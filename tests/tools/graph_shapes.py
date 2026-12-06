@@ -47,6 +47,7 @@ LANG_CODES = {
     "rust": "RS",
     "php": "PHP",
     "c": "C",
+    "csharp": "CS",
     "scheme": "SC",
 }
 KINDS = {"import": "IMP", "call": "CALL"}

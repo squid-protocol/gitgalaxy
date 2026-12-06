@@ -7894,20 +7894,20 @@
     "lua/cosmopolitan": {
       "Average Risk Exposures": {
         "API Exposure": "11.16%",
-        "Cognitive Load Exposure": "41.9%",
-        "Commented Logic Exposure": "0.7%",
-        "Concurrency Exposure": "20.86%",
+        "Cognitive Load Exposure": "41.97%",
+        "Commented Logic Exposure": "0.88%",
+        "Concurrency Exposure": "20.9%",
         "Documentation Exposure": "86.05%",
-        "Error & Exception Exposure": "39.54%",
+        "Error & Exception Exposure": "39.49%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "73.1%",
+        "State Flux Exposure": "73.48%",
         "Tech Debt Exposure": "13.47%",
         "Testing Exposure": "38.49%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 9401.14,
+      "Directory Group Magnitude": 9384.1,
       "Ecosystem Fingerprint (Archetypes)": {
         "file_cluster_10": "7.0%",
         "file_cluster_11": "9.3%",

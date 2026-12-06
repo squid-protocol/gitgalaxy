@@ -86,7 +86,9 @@ _NO_QUIRKS: dict[str, Any] = {}
 
 # #4392: `SOURCE-COMPUTER. ... WITH DEBUGGING MODE` turns column-7 `D` lines into code.
 # #9640: languages whose line-comment pass skips a line that starts inside a multi-line literal (heredoc, multi-line string)
-_MULTILINE_LITERAL_LANGS = frozenset({"shell", "perl", "ruby", "elixir"})
+_MULTILINE_LITERAL_LANGS = frozenset(
+    {"shell", "perl", "ruby", "elixir", "julia", "r", "erlang", "hcl", "crystal", "nim", "tcl"}
+)
 _IN_LITERAL = (literal_shields.MASK_DELIM, literal_shields.MASK_STRING)
 
 _DEBUGGING_MODE = re.compile(r"(?<![\w-])DEBUGGING[ \t\n]+MODE(?![\w-])", re.I)

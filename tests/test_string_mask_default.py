@@ -409,6 +409,30 @@ def test_shell_heredoc_body_apostrophes_do_not_hide_the_terminator_from_the_dete
     assert shielded.count("\n") == src.count("\n")
 
 
+# --- #9640: the multi-line-literal comment cut, for the languages #10263 did not enable ---------------------
+_MORE_MULTILINE_CASES = [
+    ("julia", 's = """\n# TODO inner\n"""\n', "# TODO real\n"),
+    ("julia", 's = "a\n# TODO inner\n"\n', "# TODO real\n"),
+    ("r", 's <- "a\n# TODO inner\n"\n', "# TODO real\n"),
+    ("r", 's <- r"(\n# TODO inner\n)"\n', "# TODO real\n"),
+    ("erlang", 'S = "a\n% TODO inner\n".\n', "% TODO real\n"),
+    ("hcl", "a = <<EOF\n# TODO inner\nEOF\n", "# TODO real\n"),
+    ("crystal", 's = "a\n# TODO inner\n"\n', "# TODO real\n"),
+    ("nim", 's = """\n# TODO inner\n"""\n', "# TODO real\n"),
+    ("tcl", 'set s "a\n# TODO inner\n"\n', "# TODO real\n"),
+]
+
+
+@pytest.mark.parametrize("lang, src, real", _MORE_MULTILINE_CASES)
+def test_marker_inside_a_multiline_literal_is_not_a_comment_more_languages(lang, src, real):
+    assert _hits(lang, "planned_debt", src) == 0
+
+
+@pytest.mark.parametrize("lang, src, real", _MORE_MULTILINE_CASES)
+def test_comment_after_a_multiline_literal_still_counts_more_languages(lang, src, real):
+    assert _hits(lang, "planned_debt", src + real) == 1
+
+
 @pytest.mark.parametrize(
     "lang, src",
     [

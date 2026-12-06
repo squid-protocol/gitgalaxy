@@ -4756,6 +4756,9 @@
       ]
     },
     "scheme/racket_scheme": {
+      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": [
+        "import:scheme/racket/io.ss"
+      ],
       "scheme/racket_scheme/racket_src_cs_rumble_check.ss": [
         "fcall:scheme/racket/io.ss"
       ]

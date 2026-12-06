@@ -785,7 +785,7 @@ class BatchForge:
         records, refused; two FDs of the dataset that state different lengths disagree, refused."""
         found: dict[int, str] = {}
         for d in rows:
-            prog = self.step_programs.get((unit, d.get("ordinal"), d.get("proc_step")))
+            prog = self.step_programs.get((unit, d.get("ordinal", -1), d.get("proc_step")))
             key = self.programs.get(prog or "")
             for f in self.fd_facts.get(key or "", []):
                 assign = re.sub(r"^(?:[A-Z]{2}-)?(?:AS|S)-", "", str(f.get("assign") or "").upper())

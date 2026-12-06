@@ -2403,6 +2403,8 @@ def _resolve_one(
     # A receiver the engine cannot type: a variable, a call result, an external
     # module. Only a method can answer it (a free function is not reachable
     # through a receiver), and only a visible one confidently.
+    if caller.lang == "zig" and qualifier is not None and (qualifier == "std" or qualifier.startswith("std.")):
+        return "none", None  # #10126: Zig standard library (`std.mem.eql`), never a repo function
     if qualifier in _BUILTIN_NAMESPACES.get(caller.lang, ()) and bucket.defs:
         return "none", None  # #3756: `Number.isFinite`, `JSON.parse`: the global, not a repo method
     if ns:
@@ -3229,6 +3231,7 @@ def resolve_calls(
                 q: _lineage(c, group, lang, parents)
                 for q, c in receiver_types.items()
                 if c
+                and lang != "zig"  # #10126: a Zig type here is always a `std` one, no repo class
                 and (
                     _is_unique_class(index, group, str(c), lang)
                     if lang in _GUARD_ONLY_RECEIVER_TYPES
@@ -3275,7 +3278,7 @@ def resolve_calls(
                     if outer_files and _is_class(index, group, inner, lang):
                         typed[q] = _lineage(inner, group, lang, parents)
                         typed_scope[q] = outer_files
-                elif c and q not in typed and not _is_class(index, group, str(c), lang):
+                elif c and lang != "zig" and q not in typed and not _is_class(index, group, str(c), lang):
                     # Cross-function return type: `x = get_store()` where `get_store` has `return_type = "Store"`
                     ret_hit = _resolve_call_return_type(
                         str(c),
@@ -3355,6 +3358,10 @@ def resolve_calls(
                 # #6266: a C++ constructor's bare initializer-list entry is a call only to a base class
                 init_only = kind == "call" and bool(options) and all(q == INIT_LIST_QUALIFIER for q in options)
                 options = list(dict.fromkeys(None if q == INIT_LIST_QUALIFIER else q for q in options))
+
+                if lang == "zig":
+                    # #10126: one row per (unit, callee): a `std` receiver gives no link and does not speak for the others
+                    options = [q for q in options if not str(receiver_types.get(q) or q).startswith("std.")] or options
 
                 def _resolve_option(
                     q: str | None,
@@ -3455,6 +3462,8 @@ def resolve_calls(
                         external_recv = bool(recv_t) and not _is_class(index, group, recv_t, lang)
                     elif lang == "cpp":
                         external_recv = recv_t.startswith("std::")
+                    elif lang == "zig":
+                        external_recv = recv_t.startswith("std.")  # #10126
                     elif lang == "go":
                         external_recv = (
                             used not in caller.aliases

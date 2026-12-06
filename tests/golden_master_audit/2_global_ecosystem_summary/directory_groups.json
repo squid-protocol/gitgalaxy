@@ -6069,7 +6069,7 @@
       "avg_exposures": {
         "api_exposure": 3.61,
         "churn": 0.0,
-        "cognitive_load": 18.65,
+        "cognitive_load": 18.96,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 50.0,
@@ -6082,7 +6082,7 @@
         "verification": 0.0
       },
       "file_count": 2,
-      "total_mass": 74.32
+      "total_mass": 77.42
     },
     "ruby/selenium_ruby": {
       "avg_exposures": {
@@ -6462,7 +6462,7 @@
         "verification": 28.02
       },
       "file_count": 9,
-      "total_mass": 1913.08
+      "total_mass": 1912.98
     },
     "shell/curl": {
       "avg_exposures": {

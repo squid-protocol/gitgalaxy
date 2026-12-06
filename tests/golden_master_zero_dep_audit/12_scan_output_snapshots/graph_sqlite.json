@@ -11695,7 +11695,7 @@
       "typescript/vscode/async.ts": "b9d7ab631fc9",
       "typescript/vscode/codeEditorWidget.ts": "4327ab9c1c7b",
       "typescript/vscode/eslint.config.js": "5f69747ebf05",
-      "typescript/vscode/extHost.api.impl.ts": "80cef2dc1966",
+      "typescript/vscode/extHost.api.impl.ts": "0018237c142e",
       "typescript/vscode/gulpfile.vscode.ts": "a4c872d07b45",
       "typescript/vscode/instantiationService.ts": "e6062d7c255f",
       "typescript/vscode/ipc.ts": "9831fd8062f0",

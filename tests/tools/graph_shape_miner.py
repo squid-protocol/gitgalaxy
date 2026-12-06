@@ -1024,6 +1024,160 @@ def php_shapes(source: bytes) -> list[Shape]:
     return found
 
 
+# ------------------------------------------------------------------------------------------------ scheme
+# The grammar is generic s-expressions: a `list` node whose first child is a `symbol`. Quoted data and `#;` datums are
+# no code. The shape keys on the head symbol's role, never on its name.
+
+_SCM_LOADS = frozenset({"include", "include-ci", "include-library-declarations", "load"})
+_SCM_IMPORTS = frozenset({"import", "use-modules", "define-module", "require"}) | _SCM_LOADS
+_SCM_WRAPPERS = frozenset({"only", "except", "prefix", "rename", "for", "library"})
+_SCM_DEFINERS = frozenset({"define", "define-values", "define-syntax", "define-integrable"})
+_SCM_LETS = frozenset({"let", "let*", "letrec", "letrec*", "let-values", "let*-values", "do"})
+_SCM_CLAUSED = frozenset({"cond", "case", "guard", "case-lambda", "cond-expand"})
+_SCM_FORMS = (
+    _SCM_IMPORTS
+    | _SCM_DEFINERS
+    | _SCM_LETS
+    | _SCM_CLAUSED
+    | frozenset(
+        {
+            "lambda", "if", "and", "or", "when", "unless", "begin", "set!", "else", "=>", "delay", "delay-force",
+            "make-promise", "parameterize", "define-record-type", "define-library", "library", "export", "syntax-rules",
+            "syntax-case", "quote", "quasiquote", "unquote", "unquote-splicing", "let-syntax", "letrec-syntax",
+            "define-structure", "fluid-let", "named-lambda", "receive", "assert", "include-shared", "module",
+        }
+    )
+)  # fmt: skip
+_SCM_POSITIONAL = _SCM_DEFINERS | _SCM_LETS | _SCM_CLAUSED | frozenset({"lambda", "named-lambda"})
+_SCM_OPAQUE = frozenset({"quote", "quasiquote", "syntax-rules", "define-record-type", "export"})
+_SCM_CONTEXTS = {
+    "define": "in-define",
+    "define-values": "in-define",
+    "lambda": "in-lambda",
+    "named-lambda": "in-lambda",
+}
+
+
+def _scm_head(node: Any) -> str:
+    """The head symbol of a list, or ''."""
+    kids = node.named_children
+    return _text(kids[0]) if kids and kids[0].type == "symbol" else ""
+
+
+def _scm_import(node: Any, head: str) -> tuple[str, str]:
+    """(shape key, the token) of an import, include, load, use-modules, define-module or require form."""
+    features: set[str] = set()
+    args = [c for c in node.named_children[1:] if c.type != "comment"]
+    if head in _SCM_LOADS or head == "require":
+        shape = _key("import", head, set())
+        strings = [a for a in args if a.type == "string"]
+        if head == "require":
+            if any(a.type == "list" for a in args):
+                features.add("nested")
+            if any(a.type == "list" and _scm_head(a) in ("lib", "planet") for a in args):
+                features.add("named-collection")
+        if not strings and head != "require":
+            features.add("dynamic")
+        elif len(strings) > 1:
+            features.add("multiple")
+        elif not strings:
+            features.add("no-string")
+        return _key("import", head, features), _text(strings[0]) if strings else _text(args[0] if args else None)
+    if head == "define-module":
+        marks = [a for a in args if a.type == "keyword" and _text(a) == "#:use-module"]
+        if marks:
+            features.add("use-module")
+        return _key("import", head, features), _text(node)
+    sets = [a for a in args if a.type == "list"]
+    for spec in sets:
+        for sub, _ in _walk(spec):
+            if sub.type == "list" and _scm_head(sub) in _SCM_WRAPPERS:
+                features.add(_scm_head(sub))
+            if sub.type == "keyword":
+                features.add("keyword")
+    if len(sets) > 1:
+        features.add("multiple")
+    return _key("import", head, features), _text(sets[0] if sets else None)
+
+
+def _scm_positions(node: Any, head: str) -> list[Any]:
+    """The lists inside this form that name something instead of calling it: a signature, a binding, a clause."""
+    kids = [c for c in node.named_children[1:] if c.type == "list"]
+    if head in _SCM_DEFINERS:
+        found = kids[:1]
+        while found and found[-1].named_children and found[-1].named_children[0].type == "list":
+            found.append(found[-1].named_children[0])  # a curried define: ((f a) b)
+        return found
+    if head in ("lambda", "named-lambda", "define-library", "library"):
+        return kids[:1]  # a library's name `(a b)` is no call
+    if head in _SCM_LETS:
+        rest = node.named_children[1:]
+        named = bool(rest) and rest[0].type == "symbol"
+        table = next((c for c in rest[1 if named else 0 :] if c.type == "list"), None)
+        return [table, *(b for b in table.named_children if b.type == "list")] if table is not None else []
+    if head in _SCM_CLAUSED:
+        return kids
+    return []
+
+
+def scheme_shapes(source: bytes) -> list[Shape]:
+    import tree_sitter_language_pack  # lazy: only mining needs it
+
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root = tree_sitter_language_pack.get_parser("scheme").parse(source).root_node
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    names: set[tuple[int, int]] = set()  # lists that are not calls
+    opaque: list[tuple[int, int]] = []
+    for node, ancestors in _walk(root):
+        if node.type in ("sexp_comment", "quote", "quasiquote") or node.type != "list":
+            if node.type in ("sexp_comment", "quote", "quasiquote"):
+                opaque.append(_span(node))
+            continue
+        span = _span(node)
+        if any(a <= span[0] and span[1] <= b for a, b in opaque):
+            continue
+        head = _scm_head(node)
+        if head in _SCM_OPAQUE:
+            opaque.append(span)
+            continue
+        names.update(_span(c) for c in _scm_positions(node, head))
+        if span in names:
+            continue
+        if head in _SCM_IMPORTS:
+            key, token = _scm_import(node, head)
+            found.append(Shape(key, import_shape(token.strip('"')), node.start_point[0] + 1, anchor=span))
+            opaque.append(span)  # the import sets and file names inside are no calls
+            continue
+        if head in _SCM_FORMS or not node.named_children:
+            continue
+        features: set[str] = set()
+        for ancestor in reversed(ancestors):
+            if ancestor.type == "list" and _scm_head(ancestor) in _SCM_CONTEXTS:
+                features.add(_SCM_CONTEXTS[_scm_head(ancestor)])
+                break
+        first = node.named_children[0]
+        if node.start_point[0] != node.end_point[0]:
+            features.add("multiline")
+        if first.type == "symbol":
+            key, name = _key("call", "name", features), head
+        elif first.type == "list":
+            key, name = _key("call", "other", features), ""
+        else:
+            continue
+        found.append(
+            Shape(
+                key,
+                shape_family(lines[node.start_point[0]], name) if name else "no-name",
+                node.start_point[0] + 1,
+                span,
+            )
+        )
+    return found
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -1033,6 +1187,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "java": ((".java",), java_shapes),
     "rust": ((".rs",), rust_shapes),
     "php": ((".php", ".phtml"), php_shapes),
+    "scheme": ((".scm", ".ss", ".sld", ".sls", ".sps", ".sch"), scheme_shapes),
 }
 
 
@@ -1094,6 +1249,8 @@ def tags_check(paths: Iterable[Path], lang: str) -> tuple[Counter[str], Counter[
     extract = EXTRACTORS[lang][1]
     seen: Counter[str] = Counter()
     unpaired: Counter[tuple[str, str]] = Counter()
+    if lang not in TAGS_QUERIES:
+        return seen, unpaired  # the grammar ships no tags.scm (Scheme)
     for path in paths:
         source = path.read_bytes()
         shapes: dict[tuple[int, int], list[str]] = defaultdict(list)
@@ -1122,6 +1279,7 @@ _HEAD_WORDS = {
     "java": frozenset({"import"}),
     "rust": frozenset({"use", "mod", "extern"}),
     "php": frozenset({"use", "include", "include_once", "require", "require_once"}),
+    "scheme": frozenset({"import", "use-modules", "define-module", "require", *_SCM_LOADS}),
 }
 # words that are a name, not a keyword: they head an import only as the thing called
 _CALLED_WORDS = frozenset({"__import__", "import_module", "require"}) | _RB_LOADS | _RB_MIXINS
@@ -1135,7 +1293,7 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
     for node, ancestors in _walk(root):
         if node.child_count or not ancestors:
             continue
-        if node.is_named and node.type not in ("identifier", "import"):
+        if node.is_named and node.type not in ("identifier", "import", "symbol"):
             continue  # a comment, a string's content, a property name
         word = _text(node) if node.is_named else node.type
         if word == "@" and lang != "ruby":
@@ -1143,6 +1301,8 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
             continue
         if word not in words:
             continue
+        if lang == "scheme" and any(a.type in ("quote", "quasiquote", "sexp_comment") for a in ancestors):
+            continue  # quoted data and `#;` datums are no code, like a comment
         parent = ancestors[-1].type
         if word == "from" and parent != "export_statement":
             continue  # an `import ... from` is headed by `import`; `yield from` and `raise from` load nothing
@@ -1160,6 +1320,18 @@ def _call_of(node: Any, ancestors: list[Any]) -> Any:
     if parent.type not in ("call", "call_expression"):
         return None
     return parent if name in (parent.child_by_field_name("function"), parent.child_by_field_name("method")) else None
+
+
+def _scheme_reason(word: str, node: Any, ancestors: list[Any]) -> str:
+    """Why a Scheme load word heads no import: it names something, or is an argument."""
+    parent = ancestors[-1]
+    if parent.type != "list" or parent.named_children[0] != node:
+        return f"`{word}` is a name or an argument, not a form head"
+    if len(ancestors) > 1 and ancestors[-2].type == "list" and _scm_head(ancestors[-2]) in _SCM_POSITIONAL:
+        return "a signature or binding names it, it is no form"
+    if any(a.type == "list" and _scm_head(a) in _SCM_OPAQUE for a in ancestors[:-1]):
+        return "it sits inside an export list, a syntax-rules pattern or template, or a record form: data, no call"
+    return "UNSEEN"
 
 
 def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
@@ -1183,6 +1355,8 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return "the grammar did not parse the statement (a syntax error in the file)"
     if lang == "php" and parent.type == "anonymous_function_use_clause":
         return "a closure's `use (...)` binds variables, loads no file"
+    if lang == "scheme":
+        return _scheme_reason(word, node, ancestors)
     if lang == "php" or word not in _CALLED_WORDS:
         return "UNSEEN"  # a PHP include is a keyword, never a call
     call = _call_of(node, ancestors)
@@ -1215,7 +1389,7 @@ def token_check(paths: Iterable[Path], lang: str) -> tuple[Counter[str], Counter
         for word, node, ancestors in head_tokens(source, lang):
             anchors = free["decorator" if word == "@" else "import"]
             # a name that is not called heads nothing: it must not take the anchor of the statement around it
-            heads = lang == "php" or word not in _CALLED_WORDS or _call_of(node, ancestors) is not None
+            heads = lang in ("php", "scheme") or word not in _CALLED_WORDS or _call_of(node, ancestors) is not None
             around = [a for a in anchors if heads and a[0][0] <= node.start_byte and node.end_byte <= a[0][1]]
             if around:
                 best = min(around, key=lambda a: a[0][1] - a[0][0])

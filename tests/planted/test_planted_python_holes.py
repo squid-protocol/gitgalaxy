@@ -30,14 +30,7 @@ LANGUAGE = "python"
 
 CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
-XFAIL: dict[tuple[str, str], str] = {
-    ("test", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9623",
-    ("test", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9623",
-    # m1 counts `unittest.TestCase` twice (#9623) on top of its `self.assertEqual` site (#9606).
-    ("test", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9623",
-    ("test", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9623",
-    ("test", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9623",
-}
+XFAIL: dict[tuple[str, str], str] = {}
 
 # ---------------------------------------------------------------------------------------------------------------------
 # state_mutation: an assignment statement (`x = v`, `obj.attr = v`, `d[k] = v`, augmented). Python contract (#2817):

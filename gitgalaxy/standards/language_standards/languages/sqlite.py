@@ -194,7 +194,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:readfile|writefile)\s*\(|^[ \t]*\.(?:output|once|dump|backup)\b",
             re.I | re.M,
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Exposed surface area (Views and Virtual Tables).
         "api": re.compile(
             r"^[ \t]*CREATE\s+(?:TEMP|TEMPORARY)?\s*(?:VIEW|VIRTUAL\s+TABLE)\s+",
@@ -373,7 +373,7 @@ DEFINITION: dict[str, Any] = {
         "immutability_locks": re.compile(r"\b(STRICT|WITHOUT\s+ROWID|CONSTANT|READONLY)\b", re.I),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(r"\b(DROP\s+TABLE|VACUUM|DETACH|CLOSE|CLEAR|DELETE\s+FROM)\b", re.I),
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # Temporary/Local scopes and hidden columns.
         "encapsulation": re.compile(r"\b(TEMP|TEMPORARY|HIDDEN)\b", re.I),
         # 48. listeners (Event Listeners / Observers)

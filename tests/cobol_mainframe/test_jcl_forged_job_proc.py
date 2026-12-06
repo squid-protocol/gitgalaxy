@@ -51,19 +51,8 @@ _INCLUDE, _NESTED_SET = "uses INCLUDE MEMBER=", "holds a SET statement"
 _NO_DSN = "with a statement that names none"
 # reason -> the resolve ids refused for it
 _REFUSED_FOR = [
-    # a group inside a procedure that holds an EXEC is not spliced; a job-level group of SET, OUTPUT, DD and EXEC
-    # statements is (`GROUPS` and `EXEC_GROUPS` pin it), a SET of it reaching a call of the same group
-    (
-        _INCLUDE,
-        """include-in-proc-nested-groups-order-lib-a-first include-in-proc-nested-groups-order-lib-b-first
-        proc-include-group-with-set-exec-and-a-nested-group-is-spliced""",
-    ),
-    # its values do reach each level, but X.456.789 has qualifiers starting with a digit, which this path takes for
-    # no dataset name; `test_each_level_of_a_nested_call_has_its_own_symbol_values` pins the levels
-    ("leaves the symbol &A unsubstituted", "nested-symbols-exec-then-set-then-outer"),
     # a SET inside a procedure that calls another: which levels it reaches is not carried
     (_NESTED_SET, "proc-set-reaches-a-nested-procedure"),
-    (_NO_DSN, "dd-kind-override-dummy-and-nullfile"),
 ]
 RESOLVE_REFUSED = {name: reason for reason, names in _REFUSED_FOR for name in names.split()}
 
@@ -423,8 +412,35 @@ def test_each_level_of_a_nested_call_has_its_own_symbol_values(tmp_path):
     }
 
 
+@pytest.mark.parametrize("override", ["//Q1.D     DD DUMMY", "//Q1.D     DD DSN=NULLFILE"])
+def test_a_dummy_over_a_dataset_inside_a_nested_call_replaces_it_in_place(tmp_path, override):
+    """A DUMMY (or NULLFILE) nullifies the DD it overrides, which stays at its place (JCL Reference, DD DUMMY)."""
+    _forge, job, dds = _nested(tmp_path, _outer(override), _INNER)
+    assert [(s.jcl, s.call_refused, s.symbol_refused, s.refused) for s in job.steps] == [
+        ("S1.Q1", None, None, None),
+        ("S1.P2", None, None, None),
+    ]
+    mine = [d for d in dds if d["file"] == "jcl/J.jcl"]
+    assert [(d["proc_step"], d["dd"], d["dsn"], d.get("kind")) for d in mine] == [
+        ("Q1", "D", None, "DUMMY"),
+        ("P2", "D", "OUTA.FROMSET.CALL", None),
+    ]
+
+
 def test_a_nested_value_that_forms_no_dataset_name_is_named_as_unsubstituted(tmp_path):
     _forge, job, _dds = _nested(tmp_path, _outer(call="EXEC INNER,A=NINECHARS"), _INNER)
+    assert job.steps[0].call_refused == "leaves the symbol &A unsubstituted in S1.Q1"
+
+
+def test_a_symbol_may_give_a_later_qualifier_a_leading_digit_but_not_the_first(tmp_path):
+    """IBM's nested-symbols example binds `X&A..&B..&C` to X.456.789; a first qualifier starting with a digit is no name."""
+    _forge, job, dds = _nested(tmp_path, _outer(call="EXEC INNER,A=INA,B=456"), ["//INNER    PROC A=INDFLT",
+        "//Q1       EXEC PGM=IEFBR14", "//D        DD DSN=X&A..&B..&C,DISP=SHR"])  # fmt: skip
+    assert job.steps[0].call_refused is None
+    assert {(d["proc_step"], d["dd"]): d["dsn"] for d in dds if d["file"] == "jcl/J.jcl"}[
+        ("Q1", "D")
+    ] == "XINA.456.CALL"
+    _forge, job, _dds = _nested(tmp_path / "first", _outer(call="EXEC INNER,A=123"), _INNER)
     assert job.steps[0].call_refused == "leaves the symbol &A unsubstituted in S1.Q1"
 
 
@@ -444,7 +460,7 @@ NESTED_REFUSED = {
     "unqualified_override": (_outer(), _INNER, ("//D        DD DSN=A.B,DISP=SHR",), "codes DD D on a call of OUTER"),
     "instream_for_a_call_step": (_outer(), _INNER, ("//P1.SYSIN DD *", " X", "/*"), "codes DD SYSIN for P1"),
     "instream_for_a_deeper_step": (_outer(), _INNER, ("//Q1.SYSIN DD *", " X", "/*"), "codes DD SYSIN for Q1"),
-    "dummy_over_a_dataset_inside": (_outer("//Q1.D     DD DUMMY"), _INNER, (), "overrides DD Q1.D"),
+    "sysout_over_a_dataset_inside": (_outer("//Q1.D     DD SYSOUT=A"), _INNER, (), "overrides DD Q1.D"),
     "parm_on_the_job_call": (_outer(), _INNER, (), "which calls procedures"),
 }  # fmt: skip
 
@@ -813,3 +829,49 @@ def test_a_job_level_group_of_exec_steps_is_spliced_as_job_steps(tmp_path, case)
     _, planned = _plan(fact, ir.job_dds())
     assert not any(st.job_refused or st.call_refused or st.symbol_refused or st.refused for st in planned.steps)
     assert [(st.jcl, st.program, [d["dsn"] for d in st.dds]) for st in planned.steps] == want
+
+
+# #4891: a group INCLUDEd inside an in-stream procedure is spliced into it; one in a cataloged member, or a symbol of
+# its SET read by anything but a DD after it, is refused by name. case -> (procedure lines, the steps (name, DSNs))
+_PROC_GROUPS = {
+    "dd_and_step": (
+        ["//A EXEC PGM=PA", "// INCLUDE MEMBER=EXE", "//B EXEC PGM=PB"],
+        [("A", "PA", []), ("G1", "PG", ["GRP.ONE"]), ("B", "PB", [])],
+    ),
+    "dd_joins_the_step_above": (["//A EXEC PGM=PA", "// INCLUDE MEMBER=DDS"], [("A", "PA", ["GRP.DD"])]),
+    "set_binds_a_later_dd": (
+        ["// INCLUDE MEMBER=SETG", "//A EXEC PGM=PA", "//D DD DSN=&Q..LATE,DISP=SHR"],
+        [("A", "PA", ["VAL.LATE"])],
+    ),
+    "set_read_by_a_parm": (["// INCLUDE MEMBER=SETG", "//A EXEC PGM=PA,PARM=&Q"], "reads the symbol"),
+}
+
+
+@pytest.mark.parametrize("case", _PROC_GROUPS)
+def test_a_group_inside_an_in_stream_procedure_is_spliced_or_refused(tmp_path, case):
+    body, want = _PROC_GROUPS[case]
+    repo = tmp_path / "repo"
+    _write(repo / "jcl/J.jcl", ["//J        JOB 1", _order("A.LIB"), "//P PROC", *body, "//   PEND", "//S EXEC P"])
+    _write(repo / "A.LIB/EXE.jcl", ["//G1 EXEC PGM=PG", "//ONE DD DSN=GRP.ONE,DISP=SHR"])
+    _write(repo / "A.LIB/DDS.jcl", ["//X DD DSN=GRP.DD,DISP=SHR"])
+    _write(repo / "A.LIB/SETG.jcl", ["// SET Q=VAL"])
+    ir = load_galaxy_ir(scan_to_db(repo, tmp_path / "scan"))
+    ir.source_root = repo
+    (fact,) = (j for j in ir.job_steps() if j["file"] == "jcl/J.jcl")
+    if isinstance(want, str):
+        assert "which an INCLUDE group sets" in fact.get("include_refused", "")
+        return
+    _, planned = _plan(fact, ir.job_dds())
+    assert not any(st.job_refused or st.call_refused or st.symbol_refused or st.refused for st in planned.steps)
+    assert [(st.jcl.split(".")[-1], st.program, [d["dsn"] for d in st.dds]) for st in planned.steps] == want
+
+
+def test_a_group_inside_a_cataloged_procedure_is_refused_by_name(tmp_path):
+    repo = tmp_path / "repo"
+    _write(repo / "jcl/J.jcl", ["//J        JOB 1", _order("A.LIB"), "//S EXEC CATP"])
+    _write(repo / "A.LIB/CATP.prc", ["//CATP PROC", "//A EXEC PGM=PA", "// INCLUDE MEMBER=DDS"])
+    _write(repo / "A.LIB/DDS.jcl", ["//X DD DSN=GRP.DD,DISP=SHR"])
+    ir = load_galaxy_ir(scan_to_db(repo, tmp_path / "scan"))
+    ir.source_root = repo
+    (fact,) = (j for j in ir.job_steps() if j["file"] == "jcl/J.jcl")
+    assert "uses INCLUDE MEMBER=DDS" in fact.get("include_refused", "")

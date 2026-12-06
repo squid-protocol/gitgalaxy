@@ -62,24 +62,24 @@
     },
     "ada/alire": {
       "ada/alire/LICENSE.txt": 0,
-      "ada/alire/alire-conditional_trees.adb": 43,
+      "ada/alire/alire-conditional_trees.adb": 45,
       "ada/alire/alire-crate_configuration.adb": 31,
-      "ada/alire/alire-dependencies-states.ads": 82,
+      "ada/alire/alire-dependencies-states.ads": 84,
       "ada/alire/alire-directories.adb": 45,
       "ada/alire/alire-index_on_disk-loading.adb": 17,
       "ada/alire/alire-origins.adb": 50,
       "ada/alire/alire-properties-configurations.adb": 24,
       "ada/alire/alire-publish.adb": 41,
-      "ada/alire/alire-releases.adb": 51,
-      "ada/alire/alire-releases.ads": 106,
+      "ada/alire/alire-releases.adb": 52,
+      "ada/alire/alire-releases.ads": 107,
       "ada/alire/alire-roots-editable.adb": 13,
       "ada/alire/alire-roots.adb": 78,
       "ada/alire/alire-roots.ads": 66,
       "ada/alire/alire-solutions-diffs.adb": 9,
       "ada/alire/alire-solutions.adb": 69,
       "ada/alire/alire-solutions.ads": 67,
-      "ada/alire/alire-solver.adb": 34,
-      "ada/alire/alire-test-runner.adb": 34,
+      "ada/alire/alire-solver.adb": 35,
+      "ada/alire/alire-test-runner.adb": 35,
       "ada/alire/alire-toml_index.adb": 17,
       "ada/alire/alire-toolchains.adb": 21,
       "ada/alire/alire-user_pins.adb": 18,
@@ -91,11 +91,11 @@
     },
     "ada/functional": {
       "ada/functional/functional-either.adb": 22,
-      "ada/functional/functional-either.ads": 41,
-      "ada/functional/functional-option.adb": 21,
-      "ada/functional/functional-option.ads": 39,
+      "ada/functional/functional-either.ads": 42,
+      "ada/functional/functional-option.adb": 23,
+      "ada/functional/functional-option.ads": 44,
       "ada/functional/functional-result.adb": 32,
-      "ada/functional/functional-result.ads": 64,
+      "ada/functional/functional-result.ads": 67,
       "ada/functional/functional-scoped.adb": 2,
       "ada/functional/functional-scoped.ads": 5,
       "ada/functional/functional-try-map_to_result.adb": 2,
@@ -4147,8 +4147,8 @@
       "scala/cobrix_scala/examples_examples-collection_src_main_scala_com_example_spark_cobol_examples_parser_generators_TestDataGen1Transactions.scala": 1,
       "scala/cobrix_scala/spark-cobol_src_main_scala_za_co_absa_cobrix_spark_cobol_reader_SparkCobolRowType.scala": 4,
       "scala/cobrix_scala/spark-cobol_src_main_scala_za_co_absa_cobrix_spark_cobol_writer_WriterAst.scala": 3,
-      "scala/cobrix_scala/spark-cobol_src_test_scala_za_co_absa_cobrix_spark_cobol_source_ParametersParsingSpec.scala": 14,
-      "scala/cobrix_scala/spark-cobol_src_test_scala_za_co_absa_cobrix_spark_cobol_source_integration_Test18PathSpecialCharSpec.scala": 7
+      "scala/cobrix_scala/spark-cobol_src_test_scala_za_co_absa_cobrix_spark_cobol_source_ParametersParsingSpec.scala": 0,
+      "scala/cobrix_scala/spark-cobol_src_test_scala_za_co_absa_cobrix_spark_cobol_source_integration_Test18PathSpecialCharSpec.scala": 0
     },
     "scala/gradle_scala": {
       "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_compilerPlugin_groovy_src_main_scala_org_gradle_sample_Test.scala": 1,
@@ -4730,7 +4730,7 @@
       "swift/vapor_sources/Sources_Vapor_Utilities_AnyResponse.swift": 2,
       "swift/vapor_sources/Sources_Vapor_Utilities_OptionalType.swift": 4,
       "swift/vapor_sources/Sources_Vapor_Validation_Validators_Count.swift": 6,
-      "swift/vapor_sources/Sources_Vapor__Deprecations.swift": 3
+      "swift/vapor_sources/Sources_Vapor__Deprecations.swift": 2
     },
     "tabular": {
       "tabular/SOURCES.md": 0

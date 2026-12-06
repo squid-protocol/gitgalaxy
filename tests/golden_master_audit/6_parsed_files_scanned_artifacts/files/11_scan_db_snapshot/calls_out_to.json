@@ -549,6 +549,12 @@
     },
     "ada/alire": {
       "ada/alire/alire-conditional_trees.adb": {
+        "\"and\"@198": [
+          "Join"
+        ],
+        "\"or\"@205": [
+          "Join"
+        ],
         "All_But_First_Children@106": [
           "Vector_Node",
           "Delete_First",
@@ -570,9 +576,13 @@
           "Leaf_Node",
           "Vector_Node"
         ],
-        "Evaluate@342": [
+        "Evaluate@317": [
           "Evaluate",
-          "Tree"
+          "Append"
+        ],
+        "Evaluate@342": [
+          "Tree",
+          "Evaluate"
         ],
         "First@585": [
           "Cursor"
@@ -584,6 +594,9 @@
         "Flatten@124": [
           "Append",
           "Vector_Node"
+        ],
+        "Flatten@152": [
+          "Tree"
         ],
         "Has_Element@609": [
           "Has_Element",
@@ -604,6 +617,10 @@
           "Holder"
         ],
         "Is_Unconditional@362": [],
+        "Iterate@616": [
+          "Append",
+          "Vector_Node"
+        ],
         "Iterate_Children@369": [
           "Visitor",
           "Vector_Node",
@@ -622,8 +639,8 @@
           "To_Holder"
         ],
         "Next@594": [
-          "Next",
-          "Cursor"
+          "Cursor",
+          "Next"
         ],
         "Next@601": [],
         "Print@391": [
@@ -729,11 +746,11 @@
           "Close"
         ],
         "Generate_Config_Files@396": [
-          "Generate_Config_Files",
           "Warn_Once",
           "Detail",
           "Save_Last_Build_Profiles",
-          "Release"
+          "Release",
+          "Generate_Config_Files"
         ],
         "Generate_Config_Files@424": [
           "Get_Config_Entry",
@@ -918,9 +935,9 @@
         "Has_Release@292": [],
         "Hinting@300": [],
         "Image@311": [
-          "Image",
           "To_Lower_Case",
-          "L"
+          "L",
+          "Image"
         ],
         "Is_Direct@343": [],
         "Is_Fulfilled@346": [],
@@ -934,7 +951,6 @@
         "Is_Solved@377": [],
         "Is_Unfulfilled@351": [],
         "Is_User_Pinned@380": [],
-        "Link@134": [],
         "Link@387": [],
         "Linking@394": [
           "To_Holder",
@@ -943,13 +959,6 @@
         "Merging@410": [
           "New_Dependency"
         ],
-        "Milestone_Image@152": [
-          "TTY_Image",
-          "From_TOML",
-          "To_TOML",
-          "L",
-          "Optional_Release"
-        ],
         "Milestone_Image@424": [
           "Name",
           "Version",
@@ -957,28 +966,22 @@
         ],
         "Missing@445": [],
         "New_Dependency@459": [
-          "New_Dependency",
-          "New_State"
+          "New_State",
+          "New_Dependency"
         ],
         "New_Dependency@469": [
-          "New_Dependency",
-          "New_State"
+          "New_State",
+          "New_Dependency"
         ],
         "New_Dependency@480": [
-          "New_Dependency",
           "New_State",
+          "New_Dependency",
           "Updatable"
         ],
         "New_State@496": [],
-        "Pin_Version@137": [],
         "Pin_Version@505": [],
         "Pinning@512": [],
-        "Reason@131": [],
         "Reason@526": [],
-        "Release@143": [
-          "Transitivity",
-          "Image"
-        ],
         "Release@533": [],
         "Setting@545": [],
         "Solving@558": [
@@ -997,7 +1000,6 @@
         "Transitivity@572": [],
         "Unlinking@612": [],
         "Unpinning@624": [],
-        "User_Pin@140": [],
         "User_Pin@635": [
           "New_Version"
         ]
@@ -1026,11 +1028,11 @@
           "Simple_Name"
         ],
         "Copy@106": [
-          "Copy",
           "Iterate",
           "Kind",
           "Exists",
           "Create_Directory",
+          "Copy",
           "Raise_Checked_Error"
         ],
         "Create@759": [
@@ -1155,11 +1157,11 @@
           "Set_Directory"
         ],
         "Initialize@702": [
-          "Initialize",
           "Exists",
           "Create_Path",
           "Full_Name",
           "Debug",
+          "Initialize",
           "Add"
         ],
         "Is_Directory@556": [
@@ -1221,7 +1223,6 @@
           "Insert"
         ],
         "Rename@372": [
-          "Rename",
           "Exists",
           "Raise_Checked_Error",
           "Debug",
@@ -1229,6 +1230,7 @@
           "Merge_Contents",
           "Delete_Tree",
           "Absolute",
+          "Rename",
           "Log_Exception"
         ],
         "Replace@1161": [
@@ -1345,11 +1347,11 @@
           "Debug"
         ],
         "Load@399": [
-          "Load",
           "Contains",
           "Debug",
           "Name",
           "Detect_Externals",
+          "Load",
           "Setup",
           "Load_Providers",
           "Find_All",
@@ -1427,6 +1429,11 @@
         ],
         "Archive_Name@172": [],
         "Archive_URL@163": [],
+        "As_Data@26": [
+          "Evaluate",
+          "Raise_Checked_Error",
+          "Tree"
+        ],
         "Binary_From_TOML@543": [
           "Load_Binary_Archive"
         ],
@@ -1472,9 +1479,9 @@
         "Is_Conditional@815": [],
         "Kind@110": [],
         "Load@571": [
-          "Load",
           "Has",
           "Get",
+          "Load",
           "Descend",
           "Visit_All",
           "Checked_Pop",
@@ -1740,7 +1747,6 @@
           "Debug"
         ],
         "Check_Release@234": [
-          "Tomify",
           "Load_All",
           "Assert",
           "Exists",
@@ -1752,6 +1758,7 @@
           "Warn",
           "Recommended",
           "Has_Property",
+          "Tomify",
           "Append",
           "Flatten",
           "Mandatory",
@@ -1874,7 +1881,6 @@
         ],
         "Local_Repository@1141": [
           "Search_Root",
-          "Infer_Remote",
           "Check_Root_Status",
           "Full_Name",
           "Is_Repository",
@@ -1887,6 +1893,7 @@
           "Put_Success",
           "Emph",
           "Raise_Checked_Error",
+          "Infer_Remote",
           "Fetch_URL",
           "Remote_Origin",
           "Make_VCS_Explicit"
@@ -1980,6 +1987,11 @@
         ]
       },
       "ada/alire/alire-releases.adb": {
+        "\"<\"@39": [
+          "Provides",
+          "Sort_Compilers",
+          "Standard_Sorting"
+        ],
         "All_Properties@48": [
           "Materialize"
         ],
@@ -2020,7 +2032,6 @@
           "Unit"
         ],
         "Deploy@250": [
-          "Deploy",
           "Complete_Copy",
           "Debug",
           "URL",
@@ -2029,6 +2040,7 @@
           "Detail",
           "Already_Installed",
           "Put_Info",
+          "Deploy",
           "Assert",
           "Create_Path",
           "Backup_Upstream_Manifest",
@@ -2066,18 +2078,18 @@
           "Get"
         ],
         "From_TOML@1087": [
-          "From_TOML",
           "Assert_Key",
           "New_Empty_Release",
           "Get",
           "Contains",
           "Retagging",
           "Parse",
-          "Assert"
+          "Assert",
+          "From_TOML"
         ],
         "From_TOML@1121": [
-          "From_TOML",
           "Debug",
+          "From_TOML",
           "Assert",
           "New_Filesystem",
           "Containing_Directory",
@@ -2134,8 +2146,8 @@
           "Append"
         ],
         "On_Platform_Properties@642": [
-          "On_Platform_Properties",
           "Materialize",
+          "On_Platform_Properties",
           "Is_Descendant_At_Same_Level",
           "Append"
         ],
@@ -2276,10 +2288,6 @@
         "Forbidden@503": [
           "Evaluate"
         ],
-        "Install_System_Package@384": [
-          "Materialize",
-          "All_Properties"
-        ],
         "Is_Available@517": [
           "Is_Available"
         ],
@@ -2311,8 +2319,8 @@
           "Provides"
         ],
         "Satisfies@569": [
-          "Satisfies",
-          "Contains"
+          "Contains",
+          "Satisfies"
         ],
         "Standard_Sorting@451": [
           "Build"
@@ -2467,9 +2475,9 @@
           "Remove_Pin"
         ],
         "Remove_Pin@515": [
-          "Remove_Pin",
           "Release",
           "Contains",
+          "Remove_Pin",
           "Set",
           "User_Unpinning",
           "Reload_Manifest"
@@ -2625,6 +2633,9 @@
           "Stored_Inputs",
           "Release"
         ],
+        "Configuration@572": [
+          "Load_Configuration"
+        ],
         "Crate_File@1622": [
           "Path"
         ],
@@ -2767,9 +2778,9 @@
           "Info"
         ],
         "Project_Paths@1311": [
-          "Project_Paths",
           "Including",
           "Release",
+          "Project_Paths",
           "Include",
           "Release_Base",
           "State"
@@ -2811,8 +2822,8 @@
           "Clear"
         ],
         "Set_Build_Profile@615": [
-          "Set_Build_Profile",
           "Load_Configuration",
+          "Set_Build_Profile",
           "Clear"
         ],
         "Set_Build_Profiles@629": [
@@ -2885,6 +2896,11 @@
           "Requires_Build_Sync",
           "Sync"
         ],
+        "Temporary_Copy@2062": [
+          "Keep",
+          "Copy_File",
+          "Set"
+        ],
         "Traverse@2137": [
           "Traverse",
           "Unit",
@@ -2932,60 +2948,9 @@
         ]
       },
       "ada/alire/alire-roots.ads": {
-        "Is_Lockfile_Outdated@183": [
-          "Has_Outdated_Links",
-          "Is_Root_Release"
-        ],
         "Is_Stored@81": [],
         "Load_Solution@393": [
           "Read"
-        ],
-        "Release@120": [],
-        "Release_Parent@135": [
-          "Contains_Release",
-          "Release_Base",
-          "Release_Manifest"
-        ],
-        "Requires_Build_Sync@155": [
-          "Contains_Release",
-          "Nonabstract_Crates",
-          "Nonabstract_Releases"
-        ],
-        "Set@68": [
-          "Check_Stored",
-          "Storage_Error"
-        ],
-        "Set_Build_Profile@336": [
-          "Contains",
-          "Set_Build_Profiles",
-          "Generate_Configuration",
-          "Print_Nested_Crates",
-          "Is_Directory",
-          "Working_Folder",
-          "Cache_Dir",
-          "Dependencies_Dir",
-          "Crate_File",
-          "Pins_Dir",
-          "Lock_File",
-          "Load_Configuration"
-        ],
-        "Solution@173": [
-          "Has_Lockfile"
-        ],
-        "Sync_Manifest_And_Lockfile_Timestamps@220": [
-          "Update",
-          "Deploy_Dependencies",
-          "Update_Dependencies",
-          "Sync_Pins_From_Manifest",
-          "Write_Manifest",
-          "Reload_Manifest",
-          "Traverse",
-          "Build",
-          "Build_Hash",
-          "Build_Prepare",
-          "Config_Outdated",
-          "Install",
-          "Configuration"
         ]
       },
       "ada/alire/alire-solutions-diffs.adb": {
@@ -3063,7 +3028,6 @@
           "Version"
         ],
         "Print@416": [
-          "Print",
           "Log",
           "Warn",
           "OK",
@@ -3074,6 +3038,7 @@
           "New_Row",
           "Name",
           "Flatten",
+          "Print",
           "Warn_Toolchain_Download",
           "Warn_Unsatisfiable_GNAT_External"
         ],
@@ -3180,11 +3145,11 @@
           "Satisfies"
         ],
         "From_TOML@1325": [
-          "From_TOML",
           "Debug",
           "Checked_Pop",
           "Get",
           "Has",
+          "From_TOML",
           "Descend",
           "Report_Extra_Keys"
         ],
@@ -3205,12 +3170,12 @@
           "Append"
         ],
         "Including@509": [
-          "Including",
           "Forbids",
           "Depends_On",
           "Depending_On",
           "Satisfies",
           "State",
+          "Including",
           "Solving",
           "Whenever",
           "Hinting",
@@ -3227,9 +3192,9 @@
           "New_Dependency"
         ],
         "Linking@578": [
-          "Linking",
           "Including",
-          "State"
+          "State",
+          "Linking"
         ],
         "Links@212": [
           "Dependencies_That"
@@ -3238,17 +3203,17 @@
           "Dependencies_That"
         ],
         "Missing@233": [
-          "Missing",
           "Depends_On",
           "Including",
           "State",
+          "Missing",
           "New_State"
         ],
         "Missing@251": [
-          "Missing",
           "Contains",
           "Including",
-          "Dependencies"
+          "Dependencies",
+          "Missing"
         ],
         "Narrow_New_Dependencies@1382": [
           "Between",
@@ -3260,9 +3225,9 @@
         ],
         "Parent_Connector@980": [],
         "Pinning@266": [
-          "Pinning",
           "Including",
-          "Dependencies"
+          "Dependencies",
+          "Pinning"
         ],
         "Pins@607": [
           "New_Dependency"
@@ -3272,7 +3237,6 @@
           "New_Dependency"
         ],
         "Print@656": [
-          "Print",
           "Log",
           "Dependencies_That",
           "Name",
@@ -3288,7 +3252,8 @@
           "Hints",
           "Forbidden",
           "Including",
-          "From_Solution"
+          "From_Solution",
+          "Print"
         ],
         "Print@955": [
           "Depends_On",
@@ -3379,8 +3344,8 @@
           "User_Unpinning"
         ],
         "Satisfies@288": [
-          "Satisfies",
-          "Contains"
+          "Contains",
+          "Satisfies"
         ],
         "Set@1218": [
           "Including",
@@ -3388,9 +3353,9 @@
           "Setting"
         ],
         "Setting@308": [
-          "Setting",
           "Including",
-          "Dependencies"
+          "Dependencies",
+          "Setting"
         ],
         "Skipped@226": [
           "Dependencies_That"
@@ -3455,81 +3420,18 @@
         ]
       },
       "ada/alire/alire-solutions.ads": {
-        "Dependency@230": [],
-        "Dependency@236": [
-          "State",
-          "Depends_On",
-          "Depends_Directly_On",
-          "Forbidden",
-          "Forbids",
-          "Provides",
-          "Satisfies",
-          "Dependencies_Providing",
-          "Releases_Providing"
-        ],
-        "Including@96": [
-          "Contains",
-          "Resetting"
-        ],
-        "Is_Attempted@302": [
-          "Is_Complete",
-          "Links",
-          "Link_Pins",
-          "Misses",
-          "Skipped",
-          "Pins",
-          "User_Pins",
-          "Releases",
-          "Required"
-        ],
         "Length@493": [
           "Natural"
-        ],
-        "Linking@122": [
-          "Depends_On",
-          "Missing",
-          "Pinning",
-          "Setting",
-          "Unlinking",
-          "Unpinning",
-          "User_Unpinning",
-          "Unsolving",
-          "With_Pins",
-          "Changes",
-          "Composition",
-          "Length",
-          "Contains",
-          "Contains_Release",
-          "Contains_Incompatible",
-          "Contains_Skipped",
-          "Crates",
-          "All_Dependencies",
-          "Dependencies_That"
         ],
         "Pin_Dependencies@469": [
           "State",
           "Dependencies"
-        ],
-        "Set@369": [
-          "Depends_On",
-          "Image_One_Line",
-          "Print",
-          "Print_Graph",
-          "Print_Hints",
-          "Print_Pins",
-          "Print_States",
-          "Print_Tree",
-          "Print_Versions",
-          "From_TOML"
-        ],
-        "State@347": [],
-        "State@358": [],
-        "To_TOML@435": [
-          "State",
-          "Narrow_New_Dependencies"
         ]
       },
       "ada/alire/alire-solver.adb": {
+        "\"<\"@969": [
+          "Is_Better"
+        ],
         "Ask_User_To_Continue@2048": [
           "Hold",
           "Debug",
@@ -3652,6 +3554,7 @@
           "Name",
           "Exists"
         ],
+        "Downgrading@44": [],
         "Enqueue@1197": [
           "Natural",
           "Clean_Remaining",
@@ -3713,6 +3616,12 @@
           "Include",
           "Expand_Missing"
         ],
+        "Expanding@70": [
+          "Append"
+        ],
+        "Expanding@83": [
+          "Append"
+        ],
         "Explore@2123": [
           "Debug",
           "Delete_First",
@@ -3748,10 +3657,10 @@
         ],
         "Image_One_Line@453": [],
         "Include@1024": [
-          "Include",
           "Debug",
           "Clear",
           "Full_Solution",
+          "Include",
           "Delete_Last",
           "Contains_All_Satisfiable"
         ],
@@ -3780,6 +3689,7 @@
           "Debug"
         ],
         "Milestone@385": [],
+        "Next@308": [],
         "Next_Id@33": [],
         "Pending_Count@204": [],
         "Preferred_Compiler@519": [
@@ -3807,15 +3717,12 @@
           "New_Dependency"
         ],
         "Resolve@291": [
-          "Next",
           "Activity",
           "Available",
           "Tool_Is_Configured",
           "Tool_Milestone",
           "New_Milestone",
-          "Is_Better",
           "Indefinite_Ordered_Sets",
-          "Include",
           "Evaluate",
           "Detail",
           "Image",
@@ -3823,12 +3730,17 @@
           "Debug",
           "Detect_Unavailable_Direct_Dependencies",
           "Enqueue",
+          "Include",
           "Explore"
         ],
         "Right@820": [
           "Debug"
         ],
         "Search_Timeout@2040": [],
+        "Seeing@57": [
+          "Union",
+          "To_Set"
+        ],
         "Set_New_Target@1910": [
           "Expand"
         ],
@@ -3854,24 +3766,27 @@
           "Error",
           "Bold"
         ],
+        "Solved@122": [],
+        "Targeting@96": [],
         "Top_Ten@2125": [
           "Debug",
           "Image_One_Line"
         ],
         "Trace_Pins@2020": [
           "Detail"
-        ]
+        ],
+        "With_More@109": []
       },
       "ada/alire/alire-test-runner.adb": {
         "Append@876": [
-          "Append",
           "To_Portable",
           "Strip_Prefix",
           "Has_Suffix",
           "String",
           "To_Unbounded_String",
           "Load_Test_Case_Pragmas",
-          "Matches_Filter"
+          "Matches_Filter",
+          "Append"
         ],
         "Cmp@660": [
           "Pid_To_Integer"
@@ -3967,7 +3882,6 @@
           "Load"
         ],
         "Load_Test_Case_Pragmas@386": [
-          "Lower",
           "Is_Valid",
           "From_File",
           "Strict_On",
@@ -4257,11 +4171,11 @@
           "Detect_Hash_Mismatch"
         ],
         "Deploy@687": [
-          "Deploy",
           "Contains",
           "Detail",
           "Debug",
           "Platform_Deployer",
+          "Deploy",
           "Assert",
           "Invalidate_Available_Cache",
           "Warning",
@@ -4427,11 +4341,11 @@
         ],
         "Deploy@142": [
           "Deploy_Path",
-          "Checkout",
           "Exists",
           "Branch",
           "Debug",
           "URL",
+          "Checkout",
           "Update",
           "Detect_Root",
           "Raise_Checked_Error",
@@ -4528,7 +4442,6 @@
           "Create_Boolean"
         ],
         "Update@219": [
-          "Update",
           "Detail",
           "Name",
           "URL",
@@ -4537,6 +4450,7 @@
           "Put_Info",
           "Delete_Tree",
           "Checkout",
+          "Update",
           "Dirty_Files",
           "Flatten",
           "String",
@@ -4657,9 +4571,9 @@
           "Get"
         ],
         "Remote_Commit@585": [
-          "Remote_Commit",
           "Run_Git_And_Capture",
           "Repo_URL",
+          "Remote_Commit",
           "Has_Suffix",
           "Head",
           "Raise_Checked_Error",
@@ -5221,6 +5135,8 @@
         ]
       },
       "ada/functional/functional-option.adb": {
+        "\"and\"@153": [],
+        "\"xor\"@163": [],
         "And_Then@103": [
           "F"
         ],
@@ -109157,7 +109073,6 @@
       "html/jquery_test_fixtures/trusted-html.html": {
         "createHTML@48": [],
         "runTests@22": [
-          "runTests",
           "jQuery",
           "getHtmlWrapper",
           "append",
@@ -109169,11 +109084,8 @@
           "join",
           "html"
         ],
-        "toString@65": [
-          "toString"
-        ],
+        "toString@65": [],
         "wrapInTrustedHtml@53": [
-          "wrapInTrustedHtml",
           "createHTML"
         ]
       }
@@ -109181,12 +109093,10 @@
     "html/playwright_dom_fixtures": {
       "html/playwright_dom_fixtures/dynamic-oopif.html": {
         "goLocal@14": [
-          "goLocal",
           "querySelector",
           "replace"
         ],
         "goRemote@18": [
-          "goRemote",
           "querySelector",
           "URL",
           "toString"
@@ -109196,14 +109106,12 @@
     "html/threejs_shader_examples": {
       "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": {
         "animate@157": [
-          "animate",
           "now",
           "sin",
           "render",
           "update"
         ],
         "init@72": [
-          "init",
           "PerspectiveCamera",
           "Scene",
           "TextureLoader",
@@ -109229,20 +109137,17 @@
           "addEventListener"
         ],
         "onWindowResize@148": [
-          "onWindowResize",
           "updateProjectionMatrix",
           "setSize"
         ]
       },
       "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": {
         "animate@163": [
-          "animate",
           "now",
           "render",
           "update"
         ],
         "init@94": [
-          "init",
           "createElement",
           "appendChild",
           "PerspectiveCamera",
@@ -109268,20 +109173,17 @@
           "addEventListener"
         ],
         "onWindowResize@154": [
-          "onWindowResize",
           "updateProjectionMatrix",
           "setSize"
         ]
       },
       "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": {
         "animate@164": [
-          "animate",
           "now",
           "render",
           "update"
         ],
         "init@81": [
-          "init",
           "getElementById",
           "PerspectiveCamera",
           "Scene",
@@ -109304,14 +109206,12 @@
           "addEventListener"
         ],
         "onWindowResize@153": [
-          "onWindowResize",
           "updateProjectionMatrix",
           "setSize"
         ]
       },
       "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": {
         "addLines@101": [
-          "addLines",
           "BufferGeometry",
           "Float32Array",
           "random",
@@ -109329,18 +109229,15 @@
           "updateCount"
         ],
         "animate@221": [
-          "animate",
           "now",
           "render",
           "update"
         ],
         "hideLines@170": [
-          "hideLines",
           "random",
           "updateCount"
         ],
         "init@72": [
-          "init",
           "Scene",
           "PerspectiveCamera",
           "Stats",
@@ -109354,16 +109251,13 @@
           "setAnimationLoop"
         ],
         "onWindowResize@212": [
-          "onWindowResize",
           "updateProjectionMatrix",
           "setSize"
         ],
         "showAllLines@195": [
-          "showAllLines",
           "updateCount"
         ],
         "updateCount@163": [
-          "updateCount",
           "getElementById",
           "replace",
           "B"
@@ -109371,12 +109265,10 @@
       },
       "html/threejs_shader_examples/webgl_custom_attributes.html": {
         "animate@153": [
-          "animate",
           "render",
           "update"
         ],
         "init@82": [
-          "init",
           "PerspectiveCamera",
           "Scene",
           "Color",
@@ -109400,7 +109292,6 @@
           "addEventListener"
         ],
         "onWindowResize@144": [
-          "onWindowResize",
           "updateProjectionMatrix",
           "setSize"
         ],
@@ -109417,8 +109308,8 @@
     "html/vscode_webviews": {
       "html/vscode_webviews/webWorkerExtensionHostIframe.html": {
         "createWorker@92": [
-          "createWorker",
           "Blob",
+          "stringify",
           "join",
           "Worker",
           "createObjectURL",
@@ -109447,11 +109338,9 @@
           "createWorker"
         ],
         "sendError@59": [
-          "sendError",
           "postMessage"
         ],
         "start@70": [
-          "start",
           "postMessage"
         ]
       }
@@ -203161,6 +203050,335 @@
         "delete_head@134": [
           "atf_set"
         ],
+        "edit_command_body@732": [
+          "ed",
+          "atf_check"
+        ],
+        "edit_command_head@728": [
+          "atf_set"
+        ],
+        "edit_file_body@712": [
+          "ed",
+          "atf_check"
+        ],
+        "edit_file_head@708": [
+          "atf_set"
+        ],
+        "edit_lowercase_body@770": [
+          "ed",
+          "atf_check"
+        ],
+        "edit_lowercase_head@766": [
+          "atf_set"
+        ],
+        "edit_reread_body@751": [
+          "ed",
+          "atf_check"
+        ],
+        "edit_reread_head@747": [
+          "atf_set"
+        ],
+        "err_addr_negative_body@1053": [
+          "atf_check"
+        ],
+        "err_addr_negative_head@1049": [
+          "atf_set"
+        ],
+        "err_addr_out_of_range_body@1039": [
+          "atf_check"
+        ],
+        "err_addr_out_of_range_head@1035": [
+          "atf_set"
+        ],
+        "err_append_suffix_body@1023": [
+          "atf_check"
+        ],
+        "err_append_suffix_head@1019": [
+          "atf_set"
+        ],
+        "err_bang_addr_body@1067": [
+          "atf_check"
+        ],
+        "err_bang_addr_head@1063": [
+          "atf_set"
+        ],
+        "err_bang_double_body@1083": [
+          "atf_check"
+        ],
+        "err_bang_double_head@1079": [
+          "atf_set"
+        ],
+        "err_change_suffix_body@1097": [
+          "atf_check"
+        ],
+        "err_change_suffix_head@1093": [
+          "atf_set"
+        ],
+        "err_change_zero_body@1113": [
+          "atf_check"
+        ],
+        "err_change_zero_head@1109": [
+          "atf_set"
+        ],
+        "err_crypt_addr_body@1664": [
+          "atf_check"
+        ],
+        "err_crypt_addr_head@1660": [
+          "atf_set"
+        ],
+        "err_delete_suffix_body@1129": [
+          "atf_check"
+        ],
+        "err_delete_suffix_head@1125": [
+          "atf_set"
+        ],
+        "err_edit_addr_body@1158": [
+          "atf_check"
+        ],
+        "err_edit_addr_head@1154": [
+          "atf_set"
+        ],
+        "err_edit_nosuffix_body@1174": [
+          "atf_check"
+        ],
+        "err_edit_nosuffix_head@1170": [
+          "atf_set"
+        ],
+        "err_edit_suffix_body@1143": [
+          "atf_check"
+        ],
+        "err_edit_suffix_head@1139": [
+          "atf_set"
+        ],
+        "err_file_addr_body@1189": [
+          "atf_check"
+        ],
+        "err_file_addr_head@1185": [
+          "atf_set"
+        ],
+        "err_file_suffix_body@1205": [
+          "atf_check"
+        ],
+        "err_file_suffix_head@1201": [
+          "atf_set"
+        ],
+        "err_global_delim_body@1219": [
+          "atf_check"
+        ],
+        "err_global_delim_head@1215": [
+          "atf_set"
+        ],
+        "err_global_empty_body@1235": [
+          "atf_check"
+        ],
+        "err_global_empty_head@1231": [
+          "atf_set"
+        ],
+        "err_global_incomplete_body@1251": [
+          "atf_check"
+        ],
+        "err_global_incomplete_head@1247": [
+          "atf_set"
+        ],
+        "err_help_addr_body@1265": [
+          "atf_check"
+        ],
+        "err_help_addr_head@1261": [
+          "atf_set"
+        ],
+        "err_insert_suffix_body@1281": [
+          "atf_check"
+        ],
+        "err_insert_suffix_head@1277": [
+          "atf_set"
+        ],
+        "err_insert_zero_body@1297": [
+          "atf_check"
+        ],
+        "err_insert_zero_head@1293": [
+          "atf_set"
+        ],
+        "err_mark_ref_body@1343": [
+          "atf_check"
+        ],
+        "err_mark_ref_head@1339": [
+          "atf_set"
+        ],
+        "err_mark_upper_body@1313": [
+          "atf_check"
+        ],
+        "err_mark_upper_head@1309": [
+          "atf_set"
+        ],
+        "err_mark_zero_body@1329": [
+          "atf_check"
+        ],
+        "err_mark_zero_head@1325": [
+          "atf_set"
+        ],
+        "err_move_dest_body@1362": [
+          "atf_check"
+        ],
+        "err_move_dest_head@1358": [
+          "atf_set"
+        ],
+        "err_quit_addr_body@1380": [
+          "atf_check"
+        ],
+        "err_quit_addr_head@1376": [
+          "atf_set"
+        ],
+        "err_read_nofile_body@1396": [
+          "atf_check"
+        ],
+        "err_read_nofile_head@1392": [
+          "atf_set"
+        ],
+        "err_scroll_body@1680": [
+          "atf_check"
+        ],
+        "err_scroll_head@1676": [
+          "atf_set"
+        ],
+        "err_subst_bare_body@1491": [
+          "atf_check"
+        ],
+        "err_subst_bare_head@1487": [
+          "atf_set"
+        ],
+        "err_subst_bracket_body@1443": [
+          "atf_check"
+        ],
+        "err_subst_bracket_head@1439": [
+          "atf_set"
+        ],
+        "err_subst_class_body@1540": [
+          "atf_check"
+        ],
+        "err_subst_class_head@1536": [
+          "atf_set"
+        ],
+        "err_subst_collate_body@1557": [
+          "atf_check"
+        ],
+        "err_subst_collate_head@1553": [
+          "atf_set"
+        ],
+        "err_subst_delim_body@1410": [
+          "atf_check"
+        ],
+        "err_subst_delim_head@1406": [
+          "atf_set"
+        ],
+        "err_subst_empty_body@1475": [
+          "atf_check"
+        ],
+        "err_subst_empty_head@1471": [
+          "atf_set"
+        ],
+        "err_subst_equiv_body@1523": [
+          "atf_check"
+        ],
+        "err_subst_equiv_head@1519": [
+          "atf_set"
+        ],
+        "err_subst_escape_body@1459": [
+          "atf_check"
+        ],
+        "err_subst_escape_head@1455": [
+          "atf_set"
+        ],
+        "err_subst_infinite_body@1426": [
+          "atf_check"
+        ],
+        "err_subst_infinite_head@1422": [
+          "atf_set"
+        ],
+        "err_subst_sr_body@1505": [
+          "atf_check"
+        ],
+        "err_subst_sr_head@1501": [
+          "atf_set"
+        ],
+        "err_transfer_addr_body@1588": [
+          "atf_check"
+        ],
+        "err_transfer_addr_head@1584": [
+          "atf_set"
+        ],
+        "err_transfer_suffix_body@1574": [
+          "atf_check"
+        ],
+        "err_transfer_suffix_head@1570": [
+          "atf_set"
+        ],
+        "err_undo_addr_body@1604": [
+          "atf_check"
+        ],
+        "err_undo_addr_head@1600": [
+          "atf_set"
+        ],
+        "err_write_flags_body@1650": [
+          "atf_check"
+        ],
+        "err_write_flags_head@1646": [
+          "atf_set"
+        ],
+        "err_write_nopath_body@1620": [
+          "atf_check"
+        ],
+        "err_write_nopath_head@1616": [
+          "atf_set"
+        ],
+        "err_write_suffix_body@1636": [
+          "atf_check"
+        ],
+        "err_write_suffix_head@1632": [
+          "atf_set"
+        ],
+        "global_change_body@466": [
+          "create_std_data",
+          "ed",
+          "atf_check"
+        ],
+        "global_change_head@462": [
+          "atf_set"
+        ],
+        "global_copy_body@553": [
+          "cat",
+          "ed",
+          "atf_check"
+        ],
+        "global_copy_head@549": [
+          "atf_set"
+        ],
+        "global_move_body@426": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "global_move_head@422": [
+          "atf_set"
+        ],
+        "global_substitute_body@486": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "global_substitute_head@482": [
+          "atf_set"
+        ],
+        "global_undo_body@514": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "global_undo_head@510": [
+          "atf_set"
+        ],
         "insert_body@161": [
           "create_std_data",
           "ed",
@@ -203168,6 +203386,15 @@
           "atf_check"
         ],
         "insert_head@157": [
+          "atf_set"
+        ],
+        "inverse_global_body@590": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "inverse_global_head@586": [
           "atf_set"
         ],
         "join_body@199": [
@@ -203182,9 +203409,129 @@
         "mark_body@226": [
           "create_std_data",
           "ed",
+          "cat",
           "atf_check"
         ],
         "mark_head@222": [
+          "atf_set"
+        ],
+        "move_body@262": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "move_head@258": [
+          "atf_set"
+        ],
+        "newline_insert_body@956": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "newline_insert_head@952": [
+          "atf_set"
+        ],
+        "newline_search_body@991": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "newline_search_head@987": [
+          "atf_set"
+        ],
+        "quit_body@910": [
+          "ed",
+          "atf_check"
+        ],
+        "quit_head@906": [
+          "atf_set"
+        ],
+        "read_command_body@792": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "read_command_head@788": [
+          "atf_set"
+        ],
+        "read_default_body@821": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "read_default_head@817": [
+          "atf_set"
+        ],
+        "read_file_body@851": [
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "read_file_head@847": [
+          "atf_set"
+        ],
+        "shell_command_body@932": [
+          "ed",
+          "atf_check"
+        ],
+        "shell_command_head@928": [
+          "atf_set"
+        ],
+        "subst_backreference_body@629": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "subst_backreference_head@625": [
+          "atf_set"
+        ],
+        "subst_charclass_body@687": [
+          "ed",
+          "atf_check"
+        ],
+        "subst_charclass_head@683": [
+          "atf_set"
+        ],
+        "subst_range_body@659": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "subst_range_head@655": [
+          "atf_set"
+        ],
+        "transfer_body@296": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "transfer_head@292": [
+          "atf_set"
+        ],
+        "transfer_search_body@334": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "transfer_search_head@330": [
+          "atf_set"
+        ],
+        "undo_body@363": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "undo_head@359": [
           "atf_set"
         ],
         "unicode_append_body@1952": [
@@ -203216,6 +203563,37 @@
           "atf_check"
         ],
         "unicode_join_head@1927": [
+          "atf_set"
+        ],
+        "unicode_list_cjk_body@1716": [
+          "atf_check"
+        ],
+        "unicode_list_cjk_head@1712": [
+          "atf_set"
+        ],
+        "unicode_list_invalid_body@1752": [
+          "atf_check"
+        ],
+        "unicode_list_invalid_head@1748": [
+          "atf_set"
+        ],
+        "unicode_list_mixed_body@1734": [
+          "atf_check"
+        ],
+        "unicode_list_mixed_head@1730": [
+          "atf_set"
+        ],
+        "unicode_list_multibyte_body@1698": [
+          "atf_check"
+        ],
+        "unicode_list_multibyte_head@1694": [
+          "atf_set"
+        ],
+        "unicode_list_wrap_cjk_body@1770": [
+          "ed",
+          "atf_check"
+        ],
+        "unicode_list_wrap_cjk_head@1766": [
           "atf_set"
         ],
         "unicode_number_body@1810": [
@@ -203254,6 +203632,15 @@
           "atf_set"
         ],
         "unicode_substitute_head@1860": [
+          "atf_set"
+        ],
+        "write_pipe_body@876": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "write_pipe_head@872": [
           "atf_set"
         ]
       },
@@ -252583,7 +252970,8 @@
           "checkSelector"
         ],
         "registerResourceLabelFormatter@1319": [
-          "checkProposedApiEnabled"
+          "checkProposedApiEnabled",
+          "$registerResourceLabelFormatter"
         ],
         "registerSelectionRangeProvider@765": [
           "registerSelectionRangeProvider"

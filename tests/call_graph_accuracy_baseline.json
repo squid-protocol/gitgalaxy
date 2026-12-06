@@ -5,16 +5,15 @@
       "fn:engine-attributes-loop-element-indexed": 1,
       "fn:own-bounds-indexing": 8,
       "fn:receiver-qualified-call": 2,
-      "fp:nested-named-function": 3,
       "fp:not-a-call-in-ts": 53
     },
     "fn": 22,
-    "fp": 56,
-    "matched_functions": 929,
+    "fp": 53,
+    "matched_functions": 949,
     "parse_failures": 0,
-    "precision_pct": 98.2,
+    "precision_pct": 98.3,
     "recall_pct": 99.3,
-    "tp": 3021
+    "tp": 3042
   },
   "apex": {
     "families": {

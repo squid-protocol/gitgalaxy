@@ -980,6 +980,12 @@ _PLAIN_VALUE = re.compile("[A-Z0-9@#$." + "-]*|" + r"\+[0-9]{1,3}")  # `+n`: a G
 _PARM_VALUE = re.compile("[^&'(), ]*")
 _QUALIFIER = "[A-Z@#$]" + "[A-Z0-9@#$-]{0,7}"
 _DSNAME = re.compile(rf"(?=[^(]{{1,44}}(?:\(|$)){_QUALIFIER}(?:\.{_QUALIFIER})*(?:\([A-Z0-9@#$+-]{{1,8}}\))?")
+# a name a symbol formed: IBM's own nested-symbols example (JCL Reference, Table 13) binds `X&A..&B..&C` to X.456.789, so
+# a qualifier AFTER the first may start with a digit when its symbol gave it; the first still starts with a letter
+_BOUND_QUALIFIER = "[A-Z0-9@#$-]{1,8}"
+_BOUND_DSNAME = re.compile(
+    rf"(?=[^(]{{1,44}}(?:\(|$)){_QUALIFIER}(?:\.{_BOUND_QUALIFIER})*(?:\([A-Z0-9@#$+-]{{1,8}}\))?"
+)
 
 
 def _substituted(text: str | None, values: dict[str, str], allowed: re.Pattern) -> str | None:
@@ -3765,7 +3771,7 @@ class GalaxyIR:
         dsn = r.dsn
         if dsn and "&" in dsn:
             dsn = (_substituted(dsn, table, _PLAIN_VALUE) or "").upper()
-            if not _DSNAME.fullmatch(dsn) or dsn.split("(")[0] == "NULLFILE":
+            if not _BOUND_DSNAME.fullmatch(dsn) or dsn.split("(")[0] == "NULLFILE":
                 return None
         out = dataclasses.replace(
             r,
@@ -4706,7 +4712,7 @@ class GalaxyIR:
         coded on the INCLUDE's line: "the values are valid for use on subsequent JCL statements" (JCL Reference,
         INCLUDE). The steps after it are numbered on; a dataset name of the job after a group that assigns a symbol is
         bound from the values then in force (the scan read it before the group)."""
-        if not any(r.kind == "INCLUDE" and not r.in_proc for r in rows):
+        if not any(r.kind == "INCLUDE" for r in rows):
             return rows
         order = self._jcllib(ef, rows)
         allow_exec = not any(r.kind == "STEP" and (r.if_cond or r.if_chain) for r in rows)
@@ -4715,9 +4721,12 @@ class GalaxyIR:
         assigned = False
         count = 0
         out: list = []
+        ptable: dict[str, dict[str, str]] = {}  # in-stream procedure -> the symbols its INCLUDE groups assign
+        plast: dict[str, int] = {}  # ... the ordinal of its last step so far
+        own_sets = {(x.in_proc or "").upper() for x in rows if x.kind == "SET" and x.in_proc}
         for r in rows:
             if r.in_proc:
-                out.append(r)
+                out += self._proc_row_with_group(r, order, allow_exec, ptable, plast, own_sets)
                 continue
             if r.kind == "SET" and r.name:
                 self._apply_set(table, r)
@@ -4738,6 +4747,42 @@ class GalaxyIR:
                         s = dataclasses.replace(s, step_ordinal=base + count)
                         count += 1
                     out.append(s)
+        return out
+
+    def _proc_row_with_group(
+        self, r: EngineJobFlow, order: Sequence[str], allow_exec: bool, ptable: dict, plast: dict, own_sets: set
+    ) -> list:
+        """#4891: row `r` of an in-stream procedure, and after an INCLUDE its group's DD and EXEC rows as coded in the
+        procedure (JCL Reference, INCLUDE: the group replaces the statement; a cataloged procedure may hold INCLUDE).
+        The steps are numbered on within the procedure. A SET of the group is not carried as a row (a procedure with a
+        SET has no symbol table): the dataset names after it are bound from it here, and `_include_refusal` refuses
+        a later statement that reads the symbol any other way."""
+        proc = (r.in_proc or "").upper()
+        table = ptable.setdefault(proc, {})
+        if r.kind == "STEP":
+            r = dataclasses.replace(r, step_ordinal=plast[proc] + 1) if r.step_ordinal and proc in plast else r
+            plast[proc] = r.step_ordinal or plast.get(proc, 0)
+        elif table and r.kind == "DD" and "&" in (r.dsn or ""):
+            r = self._bound_dd(r, table) or r
+        if r.kind != "INCLUDE":
+            return [r]
+        if proc in own_sets:
+            return [r]
+        sets = self._group_sets(r.name, order, 1, table, allow_exec) or []
+        out = [r]
+        step = r.step_name
+        for s in sets:
+            s = dataclasses.replace(s, line=r.line, in_proc=r.in_proc)
+            if s.kind == "SET":
+                self._apply_set(table, s)
+                continue
+            if s.kind == "STEP":
+                plast[proc] = plast.get(proc, 0) + 1
+                s = dataclasses.replace(s, step_ordinal=plast[proc])
+                step = s.step_name
+            elif s.kind in _DD_KINDS and not s.step_name:
+                s = dataclasses.replace(s, step_name=step)
+            out.append(s)
         return out
 
     def _job_at(self, ef: EngineFile, line: int) -> int:
@@ -4795,24 +4840,47 @@ class GalaxyIR:
 
     def _include_refusal(self, ef: EngineFile, job_rows: list, rows: list) -> str | None:
         """#4891: why an INCLUDE among `rows` (the job's statements, `job_rows`, and those of the procedures it calls)
-        is not applied. Only a group of SET and OUTPUT statements is (`_group_sets`); inside a procedure only one that
-        assigns nothing. A symbol a group assigns is carried to the procedures called after it, not to the job's own
+        is not applied. Only a group `_group_sets` reads is; inside a procedure only in an in-stream one with no SET of its
+        own (`_proc_row_with_group`). A symbol a group assigns is carried to the procedures called after it, not to the job's own
         statements (`_with_group_sets`), so one that uses it is not answered."""
         order = self._jcllib(ef, job_rows)
         allow_exec = not any(r.kind == "STEP" and (r.if_cond or r.if_chain) for r in job_rows)
         assigned: dict[str, int] = {}  # symbol -> the line of the first INCLUDE whose group sets it
+        in_values: dict[str, dict[str, str]] = {}  # in-stream procedure -> the symbols its groups assign
+        in_assigned: dict[str, dict[str, int]] = {}  # ... and the line of the first INCLUDE that sets each
         last_step = None  # the job-level step a group's DD statements follow
         for r in rows:
             if r.kind == "STEP" and not r.in_proc:
                 last_step = r
             if r.kind != "INCLUDE":
                 continue
-            values = {} if r.in_proc else self._symbols_before(job_rows, r.line)
-            sets = self._group_sets(r.name, order, 1, values, allow_exec and not r.in_proc)
-            if sets is None or (sets and r.in_proc):
+            proc = (r.in_proc or "").upper()
+            # a group in a procedure is spliced only into an in-stream one with no SET of its own
+            # (`_proc_row_with_group`); one in a cataloged member is not
+            if r.in_proc and (
+                all(r is not x for x in job_rows)
+                or any(x.kind == "SET" and (x.in_proc or "").upper() == proc for x in job_rows)
+            ):
+                return f"uses INCLUDE MEMBER={r.name}, whose statements are not applied to the forged job"
+            values = dict(in_values.setdefault(proc, {})) if r.in_proc else self._symbols_before(job_rows, r.line)
+            sets = self._group_sets(r.name, order, 1, values, allow_exec)
+            if sets is None:
                 return f"uses INCLUDE MEMBER={r.name}, whose statements are not applied to the forged job"
             # a DD after a procedure call overrides that call's DD, and one before any step belongs to none
             current = last_step
+            if r.in_proc:
+                current = next(
+                    (
+                        x
+                        for x in job_rows
+                        if x.kind == "STEP" and (x.in_proc or "").upper() == proc and x.step_name == r.step_name
+                    ),
+                    None,
+                )
+                for x in sets:
+                    if x.kind == "SET":
+                        self._apply_set(in_values[proc], x)
+                        in_assigned.setdefault(proc, {}).setdefault((x.name or "").upper(), r.line)
             for x in sets:
                 if x.kind == "STEP":
                     current = x
@@ -4832,13 +4900,17 @@ class GalaxyIR:
                 late = set(assigned) & own if r.in_proc else {n for n, line in assigned.items() if r.line >= line}
                 if hit := sorted(used & late):
                     return f"uses the symbol &{hit[0]}, which an INCLUDE group sets, on a statement of the job file"
+                # a group's SET in a procedure binds only the DD statements after it (`_proc_row_with_group`)
+                mine = in_assigned.get((r.in_proc or "").upper(), {}) if r.in_proc and not r.bound else {}
+                if hit := sorted(used & {n for n, line in mine.items() if r.line > line}):
+                    return f"uses the symbol &{hit[0]}, which an INCLUDE group sets, on a statement of the job file"
         return None
 
     @staticmethod
     def _override_refusal(call: EngineJobFlow, rows: list, proc_rows: list, inner: list) -> str | None:
         """#4891: why `job_dds` cannot carry a DD statement coded after the EXEC of a procedure: one naming no
-        dataset (DUMMY, NULLFILE, SYSOUT, in-stream, DISP only) over a procedure DD that names one, which would
-        stay bound; one naming a dataset that is not qualified by a step of the procedure, which is dropped; or one
+        dataset (SYSOUT, in-stream, DISP only; not DUMMY or NULLFILE, which `job_dds` carries as a dummy) over a
+        procedure DD that names one, which would stay bound; one naming a dataset that is not qualified by a step of the procedure, which is dropped; or one
         addressed to a step the procedure does not hold (JCL Reference, "Modifying nested procedures": invalid).
         Also why the call itself is not run: its in-stream procedure is coded after it, where JCL Reference says an
         in-stream procedure must come before the EXEC that calls it."""
@@ -4858,6 +4930,7 @@ class GalaxyIR:
             elif r.kind == "DD" and current is not None:
                 bound.setdefault(current, set()).add(r.dd_name)
         after: dict[tuple, bool] = {}  # (qualifier, ddname) -> the override names a dataset
+        dummy: dict[tuple, bool] = {}  # ... or is a DUMMY
         mine = False
         for r in rows:
             if (r.in_proc or "").upper() != scope:
@@ -4866,7 +4939,10 @@ class GalaxyIR:
                 mine = r is call
             elif mine and r.dd_name:
                 key = ((r.step_name or "").upper(), r.dd_name)
+                # DUMMY (and DSN=NULLFILE) replaces the DD in place as a dummy: `job_dds` carries it as one (JCL
+                # Reference, DD DUMMY nullifies the procedure DD's DSN), so only SYSOUT, in-stream, DISP only stay
                 after[key] = after.get(key, False) or (r.kind == "DD" and bool(r.dsn))
+                dummy[key] = dummy.get(key, False) or r.kind == "DUMMY"
         for (qualifier, dd), has_dsn in after.items():
             known = qualifier in names
             # an unqualified DD applies to the procedure's first step
@@ -4876,7 +4952,7 @@ class GalaxyIR:
             # a procedure that nests leaves this to `_nested_call`: a deeper step is not "no step"
             if not known and qualifier != (call.step_name or "").upper() and not any(s.proc for s in inner):
                 return f"codes DD {dd} for step {qualifier}, which procedure {call.proc} has no step named"
-            if not has_dsn and dd in bound.get(target or "", set()):
+            if not has_dsn and not dummy[(qualifier, dd)] and dd in bound.get(target or "", set()):
                 return f"overrides DD {target}.{dd}, which names a dataset, with a statement that names none"
         return None
 
@@ -5164,7 +5240,7 @@ class GalaxyIR:
                 default, dsn = dsn, r.dsn
             if values is not None and r.kind == "DD" and r.dsn and "&" in r.dsn:
                 bound = (_substituted(r.dsn, values, _PLAIN_VALUE) or "").upper()
-                if _DSNAME.fullmatch(bound) and bound.split("(")[0] != "NULLFILE":
+                if _BOUND_DSNAME.fullmatch(bound) and bound.split("(")[0] != "NULLFILE":
                     default, dsn = None, bound
             disp, disp_normal, sysout = r.disp, r.disp_normal, r.sysout
             if values is not None:  # #4891

@@ -1787,3 +1787,69 @@ expect = ["app.js -> helpers.js"]
 [case.files]
 "app.js" = "const r = /[\"`]/;\nconst s = \"import\";\nimport { run } from './helpers';\n"
 "helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-113"
+kind = "call"
+title = "zx tag named $"
+shape = "tagged:name"
+status = "supported"
+expect = ["app.js:main -> helpers.js:$"]
+[case.files]
+"app.js" = "import { $ } from './helpers';\nexport function main(d) {\n  return $`ls ${d}`;\n}\n"
+"helpers.js" = "export function $() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-114"
+kind = "call"
+title = "bare $( call"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:main -> helpers.js:$"]
+[case.files]
+"app.js" = "import { $ } from './helpers';\nexport function main() {\n  return $('#a');\n}\n"
+"helpers.js" = "export function $() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-115"
+kind = "call"
+title = "call to $name, not name"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:main -> helpers.js:$emit"]
+[case.files]
+"app.js" = "import { $emit, emit } from './helpers';\nexport function main() {\n  return $emit(1);\n}\n"
+"helpers.js" = "export function $emit() {\n  return 1;\n}\nexport function emit() {\n  return 2;\n}\n"
+
+[[case]]
+id = "CALL-JS-116"
+kind = "call"
+title = "class header with braces keeps its if method"
+shape = "call:attribute+name-argument"
+status = "supported"
+expect = ["app.js:main -> helpers.js:Chain", "app.js:main -> helpers.js:if"]
+[case.files]
+"app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  return c.if(x);\n}\n"
+"helpers.js" = "export class Chain extends mix({ a: 1 }, { b: { c: 2 } }) {\n  if(a) {\n    return a;\n  }\n}\n"
+
+[[case]]
+id = "CALL-JS-117"
+kind = "call"
+title = "same-line decorator before an if method"
+shape = "call:attribute+name-argument"
+status = "supported"
+expect = ["app.js:main -> helpers.js:Chain", "app.js:main -> helpers.js:if"]
+[case.files]
+"app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  return c.if(x);\n}\n"
+"helpers.js" = "export class Chain {\n  @log() if(a) {\n    return a;\n  }\n}\n"
+
+[[case]]
+id = "CALL-JS-118"
+kind = "call"
+title = "same-line decorators and modifiers before an if method"
+shape = "call:attribute+name-argument"
+status = "supported"
+expect = ["app.js:main -> helpers.js:Chain", "app.js:main -> helpers.js:if"]
+[case.files]
+"app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  return c.if(x);\n}\n"
+"helpers.js" = "export class Chain {\n  @a.b @c(1, 2) static async if(a) {\n    return a;\n  }\n}\n"

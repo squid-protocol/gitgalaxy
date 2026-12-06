@@ -291,6 +291,11 @@ class BatchForge:
         self.file_dds: dict[tuple, list[dict]] = {}  # #4268: every DD of a job, to find a dataset's stated DCB
         for d in (sections.get("job_dds") or {}).get("facts", []):
             self.file_dds.setdefault(_unit(d), []).append(d)
+        # #4890: the DD rows of the whole estate by dataset name, for a dataset another job of the estate wrote
+        self.estate_dds: dict[str, list[dict]] = {}
+        for d in (sections.get("job_dds") or {}).get("facts", []):
+            if d.get("dsn") and not _symbol_in(d["dsn"]):
+                self.estate_dds.setdefault(d["dsn"], []).append(d)
         self.sysin: dict[tuple[tuple, int, str | None, str], list[str]] = {}
         self.sysin_symbolic: set[tuple[tuple, int, str | None]] = set()  # #4890: a PROC deck holding &SYMBOLS
         for d in (sections.get("job_sysin") or {}).get("facts", []):
@@ -312,6 +317,23 @@ class BatchForge:
         decks = [body for bodies in self.sysin.values() for body in bodies] + list(self.members.values())
         self.gdg_defines = sorted({entry for deck in decks for entry in _gdg_defines(deck)})
         self.gdg_bases |= {entry[0] for entry in self.gdg_defines}
+        # #4890: the program each step runs (a procedure call's inner steps by their procedure step) and each program's
+        # FDs, to read a dataset's record length from the FD of the program that opens it
+        self.step_programs: dict[tuple[tuple, int, str | None], str] = {}
+        for j in (sections.get("job_steps") or {}).get("facts", []):
+            for s in j["steps"]:
+                for ps in (s.get("expands_to") or []) if s.get("proc") else [s]:
+                    if ps.get("program"):
+                        at = (_unit(j), s["ordinal"], ps["step"] if s.get("proc") else None)
+                        self.step_programs[at] = str(ps["program"]).upper()
+        self.fd_facts: dict[str, list[dict]] = {
+            key: [
+                f
+                for f in ((sk.get("sections") or {}).get("file_control") or {}).get("facts") or []
+                if f.get("fd_clauses")
+            ]
+            for key, sk in skeletons.items()
+        }
         self.flows = (sections.get("job_dataset_flow") or {}).get("facts", [])
         self.jobs = [self._plan(j, dds) for j in (sections.get("job_steps") or {}).get("facts", [])]
         taken: set[str] = set()
@@ -718,20 +740,35 @@ class BatchForge:
         tier may not overrule the length it stated."""
         own = [d for d in st.dds if d.get("dd") in inputs]
         out = [d for d in st.dds if d.get("dd") == "SORTOUT"]
-        # no name, or one still holding `&name` (#10065), does not say which dataset: two calls may bind two
-        key = {(d["dsn"], d.get("generation")) for d in own if d.get("dsn") and not _symbol_in(d["dsn"])}
-        dsns = {k[0] for k in key}
-        # a row with no generation is a dataset-level DCB fact (a GDG's model DCB, or a base the job case states): it
-        # holds for every generation; a row that names a generation is matched on that generation only
-        elsewhere = [
-            d
-            for d in self.file_dds.get(unit, [])
-            if d not in own
-            and ((d.get("dsn"), d.get("generation")) in key or (d.get("dsn") in dsns and not d.get("generation")))
-        ]
+
+        def same_dataset(mine: list[dict]) -> list[dict]:
+            # no name, or one still holding `&name` (#10065), does not say which dataset: two calls may bind two
+            key = {(d["dsn"], d.get("generation")) for d in mine if d.get("dsn") and not _symbol_in(d["dsn"])}
+            dsns = {k[0] for k in key}
+            # a row with no generation is a dataset-level DCB fact (a GDG's model DCB, or a base the job case states):
+            # it holds for every generation; a row that names a generation is matched on that generation only
+            return [
+                d
+                for d in self.file_dds.get(unit, [])
+                if d not in mine
+                and ((d.get("dsn"), d.get("generation")) in key or (d.get("dsn") in dsns and not d.get("generation")))
+            ]
+
+        elsewhere = same_dataset(own)
+        # #4890: without OUTREC the output has the input's records, so the FD of a program that opens the SORTOUT
+        # dataset states the same length: it joins the FD check, and a length it contradicts refuses
+        out_elsewhere = [] if rebuilt else [d for d in same_dataset(out) if d not in elsewhere]
+        # #4890: and the FD of a program of ANOTHER job that opens the input dataset (a VSAM file's records are as long
+        # as the FDs of the programs that read it say; the DCB tier above needs a DCB the other jobs do not state)
+        fd = self._fd_reclen(unit, elsewhere + out_elsewhere + self._other_jobs_rows(unit, own))
+        if isinstance(fd, str):
+            return fd
         tiers = [("the input DD", own), ("the same dataset elsewhere in the job", elsewhere)]
         if not rebuilt:
             tiers.append(("SORTOUT", out))
+        # #4890: last, the DCB other jobs of the estate state for the input datasets (a generation read here was
+        # written by one of them: a GDG's writer is another job); every input dataset must be stated by one
+        tiers.append(("the same dataset in other jobs of the estate", self._other_jobs_dds(unit, own)))
         reasons: list[str] = []
         passed_over: set[int] = set()  # lengths of the tiers not taken for want of a RECFM
         for where, rows in tiers:
@@ -750,8 +787,61 @@ class BatchForge:
                 return f"{where} states RECFM={'/'.join(bad)}, not fixed-length records"
             if passed_over - lrecls:
                 return f"{where} states LRECL={next(iter(lrecls))}, but {'; '.join(reasons)}"
+            if fd and fd[0] not in lrecls:
+                return f"{where} states LRECL={next(iter(lrecls))}, but {fd[1]} says {fd[0]} bytes (not taken)"
             return next(iter(lrecls)), where
+        if fd:  # no tier stated a usable DCB: the FD alone (a stated LRECL it contradicts is a disagreement)
+            if passed_over and fd[0] not in passed_over:
+                stated = "/".join(str(n) for n in sorted(passed_over))
+                return f"{fd[1]} says {fd[0]} bytes, but the DCB states LRECL={stated} (not taken)"
+            return fd
         return "; ".join(reasons) or "the job facts carry no record length (LRECL) to lower it"
+
+    def _other_jobs_dds(self, unit: tuple, own: list[dict]) -> list[dict]:
+        """#4890: the DD rows of OTHER jobs that name the datasets of the DDs `own` (the generation ignored: any
+        generation of a group), or none when any of those datasets has no row there that states an LRECL: a dataset
+        the other jobs leave unstated cannot be guessed from its sibling."""
+        dsns = {d["dsn"] for d in own if d.get("dsn") and not _symbol_in(d["dsn"])}
+        if not dsns or len(dsns) != len({d.get("dsn") for d in own}):
+            return []  # an input with no literal name does not say which dataset it is
+        rows: list[dict] = []
+        for dsn in sorted(dsns):
+            theirs = [d for d in self.estate_dds.get(dsn, []) if _unit(d) != unit]
+            if not any(d.get("lrecl") for d in theirs):
+                return []
+            rows += theirs
+        return rows
+
+    def _other_jobs_rows(self, unit: tuple, own: list[dict]) -> list[dict]:
+        """#4890: the DD rows of OTHER jobs that name a literal dataset of the DDs `own` (any generation)."""
+        dsns = {d["dsn"] for d in own if d.get("dsn") and not _symbol_in(d["dsn"])}
+        return [d for dsn in sorted(dsns) for d in self.estate_dds.get(dsn, []) if _unit(d) != unit]
+
+    def _fd_reclen(self, unit: tuple, rows: list[dict]) -> tuple[int, str] | str | None:
+        """#4890: the fixed record length the FD of a program states for a dataset it opens, as (length, where), the
+        reason it is not a fixed length, or None when no FD states one. A DD row of another step names the dataset;
+        the step's program (when the estate holds it) has a SELECT whose ASSIGN is that DD (IBM Enterprise COBOL
+        Language Reference, ASSIGN clause: `[class-]S-ddname`) and an FD with `RECORD CONTAINS n CHARACTERS` and
+        no RECORDING MODE V / U / S: fixed records of n bytes. A varying or ranged clause is variable-length
+        records, refused; two FDs of the dataset that state different lengths disagree, refused."""
+        found: dict[int, str] = {}
+        for d in rows:
+            prog = self.step_programs.get((_unit(d) if "file" in d else unit, d.get("ordinal", -1), d.get("proc_step")))
+            key = self.programs.get(prog or "")
+            for f in self.fd_facts.get(key or "", []):
+                assign = re.sub(r"^(?:[A-Z]{2}-)?(?:AS|S)-", "", str(f.get("assign") or "").upper())
+                if not assign or assign != str(d.get("dd") or "").upper():
+                    continue
+                c, where = f["fd_clauses"], f"the FD of {prog} ({f.get('select_name')})"
+                mode = c.get("recording_mode")
+                lo, hi = c.get("record_contains") or (None, None)
+                if c.get("varying") or mode in ("V", "U", "S") or (lo is not None and lo != hi):
+                    return f"{where} states variable-length records"
+                if lo is not None:
+                    found.setdefault(lo, where)
+        if len(found) > 1:
+            return "the FDs of the dataset state different record lengths (" + ", ".join(map(str, sorted(found))) + ")"
+        return next(iter(found.items())) if found else None
 
     def _through_runner(self, st: Step, runs: list[dict], unit: tuple = ("", None), ordinal: int = 0) -> None:
         """#3710: a runner step runs the program its SYSTSIN / PARM names -- the estate program

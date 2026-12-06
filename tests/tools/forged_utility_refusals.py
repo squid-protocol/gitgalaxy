@@ -32,6 +32,7 @@ sys.path.insert(0, str(TOOLS))
 
 PAGE = REPO / "docs" / "language_status" / "forged_utility_refusals.md"
 JCL_EXT = {".jcl", ".proc", ".prc"}
+COBOL_EXT = {".cbl", ".cob", ".cobol"}  # the programs the jobs run: their FDs state a dataset's record length (#4890)
 # estate directory (under the corpora root) -> short name; the estates that carry JCL (the others have none to count)
 ESTATES = {
     "aws-mainframe-modernization-carddemo": "CardDemo",
@@ -70,10 +71,11 @@ def utilities() -> frozenset[str]:
 
 
 def stage(corpus: Path, work: Path) -> Path:
-    """The estate's JCL and PROC members copied under `work/estate`, paths kept (a PROC is told from a job by its path)."""
+    """The estate's JCL and PROC members, and its COBOL programs (their FDs are read for a SORT's record length),
+    copied under `work/estate`, paths kept (a PROC is told from a job by its path)."""
     est = work / "estate"
     for p in sorted(corpus.rglob("*")):
-        if p.is_file() and p.suffix.lower() in JCL_EXT:
+        if p.is_file() and p.suffix.lower() in JCL_EXT | COBOL_EXT:
             dst = est / p.relative_to(corpus)
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(p, dst)
@@ -83,6 +85,7 @@ def stage(corpus: Path, work: Path) -> Path:
 def measure_estate(corpus: Path, work: Path, members: dict[str, str] | None = None) -> list[tuple[str, str, str]]:
     """`[(program, outcome, "JOB.STEP")]` for every utility step the forge plans for the estate at `corpus`."""
     from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import load_galaxy_ir, scan_to_db
+    from gitgalaxy.tools.cobol_to_cobol.skeleton_export import SkeletonExporter
     from gitgalaxy.tools.cobol_to_java.cobol_to_java_batch_forge import BatchForge
     from gitgalaxy.tools.cobol_to_java.java_target import load_target
 
@@ -97,6 +100,12 @@ def measure_estate(corpus: Path, work: Path, members: dict[str, str] | None = No
             for x in s.get("expands_to") or [s]:
                 progs.add((x.get("program") or s.get("proc") or "STUB").upper())
     skeletons = {p: {"program": {"program_ids": [p], "file": f"cbl/{p}.cbl"}} for p in sorted(progs)}
+    # a program the estate holds gets its real skeleton (its file_control facts carry the FD clauses); the rest stay stubs
+    exporter = SkeletonExporter(ir)
+    for ef in ir.programs():
+        for pid in ef.program_ids:
+            if pid.upper() in skeletons:
+                skeletons[pid.upper()] = exporter.program(ef)
     sections = {
         "job_steps": {"facts": steps},
         "job_dds": {"facts": ir.job_dds()},

@@ -160,7 +160,11 @@ DEFINITION: dict[str, Any] = {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
         # decision. See branch_rule_contract.md, "Literals".
-        "_scope_filters": {"branch": "outside_literals", "short_circuit": "outside_literals"},
+        "_scope_filters": {
+            "branch": "outside_literals",
+            "short_circuit": "outside_literals",
+            "args": "outside_literals",
+        },  # #9784
         # Epic #3264 / ledger: `@Name(` is an annotation (C1); `f[T](...)` and `new pkg.T[A]` are calls
         "calls_out": CALLS_OUT_SCALA,
         "_calls_out_rewrite": _blank_scala_patterns,

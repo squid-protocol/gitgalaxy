@@ -25478,32 +25478,32 @@
      "F5_near_miss": "pass",
      "F6_other_declarations": "pass",
      "F7_raw_string": "pass",
-     "M_mixed": "fail",
+     "M_mixed": "pass",
      "P1_minimal": "pass",
      "P2_grouped_names": "pass",
      "P3_variadic": "pass",
      "P4_method_multiline": "pass",
-     "P5_repeated": "fail",
+     "P5_repeated": "pass",
      "P6_generic": "pass"
     },
     "extra": 0,
-    "hits": 27,
+    "hits": 32,
     "n_fakeouts": 7,
     "n_mixed": 3,
     "n_plants": 6,
     "precision": 1.0,
     "precision_ci": [
-     0.875,
+     0.893,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.844,
+    "recall": 1.0,
     "recall_ci": [
-     0.682,
-     0.931
+     0.893,
+     1.0
     ],
-    "score": 0.844,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "bitwise_ops": {
     "added_after_run": 1,

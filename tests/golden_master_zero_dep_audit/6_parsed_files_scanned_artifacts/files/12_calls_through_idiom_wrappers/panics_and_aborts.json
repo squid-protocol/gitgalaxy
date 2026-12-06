@@ -1,10 +1,6 @@
 {
   "groups": {
     "ada/alire": {
-      "ada/alire/alire-dependencies-states.ads": {
-        "Literal Sites": 3,
-        "Wrapped Sites": 1
-      },
       "ada/alire/alr-commands-init.adb": {
         "Literal Sites": 1,
         "Wrapped Sites": 4

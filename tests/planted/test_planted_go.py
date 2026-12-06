@@ -45,9 +45,6 @@ def _u(*numbers: int) -> str:
 # Owner ruling (`else if` counts two: the construct and its arm): P7 expected 4 (one per else-if), the engine's 6 is right.
 _Q3 = "owner-question: is runtime.Goexit() a panic/abort site (it ends the goroutine)?"
 XFAIL: dict[tuple[str, str], str] = {
-    ("args", "p5"): "#9890 anonymous function literal / lambda parameters get no functions[] entry (args arity)",
-    ("args", "m1"): "#9890 anonymous function literal / lambda parameters get no functions[] entry (args arity)",
-    ("args", "m2"): "#9890 anonymous function literal / lambda parameters get no functions[] entry (args arity)",
     ("panics_and_aborts", "p6"): _Q3,
 }
 

@@ -48176,10 +48176,9 @@
         "overridable_java_home_env@80": -0.5
       },
       "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": {
-        "audit_formula@135": 0.471,
         "audit_formula@14": 1.414,
-        "path_starts_with?@172": -0.943,
-        "path_starts_with_bin?@178": -0.943
+        "path_starts_with?@172": -0.707,
+        "path_starts_with_bin?@178": -0.707
       },
       "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": {
         "caveats@294": 0.0
@@ -48341,15 +48340,17 @@
     },
     "ruby/rails_http_token_auth": {
       "ruby/rails_http_token_auth/http_token_authentication_test.rb": {
-        "authenticate@24": -0.465,
-        "authenticate_long_credentials@38": 0.581,
-        "authenticate_with_request@30": 2.674,
-        "display@15": -0.465,
-        "index@11": -0.465,
-        "malformed_request@235": -0.465,
-        "sample_request@228": -0.465,
-        "sample_request_without_token_key@239": -0.465,
-        "show@19": -0.465
+        "authenticate@24": -0.413,
+        "authenticate_long_credentials@38": 0.722,
+        "authenticate_with_request@30": 2.991,
+        "display@15": -0.413,
+        "encode_credentials@247": -0.413,
+        "index@11": -0.413,
+        "malformed_request@235": -0.413,
+        "mock_authorization_request@243": -0.413,
+        "sample_request@228": -0.413,
+        "sample_request_without_token_key@239": -0.413,
+        "show@19": -0.413
       }
     },
     "ruby/selenium_ruby": {

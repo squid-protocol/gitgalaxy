@@ -46,6 +46,7 @@ LANG_CODES = {
     "java": "JV",
     "rust": "RS",
     "php": "PHP",
+    "c": "C",
     "csharp": "CS",
     "scheme": "SC",
 }

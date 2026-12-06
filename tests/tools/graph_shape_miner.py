@@ -1178,6 +1178,63 @@ def scheme_shapes(source: bytes) -> list[Shape]:
     return found
 
 
+# ------------------------------------------------------------------------------------------------ c
+
+
+def _c_import(node: Any) -> tuple[str, str]:
+    """(shape key, the token) of a `#include`: `<sys>`, `"local"` or a macro-computed target."""
+    target = next((c for c in node.named_children if c.type != "comment"), None)
+    if target is None:
+        return _key("import", "include", {"dynamic"}), ""
+    if target.type == "system_lib_string":
+        return _key("import", "include-sys", set()), _text(target)
+    if target.type == "string_literal":
+        return _key("import", "include-local", set()), _text(target)
+    return _key("import", "include", {"dynamic"}), _text(target)
+
+
+def _c_call(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the called name) of a call expression."""
+    features = set()
+    if any(a.type == "function_definition" for a in ancestors):
+        features.add("in-fn")
+    arguments = node.child_by_field_name("arguments")
+    if arguments is not None and arguments.start_point[0] != arguments.end_point[0]:
+        features.add("multiline")
+    callee = node.child_by_field_name("function")
+    if callee.type == "identifier":
+        return _key("call", "name", features), _text(callee)
+    if callee.type == "field_expression":
+        features.add("arrow" if "->" in [c.type for c in callee.children] else "dot")
+        field = callee.child_by_field_name("field")
+        return _key("call", "selector", features), _text(field)
+    if callee.type == "call_expression":
+        return _key("call", "chained", features), ""
+    return _key("call", "other", features), ""  # `(*fp)(3)`, `tbl[i](3)`: a function pointer
+
+
+def c_shapes(source: bytes) -> list[Shape]:
+    import tree_sitter_language_pack  # lazy: only mining needs it
+
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root = tree_sitter_language_pack.get_parser("c").parse(source).root_node
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type == "preproc_include":
+            key, token = _c_import(node)
+            found.append(Shape(key, import_shape(token), line, anchor=_span(node)))
+        elif node.type == "call_expression":
+            key, name = _c_call(node, ancestors)
+            arguments = node.child_by_field_name("arguments")
+            row = (arguments or node).start_point[0]
+            found.append(Shape(key, shape_family(lines[row], name), line, _span(node)))
+    return found
+
+
 # ------------------------------------------------------------------------------------------------ csharp
 
 _CS_FUNCTIONS = {
@@ -1284,6 +1341,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "java": ((".java",), java_shapes),
     "rust": ((".rs",), rust_shapes),
     "php": ((".php", ".phtml"), php_shapes),
+    "c": ((".c", ".h"), c_shapes),
     "csharp": ((".cs",), csharp_shapes),
     "scheme": ((".scm", ".ss", ".sld", ".sls", ".sps", ".sch"), scheme_shapes),
 }
@@ -1348,7 +1406,10 @@ def tags_check(paths: Iterable[Path], lang: str) -> tuple[Counter[str], Counter[
     seen: Counter[str] = Counter()
     unpaired: Counter[tuple[str, str]] = Counter()
     if lang not in TAGS_QUERIES:
-        return seen, unpaired  # the grammar ships no tags.scm (Scheme)
+        return (
+            seen,
+            unpaired,
+        )  # the grammar ships no call references in tags.scm (Scheme: no tags.scm; C: definitions only)
     for path in paths:
         source = path.read_bytes()
         shapes: dict[tuple[int, int], list[str]] = defaultdict(list)
@@ -1376,6 +1437,7 @@ _HEAD_WORDS = {
     "go": frozenset({"import"}),
     "java": frozenset({"import"}),
     "rust": frozenset({"use", "mod", "extern"}),
+    "c": frozenset({"#include"}),
     "php": frozenset({"use", "include", "include_once", "require", "require_once"}),
     "csharp": frozenset({"using"}),
     "scheme": frozenset({"import", "use-modules", "define-module", "require", *_SCM_LOADS}),
@@ -1450,6 +1512,8 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return "an inline module loads no file"
     if lang == "rust" and word == "extern" and parent.type != "extern_crate_declaration":
         return "`extern` ABI or block loads no crate"
+    if lang == "c" and parent.type == "ERROR":
+        return "the grammar did not parse the directive (a syntax error in the file)"
     if lang == "php" and parent.type == "ERROR":
         return "the grammar did not parse the statement (a syntax error in the file)"
     if lang == "php" and parent.type == "anonymous_function_use_clause":
@@ -1460,7 +1524,7 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return "a `using` statement or declaration disposes a resource, loads no file"
     if lang == "scheme":
         return _scheme_reason(word, node, ancestors)
-    if lang in ("php", "csharp") or word not in _CALLED_WORDS:
+    if lang in ("php", "c", "csharp") or word not in _CALLED_WORDS:
         return "UNSEEN"  # a PHP include is a keyword, never a call
     call = _call_of(node, ancestors)
     if call is None:

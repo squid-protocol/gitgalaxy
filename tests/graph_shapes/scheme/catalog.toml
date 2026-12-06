@@ -235,6 +235,76 @@ expect = []
 "my/util.sld" = "(define-library (my util)\n  (export run other)\n  (import (scheme base))\n  (begin\n    (define (run) 1)\n    (define (other) 2)))\n"
 
 [[case]]
+id = "IMP-SC-022"
+kind = "import"
+title = "R7RS library declared in a file not named for it"
+shape = "import:import"
+status = "supported"
+expect = ["main.scm -> lib/helpers.sld"]
+[case.files]
+"main.scm" = "(import (my util))\n(run)\n"
+"lib/helpers.sld" = "(define-library (my util)\n  (export run)\n  (import (scheme base))\n  (begin\n    (define (run) 1)))\n"
+
+[[case]]
+id = "IMP-SC-023"
+kind = "import"
+title = "R6RS library declared in a file not named for it"
+shape = "import:import"
+status = "supported"
+expect = ["main.scm -> src/a.sls"]
+[case.files]
+"main.scm" = "(import (my util))\n(run)\n"
+"src/a.sls" = "(library (my util)\n  (export run)\n  (import (rnrs))\n  (define (run) 1))\n"
+
+[[case]]
+id = "IMP-SC-024"
+kind = "import"
+title = "Guile use-modules of a module declared in a file not named for it"
+shape = "import:use-modules"
+status = "supported"
+expect = ["main.scm -> mods/x.scm"]
+[case.files]
+"main.scm" = "(use-modules (my util))\n(run)\n"
+"mods/x.scm" = "(define-module (my util)\n  #:export (run))\n\n(define (run) 1)\n"
+
+[[case]]
+id = "IMP-SC-025"
+kind = "import"
+title = "a library declared in several files links the nearest one"
+shape = "import:import"
+status = "supported"
+expect = ["app/main.scm -> app/lib/util.sld"]
+[case.files]
+"app/main.scm" = "(import (my util))\n(run)\n"
+"app/lib/util.sld" = "(define-library (my util)\n  (export run)\n  (import (scheme base))\n  (begin\n    (define (run) 1)))\n"
+"other/util.sld" = "(define-library (my util)\n  (export run)\n  (import (scheme base))\n  (begin\n    (define (run) 1)))\n"
+
+[[case]]
+id = "IMP-SC-026"
+kind = "import"
+title = "an import no file declares draws no edge"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.scm" = "(import (io))\n(run)\n"
+"racket/io.ss" = "(define (run) 1)\n"
+"lib/z.sld" = "(define-library (z)\n  (export zed)\n  (import (scheme base))\n  (begin\n    (define (zed) 1)))\n"
+
+[[case]]
+id = "IMP-SC-027"
+kind = "import"
+title = "a file named for the library that declares another library"
+decoy = "name"
+status = "gap"
+issue = 3641
+expect = []
+observed = ["main.scm -> my/util.sld"]
+[case.files]
+"main.scm" = "(import (my util))\n(run)\n"
+"my/util.sld" = "(define-library (my other)\n  (export run)\n  (import (scheme base))\n  (begin\n    (define (run) 1)))\n"
+
+[[case]]
 id = "CALL-SC-001"
 kind = "call"
 title = "call by bare name inside a define"

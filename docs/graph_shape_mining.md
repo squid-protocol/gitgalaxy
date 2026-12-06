@@ -778,7 +778,7 @@ Source: `language-crucible@v1.9.0`, `rack/rack@a9833c8f3bd6b6d1e0ab35de00a1f1a16
 | 348 | 345 | 0 | `call:chained+in-block+no-parens` | other-call-shape | CALL-RB-050 |
 | 331 | 331 | 0 | `call:chained+in-block+multiline+parenthesized` | bare-name-call | CALL-RB-065 |
 | 309 | 309 | 0 | `call:name+command` | other-call-shape | CALL-RB-002 |
-| 265 | 256 | 0 | `call:name+parenthesized` | bare-name-call | CALL-RB-001, CALL-RB-018, CALL-RB-021, CALL-RB-034, CALL-RB-083, CALL-RB-084, CALL-RB-085, CALL-RB-086 |
+| 265 | 256 | 0 | `call:name+parenthesized` | bare-name-call | CALL-RB-001, CALL-RB-018, CALL-RB-021, CALL-RB-034, CALL-RB-083, CALL-RB-084, CALL-RB-085, CALL-RB-086, CALL-RB-137 |
 | 249 | 249 | 0 | `call:name+command+in-block` | other-call-shape | CALL-RB-047 |
 | 239 | 238 | 0 | `call:local+no-parens` | other-call-shape | CALL-RB-007, CALL-RB-112 |
 | 206 | 206 | 0 | `call:name+block+command` | other-call-shape | CALL-RB-028 |
@@ -806,10 +806,10 @@ Source: `language-crucible@v1.9.0`, `rack/rack@a9833c8f3bd6b6d1e0ab35de00a1f1a16
 | 77 | 77 | 0 | `call:local+no-parens+predicate` | other-call-shape | CALL-RB-052 |
 | 76 | 76 | 0 | `call:chained+no-parens` | other-call-shape | CALL-RB-015 |
 | 71 | 71 | 0 | `call:local+block+in-block+no-parens` | other-call-shape | **UNCOVERED** |
-| 71 | 71 | 0 | `call:new+parenthesized` | receiver-qualified-call | CALL-RB-042, CALL-RB-044 |
+| 71 | 71 | 0 | `call:new+parenthesized` | receiver-qualified-call | CALL-RB-042, CALL-RB-044, CALL-RB-134 |
 | 70 | 70 | 0 | `call:name+in-block+multiline+parenthesized` | bare-name-call | **UNCOVERED** |
 | 65 | 65 | 0 | `call:scoped+in-block+multiline+parenthesized` | receiver-qualified-call | **UNCOVERED** |
-| 63 | 0 | 0 | `call:bare` | other-call-shape | CALL-RB-003 |
+| 63 | 0 | 0 | `call:bare` | other-call-shape | CALL-RB-003, CALL-RB-136 |
 | 58 | 58 | 0 | `call:expression-attribute+no-parens` | other-call-shape | **UNCOVERED** |
 | 58 | 58 | 58 | `import:require+bare-name` | bare-name | IMP-RB-008, IMP-RB-011 |
 | 54 | 54 | 0 | `call:new+block+in-block+parenthesized` | receiver-qualified-call | CALL-RB-128 |
@@ -827,7 +827,7 @@ Source: `language-crucible@v1.9.0`, `rack/rack@a9833c8f3bd6b6d1e0ab35de00a1f1a16
 | 37 | 37 | 0 | `call:scoped+parenthesized` | receiver-qualified-call | CALL-RB-054 |
 | 36 | 36 | 0 | `call:name+block+parenthesized` | bare-name-call | **UNCOVERED** |
 | 34 | 34 | 0 | `call:local+bang+parenthesized` | receiver-qualified-call | **UNCOVERED** |
-| 34 | 25 | 0 | `call:self+no-parens` | other-call-shape | CALL-RB-017, CALL-RB-022 |
+| 34 | 25 | 0 | `call:self+no-parens` | other-call-shape | CALL-RB-017, CALL-RB-022, CALL-RB-135 |
 | 33 | 33 | 0 | `call:new+no-parens` | other-call-shape | CALL-RB-014, CALL-RB-043, CALL-RB-073, CALL-RB-074, CALL-RB-091, CALL-RB-092, CALL-RB-093, CALL-RB-094, CALL-RB-097, CALL-RB-098, CALL-RB-099 |
 | 33 | 33 | 0 | `call:writer` | callee-not-written | CALL-RB-032, CALL-RB-102, CALL-RB-103, CALL-RB-104, CALL-RB-105, CALL-RB-107, CALL-RB-113 |
 | 32 | 32 | 0 | `call:expression-attribute+block+in-block+no-parens` | other-call-shape | **UNCOVERED** |
@@ -1455,6 +1455,42 @@ Import and decorator tokens with no shape: 948.
 | 155 | `@/error_suppression_expression` | `@` as an operator |
 | 1 | `use/ERROR` | the grammar did not parse the statement (a syntax error in the file) |
 
+## c
+
+Source: `language-crucible@v1.9.0`, `redis/hiredis@058ebcdf36c5b05b759c613564fb958ec363c90f`, `libuv/libuv@9be264a4efa515dcb6ced36267dac7a03f308be3` (454 files).
+
+19 shapes, 11 uncovered; 45163 of 47174 occurrences (95.7%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 40390 | 0 | 0 | `call:name+in-fn` | bare-name-call | CALL-C-001, CALL-C-003, CALL-C-007 |
+| 1936 | 0 | 0 | `call:name+in-fn+multiline` | bare-name-call | CALL-C-002 |
+| 1827 | 0 | 0 | `call:name` | bare-name-call | **UNCOVERED** |
+| 1491 | 0 | 1491 | `import:include-sys` | dotted-module | IMP-C-004, IMP-C-005, IMP-C-006 |
+| 1039 | 0 | 1039 | `import:include-local` | dotted-module | IMP-C-001, IMP-C-002, IMP-C-003, IMP-C-007 |
+| 170 | 0 | 0 | `call:selector+arrow+in-fn` | receiver-qualified-call | CALL-C-005 |
+| 131 | 0 | 0 | `call:name+multiline` | bare-name-call | **UNCOVERED** |
+| 105 | 0 | 0 | `call:other+in-fn` | bare-name-call | CALL-C-006 |
+| 31 | 0 | 0 | `call:selector+dot+in-fn` | receiver-qualified-call | CALL-C-004 |
+| 15 | 0 | 0 | `call:chained+in-fn` | bare-name-call | **UNCOVERED** |
+| 15 | 0 | 0 | `call:selector+arrow+in-fn+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 9 | 0 | 0 | `call:chained` | bare-name-call | **UNCOVERED** |
+| 5 | 0 | 0 | `call:other` | bare-name-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:selector+dot+in-fn+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:selector+arrow` | chained-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:chained+in-fn+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:other+in-fn+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:selector+dot` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 1 | `import:include+dynamic` | bare-name | IMP-C-008 |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 2.
+
+| count | node structure | why |
+|---:|---|---|
+| 2 | `#include/ERROR` | the grammar did not parse the directive (a syntax error in the file) |
+
 ## csharp
 
 Source: `language-crucible@v1.9.0`, `JamesNK/Newtonsoft.Json@52fa3aef1f2cadcd3a3f874251eddc98d3efbbaa`, `xunit/xunit@41e7bc69452e3beff96b96c6be77ae497f832e39` (2545 files).
@@ -1595,7 +1631,7 @@ Source: `language-crucible@v1.9.0`, `ashinn/chibi-scheme@84def8060785de272ad7dbd
 | 274 | 0 | 0 | `call:other` | no-name | **UNCOVERED** |
 | 236 | 0 | 236 | `import:import+multiple` | bare-name | IMP-SC-006 |
 | 195 | 0 | 195 | `import:include` | dotted-module | IMP-SC-008 |
-| 192 | 0 | 192 | `import:import` | bare-name | IMP-SC-001, IMP-SC-007 |
+| 192 | 0 | 192 | `import:import` | bare-name | IMP-SC-001, IMP-SC-007, IMP-SC-022, IMP-SC-023, IMP-SC-025 |
 | 42 | 0 | 42 | `import:import+only` | bare-name | IMP-SC-002 |
 | 35 | 0 | 35 | `import:import+multiple+only` | bare-name | **UNCOVERED** |
 | 22 | 0 | 22 | `import:import+except+multiple` | bare-name | **UNCOVERED** |

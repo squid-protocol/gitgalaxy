@@ -13,7 +13,9 @@ import graph_shape_miner as miner  # noqa: E402
 import graph_shapes as gs  # noqa: E402
 
 LANGS = sorted(gs.LANG_CODES)
-TAGGED = [lang for lang in LANGS if lang in miner.TAGS_QUERIES]  # Scheme's grammar ships no tags.scm
+TAGGED = [
+    lang for lang in LANGS if lang in miner.TAGS_QUERIES
+]  # Scheme has no tags.scm; C's tags.scm names definitions only
 CATALOGS = {lang: gs.load_catalog(lang) for lang in LANGS}
 GRID = [(lang, case) for lang in LANGS for case in CATALOGS[lang]]
 
@@ -351,6 +353,30 @@ def test_scheme_keys_cover_imports_and_calls_outside_quoted_data():
     assert not any(name in key for key in keys for name in ("helper", "loop", "scheme"))
 
 
+def test_c_keys_cover_includes_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b'#include <a.h>\n#include "b.h"\n#include MAC\n#define M(x) hidden(x)\n'
+        b"int main(void) {\n  f(1); s.cb(); p->g(); h(1)(2); (*fp)(3); sizeof(int); run(\n    1);\n}\n"
+    )
+    keys = [s.key for s in miner.c_shapes(source)]
+    assert sorted(keys) == sorted(
+        [
+            "call:chained+in-fn",
+            "call:name+in-fn",
+            "call:name+in-fn",
+            "call:name+in-fn+multiline",
+            "call:other+in-fn",
+            "call:selector+arrow+in-fn",
+            "call:selector+dot+in-fn",
+            "import:include+dynamic",
+            "import:include-local",
+            "import:include-sys",
+        ]
+    )
+    assert not any(name in key for key in keys for name in ("hidden", "sizeof", "run"))
+
+
 def test_csharp_keys_cover_imports_and_every_call_head():
     pytest.importorskip("tree_sitter_language_pack")
     source = (
@@ -454,6 +480,7 @@ CALL_FIXTURES = {
         b"    $this->g();\n    A::b();\n    self::g();\n    new G(1);\n    $f(1);\n    run(\n      1);\n  }\n}\n"
     ),
     "scheme": b"(define (f)\n  (g)\n  ((h 1) 2)\n  (let loop ((n 1)) (loop n))\n  (run\n    1))\n(define w (lambda () (g)))\n(g)\n",
+    "c": b"int f(void) {\n  g();\n  a.b();\n  p->b();\n  h(1)(2);\n  (*fp)(3);\n  run(\n    1);\n}\n",
     "java": b"class P {\n  void f() {\n    g();\n    a.b();\n    a.b().c();\n    this.g();\n    new G(1);\n    run(\n      1);\n  }\n}\n",
     "go": b"package p\nfunc f() {\n\tg()\n\ta.b()\n\ta.b().c()\n\tgo g()\n\tdefer a.b()\n\tfunc() { g() }()\n\th[0](1)\n\trun(\n\t\t1,\n\t)\n}\n",
 }
@@ -552,6 +579,10 @@ HEAD_FIXTURES = {
         b'(import (a b) (only (c d) e))\n(use-modules (f g))\n(define-module (h)\n  #:use-module (i j))\n(load "k.scm")\n'
         b'(include "l.scm")\n(include-library-declarations "m.scm")\n(require "n.scm")\n(use-modules ((o p) #:select (q)))\n'
     ),
+    "c": (
+        b'#include <a.h>\n#include <sub/a.h>\n#include "b.h"\n#include "sub/c.h"\n#include "../d.h"\n'
+        b'#include MAC\n#include <e.h>\n#include "f.h"\nint f(void) { return 0; }\n'
+    ),
     "java": (
         b"import a.B;\nimport static a.B.c;\nimport a.*;\nimport static a.B.*;\nimport a.b.C;\nimport a.b.*;\n"
         b"import static a.b.C.d;\nimport static a.b.*;\nclass P {}\n"
@@ -629,6 +660,12 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
         ),
         ("scheme", b"(map load (list 1))\n", "load/list", "`load` is a name or an argument, not a form head"),
         (
+            "c",
+            b"int a[] = {\n#include <a.h>\n};\n",
+            "#include/ERROR",
+            "the grammar did not parse the directive (a syntax error in the file)",
+        ),
+        (
             "csharp",
             b"class P { void f() { using var r = new R(); } }\n",
             "using/local_declaration_statement",
@@ -663,6 +700,7 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
         ),
         ("csharp", b'// using A.B;\nclass P { string s = "using A.B;"; int usingCount; int using_it; }\n'),
         ("php", b"<?php\n// use a\\B;\n$s = 'use a\\B; require \"c.php\";';\n$use_it = 1;\n$require = 2;\n"),
+        ("c", b'// #include <a.h>\n/* #include "b.h" */\nconst char *s = "#include <c.h>";\n'),
         ("rust", b'// use a::B;\nfn f() { let s = "use a::B; mod m;"; let use_it = 1; let mod_count = 2; }\n'),
         ("java", b'// import a.B;\nclass P { String s = "import a.B;"; int importCount; }\n'),
         ("go", b'package p\n// import "a"\nvar x = "import \\"b\\""\nvar y = `import "c"`\nvar importPath = 1\n'),

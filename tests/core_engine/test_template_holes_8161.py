@@ -227,3 +227,26 @@ def test_expose_tagged_templates(src, expected):
     assert out == expected
     # the strings array and then one argument per substitution
     assert _call_arity(out, len("run")) == 1 + src.count("${")
+
+
+@pytest.mark.parametrize("lang", ["typescript", "javascript"])
+@pytest.mark.parametrize(
+    "body,calls",
+    [
+        ("return $`ls ${d}`", ["$"]),  # zx
+        ("return $ `ls`", ["$"]),
+        ("return $('#a')", ["$"]),
+        ("return $$('a')", ["$$"]),
+        ("return $a(1)", ["$a"]),
+        ("return a$(1)", ["a$"]),
+        ("return foo$bar(1)", ["foo$bar"]),  # one name, never `bar`
+        ("return this.$emit(1)", ["$emit"]),
+        ("return $?.(1)", ["$"]),
+        ("return $.cd(1)", ["cd"]),  # `$` is the receiver here
+        ("return $x", []),
+        ("return '$(x)' + \"a$b(c)\"", []),  # literal text
+        ("return x.$apply(y())", ["$apply", "y"]),
+    ],
+)
+def test_dollar_names_are_calls_10124(lang, body, calls):
+    assert _calls_in_main(lang, body) == sorted(calls)

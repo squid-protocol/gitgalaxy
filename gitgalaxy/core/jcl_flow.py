@@ -37,7 +37,10 @@
 # that prevent step execution, regardless of COND specifications" and "Errors that prevent execution, regardless of IF
 # statement tests": after 122 (operator cancel) or 222 (operator or TSO/E user cancel) the remaining steps do not run,
 # whatever COND, EVEN, ONLY or IF say. Refused also on the job's last step.
-# Not read here, and NOT refused: JOB-statement COND (the forged batch job applies it); JOB RESTART= (`jcl_restart`
+# - a JOB statement with a COND= (#10025): the JCL Reference says a step bypassed by it bypasses all following steps, and
+#   gives no answer for its timing against EXEC COND, EVEN / ONLY and IF, nor for an abended step. The engine and the
+#   forged batch job both refuse by name (`job_cond_refusal`) rather than apply an unwritten rule.
+# Not read here, and NOT refused: JOB RESTART= (`jcl_restart`
 # resolves it, this run starts at the first step); job time expiry, an abend while scheduling, and the other system
 # completion codes those two pages leave to MVS System Codes, all taken as an ordinary abend. No job completion code is
 # computed.
@@ -357,12 +360,27 @@ def _referenced_steps(cond: str | None, exprs: list[str]) -> list[str]:
     return refs
 
 
+def job_cond_refusal(job_cond: str | None) -> str | None:
+    """Why a JOB statement's COND= is refused, or None (#10025). IBM gives no answer for how it combines with the
+    steps' own COND, EVEN / ONLY and IF, so no evaluator may apply it."""
+    if job_cond is None or not job_cond.strip():
+        return None
+    return (
+        f"the JOB statement codes COND={job_cond.strip()}: the JCL Reference says only that a step it bypasses "
+        "bypasses all following steps, and gives no answer for its timing against EXEC COND, EVEN, ONLY and IF"
+    )
+
+
 def flow_refusal(
-    steps: Iterable[tuple[str | None, str | None, list[str], int]], repeated_calls: Iterable[str] = ()
+    steps: Iterable[tuple[str | None, str | None, list[str], int]],
+    repeated_calls: Iterable[str] = (),
+    job_cond: str | None = None,
 ) -> str | None:
     """Why a whole job's step flow is refused, or None. `steps`: per step of the job (name or `CALLSTEP.PROCSTEP`,
     COND text, IF expressions around it, IF nesting depth). `repeated_calls`: calling stepnames used more than once,
-    which the expanded `CALLSTEP.PROCSTEP` names alone do not show."""
+    which the expanded `CALLSTEP.PROCSTEP` names alone do not show. `job_cond`: the JOB statement's COND text."""
+    if why := job_cond_refusal(job_cond):
+        return why
     steps = list(steps)
     deepest = max((depth for *_rest, depth in steps), default=0)
     if deepest > MAX_IF_NESTING:
@@ -407,11 +425,11 @@ def _job_step(row: dict[str, Any]) -> bool:
     return not row.get("in_proc") or "." in (row["step_name"] or "")
 
 
-def rows_refusal(rows: list[dict[str, Any]]) -> str | None:
+def rows_refusal(rows: list[dict[str, Any]], job_cond: str | None = None) -> str | None:
     """`flow_refusal` over one job's STEP rows, plain or spliced by `jcl_proc.expand_flow_rows`."""
     steps = [r for r in rows if _job_step(r)]
     repeated = {r["step_name"].partition(".")[0] for r in steps if r.get("repeated_call")}
-    return flow_refusal((_row_flow(r) for r in steps), repeated)
+    return flow_refusal((_row_flow(r) for r in steps), repeated, job_cond)
 
 
 def _row_keys(rows: list[dict[str, Any]]) -> list[str]:
@@ -431,11 +449,13 @@ class JclFlow:
 
     def __init__(self, rows: list[dict[str, Any]]) -> None:
         self.jobs: dict[str, list[dict[str, Any]]] = {}
+        self.job_conds: dict[str, str | None] = {}
         current = None
         for row in rows:
             if row["kind"] == "JOB":
                 current = row["name"]
                 self.jobs[current] = []
+                self.job_conds[current] = row.get("cond")
             elif row["kind"] == "STEP" and current is not None:
                 self.jobs[current].append(row)
 
@@ -444,7 +464,7 @@ class JclFlow:
         raises: the caller owes an outcome for every step that runs. Raises JclFlowRefused (`flow_refusal`, or a step
         that starts and is given a cancel abend)."""
         rows = self.jobs[job]
-        why = rows_refusal(rows)
+        why = rows_refusal(rows, self.job_conds.get(job))
         if why:
             raise JclFlowRefused(why)
         state = _Run()

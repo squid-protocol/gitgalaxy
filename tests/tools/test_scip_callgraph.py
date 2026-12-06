@@ -433,3 +433,87 @@ def test_one_sided_buckets_say_why_the_other_side_has_no_edge():
     a.update(tool="pyan", version="2")
     b.update(tool="scip-python", version="0.6")
     assert "| only here: caller is not a def on the other side | 1 | 0 |" in sc.compare(a, b)
+
+
+# ------------------------------------------------------------------- Go (scip-go, #10127)
+
+GO = (
+    "func init() { setup() }\n"  # 0
+    "func setup() {}\n"  # 1
+    "func init() { gen[int](1) }\n"  # 2: every init shares one symbol
+    "func gen[T any](v T) {}\n"  # 3
+    "func (s *S) Ptr() { s.Val() }\n"  # 4
+    "func (s S) Val() {}\n"  # 5
+    "func asm()\n"  # 6: no body, no def
+    "func run(i I, hook func()) {\n"  # 7
+    "    go func() { setup() }()\n"  # 8: a closure's calls belong to the named func
+    "    i.Do()\n"  # 9: an interface method is not a def
+    "    hook()\n"  # 10: a func value has no static callee
+    "    _ = S(len(\"x\"))\n"  # 11: a conversion is not a call; scip-go indexes no builtin
+    "    fmt.Println(setup, gen[int])\n"  # 12: references without a call
+    "    gen[map[string]int](nil)\n"  # 13: nested type arguments
+    "    asm()\n"  # 14
+    "}\n"
+)
+GOS = "scip-go gomod m v1 `m`/"
+
+
+def _go_contract(tmp_path):
+    (tmp_path / "m.go").write_text(GO)
+    lines = GO.splitlines()
+    names = {"init": "init().", "setup": "setup().", "gen": "gen().", "Ptr": "S#Ptr().", "Val": "S#Val()."}
+    names.update(asm="asm().", run="run().", Do="I#Do.", S="S#")
+    syms = {name: GOS + tail for name, tail in names.items()}
+    syms["Println"] = "scip-go gomod std go1.26 fmt/Println()."
+    syms["hook"] = "local 0"
+    kinds = {"init": 17, "setup": 17, "gen": 17, "Ptr": 26, "Val": 26, "asm": 17, "run": 17, "Do": 67}
+
+    def occ(line, text, extent=None, last=False):
+        start = lines[line].rindex(text) if last else lines[line].index(text)
+        return _occ([line, start, start + len(text)], syms[text], extent is not None, extent)
+
+    def whole(line, end=None):
+        end = line if end is None else end
+        return [line, 0, end, len(lines[end])]
+
+    occurrences = [
+        occ(0, "init", whole(0)),
+        occ(0, "setup"),
+        occ(1, "setup", whole(1)),
+        occ(2, "init", whole(2)),
+        occ(2, "gen"),
+        occ(3, "gen", whole(3)),
+        occ(4, "Ptr", whole(4)),
+        occ(4, "Val"),
+        occ(5, "Val", whole(5)),
+        occ(6, "asm", whole(6)),
+        occ(7, "run", whole(7, 15)),
+        occ(8, "setup"),
+        occ(9, "Do"),
+        occ(10, "hook"),
+        occ(11, "S"),
+        occ(12, "Println"),
+        occ(12, "setup"),
+        occ(12, "gen"),
+        occ(13, "gen"),
+        occ(14, "asm"),
+    ]
+    symbols = [_sym(syms[name], kind) for name, kind in kinds.items()]
+    return sc.contract_from_index(_index("m.go", occurrences, symbols), tmp_path, "go")
+
+
+def test_go_defs_are_funcs_with_bodies_and_every_init_is_one(tmp_path):
+    defs = {(d[1], d[2]) for d in _go_contract(tmp_path)["defs"]}
+    assert defs == {("init", 1), ("setup", 2), ("init", 3), ("gen", 4), ("Ptr", 5), ("Val", 6), ("run", 8)}
+
+
+def test_go_edges_follow_generic_method_and_closure_calls_only(tmp_path):
+    contract = _go_contract(tmp_path)
+    assert _edges(contract) == {
+        ("init", 1, "setup", 2),
+        ("init", 3, "gen", 4),
+        ("Ptr", 5, "Val", 6),
+        ("run", 8, "setup", 2),
+        ("run", 8, "gen", 4),
+    }
+    assert {e[1] for e in contract["external"]} == {"Println"}

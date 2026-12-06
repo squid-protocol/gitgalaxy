@@ -190,3 +190,75 @@ def test_construction_outside_a_plain_method_body(code, caller):
 def test_crystal_generic_constructions(code):
     box = "class Box(T)\n  def initialize(@value : T)\n  end\nend\n"
     assert _edges({"app.cr": code, "box.cr": box}, "crystal") == {("main", "box.cr:initialize")}
+
+
+# #10123: a construction whose receiver is the surrounding class (`self.class.new`, a bare `new` in `def self.x`)
+# or a root-scoped constant (`::Foo.new`)
+_NODE = "class Node\n  def initialize(a = nil)\n    @a = a\n  end\n\n{body}end\n"
+_PLAIN_NODE = "class Node\n  def hello\n    1\n  end\n\n{body}end\n"
+
+
+@pytest.mark.parametrize(
+    "method",
+    [
+        "  def copy\n    self.class.new\n  end\n",
+        "  def copy\n    self.class.new(@a)\n  end\n",
+        "  def copy\n    self.class::new(@a)\n  end\n",
+        "  def copy\n    x = self.class.new @a\n    x\n  end\n",
+        "  def copy\n    [1].map { |i| self.class.new(i) }\n  end\n",
+        "  def copy\n    self.class\n      .new(@a)\n  end\n",
+        "  def self.copy\n    new\n  end\n",
+        "  def self.copy\n    new(1)\n  end\n",
+        "  def self.copy\n    new 1\n  end\n",
+        "  def self.copy\n    x = new\n    x\n  end\n",
+        "  def self.copy\n    return new\n  end\n",
+        "  def self.copy\n    self.new\n  end\n",
+        "  def self.copy\n    [1].map { new }\n  end\n",
+        "  def self.copy; new; end\n",
+        "  def Node.copy\n    new\n  end\n",
+        "  def copy\n    ::Node.new\n  end\n",
+        "  def copy\n    x = ::Node.new(1)\n    x\n  end\n",
+        "  def copy\n    return ::Node.new\n  end\n",
+        "  def copy\n    (::Node.new)\n  end\n",
+        "  def copy\n    foo(1, ::Node.new)\n  end\n",
+    ],
+)
+@pytest.mark.parametrize("lang, ext", [("ruby", "rb"), ("crystal", "cr")])
+def test_own_class_and_root_scoped_construction(method, lang, ext):
+    code = _NODE.format(body=method)
+    assert ("copy", f"node.{ext}:initialize") in _edges({f"node.{ext}": code}, lang)
+
+
+def test_own_class_construction_without_initialize_is_the_class():
+    code = _PLAIN_NODE.format(body="  def self.copy\n    new\n  end\n")
+    assert _edges({"node.rb": code}) == {("copy", "node.rb:Node")}
+
+
+def test_root_scoped_namespace_reaches_initialize():
+    client = "module Api\n  class Client\n    def initialize\n    end\n  end\nend\n"
+    assert _main("  ::Api::Client.new\n", client=client) == {("main", "client.rb:initialize")}
+    assert _main("  x = ::Api::Client.new\n", client=client) == {("main", "client.rb:initialize")}
+
+
+@pytest.mark.parametrize(
+    "method",
+    [
+        "  def copy\n    new\n  end\n",  # an instance method calling an instance method `new`
+        "  def copy\n    new(1)\n  end\n",
+        "  def copy\n    self.new\n  end\n",
+        "  def copy\n    # self.class.new\n    'self.class.new'\n  end\n",
+        "  def self.copy\n    # new\n    'new'\n  end\n",
+        "  def self.copy\n    :new\n  end\n",
+        "  def self.copy\n    {new: 1}\n  end\n",
+        "  def copy\n    ::Other.new\n  end\n",
+    ],
+)
+def test_own_class_forms_that_construct_nothing(method):
+    code = _NODE.format(body=method)
+    assert {e for e in _edges({"node.rb": code}) if e[0] == "copy"} == set()
+
+
+def test_own_class_with_its_own_new_keeps_the_call():
+    own = "class Maker\n  def self.new(a = nil)\n    a\n  end\n\n  def self.build\n    new\n  end\n\n  def dup\n    self.class.new\n  end\nend\n"
+    edges = _edges({"maker.rb": own})
+    assert {e for e in edges if e[0] in ("build", "dup")} == {("build", "maker.rb:new"), ("dup", "maker.rb:new")}

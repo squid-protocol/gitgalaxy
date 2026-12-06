@@ -2,14 +2,14 @@
 
 Numbered syntactic shapes of imports and calls, each a tiny multi-file fixture with the edges it should produce
 (#3641 step 4). The accuracy tools measure rates on pinned repositories; this catalog pins behaviour per shape, so a
-change that moves one shape fails by its ID. Python, JavaScript, TypeScript, Ruby and Go are seeded.
+change that moves one shape fails by its ID. Python, JavaScript, TypeScript, Ruby, Go and Java are seeded.
 
 ```bash
 python tests/tools/graph_shapes.py python                  # the grid
 python tests/tools/graph_shapes.py python --only IMP-PY-006
 python -m pytest -q tests/tools/test_graph_shapes.py       # the per-PR gate
 python tests/tools/graph_shape_miner.py <dir> --uncovered  # shapes real code uses that have no entry
-python tests/tools/graph_shape_miner.py --pinned --lang go    # the same, over the pinned local corpora
+python tests/tools/graph_shape_miner.py --pinned --lang java  # the same, over the pinned local corpora
 ```
 
 ## An entry
@@ -83,7 +83,7 @@ receiver, ...). `test_the_recorded_report_leaves_no_token_unseen` fails the comm
 
 **Recorded run.** `--pinned` reads only tracked files of language-crucible and the `tests/import_graph_corpus.json`
 repos, and refuses a missing, off-pin or modified checkout (`IMPORT_GRAPH_CORPUS_PATH` overrides where the repos are;
-`import_graph_accuracy.py --fetch-only` fetches them). Record all four languages with
+`import_graph_accuracy.py --fetch-only` fetches them). Record every seeded language with
 `python tests/tools/graph_shape_miner.py --write docs/graph_shape_mining.md`
 ([the report](../../docs/graph_shape_mining.md), a snapshot: nothing in CI regenerates it).
 

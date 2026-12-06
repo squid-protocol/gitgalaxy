@@ -979,3 +979,26 @@ def test_ada_unit_ends_match_the_plain_claim_rule_10251(seed):
     text = "".join(block(0) for _ in range(rng.randint(1, 4)))
     got = _ada_unit_ends(text, list(ADA_RULES["func_start"].finditer(text)))
     assert got == _reference_unit_ends(text)
+
+
+@pytest.mark.parametrize(
+    "decl",
+    [
+        # alire-toml_index.adb: the object is named like the callee in its own discriminant constraint
+        "Enter : Directories.Guard (Directories.Enter (Directories.Parent (File_Name))) with Unreferenced;",
+        "Enter : Guard (Enter (Parent (File_Name)));",
+        "Enter : Directories.Guard\n        (Directories.Enter (File_Name)) with Unreferenced;",
+        "G : Directories.Guard (Directories.Enter (File_Name));",
+    ],
+)
+def test_ada_a_call_in_a_discriminant_constraint_is_an_edge_whatever_the_object_is_called_10128(decl):
+    # ledger `object_declaration<non_empty_declarative_part` was judged "GitGalaxy wrong"; on re-read the
+    # `Enter` the engine reports is the real call in the constraint, not the object's name
+    calls = _unit_calls(f"declare {decl} begin null; end;")["calls_out_to"]
+    assert "Enter" in calls
+    assert "Guard" not in calls
+
+
+def test_ada_an_object_name_with_a_constraint_but_no_inner_call_is_no_edge_10128():
+    calls = _unit_calls("declare Enter : Directories.Guard (1 .. 4); begin null; end;")["calls_out_to"]
+    assert "Enter" not in calls and "Guard" not in calls

@@ -15,7 +15,7 @@ lists every place the two disagree, so each can be settled against the source.
 
 CENSUS. For a corpus small enough to review in full, `census` packs EVERY program
 (whole, never split) into batches of about --max-units units and writes a blind
-brief per batch (DIR/batch_NN/brief.md + truth.json) that asks every question for
+brief per batch (DIR/batch_NN/brief.md; truth.json beside it as DIR/batch_NN.truth/) that asks every question for
 its programs: all units, dead and live, in source order, plus the full PROGRAM-ID,
 copybook, call and file lists. Each batch goes to its own fresh reviewer and is
 graded and signed like a sample. Signing a census batch marks only its programs
@@ -25,8 +25,9 @@ independently, with every disagreement settled against the source. Use sampling
 for corpora too large for that.
 
 `brief` writes DIR/brief.md (the reviewer's whole task: source paths, the fixed-
-format rules, the questions, the JSON reply shape) and DIR/truth.json (the key's
-answers to exactly those questions -- never shown to the reviewer). The brief is
+format rules, the questions, the JSON reply shape) and, OUTSIDE DIR, truth.json (the
+key's answers to exactly those questions -- never shown to the reviewer): in
+--truth-out, else the sibling DIR.truth (#9240). The brief is
 BLIND: the key's dead units are shuffled among an equal share of seeded live
 controls and asked "reachable or not?", and PROGRAM-ID / copybooks / calls / files
 are asked open-ended for a seeded program sample, so agreeing costs the reviewer
@@ -85,6 +86,31 @@ an unconditional transfer; EXEC CICS HANDLE ABEND/CONDITION/AID LABEL(x). Uncond
 through: GOBACK, STOP RUN, EXIT PROGRAM, GO TO, EXEC CICS RETURN / XCTL / ABEND, and a PERFORM of a unit that itself
 never returns. A unit reached only from unreachable code is unreachable. When a PERFORM range ends (its last unit
 finishes), control returns to the PERFORM statement rather than falling into the next unit."""
+
+
+def truth_dir_for(d: Path, truth_out: Path | None = None) -> Path:
+    """Where the key's answers for reviewer directory `d` live: never inside `d` (#9240).
+
+    `truth_out/<d.name>` when --truth-out is given, else the sibling `<d.name>.truth`.
+    """
+    return truth_out / d.name if truth_out else d.with_name(d.name + ".truth")
+
+
+def write_truth(d: Path, truth: dict[str, Any], truth_out: Path | None = None) -> Path:
+    """Write truth.json outside the reviewer-visible directory `d`; returns its path."""
+    t = truth_dir_for(d, truth_out)
+    t.mkdir(parents=True, exist_ok=True)
+    path = t / "truth.json"
+    path.write_text(json.dumps(truth, indent=2) + "\n", encoding="utf-8")
+    return path
+
+
+def truth_path(d: Path, truth_dir: Path | None = None) -> Path:
+    """truth.json for batch `d`: --truth-dir, else the sibling `.truth` dir, else the legacy `d/truth.json`."""
+    if truth_dir:
+        return truth_dir / "truth.json"
+    sib = truth_dir_for(d) / "truth.json"
+    return sib if sib.is_file() else d / "truth.json"
 
 
 def load_key(corpus: dict[str, Any]) -> dict[str, Any]:
@@ -406,6 +432,12 @@ def main() -> int:
     b.add_argument("--seed", type=int, default=3210)
     b.add_argument("--out", type=Path, required=True)
     b.add_argument(
+        "--truth-out",
+        type=Path,
+        help="where truth.json goes (TRUTH_OUT/<name of the reviewer dir>/truth.json); default: the sibling "
+        "'<reviewer dir>.truth'. It is never written into the reviewer-visible directory (#9240)",
+    )
+    b.add_argument(
         "--stage",
         type=Path,
         help="copy the corpus (source only, no .git) here and point the brief at the copy, so the reviewer "
@@ -416,6 +448,7 @@ def main() -> int:
     c.add_argument("--out", type=Path, required=True)
     c.add_argument("--max-units", type=int, default=150)
     c.add_argument("--stage", type=Path, help="as for brief")
+    c.add_argument("--truth-out", type=Path, help="as for brief")
     cov = sub.add_parser("coverage")
     cov.add_argument("--corpus", required=True)
     for name in ("grade", "sign"):
@@ -423,6 +456,9 @@ def main() -> int:
         s.add_argument("--corpus", required=True)
         s.add_argument("--dir", type=Path, required=True)
         s.add_argument("--answers", type=Path)
+        s.add_argument(
+            "--truth-dir", type=Path, help="directory holding truth.json (default: sibling .truth, else --dir)"
+        )
         if name == "sign":
             s.add_argument("--by", required=True)
     args = ap.parse_args()
@@ -454,20 +490,20 @@ def main() -> int:
             d.mkdir(parents=True, exist_ok=True)
             brief, truth = build_census(key, repo, batch, i, len(batches))
             (d / "brief.md").write_text(brief, encoding="utf-8")
-            (d / "truth.json").write_text(json.dumps(truth, indent=2) + "\n", encoding="utf-8")
+            write_truth(d, truth, args.truth_out)
             print(f"{d}: {len(batch)} programs, {len(truth['A'])} units")
         return 0
     if args.cmd == "brief":
         brief, truth = build(key, repo, args.live, args.programs, args.seed)
         args.out.mkdir(parents=True, exist_ok=True)
         (args.out / "brief.md").write_text(brief, encoding="utf-8")
-        (args.out / "truth.json").write_text(json.dumps(truth, indent=2) + "\n", encoding="utf-8")
+        write_truth(args.out, truth, args.truth_out)
         print(
             f"{args.out / 'brief.md'}: {len(truth['A'])} units, {len(truth['B'])} PROGRAM-IDs, {len(truth['C'])} programs for C/D/E"
         )
         return 0
 
-    truth = json.loads((args.dir / "truth.json").read_text(encoding="utf-8"))
+    truth = json.loads(truth_path(args.dir, args.truth_dir).read_text(encoding="utf-8"))
     repo = Path(truth.get("root") or repo)  # the tree the reviewer was pointed at
     answers = parse_answers((args.answers or args.dir / "answers.json").read_text(encoding="utf-8"))
     g = grade(truth, answers, repo)

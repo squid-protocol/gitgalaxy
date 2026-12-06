@@ -40,6 +40,10 @@ FAMILIES = {
         re.compile(r"^tri_comparison_baseline_.+\.json$"),
         ["tri_comparison_baseline_"],
     ),
+    "llm_read_baseline_<lang>.json": (
+        re.compile(r"^llm_read_baseline_.+\.json$"),
+        ["llm_read_baseline_"],
+    ),
 }
 AUDIT = "`python tests/tools/audit_check.py --regenerate` (ruff, mypy and dead-key together; docs/agents/baseline-audits.md)"
 DESCRIBE = {
@@ -58,6 +62,7 @@ DESCRIBE = {
     "history_golden_baseline.json": "Golden values of the git-history and spec-alignment equations (#4107). `python tests/history_golden.py --bless`.",
     "import_graph_accuracy_baseline.json": "Import-graph accuracy per language. `python tests/tools/import_graph_accuracy.py --regenerate`.",
     "import_graph_corpus.json": "The repos and pins the import-graph and call-graph accuracy audits scan. Hand-edited input, not a result.",
+    "llm_read_baseline_<lang>.json": "Engine graded against blind LLM readers' answer keys, for a language no parser can check (AGC, #9972). Hand-written record of one grading run; read by tests/tools/language_sheets.py.",
     "mypy_audit_baseline.json": f"Mypy findings carried as known debt (#430). {AUDIT}.",
     "requirements-mypy.txt": "The exact install the mypy audit runs under (`pip install -r tests/requirements-mypy.txt`). Hand-edited input.",
     "ruff_audit_baseline.json": f"Ruff findings carried as known debt (#469); content-keyed (#3384). {AUDIT}.",

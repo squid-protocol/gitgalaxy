@@ -24,6 +24,7 @@
 from __future__ import annotations
 
 import re
+from collections import Counter
 from collections.abc import Mapping
 from typing import Any
 
@@ -490,7 +491,8 @@ def expand_flow_rows(
 ) -> list[dict[str, Any]]:
     """The rows of `job` (JOB row first) with each procedure call replaced by its steps `CALLSTEP.PROCSTEP` (the call's
     IF condition kept, COND tests inside the procedure re-pointed at the qualified names, `COND.procstep=` applied). A
-    call on an unnamed EXEC is qualified `<n>UNNAMED`, n counting the job's unnamed calls.
+    call on an unnamed EXEC is qualified `<n>UNNAMED`, n counting the job's unnamed calls. The steps of a calling
+    stepname the job uses for more than one call are marked `repeated_call` (the key is otherwise absent).
     An in-stream procedure is used first (p. 26); otherwise, given the job's `text` and the `libraries`, the member is
     searched along the job's JCLLIB ORDER (first library wins, JCLLIB ORDER) and its steps are read as the in-stream ones are."""
     mine: list[dict[str, Any]] = []
@@ -511,6 +513,7 @@ def expand_flow_rows(
     for r in rows:
         if r["kind"] == "STEP" and not r["in_proc"] and r["proc"]:
             calls_of[r["proc"]] = calls_of.get(r["proc"], 0) + 1
+    named = Counter(r["step_name"] for r in rows if r["kind"] == "STEP" and not r["in_proc"] and r["proc"])
     unnamed = 0
     for r in rows:
         if r["kind"] != "STEP" or r["in_proc"]:
@@ -557,5 +560,7 @@ def expand_flow_rows(
             row.pop("if_chain", None)
             if r.get("if_chain"):
                 row["if_chain"] = r["if_chain"]
+            if r["step_name"] and named[r["step_name"]] > 1:
+                row["repeated_call"] = True
             out.append(row)
     return out

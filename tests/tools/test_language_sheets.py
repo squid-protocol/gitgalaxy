@@ -576,3 +576,62 @@ def test_real_cards_name_the_sample_and_the_source(built):
     text = built["matrix.svg"]
     assert "tests/call_graph_resolution_c_baseline.json" in text and "7,249 confident links judged" in text
     assert "Weakest 5" in text and "Disagreements" in text
+
+
+def _llm_baseline(tmp_path, lang="agc_assembly"):
+    b = {
+        "corpus": "Apollo 11",
+        "readers": {
+            "claude": {"model": "Claude", "keys": 3, "files": 4},
+            "gemini": {"model": "Gemini", "keys": 1, "files": 2},
+        },
+        "functions": {
+            "claude": {"truth": 90, "matched": 90, "reported": 100},
+            "gemini": {"truth": 10, "matched": 8, "reported": 10},
+        },
+        "calls": {"claude": {"truth": 300, "matched": 299}, "gemini": {"truth": 100, "matched": 100}},
+        "detail": {"calls": {"Jumps (not scored)": "5 of 5 matched"}},
+    }
+    (tmp_path / f"llm_read_baseline_{lang}.json").write_text(json.dumps(b), encoding="utf-8")
+    return tmp_path
+
+
+def test_llm_read_pools_every_reader_and_keeps_one_card_row_per_model(tmp_path):
+    out = ls.llm_read_stats(_llm_baseline(tmp_path))
+    fn = out["functions"]["agc_assembly"]
+    assert fn.method == "llm-read"
+    assert fn.n == 100
+    assert dict(fn.metrics) == {"precision": 89.1, "recall": 98.0}  # 98 of 110 reported, 98 of 100 listed
+    calls = out["calls"]["agc_assembly"]
+    assert dict(calls.metrics) == {"recall": 99.8}  # key sites only: no precision without a reported count
+    rows = dict(calls.extra["detail"])
+    assert rows["Claude"].startswith("299 of 300 call sites matched")
+    assert rows["Gemini"].endswith("(1 keys, 2 files)")
+    assert rows["Jumps (not scored)"] == "5 of 5 matched"
+    assert calls.source == "tests/llm_read_baseline_agc_assembly.json"
+
+
+def test_llm_read_never_replaces_an_independent_measurement(monkeypatch):
+    real = ls.Stat(metrics=[("recall", 90.0)], method="tree-sitter")
+    fake = {"functions": {"agc_assembly": ls.Stat(metrics=[("recall", 100.0)], method="llm-read")}}
+    monkeypatch.setattr(ls, "llm_read_stats", lambda: fake)
+    monkeypatch.setitem(ls.LOADERS, "functions", lambda: {"agc_assembly": real})
+    _langs, stats = ls.load_all()
+    assert stats["functions"]["agc_assembly"] is real
+
+
+def test_llm_read_without_a_baseline_is_no_stats(tmp_path):
+    assert ls.llm_read_stats(tmp_path) == {}
+
+
+def test_llm_read_stats_need_a_note(tmp_path):
+    stats = ls.llm_read_stats(_llm_baseline(tmp_path))
+    assert any("needs a note" in p for p in ls.validate(stats, {}))
+    notes = {"agc_assembly": {"stat_notes": {"functions": "x", "calls": "y"}}}
+    assert ls.validate(stats, notes) == []
+
+
+def test_the_committed_agc_baseline_reaches_the_sheet():
+    _langs, stats = ls.load_all()
+    for stat in ("functions", "calls"):
+        assert stats[stat]["agc_assembly"].method == "llm-read"

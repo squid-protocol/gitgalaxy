@@ -199,7 +199,7 @@ Source: `language-crucible@v1.9.0`, `expressjs/express@9a34acf03cb818ff3f8bc40e4
 | 1379 | 1379 | 0 | `call:attribute` | receiver-qualified-call | IMP-JS-043, CALL-JS-005, CALL-JS-006, CALL-JS-012, CALL-JS-014, CALL-JS-028, CALL-JS-050, CALL-JS-100, CALL-JS-102, CALL-JS-103 |
 | 1364 | 1364 | 0 | `call:attribute+in-callback+multiline` | receiver-qualified-call | CALL-JS-044 |
 | 1089 | 1089 | 0 | `call:chained+in-callback+name-argument` | bare-name-call | CALL-JS-045 |
-| 718 | 718 | 0 | `call:name` | bare-name-call | CALL-JS-001, CALL-JS-002, CALL-JS-003, CALL-JS-004, CALL-JS-007, CALL-JS-008, CALL-JS-017, CALL-JS-026, CALL-JS-029, CALL-JS-078, CALL-JS-095 |
+| 718 | 718 | 0 | `call:name` | bare-name-call | CALL-JS-001, CALL-JS-002, CALL-JS-003, CALL-JS-004, CALL-JS-007, CALL-JS-008, CALL-JS-017, CALL-JS-026, CALL-JS-029, CALL-JS-078, CALL-JS-095, CALL-JS-114, CALL-JS-115 |
 | 615 | 615 | 0 | `call:attribute+await+in-callback` | receiver-qualified-call | CALL-JS-046 |
 | 513 | 513 | 0 | `new:name+in-callback` | constructor-call | CALL-JS-047 |
 | 500 | 500 | 0 | `call:attribute+await+in-callback+multiline` | receiver-qualified-call | CALL-JS-048 |
@@ -435,7 +435,7 @@ Source: `language-crucible@v1.9.0`, `colinhacks/zod@2bf7b0630d5378033e90bcee82cb
 | 6372 | 6372 | 0 | `call:attribute` | receiver-qualified-call | CALL-TS-002, CALL-TS-008, CALL-TS-021 |
 | 6328 | 6328 | 0 | `call:attribute+name-argument` | receiver-qualified-call | CALL-TS-035, CALL-TS-047, CALL-TS-052, CALL-TS-053, CALL-TS-054, CALL-TS-055, CALL-TS-063 |
 | 5598 | 5598 | 0 | `call:name+in-callback+name-argument` | bare-name-call | CALL-TS-036 |
-| 5128 | 5128 | 0 | `call:name` | bare-name-call | CALL-TS-001, CALL-TS-011, CALL-TS-012, CALL-TS-068, CALL-TS-091, CALL-TS-092 |
+| 5128 | 5128 | 0 | `call:name` | bare-name-call | CALL-TS-001, CALL-TS-011, CALL-TS-012, CALL-TS-068, CALL-TS-091, CALL-TS-092, CALL-TS-112, CALL-TS-113 |
 | 5108 | 5108 | 0 | `call:name+in-callback` | bare-name-call | CALL-TS-037 |
 | 2764 | 2764 | 0 | `call:attribute+in-callback+name-argument` | receiver-qualified-call | CALL-TS-038 |
 | 2603 | 2603 | 0 | `call:name+multiline` | bare-name-call | CALL-TS-039 |
@@ -743,7 +743,7 @@ Source: `language-crucible@v1.9.0`, `colinhacks/zod@2bf7b0630d5378033e90bcee82cb
 | 1 | 1 | 0 | `new:name+multiline+spread` | constructor-call | **UNCOVERED** |
 | 1 | 1 | 0 | `new:name+name-argument+spread` | constructor-call | **UNCOVERED** |
 | 1 | 1 | 0 | `new:name+spread` | constructor-call | **UNCOVERED** |
-| 1 | 1 | 0 | `tagged:name` | bare-name-call | CALL-TS-044, CALL-TS-102, CALL-TS-103 |
+| 1 | 1 | 0 | `tagged:name` | bare-name-call | CALL-TS-044, CALL-TS-102, CALL-TS-103, CALL-TS-111 |
 
 tags.scm call references with no shape: 0.
 
@@ -1167,3 +1167,89 @@ Source: `language-crucible@v1.9.0`, `spf13/cobra@adbc8813901bba65827259daa8e22ff
 tags.scm call references with no shape: 0.
 
 Import and decorator tokens with no shape: 0.
+
+## java
+
+Source: `language-crucible@v1.9.0`, `google/gson@854c8255b625cf1e13c701a83ea9ccb4caaa576a` (274 files).
+
+68 shapes, 54 uncovered; 25654 of 28744 occurrences (89.2%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 8958 | 8958 | 0 | `call:selector+in-method` | receiver-qualified-call | CALL-JV-002, CALL-JV-007, CALL-JV-018 |
+| 5715 | 5715 | 0 | `call:name+in-method` | bare-name-call | CALL-JV-001, CALL-JV-015, CALL-JV-016, CALL-JV-017 |
+| 4716 | 4716 | 0 | `call:chained+in-method` | chained-call | CALL-JV-005 |
+| 2863 | 0 | 2863 | `import:decl` | dotted-module | IMP-JV-001, IMP-JV-005, IMP-JV-006, IMP-JV-007 |
+| 2764 | 0 | 0 | `call:new+in-method` | constructor-call | CALL-JV-006 |
+| 622 | 622 | 0 | `call:selector+in-lambda` | receiver-qualified-call | **UNCOVERED** |
+| 618 | 618 | 0 | `call:other+in-method` | bare-name-call | **UNCOVERED** |
+| 297 | 0 | 0 | `call:new+in-method+type-args` | constructor-call | **UNCOVERED** |
+| 259 | 0 | 259 | `import:decl+static` | dotted-module | IMP-JV-002 |
+| 230 | 0 | 0 | `call:new+anon-body+in-method+type-args` | constructor-call | **UNCOVERED** |
+| 176 | 176 | 0 | `call:chained+in-method+multiline` | bare-name-call | **UNCOVERED** |
+| 165 | 165 | 0 | `call:name+in-method+multiline` | bare-name-call | CALL-JV-014 |
+| 136 | 136 | 0 | `call:selector+in-method+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 133 | 0 | 0 | `call:new+in-method+multiline` | constructor-call | **UNCOVERED** |
+| 112 | 112 | 0 | `call:selector+in-ctor` | receiver-qualified-call | **UNCOVERED** |
+| 80 | 0 | 0 | `call:new+in-lambda` | constructor-call | **UNCOVERED** |
+| 70 | 70 | 0 | `call:name+in-lambda` | bare-name-call | CALL-JV-010 |
+| 68 | 68 | 0 | `call:other+in-method+multiline` | bare-name-call | **UNCOVERED** |
+| 65 | 65 | 0 | `call:chained+in-field-init` | bare-name-call | **UNCOVERED** |
+| 64 | 64 | 0 | `call:selector+in-field-init` | receiver-qualified-call | **UNCOVERED** |
+| 60 | 0 | 0 | `call:new+in-field-init` | constructor-call | **UNCOVERED** |
+| 47 | 0 | 0 | `call:new+anon-body+in-field-init+type-args` | constructor-call | **UNCOVERED** |
+| 44 | 0 | 0 | `call:this-ctor+in-ctor` | bare-name-call | CALL-JV-008 |
+| 43 | 0 | 0 | `call:new+in-field-init+type-args` | constructor-call | **UNCOVERED** |
+| 42 | 0 | 0 | `call:super-ctor+in-ctor` | bare-name-call | CALL-JV-009 |
+| 41 | 0 | 0 | `call:new+anon-body+in-method` | constructor-call | **UNCOVERED** |
+| 38 | 38 | 0 | `call:chained+in-lambda` | chained-call | **UNCOVERED** |
+| 37 | 37 | 0 | `call:name+in-ctor` | bare-name-call | **UNCOVERED** |
+| 34 | 0 | 0 | `call:new+in-ctor` | constructor-call | **UNCOVERED** |
+| 30 | 30 | 0 | `call:name+in-field-init` | bare-name-call | CALL-JV-012 |
+| 21 | 21 | 0 | `call:other+in-field-init` | bare-name-call | **UNCOVERED** |
+| 18 | 0 | 0 | `call:new+in-ctor+type-args` | constructor-call | **UNCOVERED** |
+| 15 | 15 | 0 | `call:other+in-lambda` | chained-call | **UNCOVERED** |
+| 15 | 15 | 0 | `call:super+in-method` | self-receiver-call | CALL-JV-004 |
+| 13 | 0 | 0 | `call:new+anon-body+in-lambda+type-args` | constructor-call | **UNCOVERED** |
+| 11 | 11 | 0 | `call:selector+in-static-init` | receiver-qualified-call | **UNCOVERED** |
+| 10 | 0 | 0 | `call:new+anon-body+in-field-init` | constructor-call | **UNCOVERED** |
+| 10 | 0 | 0 | `call:new+in-method+multiline+type-args` | constructor-call | **UNCOVERED** |
+| 9 | 9 | 0 | `call:chained+in-ctor` | chained-call | **UNCOVERED** |
+| 7 | 7 | 0 | `call:chained+in-field-init+multiline` | bare-name-call | **UNCOVERED** |
+| 7 | 0 | 0 | `call:new+in-ctor+multiline` | constructor-call | **UNCOVERED** |
+| 7 | 7 | 0 | `call:selector+in-method+type-args` | bare-name-call | CALL-JV-013 |
+| 6 | 0 | 0 | `call:new+anon-body+type-args` | constructor-call | **UNCOVERED** |
+| 6 | 6 | 0 | `call:selector+in-lambda+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 6 | 6 | 0 | `call:this+in-method` | self-receiver-call | CALL-JV-003 |
+| 5 | 0 | 0 | `call:new+in-lambda+type-args` | constructor-call | **UNCOVERED** |
+| 4 | 4 | 0 | `call:chained+in-static-init` | bare-name-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:new+anon-body` | constructor-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:new+in-lambda+multiline` | constructor-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:new+in-static-init` | constructor-call | **UNCOVERED** |
+| 4 | 4 | 0 | `call:other+in-field-init+multiline` | bare-name-call | **UNCOVERED** |
+| 4 | 4 | 0 | `call:selector+in-field-init+type-args` | bare-name-call | **UNCOVERED** |
+| 3 | 3 | 0 | `call:chained+in-lambda+multiline` | bare-name-call | **UNCOVERED** |
+| 3 | 3 | 0 | `call:name+in-lambda+multiline` | chained-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:new+anon-body+in-static-init` | constructor-call | **UNCOVERED** |
+| 3 | 3 | 0 | `call:selector+in-field-init+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:new+anon-body+in-static-init+type-args` | constructor-call | **UNCOVERED** |
+| 2 | 2 | 0 | `call:other+in-ctor` | receiver-qualified-call | **UNCOVERED** |
+| 2 | 2 | 0 | `call:other+in-static-init` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:name` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:new+anon-body+in-field-init+multiline+type-args` | constructor-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:new+anon-body+in-lambda` | constructor-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:new+in-ctor+multiline+type-args` | constructor-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:new+in-field-init+multiline` | constructor-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:new+in-static-init+type-args` | constructor-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:selector+in-method+multiline+type-args` | bare-name-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:selector+in-static-init+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:this-ctor+in-ctor+multiline` | bare-name-call | **UNCOVERED** |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 3539.
+
+| count | node structure | why |
+|---:|---|---|
+| 2916 | `@/marker_annotation` | `@` as an operator |
+| 623 | `@/annotation` | `@` as an operator |

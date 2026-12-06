@@ -212,6 +212,40 @@ def test_go_keys_cover_imports_and_every_call_head():
     assert not any(name in key for key in keys for name in ("fmt", "Println", "len", "fs"))
 
 
+def test_java_keys_cover_imports_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b"package p;\nimport a.b.C;\nimport static a.b.C.m;\nimport a.b.*;\nimport static a.b.C.*;\n"
+        b"class K<T> extends B {\n  static { f(); }\n  int x = f();\n  K() { super(1); }\n  K(int a) { this(2); }\n"
+        b"  void m() {\n    f(); this.g(); super.h(); a.b.c(); a.b().c(); (x).y(); Util.<T>f();\n"
+        b"    new Foo(1); new a.Foo<>(); Runnable r = () -> f();\n    run(\n      1);\n  }\n}\n"
+    )
+    keys = [s.key for s in miner.java_shapes(source)]
+    assert sorted(keys) == [
+        "call:chained+in-method",
+        "call:name+in-field-init",
+        "call:name+in-lambda",
+        "call:name+in-method",
+        "call:name+in-method+multiline",
+        "call:name+in-static-init",
+        "call:new+in-method",
+        "call:new+in-method+type-args",
+        "call:other+in-method",
+        "call:selector+in-method",
+        "call:selector+in-method",
+        "call:selector+in-method+type-args",
+        "call:super+in-method",
+        "call:super-ctor+in-ctor",
+        "call:this+in-method",
+        "call:this-ctor+in-ctor",
+        "import:decl",
+        "import:decl+static",
+        "import:decl+static+wildcard",
+        "import:decl+wildcard",
+    ]
+    assert not any(name in key for key in keys for name in ("Util", "Foo", "run"))
+
+
 def test_ruby_keys_cover_loads_receivers_and_bare_words():
     pytest.importorskip("tree_sitter_language_pack")
     source = (
@@ -273,6 +307,7 @@ CALL_FIXTURES = {
     "javascript": b"f();\na.b();\na.b().c();\nnew Foo(1);\nrun(\n  1,\n);\ntag`x`;\na.tag`y`;\n",
     "typescript": b"f<T>();\na.b();\na!.b().c();\nnew Foo<T>(1);\nrun(\n  1,\n);\na.tag`y`;\n",
     "ruby": b"f()\na.b\na.b.c\nFoo.new(1)\nrun(\n  1\n)\n",
+    "java": b"class P {\n  void f() {\n    g();\n    a.b();\n    a.b().c();\n    this.g();\n    new G(1);\n    run(\n      1);\n  }\n}\n",
     "go": b"package p\nfunc f() {\n\tg()\n\ta.b()\n\ta.b().c()\n\tgo g()\n\tdefer a.b()\n\tfunc() { g() }()\n\th[0](1)\n\trun(\n\t\t1,\n\t)\n}\n",
 }
 
@@ -356,6 +391,10 @@ HEAD_FIXTURES = {
         b"require 'a'\nrequire_relative('../b')\nload './c.rb'\nautoload :D, 'd'\nKernel.require 'e'\n"
         b"require File.join(x, 'f')\nclass G\n  include H\n  extend I::J\n  prepend(K)\nend\n"
     ),
+    "java": (
+        b"import a.B;\nimport static a.B.c;\nimport a.*;\nimport static a.B.*;\nimport a.b.C;\nimport a.b.*;\n"
+        b"import static a.b.C.d;\nimport static a.b.*;\nclass P {}\n"
+    ),
     "go": (
         b'package p\nimport "a"\nimport b "b/c"\nimport . "d"\nimport _ "e"\nimport `f`\nimport "C"\n'
         b'import (\n\t"g"\n\th "i"\n)\nimport (\n)\n'
@@ -423,6 +462,7 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
         ("javascript", b"// import a\n/* @b require('c') */\nx = 'import d';\ny = `@e from f`;\n"),
         ("typescript", b"// import a\nx = \"require('b')\";\ny.import(1);\n"),
         ("ruby", b"# require 'a'\nx = \"include B\"\ny = :require\nz = { load: 1 }\n"),
+        ("java", b'// import a.B;\nclass P { String s = "import a.B;"; int importCount; }\n'),
         ("go", b'package p\n// import "a"\nvar x = "import \\"b\\""\nvar y = `import "c"`\nvar importPath = 1\n'),
     ],
 )

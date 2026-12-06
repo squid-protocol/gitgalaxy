@@ -1007,7 +1007,7 @@
       "lua/cosmopolitan/goto.lua": "10 instances",
       "lua/cosmopolitan/heavy.lua": "5 instances",
       "lua/cosmopolitan/hitcounter.lua": "2 instances",
-      "lua/cosmopolitan/literals.lua": "1 instances",
+      "lua/cosmopolitan/literals.lua": "2 instances",
       "lua/cosmopolitan/locals.lua": "12 instances",
       "lua/cosmopolitan/main.lua": "6 instances",
       "lua/cosmopolitan/math.lua": "26 instances",

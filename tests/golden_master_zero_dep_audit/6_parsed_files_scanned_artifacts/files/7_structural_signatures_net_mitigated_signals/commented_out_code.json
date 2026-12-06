@@ -2856,7 +2856,7 @@
       "lua/cosmopolitan/goto.lua": 0,
       "lua/cosmopolitan/heavy.lua": 0,
       "lua/cosmopolitan/hitcounter.lua": 0,
-      "lua/cosmopolitan/literals.lua": 0,
+      "lua/cosmopolitan/literals.lua": 2,
       "lua/cosmopolitan/locals.lua": 0,
       "lua/cosmopolitan/main.lua": 1,
       "lua/cosmopolitan/math.lua": 0,

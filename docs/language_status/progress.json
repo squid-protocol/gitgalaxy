@@ -1,5 +1,5 @@
 {
- "commit": "481da05a7",
+ "commit": "4e5aefc84",
  "components": {
   "capabilities": {
    "groups": [
@@ -1085,7 +1085,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-06T02:56:19Z",
+  "as_of": "2026-12-06T03:12:02Z",
   "core": {
    "closed": 271,
    "open": 11,
@@ -1124,8 +1124,8 @@
   },
   "infra": {
    "closed": 552,
-   "open": 30,
-   "total": 582
+   "open": 31,
+   "total": 583
   },
   "measured": true,
   "milestones": [
@@ -1300,9 +1300,9 @@
    {
     "closed": 23,
     "number": 27,
-    "open": 3,
+    "open": 4,
     "title": "Save Integrity \ud83d\udcbe \u2014 Same Code, Same Answer",
-    "total": 26
+    "total": 27
    },
    {
     "closed": 303,

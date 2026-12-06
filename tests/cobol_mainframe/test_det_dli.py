@@ -1355,6 +1355,49 @@ def test_command_code_l_on_a_qualified_gn_gnp_takes_the_last_that_satisfies_on_b
     assert cobol_db == java_db
 
 
+# #4893: command code L beside U or V, calls appended to DLICMD (so after Q82; D100 holds E001, E002, E011; D200 E003,
+# E004, E030). IBM IMS 13 Application Programming APIs (SC19-3647-04), "L command code", p. 218: L takes "the last
+# occurrence of the segment type that satisfies the qualification you have provided". ASSUMPTION (register I5): the text
+# read does not mention U or V beside L; U / V qualify their own levels by the current position, so they join the
+# qualification and L takes the last twin that satisfies all of it. Written before either runtime ran it.
+L_CURRENT_STEPS = [
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    # U on the DEPT the position is on: the last EMP below D100, and a qualified L: the last that satisfies
+    ("GU", "C-DU C-EL", "IOA", "SHOW1", "[  ] E011ABEL"),
+    ("GU", "C-DU Q-ELT", "IOA", "SHOW1", "[  ] E002BOB"),
+    ("GU", "C-DV C-EL", "IOA", "SHOW1", "[  ] E011ABEL"),
+    # a GN from the DEPT: its first EMP going forward is E001, and L takes the last twin, E011
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GN", "C-DU C-EL", "IOA", "SHOW1", "[  ] E011ABEL"),
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GN", "C-DU Q-ELT", "IOA", "SHOW1", "[  ] E002BOB"),
+    # the position moves to D200: U follows it
+    ("GU", "C-DQ", "IOA", "SHOW1", "[  ] D200OPS"),
+    ("GU", "C-DU C-EL", "IOA", "SHOW1", "[  ] E030CY"),
+    ("GU", "C-DU Q-ELF", "IOA", "SHOW1", "[  ] E003CAROL"),
+    # GHU: the hold is on the segment L chose
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GHU", "C-DU C-EL", "IOA", "SHOW1", "[  ] E011ABEL"),
+    ("REPL", "", "IOA", "SHOW1", "[  ] E011ABEL"),
+]
+L_CURRENT_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(L_CURRENT_STEPS, 83)]
+
+
+def _l_current(s: str) -> str:
+    s = _swap("       01  F-GHU ", "       01  F-GHNP PIC X(4) VALUE 'GHNP'.\n       01  F-GHU ")(s)
+    s = _appended(L_CURRENT_STEPS)(s)
+    return _swap("       LINKAGE SECTION.", L_QUAL_SSAS + "       LINKAGE SECTION.")(s)
+
+
+@E2E
+def test_command_code_l_beside_u_or_v_takes_the_last_twin_on_both_runtimes(tmp_path):
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=_l_current)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=_l_current)
+    assert _lines(cobol_out) == CMD_EXPECTED + L_CURRENT_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + L_CURRENT_EXPECTED
+    assert cobol_db == java_db
+
+
 def _swap(old: str, new: str):
     def edit(s: str) -> str:
         assert old in s
@@ -1416,23 +1459,12 @@ def _swaps(*pairs: tuple[str, str]):
          "the command code D beside C"),
         (_swap("IOA S-DEPT C-EL", "IOA C-DL C-EL"), "the command code L other than"),  # L on a path SSA
         (_swap("IOA C-DQ C-EL", "IOA C-DQL C-EL"), "the command code L other than"),  # qualified L on a path SSA
-        # an unqualified L: on a GNP beside U, on a GN beside U
-        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-DU C-EL"),
-         "the command code L other than"),
-        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GN PCB1 IOA C-DU C-EL"),
-         "the command code L other than"),
-        # a qualified L: on the root of a GU or a GN (IBM disregards it there), on an ISRT, beside U
+        # a qualified L: on the root of a GU or a GN (IBM disregards it there), on an ISRT
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DQL"),
          "the command code L other than"),
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GN PCB1 IOA C-DQL"),
          "the command code L other than"),
-        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GN PCB1 IOA C-DU C-EQL"),
-         "the command code L other than"),
-        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-DU C-EQL"),
-         "the command code L other than"),
         (_swap("F-ISRT PCB1 IOA C-DQ C-EF", "F-ISRT PCB1 IOA C-DQ C-EQL"), "the command code L other than"),
-        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DU C-EQL"),
-         "the command code L other than"),
     ],
 )  # fmt: skip
 def test_the_command_codes_not_modelled_are_refused_by_name_on_both_runtimes(tmp_path, edit, why):

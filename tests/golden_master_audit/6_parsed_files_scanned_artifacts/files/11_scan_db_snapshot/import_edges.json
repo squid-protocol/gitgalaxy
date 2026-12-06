@@ -4822,6 +4822,11 @@
         "import:shell/kubernetes/config-default.sh"
       ]
     },
+    "shell/moby": {
+      "shell/moby/dockerd-rootless-setuptool.sh": [
+        "fcall:shell/freebsd-src/hostname_test.sh"
+      ]
+    },
     "shell/reactos": {
       "shell/reactos/codespell_check.sh": [
         "import:shell/reactos/codespell_changed_files.sh"

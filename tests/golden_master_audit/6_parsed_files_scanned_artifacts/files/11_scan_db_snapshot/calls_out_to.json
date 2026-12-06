@@ -203046,7 +203046,7 @@
         "append_head@20": [
           "atf_set"
         ],
-        "atf_init_test_cases@2009": [
+        "atf_init_test_cases@3790": [
           "atf_add_test_case"
         ],
         "change_body@101": [
@@ -203069,6 +203069,387 @@
         "delete_head@134": [
           "atf_set"
         ],
+        "edit_command_body@1236": [
+          "ed",
+          "atf_check",
+          "atf_test_case"
+        ],
+        "edit_command_head@1228": [
+          "atf_set"
+        ],
+        "edit_file_body@1196": [
+          "ed",
+          "atf_check",
+          "atf_test_case"
+        ],
+        "edit_file_head@1188": [
+          "atf_set"
+        ],
+        "edit_lowercase_body@1312": [
+          "ed",
+          "atf_check",
+          "atf_test_case"
+        ],
+        "edit_lowercase_head@1304": [
+          "atf_set"
+        ],
+        "edit_reread_body@1274": [
+          "ed",
+          "atf_check",
+          "atf_test_case"
+        ],
+        "edit_reread_head@1266": [
+          "atf_set"
+        ],
+        "err_addr_negative_body@1878": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_addr_negative_head@1870": [
+          "atf_set"
+        ],
+        "err_addr_out_of_range_body@1850": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_addr_out_of_range_head@1842": [
+          "atf_set"
+        ],
+        "err_append_suffix_body@1818": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_append_suffix_head@1810": [
+          "atf_set"
+        ],
+        "err_bang_addr_body@1906": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_bang_addr_head@1898": [
+          "atf_set"
+        ],
+        "err_bang_double_body@1938": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_bang_double_head@1930": [
+          "atf_set"
+        ],
+        "err_change_suffix_body@1966": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_change_suffix_head@1958": [
+          "atf_set"
+        ],
+        "err_change_zero_body@1998": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_change_zero_head@1990": [
+          "atf_set"
+        ],
+        "err_crypt_addr_body@3100": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_crypt_addr_head@3092": [
+          "atf_set"
+        ],
+        "err_delete_suffix_body@2030": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_delete_suffix_head@2022": [
+          "atf_set"
+        ],
+        "err_edit_addr_body@2088": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_edit_addr_head@2080": [
+          "atf_set"
+        ],
+        "err_edit_nosuffix_body@2120": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_edit_nosuffix_head@2112": [
+          "atf_set"
+        ],
+        "err_edit_suffix_body@2058": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_edit_suffix_head@2050": [
+          "atf_set"
+        ],
+        "err_file_addr_body@2150": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_file_addr_head@2142": [
+          "atf_set"
+        ],
+        "err_file_suffix_body@2182": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_file_suffix_head@2174": [
+          "atf_set"
+        ],
+        "err_global_delim_body@2210": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_global_delim_head@2202": [
+          "atf_set"
+        ],
+        "err_global_empty_body@2242": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_global_empty_head@2234": [
+          "atf_set"
+        ],
+        "err_global_incomplete_body@2274": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_global_incomplete_head@2266": [
+          "atf_set"
+        ],
+        "err_help_addr_body@2302": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_help_addr_head@2294": [
+          "atf_set"
+        ],
+        "err_insert_suffix_body@2334": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_insert_suffix_head@2326": [
+          "atf_set"
+        ],
+        "err_insert_zero_body@2366": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_insert_zero_head@2358": [
+          "atf_set"
+        ],
+        "err_mark_ref_body@2458": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_mark_ref_head@2450": [
+          "atf_set"
+        ],
+        "err_mark_upper_body@2398": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_mark_upper_head@2390": [
+          "atf_set"
+        ],
+        "err_mark_zero_body@2430": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_mark_zero_head@2422": [
+          "atf_set"
+        ],
+        "err_move_dest_body@2496": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_move_dest_head@2488": [
+          "atf_set"
+        ],
+        "err_quit_addr_body@2532": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_quit_addr_head@2524": [
+          "atf_set"
+        ],
+        "err_read_nofile_body@2564": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_read_nofile_head@2556": [
+          "atf_set"
+        ],
+        "err_scroll_body@3132": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_scroll_head@3124": [
+          "atf_set"
+        ],
+        "err_subst_bare_body@2754": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_subst_bare_head@2746": [
+          "atf_set"
+        ],
+        "err_subst_bracket_body@2658": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_subst_bracket_head@2650": [
+          "atf_set"
+        ],
+        "err_subst_class_body@2852": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_subst_class_head@2844": [
+          "atf_set"
+        ],
+        "err_subst_collate_body@2886": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_subst_collate_head@2878": [
+          "atf_set"
+        ],
+        "err_subst_delim_body@2592": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_subst_delim_head@2584": [
+          "atf_set"
+        ],
+        "err_subst_empty_body@2722": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_subst_empty_head@2714": [
+          "atf_set"
+        ],
+        "err_subst_equiv_body@2818": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_subst_equiv_head@2810": [
+          "atf_set"
+        ],
+        "err_subst_escape_body@2690": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_subst_escape_head@2682": [
+          "atf_set"
+        ],
+        "err_subst_infinite_body@2624": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_subst_infinite_head@2616": [
+          "atf_set"
+        ],
+        "err_subst_sr_body@2782": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_subst_sr_head@2774": [
+          "atf_set"
+        ],
+        "err_transfer_addr_body@2948": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_transfer_addr_head@2940": [
+          "atf_set"
+        ],
+        "err_transfer_suffix_body@2920": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_transfer_suffix_head@2912": [
+          "atf_set"
+        ],
+        "err_undo_addr_body@2980": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_undo_addr_head@2972": [
+          "atf_set"
+        ],
+        "err_write_flags_body@3072": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_write_flags_head@3064": [
+          "atf_set"
+        ],
+        "err_write_nopath_body@3012": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_write_nopath_head@3004": [
+          "atf_set"
+        ],
+        "err_write_suffix_body@3044": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "err_write_suffix_head@3036": [
+          "atf_set"
+        ],
+        "global_change_body@704": [
+          "create_std_data",
+          "ed",
+          "atf_check",
+          "atf_test_case"
+        ],
+        "global_change_head@696": [
+          "atf_set"
+        ],
+        "global_copy_body@878": [
+          "cat",
+          "ed",
+          "atf_check",
+          "atf_test_case"
+        ],
+        "global_copy_head@870": [
+          "atf_set"
+        ],
+        "global_move_body@624": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check",
+          "atf_test_case"
+        ],
+        "global_move_head@616": [
+          "atf_set"
+        ],
+        "global_substitute_body@744": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check",
+          "atf_test_case"
+        ],
+        "global_substitute_head@736": [
+          "atf_set"
+        ],
+        "global_undo_body@800": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check",
+          "atf_test_case"
+        ],
+        "global_undo_head@792": [
+          "atf_set"
+        ],
         "insert_body@161": [
           "create_std_data",
           "ed",
@@ -203076,6 +203457,16 @@
           "atf_check"
         ],
         "insert_head@157": [
+          "atf_set"
+        ],
+        "inverse_global_body@952": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check",
+          "atf_test_case"
+        ],
+        "inverse_global_head@944": [
           "atf_set"
         ],
         "join_body@199": [
@@ -203087,81 +203478,264 @@
         "join_head@195": [
           "atf_set"
         ],
-        "mark_body@226": [
-          "create_std_data",
-          "ed",
-          "atf_check"
-        ],
         "mark_head@222": [
           "atf_set"
         ],
-        "unicode_append_body@1952": [
+        "move_body@296": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check",
+          "atf_test_case"
+        ],
+        "move_head_[Truncated]@288": [
+          "atf_set"
+        ],
+        "newline_insert_body@1684": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check",
+          "atf_test_case"
+        ],
+        "newline_insert_head@1676": [
+          "atf_set"
+        ],
+        "newline_search_body@1754": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check",
+          "atf_test_case"
+        ],
+        "newline_search_head@1746": [
+          "atf_set"
+        ],
+        "quit_body@1592": [
+          "ed",
+          "atf_check",
+          "atf_test_case"
+        ],
+        "quit_head@1584": [
+          "atf_set"
+        ],
+        "read_command_body@1356": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check",
+          "atf_test_case"
+        ],
+        "read_command_head@1348": [
+          "atf_set"
+        ],
+        "read_default_body@1414": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check",
+          "atf_test_case"
+        ],
+        "read_default_head@1406": [
+          "atf_set"
+        ],
+        "read_file_body@1474": [
+          "ed",
+          "cat",
+          "atf_check",
+          "atf_test_case"
+        ],
+        "read_file_head@1466": [
+          "atf_set"
+        ],
+        "shell_command_body@1636": [
+          "ed",
+          "atf_check",
+          "atf_test_case"
+        ],
+        "shell_command_head@1628": [
+          "atf_set"
+        ],
+        "subst_backreference_body@1030": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check",
+          "atf_test_case"
+        ],
+        "subst_backreference_head@1022": [
+          "atf_set"
+        ],
+        "subst_charclass_body@1146": [
+          "ed",
+          "atf_check",
+          "atf_test_case"
+        ],
+        "subst_charclass_head@1138": [
+          "atf_set"
+        ],
+        "subst_range_body@1090": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check",
+          "atf_test_case"
+        ],
+        "subst_range_head@1082": [
+          "atf_set"
+        ],
+        "transfer_body@364": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check",
+          "atf_test_case"
+        ],
+        "transfer_head@356": [
+          "atf_set"
+        ],
+        "transfer_search_body@440": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check",
+          "atf_test_case"
+        ],
+        "transfer_search_head@432": [
+          "atf_set"
+        ],
+        "undo_body@498": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check",
+          "atf_test_case"
+        ],
+        "undo_head@490": [
+          "atf_set"
+        ],
+        "unicode_append_body@3676": [
+          "ed",
+          "cat",
+          "atf_check",
+          "atf_test_case"
+        ],
+        "unicode_append_head@3668": [
+          "atf_set"
+        ],
+        "unicode_cyrillic_body@3726": [
           "ed",
           "cat",
           "atf_check"
         ],
-        "unicode_append_head@1948": [
+        "unicode_cyrillic_head@3718": [
           "atf_set"
         ],
-        "unicode_cyrillic_body@1977": [
+        "unicode_global_substitute_body@3584": [
           "ed",
           "cat",
-          "atf_check"
+          "atf_check",
+          "atf_test_case"
         ],
-        "unicode_cyrillic_head@1973": [
+        "unicode_global_substitute_head@3576": [
           "atf_set"
         ],
-        "unicode_global_substitute_body@1906": [
+        "unicode_join_body@3634": [
+          "ed",
+          "atf_check",
+          "atf_test_case"
+        ],
+        "unicode_join_head@3626": [
+          "atf_set"
+        ],
+        "unicode_list_cjk_body@3204": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "unicode_list_cjk_head@3196": [
+          "atf_set"
+        ],
+        "unicode_list_invalid_body@3276": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "unicode_list_invalid_head@3268": [
+          "atf_set"
+        ],
+        "unicode_list_mixed_body@3240": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "unicode_list_mixed_head@3232": [
+          "atf_set"
+        ],
+        "unicode_list_multibyte_body@3168": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "unicode_list_multibyte_head@3160": [
+          "atf_set"
+        ],
+        "unicode_list_wrap_cjk_body@3312": [
+          "ed",
+          "atf_check",
+          "atf_test_case"
+        ],
+        "unicode_list_wrap_cjk_head@3304": [
+          "atf_set"
+        ],
+        "unicode_number_body@3392": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "unicode_number_head@3384": [
+          "atf_set"
+        ],
+        "unicode_print_body@3356": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "unicode_print_head@3348": [
+          "atf_set"
+        ],
+        "unicode_regex_body@3428": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "unicode_regex_charclass_body@3464": [
+          "atf_check",
+          "atf_test_case"
+        ],
+        "unicode_regex_charclass_head@3456": [
+          "atf_set"
+        ],
+        "unicode_regex_head@3420": [
+          "atf_set"
+        ],
+        "unicode_substitute_body@3500": [
+          "ed",
+          "atf_check",
+          "atf_test_case"
+        ],
+        "unicode_substitute_cjk_body@3542": [
+          "ed",
+          "atf_check",
+          "atf_test_case"
+        ],
+        "unicode_substitute_cjk_head@3534": [
+          "atf_set"
+        ],
+        "unicode_substitute_head@3492": [
+          "atf_set"
+        ],
+        "write_pipe_body@1524": [
+          "create_std_data",
           "ed",
           "cat",
-          "atf_check"
+          "atf_check",
+          "atf_test_case"
         ],
-        "unicode_global_substitute_head@1902": [
-          "atf_set"
-        ],
-        "unicode_join_body@1931": [
-          "ed",
-          "atf_check"
-        ],
-        "unicode_join_head@1927": [
-          "atf_set"
-        ],
-        "unicode_number_body@1810": [
-          "atf_check"
-        ],
-        "unicode_number_head@1806": [
-          "atf_set"
-        ],
-        "unicode_print_body@1792": [
-          "atf_check"
-        ],
-        "unicode_print_head@1788": [
-          "atf_set"
-        ],
-        "unicode_regex_body@1828": [
-          "atf_check"
-        ],
-        "unicode_regex_charclass_body@1846": [
-          "atf_check"
-        ],
-        "unicode_regex_charclass_head@1842": [
-          "atf_set"
-        ],
-        "unicode_regex_head@1824": [
-          "atf_set"
-        ],
-        "unicode_substitute_body@1864": [
-          "ed",
-          "atf_check"
-        ],
-        "unicode_substitute_cjk_body@1885": [
-          "ed",
-          "atf_check"
-        ],
-        "unicode_substitute_cjk_head@1881": [
-          "atf_set"
-        ],
-        "unicode_substitute_head@1860": [
+        "write_pipe_head@1516": [
           "atf_set"
         ]
       },
@@ -205574,32 +206148,25 @@
         "ERROR@19": [],
         "INFO@11": [],
         "WARNING@15": [],
-        "cli_ctx_create@407": [],
-        "cli_ctx_exists@402": [],
-        "cli_ctx_rm@419": [],
-        "cli_ctx_use@414": [],
-        "cmd_entrypoint_check@306": [
+        "cli_ctx_create@770": [],
+        "cli_ctx_exists@760": [],
+        "cli_ctx_rm@794": [],
+        "cli_ctx_use@784": [],
+        "cmd_entrypoint_check@568": [
           "init",
           "INFO"
         ],
-        "cmd_entrypoint_install@425": [
+        "cmd_entrypoint_install@806": [
           "init",
           "rootlesskit",
-          "ERROR",
-          "WARNING",
-          "install_nonsystemd",
-          "install_systemd",
-          "cli_ctx_exists",
-          "INFO",
-          "cli_ctx_create",
-          "cli_ctx_use"
+          "ERROR"
         ],
-        "cmd_entrypoint_nsenter@313": [
+        "cmd_entrypoint_nsenter@582": [
           "cat",
           "nsenter",
           "pwd"
         ],
-        "cmd_entrypoint_uninstall@472": [
+        "cmd_entrypoint_uninstall@900": [
           "init",
           "INFO",
           "systemctl",
@@ -205608,7 +206175,7 @@
           "cli_ctx_rm",
           "cli_ctx_use"
         ],
-        "init@44": [
+        "init_[Truncated]@44": [
           "uname",
           "ERROR",
           "id",
@@ -205619,12 +206186,13 @@
           "mkdir",
           "cat",
           "grep",
-          "getsubids"
+          "getsubids",
+          "sh"
         ],
-        "install_nonsystemd@395": [
+        "install_nonsystemd@746": [
           "INFO"
         ],
-        "install_systemd@330": [
+        "install_systemd@616": [
           "mkdir",
           "WARNING",
           "INFO",
@@ -205633,12 +206201,16 @@
           "show_systemd_error",
           "sleep"
         ],
-        "show_systemd_error@319": [
+        "show_systemd_error@594": [
           "ERROR",
           "journalctl",
           "grep"
         ],
-        "usage@506": []
+        "usage@968": [
+          "getopt",
+          "ERROR",
+          "command"
+        ]
       },
       "shell/moby/dockerd-rootless.sh": {
         "mount_directory@64": [

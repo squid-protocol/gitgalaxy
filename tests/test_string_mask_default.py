@@ -347,3 +347,36 @@ def test_a_python_dunder_author_assignment_still_counts_as_ownership():
 def test_a_perl_pod_author_block_still_counts_as_ownership_but_a_string_does_not():
     assert _hits("perl", "ownership", "print 1;\n\n=head1 AUTHOR\n\nCopyright 2003, Phil\n\n=cut\n") >= 1
     assert _hits("perl", "ownership", 'my $x = "Author: Bob";\n') == 0
+
+
+# --- #9640: a line that starts inside a multi-line literal is data, not a comment ---------------------
+
+
+@pytest.mark.parametrize(
+    "lang, src",
+    [
+        ("shell", "cat <<EOF\n# TODO inner\nEOF\n"),
+        ("shell", 'x="a\n# TODO inner\nb"\n'),
+        ("perl", 'my $x = "a\n# TODO inner\n";\n'),
+        ("perl", 'print <<"E";\n# TODO x\nE\n'),
+        ("ruby", "x = <<~E\n  # TODO x\nE\n"),
+        ("elixir", 'x = """\n# TODO x\n"""\n'),
+        ("elixir", 'x = "a\n# TODO inner\n"\n'),
+    ],
+)
+def test_marker_inside_a_multiline_literal_is_not_a_comment(lang, src):
+    assert _hits(lang, "planned_debt", src) == 0
+
+
+@pytest.mark.parametrize(
+    "lang, src",
+    [
+        ("shell", 'x="a\nb" # TODO real\n'),
+        ("shell", "cat <<EOF\nbody\nEOF\n# TODO real\n"),
+        ("perl", 'my $x = "a\nb"; # TODO real\n'),
+        ("ruby", "x = <<~E\n  body\nE\n# TODO real\n"),
+        ("elixir", 'x = """\nbody\n"""\n# TODO real\n'),
+    ],
+)
+def test_comment_after_a_multiline_literal_still_counts(lang, src):
+    assert _hits(lang, "planned_debt", src) == 1

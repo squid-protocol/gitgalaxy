@@ -3267,7 +3267,7 @@
       "perl/spamassassin/Makefile.PL": 4,
       "perl/spamassassin/Message.pm": 26,
       "perl/spamassassin/Parser.pm": 13,
-      "perl/spamassassin/PerMsgStatus.pm": 33,
+      "perl/spamassassin/PerMsgStatus.pm": 32,
       "perl/spamassassin/SpamAssassin.pm": 10
     },
     "php": {
@@ -4375,7 +4375,7 @@
       "shell/kubernetes/common.sh": 1,
       "shell/kubernetes/config-common.sh": 0,
       "shell/kubernetes/config-default.sh": 0,
-      "shell/kubernetes/configure-helper.sh": 3,
+      "shell/kubernetes/configure-helper.sh": 1,
       "shell/kubernetes/e2e-cluster-size.sh": 0,
       "shell/kubernetes/etcd.sh": 0,
       "shell/kubernetes/gen-swagger-docs.sh": 0,

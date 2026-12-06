@@ -2010,3 +2010,25 @@ expect = ["app.rb -> helpers.rb"]
 [case.files]
 "app.rb" = "x = 8 /2\nrequire_relative 'helpers'\ny = 8 /4\n"
 "helpers.rb" = "module Helpers\nend\n"
+
+[[case]]
+id = "IMP-RB-061"
+kind = "import"
+title = "require File.join without parentheses"
+shape = "import:require+computed"
+status = "supported"
+expect = ["app.rb -> helpers.rb"]
+[case.files]
+"app.rb" = "require File.join __dir__, \"helpers\"\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-062"
+kind = "import"
+title = "File.join without parentheses and a variable segment"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require File.join __dir__, \"helpers\", name\n"
+"helpers.rb" = "def run\n  1\nend\n"

@@ -167,7 +167,7 @@ mode's venv: from your default shell it silently updates just one fixture (#2547
 
 ## Changing CI to make it faster or cheaper
 
-Read `docs/ci_experiments_log.md` first (what was tried, measured and dropped). The ~40-runner pool (shared by the
+Read `docs/ci_experiments_log.md` first (what was tried, measured and dropped). The ~40-runner pool (as of 2026-12-06; shared by the
 whole account, `.claude/rules/ci-workflows.md`) is the limit: judge a change by the **slot-minutes** it frees (a queued
 job holds no slot), not by runner requests removed. Add an entry, with the measurement and its sample, in the PR.
 

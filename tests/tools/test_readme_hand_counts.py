@@ -152,7 +152,7 @@ def test_package_readme_tuning_and_language_counts_are_dated():
     ("page", "pattern"),
     [
         ("tests/README.md", r"~\d+ real subdirectories|\d+ test files"),
-        ("CLAUDE.md", r"pool of ~\d+ concurrent runners"),
+        ("CLAUDE.md", r"~\d+-runner pool"),
     ],
 )
 def test_snapshot_counts_in_tests_readme_and_claude_md_are_dated(page, pattern):

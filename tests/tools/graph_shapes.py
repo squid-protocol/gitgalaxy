@@ -48,6 +48,7 @@ LANG_CODES = {
     "php": "PHP",
     "c": "C",
     "csharp": "CS",
+    "kotlin": "KT",
     "scheme": "SC",
 }
 KINDS = {"import": "IMP", "call": "CALL"}

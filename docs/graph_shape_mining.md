@@ -1609,6 +1609,136 @@ Import and decorator tokens with no shape: 800.
 | 370 | `using/using_statement` | a `using` statement or declaration disposes a resource, loads no file |
 | 40 | `using/ERROR` | the grammar did not parse the statement (a syntax error in the file) |
 
+## kotlin
+
+Source: `language-crucible@v1.9.0`, `square/kotlinpoet@d43826762d8d1ea8781091499671dc03fd0b205a` (179 files).
+
+112 shapes, 104 uncovered; 9397 of 20683 occurrences (45.4%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 4785 | 0 | 0 | `call:chained+in-method` | bare-name-call | **UNCOVERED** |
+| 4278 | 0 | 0 | `call:selector+in-method` | receiver-qualified-call | CALL-KT-004, CALL-KT-005 |
+| 3226 | 0 | 0 | `call:name+in-method` | bare-name-call | CALL-KT-001, CALL-KT-006, CALL-KT-007 |
+| 1570 | 0 | 1570 | `import:import` | dotted-module | IMP-KT-001, IMP-KT-002, IMP-KT-005 |
+| 1201 | 0 | 0 | `call:chained+in-method+multiline` | bare-name-call | **UNCOVERED** |
+| 992 | 0 | 0 | `call:other+in-method` | bare-name-call | **UNCOVERED** |
+| 798 | 0 | 0 | `call:selector+in-lambda` | receiver-qualified-call | **UNCOVERED** |
+| 643 | 0 | 0 | `call:name+in-lambda` | bare-name-call | **UNCOVERED** |
+| 410 | 0 | 0 | `call:chained+in-lambda` | chained-call | **UNCOVERED** |
+| 225 | 0 | 0 | `call:name+in-method+multiline+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 202 | 0 | 0 | `call:name` | bare-name-call | **UNCOVERED** |
+| 188 | 0 | 0 | `call:name+in-method+trailing-lambda` | other-call-shape | CALL-KT-008 |
+| 184 | 0 | 0 | `call:new+in-method` | bare-name-call | **UNCOVERED** |
+| 155 | 0 | 0 | `call:name+in-method+multiline` | bare-name-call | **UNCOVERED** |
+| 146 | 0 | 0 | `call:new` | bare-name-call | **UNCOVERED** |
+| 136 | 0 | 0 | `call:chained+in-method+type-args` | bare-name-call | **UNCOVERED** |
+| 107 | 0 | 0 | `call:selector` | receiver-qualified-call | **UNCOVERED** |
+| 100 | 0 | 0 | `call:selector+in-method+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 99 | 0 | 0 | `call:selector+in-method+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 86 | 0 | 0 | `call:name+in-lambda+trailing-lambda` | bare-name-call | **UNCOVERED** |
+| 68 | 0 | 0 | `call:chained+in-method+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 68 | 0 | 0 | `call:name+in-method+type-args` | bare-name-call | CALL-KT-009 |
+| 66 | 0 | 0 | `call:name+in-lambda+multiline+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 64 | 0 | 0 | `call:chained+in-method+multiline+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 62 | 0 | 0 | `call:super+in-method` | bare-name-call | CALL-KT-003 |
+| 60 | 0 | 0 | `call:new+in-method+multiline` | bare-name-call | **UNCOVERED** |
+| 55 | 0 | 0 | `call:selector+in-lambda+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 52 | 0 | 0 | `call:name+in-lambda+multiline` | bare-name-call | **UNCOVERED** |
+| 29 | 0 | 0 | `call:chained+in-lambda+multiline` | bare-name-call | **UNCOVERED** |
+| 29 | 0 | 0 | `call:chained+in-lambda+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 28 | 0 | 0 | `call:selector+in-method+multiline+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 26 | 0 | 0 | `call:name+multiline+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 26 | 0 | 0 | `call:selector+in-method+type-args` | receiver-qualified-call | **UNCOVERED** |
+| 26 | 0 | 0 | `call:this+in-ctor` | bare-name-call | **UNCOVERED** |
+| 25 | 0 | 0 | `call:other+in-lambda` | bare-name-call | **UNCOVERED** |
+| 23 | 0 | 0 | `call:name+in-accessor` | bare-name-call | **UNCOVERED** |
+| 23 | 0 | 0 | `call:selector+in-accessor` | receiver-qualified-call | **UNCOVERED** |
+| 22 | 0 | 0 | `call:selector+in-method+nullsafe` | receiver-qualified-call | **UNCOVERED** |
+| 21 | 0 | 0 | `call:name+type-args` | bare-name-call | **UNCOVERED** |
+| 21 | 0 | 0 | `call:selector+in-lambda+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 17 | 0 | 0 | `call:selector+in-lambda+nullsafe` | receiver-qualified-call | **UNCOVERED** |
+| 16 | 0 | 0 | `call:new+in-ctor` | bare-name-call | **UNCOVERED** |
+| 15 | 0 | 0 | `call:selector+in-lambda+multiline+nullsafe+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 14 | 0 | 0 | `call:other` | receiver-qualified-call | **UNCOVERED** |
+| 14 | 0 | 0 | `call:selector+in-lambda+multiline+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 13 | 0 | 0 | `call:chained+in-lambda+multiline+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 13 | 0 | 0 | `call:chained+in-lambda+nullsafe+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 13 | 0 | 0 | `call:selector+in-method+multiline+nullsafe+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 12 | 0 | 0 | `call:chained` | chained-call | **UNCOVERED** |
+| 12 | 0 | 0 | `call:chained+in-lambda+nullsafe` | bare-name-call | **UNCOVERED** |
+| 12 | 0 | 0 | `call:name+in-init+trailing-lambda` | bare-name-call | **UNCOVERED** |
+| 10 | 0 | 0 | `call:chained+in-method+nullsafe` | bare-name-call | **UNCOVERED** |
+| 10 | 0 | 0 | `call:name+in-lambda+type-args` | bare-name-call | **UNCOVERED** |
+| 10 | 0 | 0 | `call:selector+in-init` | receiver-qualified-call | **UNCOVERED** |
+| 10 | 0 | 0 | `call:selector+in-lambda+type-args` | receiver-qualified-call | **UNCOVERED** |
+| 9 | 0 | 0 | `call:name+in-ctor` | bare-name-call | **UNCOVERED** |
+| 9 | 0 | 0 | `call:name+multiline` | bare-name-call | **UNCOVERED** |
+| 9 | 0 | 0 | `call:selector+multiline+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 7 | 0 | 0 | `call:chained+in-lambda+multiline+nullsafe+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 6 | 0 | 0 | `call:name+in-method+multiline+trailing-lambda+type-args` | bare-name-call | **UNCOVERED** |
+| 6 | 0 | 0 | `call:selector+in-lambda+multiline+nullsafe` | receiver-qualified-call | **UNCOVERED** |
+| 5 | 0 | 0 | `call:chained+in-method+multiline+nullsafe+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 5 | 0 | 0 | `call:new+multiline` | bare-name-call | **UNCOVERED** |
+| 5 | 0 | 0 | `call:selector+trailing-lambda` | receiver-qualified-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:chained+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 4 | 0 | 0 | `call:name+in-accessor+trailing-lambda` | bare-name-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:name+in-ctor+trailing-lambda` | bare-name-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:name+in-method+trailing-lambda+type-args` | bare-name-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:name+multiline+trailing-lambda+type-args` | bare-name-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:new+in-lambda` | bare-name-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:selector+in-accessor+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 4 | 0 | 0 | `call:selector+in-lambda+multiline+trailing-lambda+type-args` | receiver-qualified-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:selector+in-method+nullsafe+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 4 | 0 | 0 | `call:selector+type-args` | receiver-qualified-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:this+in-method` | self-receiver-call | CALL-KT-002 |
+| 3 | 0 | 0 | `call:chained+in-accessor` | chained-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:chained+in-method+nullsafe+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:name+in-lambda+multiline+trailing-lambda+type-args` | bare-name-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:name+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:other+in-accessor` | bare-name-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:selector+in-ctor` | receiver-qualified-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:selector+multiline+trailing-lambda+type-args` | receiver-qualified-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:selector+trailing-lambda+type-args` | receiver-qualified-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:chained+multiline+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:other+in-method+trailing-lambda` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:selector+in-ctor+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:selector+in-init+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:selector+in-lambda+nullsafe+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:selector+multiline` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:this+in-accessor+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:this+in-ctor+multiline` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:this+in-init` | self-receiver-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:chained+in-ctor+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:name+in-accessor+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:name+in-init+multiline+trailing-lambda` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:name+trailing-lambda+type-args` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:new+in-ctor+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:other+in-lambda+multiline+nullsafe+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:other+in-lambda+multiline+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:other+in-method+nullsafe+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:other+in-method+type-args` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:other+nullsafe` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:selector+in-accessor+multiline+trailing-lambda` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:selector+in-accessor+nullsafe` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:selector+in-lambda+trailing-lambda+type-args` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:selector+in-method+trailing-lambda+type-args` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:super+in-accessor` | self-receiver-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:this+in-accessor` | self-receiver-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:this+in-lambda` | self-receiver-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:this+in-lambda+multiline+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:this+in-method+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 1 | `import:import+alias` | dotted-module | IMP-KT-004 |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 1904.
+
+| count | node structure | why |
+|---:|---|---|
+| 1886 | `@/annotation` | `@` as an operator |
+| 18 | `@/file_annotation` | `@` as an operator |
+
 ## scheme
 
 Source: `language-crucible@v1.9.0`, `ashinn/chibi-scheme@84def8060785de272ad7dbd31b03c7aad959869b` (681 files).

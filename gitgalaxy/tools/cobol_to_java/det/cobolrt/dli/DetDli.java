@@ -1096,15 +1096,16 @@ public final class DetDli {
         boolean gnp = fn.equals("GNP ") || fn.equals("GHNP");
         if (s.length > 1 && s[0].cat != null) {
             for (Ssa x : s) {
-                if (x.par || x.first || x.last || x.path || x.enq || x.up || x.vee || x.noRepl) {
+                // #4893: L on the C SSA itself is accepted (a unique key: expandCat drops it); on a lower SSA it stays refused
+                if (x.par || x.first || x.last && x != s[0] || x.path || x.enq || x.up || x.vee || x.noRepl) {
                     throw refuse("the command code C beside another SSA with a command code");
                 }
             }
         }
         for (int i = 0; i < s.length; i++) {
-            // #4893: L beside C on a lone C SSA of a get is accepted: every key is unique, so the last twin that satisfies it is the only one
-            if (s[i].cat != null && (!(gu || gn || gnp || isrt) || i != 0 || s[i].last && (isrt || s.length > 1))) {
-                throw refuse("the command code C other than on the first SSA of a GU, GN, GNP or ISRT, with L only alone on a get");
+            // #4893: L beside C on the C SSA of a get is accepted (lower SSAs may follow): every key is unique, so the last twin that satisfies it is the only one
+            if (s[i].cat != null && (!(gu || gn || gnp || isrt) || i != 0 || s[i].last && isrt)) {
+                throw refuse("the command code C other than on the first SSA of a GU, GN, GNP or ISRT, with L only on a get");
             }
             if (s[i].cat != null && gnp && (s[i].par || s[i].enq)) {
                 throw refuse("the command code C on a GNP beside another command code"); // #4893: lower SSAs may follow, no other code

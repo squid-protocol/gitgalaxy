@@ -1235,6 +1235,103 @@ def c_shapes(source: bytes) -> list[Shape]:
     return found
 
 
+# ------------------------------------------------------------------------------------------------ csharp
+
+_CS_FUNCTIONS = {
+    "method_declaration": "in-method",
+    "constructor_declaration": "in-ctor",
+    "local_function_statement": "in-local-fn",
+    "lambda_expression": "in-lambda",
+    "anonymous_method_expression": "in-lambda",
+    "accessor_declaration": "in-accessor",
+}
+
+
+def _cs_import(node: Any) -> tuple[str, str]:
+    """(shape key, the token) of a `using` directive."""
+    features = {c.type for c in node.children if c.type in ("static", "global")}
+    if node.child_by_field_name("name") is not None:
+        features.add("alias")
+    alias = node.child_by_field_name("name")
+    target = next((c for c in node.named_children if c != alias), None)
+    return _key("import", "using", features), _text(target)
+
+
+def _cs_name(node: Any) -> str:
+    """The called name of an identifier, a generic name or a qualified name."""
+    if node is None:
+        return ""
+    if node.type == "generic_name":
+        return _text(node.named_children[0])
+    if node.type == "qualified_name":
+        return _cs_name(node.named_children[-1])
+    return _text(node)
+
+
+def _cs_call(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the called name) of an invocation or a `new`."""
+    features = set()
+    for ancestor in reversed(ancestors):
+        if ancestor.type in _CS_FUNCTIONS:
+            features.add(_CS_FUNCTIONS[ancestor.type])
+            break
+    arguments = node.child_by_field_name("arguments")
+    if arguments is not None and arguments.start_point[0] != arguments.end_point[0]:
+        features.add("multiline")
+    if node.type == "object_creation_expression":
+        kind = node.child_by_field_name("type")
+        if kind is not None and kind.type == "qualified_name":
+            features.add("qualified")
+        elif kind is not None and kind.type == "generic_name":
+            features.add("type-args")
+        return _key("call", "new", features), _cs_name(kind)
+    callee = node.child_by_field_name("function")
+    if callee.type == "generic_name":
+        features.add("type-args")
+    if callee.type in ("identifier", "generic_name"):
+        return _key("call", "name", features), _cs_name(callee)
+    if callee.type == "conditional_access_expression":
+        features.add("nullsafe")
+        callee = next((c for c in callee.named_children if c.type == "member_binding_expression"), callee)
+        return _key("call", "selector", features), _cs_name(callee.child_by_field_name("name"))
+    if callee.type != "member_access_expression":
+        return _key("call", "other", features), ""
+    receiver = callee.child_by_field_name("expression")
+    if receiver is None:
+        head = "other"
+    elif receiver.type in ("this", "base"):
+        head = receiver.type
+    elif receiver.type in ("identifier", "member_access_expression", "qualified_name"):
+        head = "selector"
+    elif receiver.type == "invocation_expression":
+        head = "chained"
+    else:
+        head = "other"
+    return _key("call", head, features), _cs_name(callee.child_by_field_name("name"))
+
+
+def csharp_shapes(source: bytes) -> list[Shape]:
+    import tree_sitter_language_pack  # lazy: only mining needs it
+
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root = tree_sitter_language_pack.get_parser("csharp").parse(source).root_node
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type == "using_directive":
+            key, token = _cs_import(node)
+            found.append(Shape(key, import_shape(token), line, anchor=_span(node)))
+        elif node.type in ("invocation_expression", "object_creation_expression"):
+            key, name = _cs_call(node, ancestors)
+            arguments = node.child_by_field_name("arguments")
+            row = (arguments or node).start_point[0]
+            found.append(Shape(key, shape_family(lines[row], name), line, _span(node)))
+    return found
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -1245,6 +1342,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "rust": ((".rs",), rust_shapes),
     "php": ((".php", ".phtml"), php_shapes),
     "c": ((".c", ".h"), c_shapes),
+    "csharp": ((".cs",), csharp_shapes),
     "scheme": ((".scm", ".ss", ".sld", ".sls", ".sps", ".sch"), scheme_shapes),
 }
 
@@ -1341,6 +1439,7 @@ _HEAD_WORDS = {
     "rust": frozenset({"use", "mod", "extern"}),
     "c": frozenset({"#include"}),
     "php": frozenset({"use", "include", "include_once", "require", "require_once"}),
+    "csharp": frozenset({"using"}),
     "scheme": frozenset({"import", "use-modules", "define-module", "require", *_SCM_LOADS}),
 }
 # words that are a name, not a keyword: they head an import only as the thing called
@@ -1419,9 +1518,13 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return "the grammar did not parse the statement (a syntax error in the file)"
     if lang == "php" and parent.type == "anonymous_function_use_clause":
         return "a closure's `use (...)` binds variables, loads no file"
+    if lang == "csharp" and parent.type == "ERROR":
+        return "the grammar did not parse the statement (a syntax error in the file)"
+    if lang == "csharp" and parent.type in ("using_statement", "local_declaration_statement"):
+        return "a `using` statement or declaration disposes a resource, loads no file"
     if lang == "scheme":
         return _scheme_reason(word, node, ancestors)
-    if lang in ("php", "c") or word not in _CALLED_WORDS:
+    if lang in ("php", "c", "csharp") or word not in _CALLED_WORDS:
         return "UNSEEN"  # a PHP include is a keyword, never a call
     call = _call_of(node, ancestors)
     if call is None:

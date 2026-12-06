@@ -11,6 +11,7 @@ import logging
 import re
 from typing import Any, TypedDict
 
+from gitgalaxy.core import literal_shields
 from gitgalaxy.core.cobol_source_format import blank_identification_area, blank_sequence_area, line_formats
 from gitgalaxy.standards.language_standards import COMPILED_HANDSHAKE_REGISTRY, LENS_CONFIG, PRISM_CONFIG
 from gitgalaxy.standards.language_standards._prism_c_family import (
@@ -84,6 +85,10 @@ LANGUAGE_QUIRKS: dict[str, dict[str, Any]] = _merge_quirks(
 _NO_QUIRKS: dict[str, Any] = {}
 
 # #4392: `SOURCE-COMPUTER. ... WITH DEBUGGING MODE` turns column-7 `D` lines into code.
+# #9640: languages whose line-comment pass skips a line that starts inside a multi-line literal (heredoc, multi-line string)
+_MULTILINE_LITERAL_LANGS = frozenset({"shell", "perl", "ruby", "elixir"})
+_IN_LITERAL = (literal_shields.MASK_DELIM, literal_shields.MASK_STRING)
+
 _DEBUGGING_MODE = re.compile(r"(?<![\w-])DEBUGGING[ \t\n]+MODE(?![\w-])", re.I)
 
 
@@ -1600,8 +1605,29 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
         # downstream start_line by the running count of such characters.
         # CR / CRLF is still normalised the way splitlines() did.
         normalized_text = text.replace("\r\n", "\n").replace("\r", "\n")
+        # #9640: a line that STARTS inside a literal a previous line opened (a heredoc body, a multi-line string)
+        # is data up to the literal's close; a `#` there is not a comment.
+        lit_mask = (
+            literal_shields.literal_mask(normalized_text, lang_id) if lang_id in _MULTILINE_LITERAL_LANGS else None
+        )
+        line_off = 0
         for line in normalized_text.split("\n"):
             head = ""
+            if lit_mask is not None and carry_quote is None and line and lit_mask[line_off] in _IN_LITERAL:
+                # The mask decides the whole line (an unquoted heredoc body has `${x}` interpolation spans
+                # classed as code, so the literal is not a clean prefix): the first comment-class character
+                # is the real comment start, and no comment-class character means the line is all data.
+                # The legacy quote-carry below must not see such a line: a `"` inside the data would open a
+                # bogus carry and run the enclosing function to end of file.
+                span = lit_mask[line_off : line_off + len(line)]
+                cut = span.index(literal_shields.MASK_COMMENT) if literal_shields.MASK_COMMENT in span else -1
+                if cut < 0:
+                    code.append(line)
+                else:
+                    code.append(line[:cut])
+                    comments.append(line[cut:])
+                line_off += len(line) + 1
+                continue
             if carry_quote is not None:
                 close_pattern = self.CARRY_QUOTE_CLOSE_PATTERNS[carry_quote]
                 m = close_pattern.match(line)
@@ -1609,6 +1635,7 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
                     # Still inside the carried-over literal for its entire
                     # length -- not code to search for a delimiter at all.
                     code.append(line)
+                    line_off += len(line) + 1
                     continue
                 head, line, carry_quote = line[: m.end()], line[m.end() :], None
 
@@ -1640,6 +1667,7 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
             code.append(head + self._restore_masked_literals(code_part, masked_literals))
             if comment_part is not None:
                 comments.append(self._restore_masked_literals(comment_part, masked_literals))
+            line_off += len(head) + len(line) + 1
 
         return "\n".join(code), "\n".join(comments)
 

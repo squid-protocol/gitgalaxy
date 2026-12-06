@@ -1108,6 +1108,11 @@ def _command_argument(text: str, i: int) -> bool:
     return _word_before(text, start)[0] != "def"
 
 
+def _command_or_operator(text: str, i: int) -> bool:
+    """Whether the `/` at `i` follows a binary operator, or opens the first argument of a paren-less call."""
+    return _after_operator(text, i) or _command_argument(text, i)
+
+
 def _may_span_lines(text: str, i: int) -> bool:
     """Whether a regex opening at `i` may span lines: right after `=`, `(`, `,`, `[` or `=~` (spaced or not), or as
     an unspaced command argument or after an operator / `then` / `else` (#10123). The closer is checked by the caller."""
@@ -1213,7 +1218,17 @@ def blank_literal_text(text: str, lang: str, record: _Record | None = None) -> s
             i += 1
             continue
         # not `:/` (the symbol), `}/` or `/=`
-        if ch == "/" and text[i + 1 : i + 2] not in ("", "=") and text[i - 1 : i] not in (":", "}"):
+        # not `:/` (the symbol), `}/`, or `/=` (op-assign) unless `/=x` follows a command or operator with no blank
+        # after the `=` (#10123): `puts /=require "x"/` is a regex, `x /= 2` is not. The closer is checked below.
+        if (
+            ch == "/"
+            and text[i + 1 : i + 2] != ""
+            and text[i - 1 : i] not in (":", "}")
+            and (
+                text[i + 1] != "="
+                or (text[i + 2 : i + 3] not in (" ", "\t", "\r", "\n", "") and _command_or_operator(text, i))
+            )
+        ):
             regex_end = None
             if i >= dead_regex and text[i + 1] not in " \r\n":
                 value = _value_position(text, i)

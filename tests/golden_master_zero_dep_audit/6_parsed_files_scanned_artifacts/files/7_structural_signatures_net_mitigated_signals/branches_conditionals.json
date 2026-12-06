@@ -3241,12 +3241,12 @@
     "perl/bugzilla": {
       "perl/bugzilla/Auth.pm": 51,
       "perl/bugzilla/Bug.pm": 647,
-      "perl/bugzilla/CGI.pm": 97,
+      "perl/bugzilla/CGI.pm": 98,
       "perl/bugzilla/DB.pm": 254,
       "perl/bugzilla/Requirements.pm": 84
     },
     "perl/exiftool": {
-      "perl/exiftool/ExifTool.pm": 2218,
+      "perl/exiftool/ExifTool.pm": 2223,
       "perl/exiftool/META.json": 0,
       "perl/exiftool/Makefile.PL": 5,
       "perl/exiftool/README": 0,
@@ -3264,7 +3264,7 @@
       "perl/spamassassin/AsyncLoop.pm": 142,
       "perl/spamassassin/Bayes.pm": 16,
       "perl/spamassassin/HTML.pm": 250,
-      "perl/spamassassin/Makefile.PL": 89,
+      "perl/spamassassin/Makefile.PL": 90,
       "perl/spamassassin/Message.pm": 223,
       "perl/spamassassin/Parser.pm": 315,
       "perl/spamassassin/PerMsgStatus.pm": 585,

@@ -241,7 +241,7 @@ B.md	tests/core_engine
 BROKEN_LINK.md	tests/core_engine
 C18.md	tests/cobol_mainframe
 CLAUDE.md	tests/tools/test_readme_hand_counts.py
-CONTRIBUTING.md	gitgalaxy,tests/tools/test_cli_contract.py,tests/tools/test_readme_hand_counts.py,tests/tools/update_golden_master.py
+CONTRIBUTING.md	gitgalaxy,tests/tools/test_cli_contract.py,tests/tools/test_python_floor_targets.py,tests/tools/test_readme_hand_counts.py,tests/tools/update_golden_master.py
 DESIGN.md	gitgalaxy
 EUROBAT_port_ticket.md	tests/cobol_mainframe
 EmptyProject_galaxy_llm.md	tests/tools_recorders
@@ -576,7 +576,7 @@ fresh_estate_trials.svg	tests/tools/trial.py
 function_signal_columns.md	tests/tools/test_function_signal_audit.py
 gap_prevalence.md	tests/tools/gap_prevalence.py
 generated/docs/language_status/progress.md	tests/tools/test_progress_report.py,tests/tools/test_status_page_snapshots.py
-gitgalaxy/README.md	tests/tools/test_ci_critical_path_split.py,tests/tools/test_cli_contract.py,tests/tools/test_post_merge_dispatch.py,tests/tools/test_readme_hand_counts.py
+gitgalaxy/README.md	tests/tools/test_ci_critical_path_split.py,tests/tools/test_cli_contract.py,tests/tools/test_post_merge_dispatch.py,tests/tools/test_python_floor_targets.py,tests/tools/test_readme_hand_counts.py
 gitgalaxy/core/README.md	tests/tools/test_readme_hand_counts.py
 gitgalaxy/metrics/README.md	tests/tools/test_readme_hand_counts.py
 gitgalaxy/recorders/README.md	tests/tools/test_readme_hand_counts.py

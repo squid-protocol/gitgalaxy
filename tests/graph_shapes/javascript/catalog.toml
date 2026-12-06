@@ -1792,7 +1792,7 @@ expect = ["app.js -> helpers.js"]
 id = "CALL-JS-113"
 kind = "call"
 title = "zx tag named $"
-shape = "call:name+tagged"
+shape = "tagged:name"
 status = "supported"
 expect = ["app.js:main -> helpers.js:$"]
 [case.files]

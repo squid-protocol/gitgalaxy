@@ -1567,7 +1567,7 @@ expect = []
 id = "CALL-TS-111"
 kind = "call"
 title = "zx tag named $"
-shape = "call:name+tagged"
+shape = "tagged:name"
 status = "supported"
 expect = ["app.ts:main -> helpers.ts:$"]
 [case.files]

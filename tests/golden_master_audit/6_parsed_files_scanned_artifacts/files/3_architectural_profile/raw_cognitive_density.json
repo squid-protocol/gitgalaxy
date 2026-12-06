@@ -3246,12 +3246,12 @@
       "perl/bugzilla/Requirements.pm": 0.352
     },
     "perl/exiftool": {
-      "perl/exiftool/ExifTool.pm": 1.453,
+      "perl/exiftool/ExifTool.pm": 1.455,
       "perl/exiftool/META.json": 0.0,
       "perl/exiftool/Makefile.PL": 0.098,
       "perl/exiftool/README": 0.0,
       "perl/exiftool/RandomAccess.pm": 1.075,
-      "perl/exiftool/exiftool": 0.803
+      "perl/exiftool/exiftool": 1.518
     },
     "perl/mojo": {
       "perl/mojo/IOLoop.pm": 0.603,
@@ -3263,7 +3263,7 @@
     "perl/spamassassin": {
       "perl/spamassassin/AsyncLoop.pm": 1.038,
       "perl/spamassassin/Bayes.pm": 0.269,
-      "perl/spamassassin/HTML.pm": 1.092,
+      "perl/spamassassin/HTML.pm": 1.1,
       "perl/spamassassin/Makefile.PL": 0.646,
       "perl/spamassassin/Message.pm": 1.464,
       "perl/spamassassin/Parser.pm": 1.046,
@@ -4021,7 +4021,7 @@
       "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": 0.0,
       "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": 0.0,
       "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 0.7,
-      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 0.331,
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 0.338,
       "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": 0.0,
       "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": 0.0,
       "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": 0.0,
@@ -4363,7 +4363,7 @@
       "shell/illumos-gate/newvers.sh": 0.14,
       "shell/illumos-gate/nfsfind.sh": 0.16,
       "shell/illumos-gate/process_msg_template.sh": 0.3,
-      "shell/illumos-gate/shareall.sh": 0.828,
+      "shell/illumos-gate/shareall.sh": 0.815,
       "shell/illumos-gate/unshareall.sh": 0.5
     },
     "shell/kubernetes": {
@@ -4400,7 +4400,7 @@
       "shell/linux/autoload.sh": 0.18,
       "shell/linux/boot__install.sh": 0.28,
       "shell/linux/check-fpatchable-function-entry.sh": 0.0,
-      "shell/linux/config3270.sh": 0.745,
+      "shell/linux/config3270.sh": 1.014,
       "shell/linux/deflate_xip_data.sh": 0.85,
       "shell/linux/gen_compat_vdso_offsets.sh": 0.0,
       "shell/linux/gen_vdso32_offsets.sh": 0.0,

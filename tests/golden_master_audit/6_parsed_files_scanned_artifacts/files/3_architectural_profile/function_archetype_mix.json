@@ -10411,12 +10411,13 @@
         "Type Conversions": 1
       },
       "perl/exiftool/exiftool": {
-        "Compute Cores": 10,
-        "Defensive Guards": 1,
+        "Compute Cores": 23,
+        "Defensive Guards": 5,
         "I/O & Config Routines": 1,
-        "Interface Declarations": 7,
-        "Many-Argument Workhorses": 12,
-        "State Mutators": 24
+        "Interface Declarations": 9,
+        "Many-Argument Workhorses": 8,
+        "Parameter Forwarders": 5,
+        "Type Conversions": 4
       }
     },
     "perl/mojo": {
@@ -13101,6 +13102,7 @@
         "Parameter Forwarders": 3
       },
       "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": {
+        "Callbacks & Closures": 1,
         "I/O & Config Routines": 1,
         "Parameter Forwarders": 2
       },

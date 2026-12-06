@@ -3263,7 +3263,7 @@
     "perl/spamassassin": {
       "perl/spamassassin/AsyncLoop.pm": 5,
       "perl/spamassassin/Bayes.pm": 0,
-      "perl/spamassassin/HTML.pm": 16,
+      "perl/spamassassin/HTML.pm": 19,
       "perl/spamassassin/Makefile.PL": 6,
       "perl/spamassassin/Message.pm": 2,
       "perl/spamassassin/Parser.pm": 16,

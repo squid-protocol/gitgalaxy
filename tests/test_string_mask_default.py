@@ -407,3 +407,28 @@ def test_shell_heredoc_body_apostrophes_do_not_hide_the_terminator_from_the_dete
     assert _blank_shell_heredoc_bodies("cat <<EOF\nx\n") == "cat <<EOF\nx\n"
     shielded = StructuralExtractor("shell", LANGUAGE_DEFINITIONS)._apply_literal_shield(src, "shell")
     assert shielded.count("\n") == src.count("\n")
+
+
+@pytest.mark.parametrize(
+    "lang, src",
+    [
+        ("ruby", "x = %w[a # TODO b]\n"),
+        ("ruby", "x = %q(a # TODO b)\n"),
+        ("elixir", "x = ~s(a # TODO b)\n"),
+        ("elixir", "x = ~w(a # TODO b)\n"),
+    ],
+)
+def test_marker_inside_a_same_line_quote_like_literal_is_not_a_comment(lang, src):
+    assert _hits(lang, "planned_debt", src) == 0
+
+
+@pytest.mark.parametrize(
+    "lang, src",
+    [
+        ("ruby", "x = %w[a b] # TODO real\n"),
+        ("ruby", "x = %q(a # b) # TODO real\n"),
+        ("elixir", "x = ~s(a # b) # TODO real\n"),
+    ],
+)
+def test_comment_after_a_same_line_quote_like_literal_still_counts(lang, src):
+    assert _hits(lang, "planned_debt", src) == 1

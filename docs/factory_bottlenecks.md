@@ -36,6 +36,26 @@ Each of these misled someone on 2026-11-01.
 
 ## Entries, newest first
 
+### Full CI run twice on one commit (2026-12-06): measured, not built (#7497)
+
+- **Hypothesis:** when the shepherd drops a head it cancels the runs, `shepherd:retrying` re-runs them and
+  `ready_for_review` starts a fresh set, so an older set runs on beside the newer one and `ci-gate` waits for it (#7465, #7439).
+- **Change:** none. `_attempts` / `sibling_live` in `tests/tools/shepherd_gh.py` (#6971, #7026) already holds a rerun
+  while another run of the same workflow is queued or running on the branch.
+- **Measurement:** GitHub API, `pull_request` runs created 2026-11-30 to 12-05, listed per half day (11,303 runs; a
+  half day lists at most 1,000, so the busiest windows are cut short: the figures are floors). A run is "real" when it
+  is not cancelled and ran over 120 s (a draft's skipped jobs end in seconds). Of 4,209 real runs, 0 were still running
+  after a run of the same workflow on a newer commit of that branch had started. Of 6,699 workflow-and-commit pairs, 148
+  had more than one real run, and 137 of those 148 were reruns (`run_attempt` above 1) of the same commit: Smoke Tests
+  43, Mainframe Ground Truth 42, Generated Docs 18, CICS Crucible 11, Det Sweep 10. The shorter run of each pair
+  summed to about 20 wall-clock hours over the 6 days (wall time, not runner minutes).
+- **Verdict:** measured, not built. The pattern in the issue (an older head's set outliving a newer set) did not occur
+  in the sample, so there is no stale-rerun fix to make. What remains are same-commit reruns, which the shepherd's
+  infra/flake rerun does on purpose (up to 3, `INFRA_RERUNS`).
+- **Follow-up:** the 11 pairs that are not reruns were not classified. If the #7465/#7439 pattern shows again, replay
+  that PR's run list (`created` and `head_sha` per run) before changing the shepherd. Smoke Tests and Mainframe Ground
+  Truth reruns are the top cost: check whether their reruns are flakes worth fixing at source.
+
 ### Attack survivors before excusing them (2026-11-01): shipped (#7474)
 
 - **Hypothesis:** L5 counted a label the same as a kill, and no tool could aim at a det port's survivors, so survivors

@@ -968,13 +968,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": "2026-12-01",
-      "investigated_by": "claude (churn worker, #3799)",
+      "investigated_at": "2026-12-06",
+      "investigated_by": "claude (churn worker, #10128)",
       "language": "ada",
       "last_reconciled_at": "2026-12-06T00:00:17Z",
       "last_seen_count": 1,
@@ -992,7 +994,7 @@
       "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": "GitGalaxy wrong. The sampled names are type marks in an object declaration, e.g. `Guard : Directories.Guard (...)` (alire-publish.adb:1070, alire-roots.adb:732) and `Type_Def : Config_Type_Definition (...)` (alire-properties-configurations.adb:652); the identifier before the parenthesised constraint is the subtype, not a callee. Engine defect: a subtype with a constraint is read as a call; no credit."
+      "verdict": "GitGalaxy right (corrected #10128; the earlier 'subtype read as a call' reading was wrong). In alire-toml_index.adb:451 `Enter : Directories.Guard (Directories.Enter (Directories.Parent (File_Name))) with Unreferenced;` the object is named `Enter`, and the `Enter` the engine reports is the call `Directories.Enter (..)` inside Guard's discriminant constraint (an expression position). The type mark `Guard` and the object name `Enter` are not callees. tree-sitter's index_constraint reading hides the nested call."
     },
     "ada/call/not-a-call-in-ts:parameter_specification<formal_part/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [

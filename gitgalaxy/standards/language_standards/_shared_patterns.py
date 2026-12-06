@@ -259,6 +259,19 @@ HTML_NONEXECUTABLE_SCRIPT_TAG = re.compile(
 # C-Family / Algol-Family (name followed by optional space and open parenthesis)
 CALLS_OUT_C_STYLE = re.compile(rf"\b([{ID_START}][{ID_CONTINUE}]*)\s*\(")
 
+# #10128 (contract C1): a type written before Apple block syntax is no callee. C, C++ and Objective-C use this as
+# `_calls_out_masked_blocks`, in two places. A block declarator, `void (^done)(int)`,
+# `BOOL (^)(id)`: `(^`, at most four words (nullability, the declared name), one array bound, then `)(`. The words
+# before the type go too (`typedef T (^`), or blanking `T` alone would leave `typedef (`, a new false call. A block
+# literal's return type, `^BOOL(id x) {`: the name touching `^`, a parameter list, then the body. A block passed to
+# a call (`f(^{`, `f(^(int x){`, `f(^BOOL(id x){`) and an XOR with a call (`x ^ f(y)`) keep their names.
+BLOCK_SYNTAX_TYPE_NAME = re.compile(
+    rf"(?<![{ID_CONTINUE}])(?:[{ID_START}][{ID_CONTINUE}]*\s+){{0,4}}[{ID_START}][{ID_CONTINUE}]*"
+    rf"(?=\s*\(\s*\^(?:\s*[{ID_START}][{ID_CONTINUE}]*(?![{ID_CONTINUE}])){{0,4}}"
+    r"(?:\s*\[[^\[\]()\n]{0,40}\])?\s*\)\s*\()"
+    rf"|(?<=\^)[{ID_START}][{ID_CONTINUE}]*(?=\s*\((?:[^(){{}};]|\([^(){{}};]*\)){{0,200}}\)\s*\{{)"
+)
+
 # #10126: Lua also calls without parentheses when the one argument is a string or a table (`f"s"`, `f 'q'`,
 # `f[[s]]`, `f{..}`, `o:m"x"`). The literal shield writes every Lua string, long ones included, as `""`. The
 # paren-less form is read on the name's line only, and never after a reserved word (`return {`, `or ""`).

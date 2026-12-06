@@ -610,8 +610,8 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
     for (int i = 0; i < k; i++) {
         if (s[i].cat && (!(gu || gn || is_gnp || is) || i != 0 || s[i].last))
             refuse("the command code C other than on the first SSA of a GU, GN, GNP or ISRT, without L");
-        if (s[i].cat && is_gnp && (k != 1 || s[i].par || s[i].enq))
-            refuse("the command code C on a GNP beside another SSA or command code"); /* #4893: alone only */
+        if (s[i].cat && is_gnp && (s[i].par || s[i].enq))
+            refuse("the command code C on a GNP beside another command code"); /* #4893: lower SSAs may follow, no other code */
         if (s[i].cat && is && k == 1) refuse("the command code C on an ISRT's object segment"); /* IBM: unqualified */
         if (s[i].path && fn[0] != 'G' && !is) { /* D on an ISRT is the path insert (#5233) */
             char what[40];

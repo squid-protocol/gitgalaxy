@@ -131021,33 +131021,27 @@
     "objective-c/afnetworking": {
       "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": {
         "DELETE@238": [
-          "void",
           "dataTaskWithHTTPMethod",
           "resume"
         ],
         "GET@120": [
-          "void",
           "dataTaskWithHTTPMethod",
           "resume"
         ],
         "HEAD@142": [
-          "void",
           "dataTaskWithHTTPMethod",
           "success",
           "resume"
         ],
         "PATCH@225": [
-          "void",
           "dataTaskWithHTTPMethod",
           "resume"
         ],
         "POST@159": [
-          "void",
           "dataTaskWithHTTPMethod",
           "resume"
         ],
         "POST@173": [
-          "void",
           "multipartFormRequestWithMethod",
           "URLWithString",
           "absoluteString",
@@ -131062,7 +131056,6 @@
           "resume"
         ],
         "PUT@212": [
-          "void",
           "dataTaskWithHTTPMethod",
           "resume"
         ],
@@ -131071,7 +131064,6 @@
           "initWithBaseURL"
         ],
         "dataTaskWithHTTPMethod@252": [
-          "void",
           "requestWithMethod",
           "URLWithString",
           "absoluteString",
@@ -131197,9 +131189,7 @@
           "initWithReachability",
           "CFRelease"
         ],
-        "setReachabilityStatusChangeBlock@254": [
-          "void"
-        ],
+        "setReachabilityStatusChangeBlock@254": [],
         "sharedManager@118": [
           "dispatch_once",
           "manager"
@@ -131606,7 +131596,6 @@
           "count"
         ],
         "multipartFormRequestWithMethod@380": [
-          "void",
           "NSParameterAssert",
           "isEqualToString",
           "requestWithMethod",
@@ -131733,7 +131722,6 @@
           "mutableCopy"
         ],
         "requestWithMultipartFormRequest@417": [
-          "void",
           "NSParameterAssert",
           "isFileURL",
           "alloc",
@@ -132102,7 +132090,6 @@
       },
       "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": {
         "URLSession@1034": [
-          "void",
           "taskNeedNewBodyStream",
           "conformsToProtocol",
           "copy",
@@ -132129,7 +132116,6 @@
           "taskDidFinishCollectingMetrics"
         ],
         "URLSession@1114": [
-          "void",
           "dataTaskDidReceiveResponse",
           "completionHandler"
         ],
@@ -132144,7 +132130,6 @@
           "dataTaskDidReceiveData"
         ],
         "URLSession@1158": [
-          "void",
           "dataTaskWillCacheResponse",
           "completionHandler"
         ],
@@ -132204,18 +132189,15 @@
           "postNotificationName"
         ],
         "URLSession@929": [
-          "void",
           "NSAssert",
           "sessionDidReceiveAuthenticationChallenge",
           "completionHandler"
         ],
         "URLSession@945": [
-          "void",
           "taskWillPerformHTTPRedirection",
           "completionHandler"
         ],
         "URLSession@962": [
-          "void",
           "authenticationChallengeHandler",
           "isKindOfClass",
           "objc_setAssociatedObject",
@@ -132234,20 +132216,17 @@
           "didFinishEventsForBackgroundURLSession"
         ],
         "addDelegateForDataTask@596": [
-          "void",
           "alloc",
           "initWithTask",
           "setDelegate"
         ],
         "addDelegateForDownloadTask@627": [
-          "void",
           "alloc",
           "initWithTask",
           "destination",
           "setDelegate"
         ],
         "addDelegateForUploadTask@612": [
-          "void",
           "alloc",
           "initWithTask",
           "setDelegate"
@@ -132284,7 +132263,6 @@
           "initWithSessionConfiguration"
         ],
         "dataTaskWithRequest@732": [
-          "void",
           "addDelegateForDataTask"
         ],
         "dataTasks@686": [
@@ -132313,11 +132291,9 @@
           "downloadProgress"
         ],
         "downloadTaskWithRequest@787": [
-          "void",
           "addDelegateForDownloadTask"
         ],
         "downloadTaskWithResumeData@799": [
-          "void",
           "addDelegateForDownloadTask"
         ],
         "downloadTasks@694": [
@@ -132406,15 +132382,9 @@
         "session@532": [
           "sessionWithConfiguration"
         ],
-        "setDataTaskDidBecomeDownloadTaskBlock@866": [
-          "void"
-        ],
-        "setDataTaskDidReceiveDataBlock@870": [
-          "void"
-        ],
-        "setDataTaskDidReceiveResponseBlock@862": [
-          "NSURLSessionResponseDisposition"
-        ],
+        "setDataTaskDidBecomeDownloadTaskBlock@866": [],
+        "setDataTaskDidReceiveDataBlock@870": [],
+        "setDataTaskDidReceiveResponseBlock@862": [],
         "setDataTaskWillCacheResponseBlock@874": [],
         "setDelegate@584": [
           "NSParameterAssert",
@@ -132422,39 +132392,24 @@
           "addNotificationObserverForTask",
           "unlock"
         ],
-        "setDidFinishEventsForBackgroundURLSessionBlock@831": [
-          "void"
-        ],
+        "setDidFinishEventsForBackgroundURLSessionBlock@831": [],
         "setDownloadTaskDidFinishDownloadingBlock@880": [],
-        "setDownloadTaskDidResumeBlock@888": [
-          "void"
-        ],
-        "setDownloadTaskDidWriteDataBlock@884": [
-          "void"
-        ],
+        "setDownloadTaskDidResumeBlock@888": [],
+        "setDownloadTaskDidWriteDataBlock@884": [],
         "setResponseSerializer@713": [
           "NSParameterAssert"
         ],
-        "setSessionDidBecomeInvalidBlock@822": [
-          "void"
-        ],
-        "setSessionDidReceiveAuthenticationChallengeBlock@826": [
-          "NSURLSessionAuthChallengeDisposition"
-        ],
-        "setTaskDidCompleteBlock@850": [
-          "void"
-        ],
+        "setSessionDidBecomeInvalidBlock@822": [],
+        "setSessionDidReceiveAuthenticationChallengeBlock@826": [],
+        "setTaskDidCompleteBlock@850": [],
         "setTaskDidFinishCollectingMetricsBlock@855": [
-          "void",
           "AF_API_AVAILABLE",
           "ios",
           "macosx",
           "watchos",
           "tvos"
         ],
-        "setTaskDidSendBodyDataBlock@846": [
-          "void"
-        ],
+        "setTaskDidSendBodyDataBlock@846": [],
         "setTaskNeedNewBodyStreamBlock@838": [],
         "setTaskWillPerformHTTPRedirectionBlock@842": [],
         "state@420": [
@@ -132503,15 +132458,12 @@
           "uploadProgress"
         ],
         "uploadTaskWithRequest@746": [
-          "void",
           "addDelegateForUploadTask"
         ],
         "uploadTaskWithRequest@762": [
-          "void",
           "addDelegateForUploadTask"
         ],
         "uploadTaskWithStreamedRequest@774": [
-          "void",
           "addDelegateForUploadTask"
         ],
         "uploadTasks@690": [
@@ -132604,7 +132556,6 @@
         "cancelTaskForImageDownloadReceipt@319": [
           "dispatch_sync",
           "indexOfObjectPassingTest",
-          "BOOL",
           "removeResponseHandler",
           "stringWithFormat",
           "errorWithDomain",
@@ -132640,12 +132591,10 @@
           "UUIDString"
         ],
         "downloadImageForURLRequest@197": [
-          "void",
           "UUID",
           "success"
         ],
         "downloadImageForURLRequest@203": [
-          "void",
           "dispatch_sync",
           "errorWithDomain",
           "dispatch_async",
@@ -132705,7 +132654,6 @@
           "alloc"
         ],
         "initWithUUID@37": [
-          "void",
           "init"
         ],
         "isActiveRequestCountBelowMaximumLimit@407": [],
@@ -132799,9 +132747,7 @@
           "networkActivityActionBlock",
           "sharedApplication"
         ],
-        "setNetworkingActivityActionWithBlock@100": [
-          "void"
-        ],
+        "setNetworkingActivityActionWithBlock@100": [],
         "sharedManager@61": [
           "dispatch_once",
           "alloc",
@@ -132905,7 +132851,6 @@
           "addValue"
         ],
         "setBackgroundImageForState@210": [
-          "void",
           "isActiveBackgroundTaskURLEqualToURLRequest",
           "cancelBackgroundImageDownloadTaskForState",
           "sharedImageDownloader",
@@ -132925,7 +132870,6 @@
           "addValue"
         ],
         "setImageForState@131": [
-          "void",
           "isActiveTaskURLEqualToURLRequest",
           "cancelImageDownloadTaskForState",
           "sharedImageDownloader",
@@ -132970,7 +132914,6 @@
           "setImageWithURLRequest"
         ],
         "setImageWithURLRequest@73": [
-          "void",
           "URL",
           "errorWithDomain",
           "failure",
@@ -133075,7 +133018,6 @@
           "objc_setAssociatedObject"
         ],
         "loadRequest@107": [
-          "void",
           "NSParameterAssert",
           "cancel",
           "__typeof",
@@ -133090,7 +133032,6 @@
           "resume"
         ],
         "loadRequest@84": [
-          "void",
           "_Nonnull",
           "CFStringConvertIANACharSetNameToEncoding",
           "CFStringConvertEncodingToNSStringEncoding",

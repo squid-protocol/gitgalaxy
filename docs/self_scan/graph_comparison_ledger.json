@@ -18734,46 +18734,30 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
-      "last_seen_count": 47,
+      "last_reconciled_at": "2026-12-05T23:19:47Z",
+      "last_seen_count": 3,
       "last_seen_examples": [
         {
-          "file_path": "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m",
-          "name": "dataTaskWithHTTPMethod -> void",
+          "file_path": "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
+          "name": "URLSession -> taskDidSendBodyData",
           "readings": {
-            "gitgalaxy": 256,
+            "gitgalaxy": 1072,
             "tree_sitter": null
           }
         },
         {
-          "file_path": "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m",
-          "name": "POST -> void",
+          "file_path": "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
+          "name": "URLSession -> downloadTaskDidWriteData",
           "readings": {
-            "gitgalaxy": 176,
+            "gitgalaxy": 1225,
             "tree_sitter": null
           }
         },
         {
-          "file_path": "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m",
-          "name": "HEAD -> void",
+          "file_path": "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
+          "name": "URLSession -> downloadTaskDidResume",
           "readings": {
-            "gitgalaxy": 145,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m",
-          "name": "GET -> void",
-          "readings": {
-            "gitgalaxy": 123,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m",
-          "name": "POST -> void",
-          "readings": {
-            "gitgalaxy": 162,
+            "gitgalaxy": 1242,
             "tree_sitter": null
           }
         }
@@ -18826,7 +18810,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-05T23:19:47Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -18840,7 +18824,7 @@
       ],
       "metric": "not-a-call-in-ts:typedefed_specifier<type_name",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. `BOOL` is the return type of a block literal `^BOOL(...)` (AFImageDownloader.m:323), not a call."
     },
@@ -34869,7 +34853,7 @@
         "fn:compiler-directive-read-as-call": 1,
         "fn:engine-attributes-to-another-function": 10,
         "fp:availability-annotation": 12,
-        "fp:not-a-call-in-ts": 186,
+        "fp:not-a-call-in-ts": 141,
         "fp:outside-ts-function": 2,
         "fp:selector-keyword": 1,
         "fp:ts-parse-error": 72

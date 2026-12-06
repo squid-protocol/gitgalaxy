@@ -976,11 +976,11 @@
 <text class="n" x="324" y="1005">n=2,767 imports</text>
 <text class="n" x="324" y="1017">repos 2 · files 1,105</text>
 </g>
-<g><title>objective-c callee names: precision 94.1% of 1,787, recall 95.7% of 1,583</title>
+<g><title>objective-c callee names: precision 96.5% of 1,742, recall 95.7% of 1,583</title>
 <text class="pr" x="426" y="1004.5">Precision</text>
 <rect class="track" x="472" y="997" width="110" height="8" rx="2"/>
-<rect x="472" y="997" width="103.5" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="1005">94.1%</text>
+<rect x="472" y="997" width="106.2" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="587" y="1005">96.5%</text>
 <text class="pr" x="426" y="1016.5">Recall</text>
 <rect class="track" x="472" y="1009" width="110" height="8" rx="2"/>
 <rect x="472" y="1009" width="105.3" height="8" rx="2" fill="#eda100"/>

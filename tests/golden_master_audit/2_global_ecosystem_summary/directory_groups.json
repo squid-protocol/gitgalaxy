@@ -122,7 +122,7 @@
       "avg_exposures": {
         "api_exposure": 0.31,
         "churn": 0.0,
-        "cognitive_load": 15.22,
+        "cognitive_load": 14.83,
         "concurrency": 0.71,
         "dead_code": 0.21,
         "documentation": 96.3,
@@ -131,11 +131,11 @@
         "spec_match": 0.0,
         "stability": 48.15,
         "state_flux": 24.65,
-        "tech_debt": 35.55,
+        "tech_debt": 35.77,
         "verification": 74.16
       },
       "file_count": 27,
-      "total_mass": 8440.08
+      "total_mass": 8501.78
     },
     "ada/functional": {
       "avg_exposures": {
@@ -154,7 +154,7 @@
         "verification": 15.84
       },
       "file_count": 23,
-      "total_mass": 692.78
+      "total_mass": 705.78
     },
     "agc_assembly": {
       "avg_exposures": {

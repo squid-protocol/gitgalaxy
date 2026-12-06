@@ -541,6 +541,8 @@
     },
     "ada/alire": {
       "ada/alire/alire-conditional_trees.adb": {
+        "\"and\"@198": "Parameter Forwarders",
+        "\"or\"@205": "Parameter Forwarders",
         "All_But_First_Children@106": "Type Conversions",
         "Append@212": "Parameter Forwarders",
         "As_List@305": "Generic / Templated Code",
@@ -549,10 +551,12 @@
         "Contains_ORs@355": "Parameter Forwarders",
         "Empty@83": "Interface Declarations",
         "Enumerate@275": "Compute Cores",
+        "Evaluate@317": "Compute Cores",
         "Evaluate@342": "Parameter Forwarders",
         "First@585": "Compute Cores",
         "First_Child@67": "Compute Cores",
         "Flatten@124": "Compute Cores",
+        "Flatten@152": "Compute Cores",
         "Has_Element@609": "Parameter Forwarders",
         "Image@37": "Parameter Forwarders",
         "Image@51": "Compute Cores",
@@ -561,6 +565,7 @@
         "Indexed_Element@639": "Type Conversions",
         "Is_Empty@90": "Parameter Forwarders",
         "Is_Unconditional@362": "Compute Cores",
+        "Iterate@616": "Type Conversions",
         "Iterate_Children@369": "Compute Cores",
         "Join@169": "Compute Cores",
         "Leaf_Count@222": "Compute Cores",
@@ -739,6 +744,7 @@
         "Archive_Format@334": "Compute Cores",
         "Archive_Name@172": "Compute Cores",
         "Archive_URL@163": "Compute Cores",
+        "As_Data@26": "Compute Cores",
         "Binary_From_TOML@543": "Parameter Forwarders",
         "Commit@143": "Parameter Forwarders",
         "Explicit_URL@130": "Defensive Guards",
@@ -847,6 +853,7 @@
         "Verify_Origin@907": "Compute Cores"
       },
       "ada/alire/alire-releases.adb": {
+        "\"<\"@39": "Compute Cores",
         "All_Properties@48": "Parameter Forwarders",
         "Auto_GPR_With@833": "Compute Cores",
         "Backup_Upstream_Manifest@273": "I/O & Config Routines",
@@ -977,6 +984,7 @@
         "Compute_Build_Hashes@926": "Parameter Forwarders",
         "Compute_Update@1912": "Many-Argument Workhorses",
         "Config_Outdated@585": "Parameter Forwarders",
+        "Configuration@572": "Parameter Forwarders",
         "Crate_File@1622": "Compute Cores",
         "Create_For_Release@714": "Many-Argument Workhorses",
         "Dependencies_Dir@1638": "Compute Cores",
@@ -1027,6 +1035,7 @@
         "Sync_Manifest_And_Lockfile_Timestamps@1845": "Parameter Forwarders",
         "Sync_Pins_From_Manifest@937": "Many-Argument Workhorses",
         "Sync_Release@876": "Many-Argument Workhorses",
+        "Temporary_Copy@2062": "Parameter Forwarders",
         "Traverse@2137": "Many-Argument Workhorses",
         "Traverse_Wrap@2149": "Parameter Forwarders",
         "Update@1860": "Many-Argument Workhorses",
@@ -1158,6 +1167,7 @@
         "To_TOML@435": "Compute Cores"
       },
       "ada/alire/alire-solver.adb": {
+        "\"<\"@969": "Parameter Forwarders",
         "Ask_User_To_Continue@2048": "I/O & Config Routines",
         "Best_State@1101": "Interface Declarations",
         "Best_To_Date@1110": "Interface Declarations",
@@ -1172,6 +1182,7 @@
         "Consider@1675": "Parameter Forwarders",
         "Contains_All_Satisfiable@419": "Compute Cores",
         "Detect_Unavailable_Direct_Dependencies@1978": "Compute Cores",
+        "Downgrading@44": "Parameter Forwarders",
         "Enqueue@1197": "Many-Argument Workhorses",
         "Exists@221": "Parameter Forwarders",
         "Expand@1305": "I/O & Config Routines",
@@ -1179,6 +1190,8 @@
         "Expand_Missing@1382": "Compute Cores",
         "Expand_Or_Vector@1896": "Interface Declarations",
         "Expand_Value@1325": "Many-Argument Workhorses",
+        "Expanding@70": "Parameter Forwarders",
+        "Expanding@83": "Parameter Forwarders",
         "Explore@2123": "I/O & Config Routines",
         "Feasible@1243": "I/O & Config Routines",
         "Find@234": "Many-Argument Workhorses",
@@ -1195,6 +1208,7 @@
         "L_GNAT@521": "Interface Declarations",
         "Left@813": "Parameter Forwarders",
         "Milestone@385": "Interface Declarations",
+        "Next@308": "Type Conversions",
         "Next_Id@33": "Interface Declarations",
         "Pending_Count@204": "Parameter Forwarders",
         "Preferred_Compiler@519": "I/O & Config Routines",
@@ -1206,11 +1220,15 @@
         "Resolve@291": "Many-Argument Workhorses",
         "Right@820": "Parameter Forwarders",
         "Search_Timeout@2040": "I/O & Config Routines",
+        "Seeing@57": "Parameter Forwarders",
         "Set_New_Target@1910": "I/O & Config Routines",
         "Skip_Dependency@1622": "Parameter Forwarders",
         "Solution_With_Extras@2191": "I/O & Config Routines",
+        "Solved@122": "Parameter Forwarders",
+        "Targeting@96": "Parameter Forwarders",
         "Top_Ten@2125": "I/O & Config Routines",
-        "Trace_Pins@2020": "I/O & Config Routines"
+        "Trace_Pins@2020": "I/O & Config Routines",
+        "With_More@109": "Parameter Forwarders"
       },
       "ada/alire/alire-test-runner.adb": {
         "Append@876": "Many-Argument Workhorses",
@@ -1452,6 +1470,8 @@
         "To_Result@162": "Compute Cores"
       },
       "ada/functional/functional-option.adb": {
+        "\"and\"@153": "Parameter Forwarders",
+        "\"xor\"@163": "Compute Cores",
         "And_Then@103": "Compute Cores",
         "Contains@36": "Parameter Forwarders",
         "Filter@115": "Compute Cores",

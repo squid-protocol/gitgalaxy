@@ -62,7 +62,7 @@
     },
     "ada/alire": {
       "ada/alire/LICENSE.txt": 0,
-      "ada/alire/alire-conditional_trees.adb": 14,
+      "ada/alire/alire-conditional_trees.adb": 15,
       "ada/alire/alire-crate_configuration.adb": 5,
       "ada/alire/alire-dependencies-states.ads": 1,
       "ada/alire/alire-directories.adb": 10,
@@ -73,7 +73,7 @@
       "ada/alire/alire-releases.adb": 22,
       "ada/alire/alire-releases.ads": 4,
       "ada/alire/alire-roots-editable.adb": 7,
-      "ada/alire/alire-roots.adb": 13,
+      "ada/alire/alire-roots.adb": 14,
       "ada/alire/alire-roots.ads": 5,
       "ada/alire/alire-solutions-diffs.adb": 3,
       "ada/alire/alire-solutions.adb": 27,

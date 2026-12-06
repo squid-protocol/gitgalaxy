@@ -67,7 +67,7 @@
       "ada/alire/alire-dependencies-states.ads": 0.245,
       "ada/alire/alire-directories.adb": 0.35,
       "ada/alire/alire-index_on_disk-loading.adb": 0.394,
-      "ada/alire/alire-origins.adb": 0.541,
+      "ada/alire/alire-origins.adb": 0.401,
       "ada/alire/alire-properties-configurations.adb": 0.578,
       "ada/alire/alire-publish.adb": 0.202,
       "ada/alire/alire-releases.adb": 0.295,

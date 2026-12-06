@@ -541,6 +541,8 @@
     },
     "ada/alire": {
       "ada/alire/alire-conditional_trees.adb": {
+        "\"and\"@198": 0,
+        "\"or\"@205": 0,
         "All_But_First_Children@106": 1,
         "Append@212": 0,
         "As_List@305": 1,
@@ -549,10 +551,12 @@
         "Contains_ORs@355": 1,
         "Empty@83": 0,
         "Enumerate@275": 0,
+        "Evaluate@317": 0,
         "Evaluate@342": 0,
         "First@585": 0,
         "First_Child@67": 1,
         "Flatten@124": 0,
+        "Flatten@152": 0,
         "Has_Element@609": 1,
         "Image@37": 0,
         "Image@51": 0,
@@ -561,6 +565,7 @@
         "Indexed_Element@639": 1,
         "Is_Empty@90": 0,
         "Is_Unconditional@362": 1,
+        "Iterate@616": 1,
         "Iterate_Children@369": 1,
         "Join@169": 0,
         "Leaf_Count@222": 1,
@@ -739,6 +744,7 @@
         "Archive_Format@334": 0,
         "Archive_Name@172": 0,
         "Archive_URL@163": 0,
+        "As_Data@26": 0,
         "Binary_From_TOML@543": 0,
         "Commit@143": 0,
         "Explicit_URL@130": 0,
@@ -847,6 +853,7 @@
         "Verify_Origin@907": 0
       },
       "ada/alire/alire-releases.adb": {
+        "\"<\"@39": 0,
         "All_Properties@48": 0,
         "Auto_GPR_With@833": 1,
         "Backup_Upstream_Manifest@273": 0,
@@ -977,6 +984,7 @@
         "Compute_Build_Hashes@926": 0,
         "Compute_Update@1912": 0,
         "Config_Outdated@585": 1,
+        "Configuration@572": 0,
         "Crate_File@1622": 0,
         "Create_For_Release@714": 1,
         "Dependencies_Dir@1638": 0,
@@ -1027,6 +1035,7 @@
         "Sync_Manifest_And_Lockfile_Timestamps@1845": 0,
         "Sync_Pins_From_Manifest@937": 0,
         "Sync_Release@876": 0,
+        "Temporary_Copy@2062": 1,
         "Traverse@2137": 0,
         "Traverse_Wrap@2149": 0,
         "Update@1860": 0,
@@ -1158,6 +1167,7 @@
         "To_TOML@435": 1
       },
       "ada/alire/alire-solver.adb": {
+        "\"<\"@969": 0,
         "Ask_User_To_Continue@2048": 0,
         "Best_State@1101": 0,
         "Best_To_Date@1110": 0,
@@ -1172,6 +1182,7 @@
         "Consider@1675": 0,
         "Contains_All_Satisfiable@419": 0,
         "Detect_Unavailable_Direct_Dependencies@1978": 0,
+        "Downgrading@44": 0,
         "Enqueue@1197": 0,
         "Exists@221": 0,
         "Expand@1305": 0,
@@ -1179,6 +1190,8 @@
         "Expand_Missing@1382": 0,
         "Expand_Or_Vector@1896": 0,
         "Expand_Value@1325": 0,
+        "Expanding@70": 0,
+        "Expanding@83": 0,
         "Explore@2123": 0,
         "Feasible@1243": 0,
         "Find@234": 1,
@@ -1195,6 +1208,7 @@
         "L_GNAT@521": 0,
         "Left@813": 0,
         "Milestone@385": 0,
+        "Next@308": 0,
         "Next_Id@33": 0,
         "Pending_Count@204": 0,
         "Preferred_Compiler@519": 0,
@@ -1206,11 +1220,15 @@
         "Resolve@291": 0,
         "Right@820": 0,
         "Search_Timeout@2040": 0,
+        "Seeing@57": 0,
         "Set_New_Target@1910": 0,
         "Skip_Dependency@1622": 0,
         "Solution_With_Extras@2191": 0,
+        "Solved@122": 0,
+        "Targeting@96": 0,
         "Top_Ten@2125": 0,
-        "Trace_Pins@2020": 0
+        "Trace_Pins@2020": 0,
+        "With_More@109": 0
       },
       "ada/alire/alire-test-runner.adb": {
         "Append@876": 0,
@@ -1452,6 +1470,8 @@
         "To_Result@162": 1
       },
       "ada/functional/functional-option.adb": {
+        "\"and\"@153": 0,
+        "\"xor\"@163": 0,
         "And_Then@103": 1,
         "Contains@36": 1,
         "Filter@115": 1,

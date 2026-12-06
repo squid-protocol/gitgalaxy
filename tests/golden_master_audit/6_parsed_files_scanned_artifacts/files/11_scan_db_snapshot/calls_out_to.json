@@ -549,6 +549,12 @@
     },
     "ada/alire": {
       "ada/alire/alire-conditional_trees.adb": {
+        "\"and\"@198": [
+          "Join"
+        ],
+        "\"or\"@205": [
+          "Join"
+        ],
         "All_But_First_Children@106": [
           "Vector_Node",
           "Delete_First",
@@ -570,9 +576,13 @@
           "Leaf_Node",
           "Vector_Node"
         ],
-        "Evaluate@342": [
+        "Evaluate@317": [
           "Evaluate",
-          "Tree"
+          "Append"
+        ],
+        "Evaluate@342": [
+          "Tree",
+          "Evaluate"
         ],
         "First@585": [
           "Cursor"
@@ -584,6 +594,9 @@
         "Flatten@124": [
           "Append",
           "Vector_Node"
+        ],
+        "Flatten@152": [
+          "Tree"
         ],
         "Has_Element@609": [
           "Has_Element",
@@ -604,6 +617,10 @@
           "Holder"
         ],
         "Is_Unconditional@362": [],
+        "Iterate@616": [
+          "Append",
+          "Vector_Node"
+        ],
         "Iterate_Children@369": [
           "Visitor",
           "Vector_Node",
@@ -622,8 +639,8 @@
           "To_Holder"
         ],
         "Next@594": [
-          "Next",
-          "Cursor"
+          "Cursor",
+          "Next"
         ],
         "Next@601": [],
         "Print@391": [
@@ -729,11 +746,11 @@
           "Close"
         ],
         "Generate_Config_Files@396": [
-          "Generate_Config_Files",
           "Warn_Once",
           "Detail",
           "Save_Last_Build_Profiles",
-          "Release"
+          "Release",
+          "Generate_Config_Files"
         ],
         "Generate_Config_Files@424": [
           "Get_Config_Entry",
@@ -918,9 +935,9 @@
         "Has_Release@292": [],
         "Hinting@300": [],
         "Image@311": [
-          "Image",
           "To_Lower_Case",
-          "L"
+          "L",
+          "Image"
         ],
         "Is_Direct@343": [],
         "Is_Fulfilled@346": [],
@@ -943,13 +960,7 @@
         "Merging@410": [
           "New_Dependency"
         ],
-        "Milestone_Image@152": [
-          "TTY_Image",
-          "From_TOML",
-          "To_TOML",
-          "L",
-          "Optional_Release"
-        ],
+        "Milestone_Image@152": [],
         "Milestone_Image@424": [
           "Name",
           "Version",
@@ -957,16 +968,16 @@
         ],
         "Missing@445": [],
         "New_Dependency@459": [
-          "New_Dependency",
-          "New_State"
+          "New_State",
+          "New_Dependency"
         ],
         "New_Dependency@469": [
-          "New_Dependency",
-          "New_State"
+          "New_State",
+          "New_Dependency"
         ],
         "New_Dependency@480": [
-          "New_Dependency",
           "New_State",
+          "New_Dependency",
           "Updatable"
         ],
         "New_State@496": [],
@@ -975,10 +986,7 @@
         "Pinning@512": [],
         "Reason@131": [],
         "Reason@526": [],
-        "Release@143": [
-          "Transitivity",
-          "Image"
-        ],
+        "Release@143": [],
         "Release@533": [],
         "Setting@545": [],
         "Solving@558": [
@@ -1026,11 +1034,11 @@
           "Simple_Name"
         ],
         "Copy@106": [
-          "Copy",
           "Iterate",
           "Kind",
           "Exists",
           "Create_Directory",
+          "Copy",
           "Raise_Checked_Error"
         ],
         "Create@759": [
@@ -1155,11 +1163,11 @@
           "Set_Directory"
         ],
         "Initialize@702": [
-          "Initialize",
           "Exists",
           "Create_Path",
           "Full_Name",
           "Debug",
+          "Initialize",
           "Add"
         ],
         "Is_Directory@556": [
@@ -1221,7 +1229,6 @@
           "Insert"
         ],
         "Rename@372": [
-          "Rename",
           "Exists",
           "Raise_Checked_Error",
           "Debug",
@@ -1229,6 +1236,7 @@
           "Merge_Contents",
           "Delete_Tree",
           "Absolute",
+          "Rename",
           "Log_Exception"
         ],
         "Replace@1161": [
@@ -1345,11 +1353,11 @@
           "Debug"
         ],
         "Load@399": [
-          "Load",
           "Contains",
           "Debug",
           "Name",
           "Detect_Externals",
+          "Load",
           "Setup",
           "Load_Providers",
           "Find_All",
@@ -1427,6 +1435,11 @@
         ],
         "Archive_Name@172": [],
         "Archive_URL@163": [],
+        "As_Data@26": [
+          "Evaluate",
+          "Raise_Checked_Error",
+          "Tree"
+        ],
         "Binary_From_TOML@543": [
           "Load_Binary_Archive"
         ],
@@ -1472,9 +1485,9 @@
         "Is_Conditional@815": [],
         "Kind@110": [],
         "Load@571": [
-          "Load",
           "Has",
           "Get",
+          "Load",
           "Descend",
           "Visit_All",
           "Checked_Pop",
@@ -1740,7 +1753,6 @@
           "Debug"
         ],
         "Check_Release@234": [
-          "Tomify",
           "Load_All",
           "Assert",
           "Exists",
@@ -1752,6 +1764,7 @@
           "Warn",
           "Recommended",
           "Has_Property",
+          "Tomify",
           "Append",
           "Flatten",
           "Mandatory",
@@ -1874,7 +1887,6 @@
         ],
         "Local_Repository@1141": [
           "Search_Root",
-          "Infer_Remote",
           "Check_Root_Status",
           "Full_Name",
           "Is_Repository",
@@ -1887,6 +1899,7 @@
           "Put_Success",
           "Emph",
           "Raise_Checked_Error",
+          "Infer_Remote",
           "Fetch_URL",
           "Remote_Origin",
           "Make_VCS_Explicit"
@@ -1980,6 +1993,11 @@
         ]
       },
       "ada/alire/alire-releases.adb": {
+        "\"<\"@39": [
+          "Provides",
+          "Sort_Compilers",
+          "Standard_Sorting"
+        ],
         "All_Properties@48": [
           "Materialize"
         ],
@@ -2020,7 +2038,6 @@
           "Unit"
         ],
         "Deploy@250": [
-          "Deploy",
           "Complete_Copy",
           "Debug",
           "URL",
@@ -2029,6 +2046,7 @@
           "Detail",
           "Already_Installed",
           "Put_Info",
+          "Deploy",
           "Assert",
           "Create_Path",
           "Backup_Upstream_Manifest",
@@ -2066,18 +2084,18 @@
           "Get"
         ],
         "From_TOML@1087": [
-          "From_TOML",
           "Assert_Key",
           "New_Empty_Release",
           "Get",
           "Contains",
           "Retagging",
           "Parse",
-          "Assert"
+          "Assert",
+          "From_TOML"
         ],
         "From_TOML@1121": [
-          "From_TOML",
           "Debug",
+          "From_TOML",
           "Assert",
           "New_Filesystem",
           "Containing_Directory",
@@ -2134,8 +2152,8 @@
           "Append"
         ],
         "On_Platform_Properties@642": [
-          "On_Platform_Properties",
           "Materialize",
+          "On_Platform_Properties",
           "Is_Descendant_At_Same_Level",
           "Append"
         ],
@@ -2277,8 +2295,7 @@
           "Evaluate"
         ],
         "Install_System_Package@384": [
-          "Materialize",
-          "All_Properties"
+          "Materialize"
         ],
         "Is_Available@517": [
           "Is_Available"
@@ -2311,8 +2328,8 @@
           "Provides"
         ],
         "Satisfies@569": [
-          "Satisfies",
-          "Contains"
+          "Contains",
+          "Satisfies"
         ],
         "Standard_Sorting@451": [
           "Build"
@@ -2467,9 +2484,9 @@
           "Remove_Pin"
         ],
         "Remove_Pin@515": [
-          "Remove_Pin",
           "Release",
           "Contains",
+          "Remove_Pin",
           "Set",
           "User_Unpinning",
           "Reload_Manifest"
@@ -2625,6 +2642,9 @@
           "Stored_Inputs",
           "Release"
         ],
+        "Configuration@572": [
+          "Load_Configuration"
+        ],
         "Crate_File@1622": [
           "Path"
         ],
@@ -2767,9 +2787,9 @@
           "Info"
         ],
         "Project_Paths@1311": [
-          "Project_Paths",
           "Including",
           "Release",
+          "Project_Paths",
           "Include",
           "Release_Base",
           "State"
@@ -2811,8 +2831,8 @@
           "Clear"
         ],
         "Set_Build_Profile@615": [
-          "Set_Build_Profile",
           "Load_Configuration",
+          "Set_Build_Profile",
           "Clear"
         ],
         "Set_Build_Profiles@629": [
@@ -2885,6 +2905,11 @@
           "Requires_Build_Sync",
           "Sync"
         ],
+        "Temporary_Copy@2062": [
+          "Keep",
+          "Copy_File",
+          "Set"
+        ],
         "Traverse@2137": [
           "Traverse",
           "Unit",
@@ -2932,61 +2957,25 @@
         ]
       },
       "ada/alire/alire-roots.ads": {
-        "Is_Lockfile_Outdated@183": [
-          "Has_Outdated_Links",
-          "Is_Root_Release"
-        ],
+        "Is_Lockfile_Outdated@183": [],
         "Is_Stored@81": [],
         "Load_Solution@393": [
           "Read"
         ],
         "Release@120": [],
         "Release_Parent@135": [
-          "Contains_Release",
-          "Release_Base",
-          "Release_Manifest"
+          "Contains_Release"
         ],
         "Requires_Build_Sync@155": [
-          "Contains_Release",
-          "Nonabstract_Crates",
-          "Nonabstract_Releases"
+          "Contains_Release"
         ],
-        "Set@68": [
-          "Check_Stored",
-          "Storage_Error"
-        ],
+        "Set@68": [],
         "Set_Build_Profile@336": [
           "Contains",
-          "Set_Build_Profiles",
-          "Generate_Configuration",
-          "Print_Nested_Crates",
-          "Is_Directory",
-          "Working_Folder",
-          "Cache_Dir",
-          "Dependencies_Dir",
-          "Crate_File",
-          "Pins_Dir",
-          "Lock_File",
-          "Load_Configuration"
+          "Is_Directory"
         ],
-        "Solution@173": [
-          "Has_Lockfile"
-        ],
-        "Sync_Manifest_And_Lockfile_Timestamps@220": [
-          "Update",
-          "Deploy_Dependencies",
-          "Update_Dependencies",
-          "Sync_Pins_From_Manifest",
-          "Write_Manifest",
-          "Reload_Manifest",
-          "Traverse",
-          "Build",
-          "Build_Hash",
-          "Build_Prepare",
-          "Config_Outdated",
-          "Install",
-          "Configuration"
-        ]
+        "Solution@173": [],
+        "Sync_Manifest_And_Lockfile_Timestamps@220": []
       },
       "ada/alire/alire-solutions-diffs.adb": {
         "Add_Change@73": [
@@ -3063,7 +3052,6 @@
           "Version"
         ],
         "Print@416": [
-          "Print",
           "Log",
           "Warn",
           "OK",
@@ -3074,6 +3062,7 @@
           "New_Row",
           "Name",
           "Flatten",
+          "Print",
           "Warn_Toolchain_Download",
           "Warn_Unsatisfiable_GNAT_External"
         ],
@@ -3180,11 +3169,11 @@
           "Satisfies"
         ],
         "From_TOML@1325": [
-          "From_TOML",
           "Debug",
           "Checked_Pop",
           "Get",
           "Has",
+          "From_TOML",
           "Descend",
           "Report_Extra_Keys"
         ],
@@ -3205,12 +3194,12 @@
           "Append"
         ],
         "Including@509": [
-          "Including",
           "Forbids",
           "Depends_On",
           "Depending_On",
           "Satisfies",
           "State",
+          "Including",
           "Solving",
           "Whenever",
           "Hinting",
@@ -3227,9 +3216,9 @@
           "New_Dependency"
         ],
         "Linking@578": [
-          "Linking",
           "Including",
-          "State"
+          "State",
+          "Linking"
         ],
         "Links@212": [
           "Dependencies_That"
@@ -3238,17 +3227,17 @@
           "Dependencies_That"
         ],
         "Missing@233": [
-          "Missing",
           "Depends_On",
           "Including",
           "State",
+          "Missing",
           "New_State"
         ],
         "Missing@251": [
-          "Missing",
           "Contains",
           "Including",
-          "Dependencies"
+          "Dependencies",
+          "Missing"
         ],
         "Narrow_New_Dependencies@1382": [
           "Between",
@@ -3260,9 +3249,9 @@
         ],
         "Parent_Connector@980": [],
         "Pinning@266": [
-          "Pinning",
           "Including",
-          "Dependencies"
+          "Dependencies",
+          "Pinning"
         ],
         "Pins@607": [
           "New_Dependency"
@@ -3272,7 +3261,6 @@
           "New_Dependency"
         ],
         "Print@656": [
-          "Print",
           "Log",
           "Dependencies_That",
           "Name",
@@ -3288,7 +3276,8 @@
           "Hints",
           "Forbidden",
           "Including",
-          "From_Solution"
+          "From_Solution",
+          "Print"
         ],
         "Print@955": [
           "Depends_On",
@@ -3379,8 +3368,8 @@
           "User_Unpinning"
         ],
         "Satisfies@288": [
-          "Satisfies",
-          "Contains"
+          "Contains",
+          "Satisfies"
         ],
         "Set@1218": [
           "Including",
@@ -3388,9 +3377,9 @@
           "Setting"
         ],
         "Setting@308": [
-          "Setting",
           "Including",
-          "Dependencies"
+          "Dependencies",
+          "Setting"
         ],
         "Skipped@226": [
           "Dependencies_That"
@@ -3458,78 +3447,35 @@
         "Dependency@230": [],
         "Dependency@236": [
           "State",
-          "Depends_On",
-          "Depends_Directly_On",
-          "Forbidden",
-          "Forbids",
-          "Provides",
-          "Satisfies",
-          "Dependencies_Providing",
-          "Releases_Providing"
+          "Depends_On"
         ],
         "Including@96": [
-          "Contains",
-          "Resetting"
+          "Contains"
         ],
-        "Is_Attempted@302": [
-          "Is_Complete",
-          "Links",
-          "Link_Pins",
-          "Misses",
-          "Skipped",
-          "Pins",
-          "User_Pins",
-          "Releases",
-          "Required"
-        ],
+        "Is_Attempted@302": [],
         "Length@493": [
           "Natural"
         ],
         "Linking@122": [
-          "Depends_On",
-          "Missing",
-          "Pinning",
-          "Setting",
-          "Unlinking",
-          "Unpinning",
-          "User_Unpinning",
-          "Unsolving",
-          "With_Pins",
-          "Changes",
-          "Composition",
-          "Length",
-          "Contains",
-          "Contains_Release",
-          "Contains_Incompatible",
-          "Contains_Skipped",
-          "Crates",
-          "All_Dependencies",
-          "Dependencies_That"
+          "Depends_On"
         ],
         "Pin_Dependencies@469": [
           "State",
           "Dependencies"
         ],
         "Set@369": [
-          "Depends_On",
-          "Image_One_Line",
-          "Print",
-          "Print_Graph",
-          "Print_Hints",
-          "Print_Pins",
-          "Print_States",
-          "Print_Tree",
-          "Print_Versions",
-          "From_TOML"
+          "Depends_On"
         ],
         "State@347": [],
         "State@358": [],
         "To_TOML@435": [
-          "State",
-          "Narrow_New_Dependencies"
+          "State"
         ]
       },
       "ada/alire/alire-solver.adb": {
+        "\"<\"@969": [
+          "Is_Better"
+        ],
         "Ask_User_To_Continue@2048": [
           "Hold",
           "Debug",
@@ -3652,6 +3598,7 @@
           "Name",
           "Exists"
         ],
+        "Downgrading@44": [],
         "Enqueue@1197": [
           "Natural",
           "Clean_Remaining",
@@ -3713,6 +3660,12 @@
           "Include",
           "Expand_Missing"
         ],
+        "Expanding@70": [
+          "Append"
+        ],
+        "Expanding@83": [
+          "Append"
+        ],
         "Explore@2123": [
           "Debug",
           "Delete_First",
@@ -3748,10 +3701,10 @@
         ],
         "Image_One_Line@453": [],
         "Include@1024": [
-          "Include",
           "Debug",
           "Clear",
           "Full_Solution",
+          "Include",
           "Delete_Last",
           "Contains_All_Satisfiable"
         ],
@@ -3780,6 +3733,7 @@
           "Debug"
         ],
         "Milestone@385": [],
+        "Next@308": [],
         "Next_Id@33": [],
         "Pending_Count@204": [],
         "Preferred_Compiler@519": [
@@ -3807,15 +3761,12 @@
           "New_Dependency"
         ],
         "Resolve@291": [
-          "Next",
           "Activity",
           "Available",
           "Tool_Is_Configured",
           "Tool_Milestone",
           "New_Milestone",
-          "Is_Better",
           "Indefinite_Ordered_Sets",
-          "Include",
           "Evaluate",
           "Detail",
           "Image",
@@ -3823,12 +3774,17 @@
           "Debug",
           "Detect_Unavailable_Direct_Dependencies",
           "Enqueue",
+          "Include",
           "Explore"
         ],
         "Right@820": [
           "Debug"
         ],
         "Search_Timeout@2040": [],
+        "Seeing@57": [
+          "Union",
+          "To_Set"
+        ],
         "Set_New_Target@1910": [
           "Expand"
         ],
@@ -3854,24 +3810,27 @@
           "Error",
           "Bold"
         ],
+        "Solved@122": [],
+        "Targeting@96": [],
         "Top_Ten@2125": [
           "Debug",
           "Image_One_Line"
         ],
         "Trace_Pins@2020": [
           "Detail"
-        ]
+        ],
+        "With_More@109": []
       },
       "ada/alire/alire-test-runner.adb": {
         "Append@876": [
-          "Append",
           "To_Portable",
           "Strip_Prefix",
           "Has_Suffix",
           "String",
           "To_Unbounded_String",
           "Load_Test_Case_Pragmas",
-          "Matches_Filter"
+          "Matches_Filter",
+          "Append"
         ],
         "Cmp@660": [
           "Pid_To_Integer"
@@ -3967,7 +3926,6 @@
           "Load"
         ],
         "Load_Test_Case_Pragmas@386": [
-          "Lower",
           "Is_Valid",
           "From_File",
           "Strict_On",
@@ -4257,11 +4215,11 @@
           "Detect_Hash_Mismatch"
         ],
         "Deploy@687": [
-          "Deploy",
           "Contains",
           "Detail",
           "Debug",
           "Platform_Deployer",
+          "Deploy",
           "Assert",
           "Invalidate_Available_Cache",
           "Warning",
@@ -4427,11 +4385,11 @@
         ],
         "Deploy@142": [
           "Deploy_Path",
-          "Checkout",
           "Exists",
           "Branch",
           "Debug",
           "URL",
+          "Checkout",
           "Update",
           "Detect_Root",
           "Raise_Checked_Error",
@@ -4528,7 +4486,6 @@
           "Create_Boolean"
         ],
         "Update@219": [
-          "Update",
           "Detail",
           "Name",
           "URL",
@@ -4537,6 +4494,7 @@
           "Put_Info",
           "Delete_Tree",
           "Checkout",
+          "Update",
           "Dirty_Files",
           "Flatten",
           "String",
@@ -4657,9 +4615,9 @@
           "Get"
         ],
         "Remote_Commit@585": [
-          "Remote_Commit",
           "Run_Git_And_Capture",
           "Repo_URL",
+          "Remote_Commit",
           "Has_Suffix",
           "Head",
           "Raise_Checked_Error",
@@ -5221,6 +5179,8 @@
         ]
       },
       "ada/functional/functional-option.adb": {
+        "\"and\"@153": [],
+        "\"xor\"@163": [],
         "And_Then@103": [
           "F"
         ],

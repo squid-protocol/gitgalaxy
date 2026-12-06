@@ -131,11 +131,11 @@
         "spec_match": 0.0,
         "stability": 48.15,
         "state_flux": 24.65,
-        "tech_debt": 35.28,
+        "tech_debt": 35.55,
         "verification": 74.16
       },
       "file_count": 27,
-      "total_mass": 8438.08
+      "total_mass": 8440.08
     },
     "ada/functional": {
       "avg_exposures": {
@@ -150,11 +150,11 @@
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 5.77,
-        "tech_debt": 32.32,
+        "tech_debt": 32.34,
         "verification": 15.84
       },
       "file_count": 23,
-      "total_mass": 697.68
+      "total_mass": 692.78
     },
     "agc_assembly": {
       "avg_exposures": {

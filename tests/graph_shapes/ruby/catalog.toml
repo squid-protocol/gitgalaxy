@@ -2037,7 +2037,7 @@ expect = []
 id = "CALL-RB-121"
 kind = "call"
 title = "Const.new(x) inside a brace block"
-shape = "call:new+in-block+parenthesized+brace"
+shape = "call:new+in-block+parenthesized"
 status = "supported"
 expect = ["app.rb:main -> greeter.rb:initialize"]
 [case.files]
@@ -2048,7 +2048,7 @@ expect = ["app.rb:main -> greeter.rb:initialize"]
 id = "CALL-RB-122"
 kind = "call"
 title = "paren-less Const.new inside a brace block"
-shape = "call:new+in-block+no-parens+brace"
+shape = "call:new+in-block+no-parens"
 status = "supported"
 expect = ["app.rb:main -> greeter.rb:initialize"]
 [case.files]
@@ -2059,7 +2059,7 @@ expect = ["app.rb:main -> greeter.rb:initialize"]
 id = "CALL-RB-123"
 kind = "call"
 title = "Const.new two blocks deep"
-shape = "call:new+in-block+nested+parenthesized"
+shape = "call:new+in-block+parenthesized"
 status = "supported"
 expect = ["app.rb:main -> greeter.rb:initialize"]
 [case.files]
@@ -2070,7 +2070,7 @@ expect = ["app.rb:main -> greeter.rb:initialize"]
 id = "CALL-RB-124"
 kind = "call"
 title = "Const.new inside a lambda do block"
-shape = "call:new+in-block+lambda"
+shape = "call:new+in-block+parenthesized"
 status = "supported"
 expect = ["app.rb:main -> greeter.rb:initialize"]
 [case.files]
@@ -2081,7 +2081,7 @@ expect = ["app.rb:main -> greeter.rb:initialize"]
 id = "CALL-RB-125"
 kind = "call"
 title = "Const.new inside a stabby lambda"
-shape = "call:new+in-block+stabby-lambda"
+shape = "call:new+in-block+parenthesized"
 status = "supported"
 expect = ["app.rb:main -> greeter.rb:initialize"]
 [case.files]
@@ -2092,7 +2092,7 @@ expect = ["app.rb:main -> greeter.rb:initialize"]
 id = "CALL-RB-126"
 kind = "call"
 title = "Const.new inside Thread.new do"
-shape = "call:new+in-block+constructor-block"
+shape = "call:new+block+no-parens"
 status = "supported"
 expect = ["app.rb:main -> greeter.rb:initialize"]
 [case.files]
@@ -2103,7 +2103,7 @@ expect = ["app.rb:main -> greeter.rb:initialize"]
 id = "CALL-RB-127"
 kind = "call"
 title = "Const.new inside a block in a def self. method"
-shape = "call:new+in-block+singleton-method"
+shape = "call:new+in-block+parenthesized"
 status = "supported"
 expect = ["app.rb:run -> greeter.rb:initialize"]
 [case.files]
@@ -2125,7 +2125,7 @@ expect = ["app.rb:main -> greeter.rb:initialize"]
 id = "CALL-RB-129"
 kind = "call"
 title = "bare method with a brace block inside a brace block"
-shape = "call:name+block+in-block+brace"
+shape = "call:name+block+in-block+no-parens"
 status = "supported"
 expect = ["app.rb:main -> helpers.rb:wrap"]
 [case.files]
@@ -2147,7 +2147,7 @@ expect = ["app.rb:main -> helpers.rb:each_thing"]
 id = "CALL-RB-131"
 kind = "call"
 title = "paren-less arguments and a do block, inside a block"
-shape = "call:name+block+in-block+command"
+shape = "call:name+block+command+in-block"
 status = "supported"
 expect = ["app.rb:main -> helpers.rb:each_thing"]
 [case.files]
@@ -2158,7 +2158,7 @@ expect = ["app.rb:main -> helpers.rb:each_thing"]
 id = "CALL-RB-132"
 kind = "call"
 title = "bare method with a block, inside a block in an instance method"
-shape = "call:name+block+in-block+no-parens+method"
+shape = "call:name+block+in-block+no-parens"
 status = "supported"
 expect = ["app.rb:run -> helpers.rb:wrap"]
 [case.files]

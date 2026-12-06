@@ -1484,7 +1484,7 @@
         "verification": 1.56
       },
       "file_count": 6,
-      "total_mass": 124.6
+      "total_mass": 116.3
     },
     "csd/cbsa": {
       "avg_exposures": {
@@ -1503,7 +1503,7 @@
         "verification": 1.17
       },
       "file_count": 2,
-      "total_mass": 84.98
+      "total_mass": 80.28
     },
     "csd/z_sms_gateway": {
       "avg_exposures": {
@@ -1522,7 +1522,7 @@
         "verification": 1.18
       },
       "file_count": 2,
-      "total_mass": 14.54
+      "total_mass": 13.14
     },
     "csharp": {
       "avg_exposures": {

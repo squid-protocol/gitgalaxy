@@ -478,7 +478,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bfile[ \t]+(?:exists|tail|mkdir|delete|rename|copy|size|isfile|isdirectory|dirname|join|normalize|stat|atime|mtime)\b",
             re.M,
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Exposing packages or namespace exports.
         "api": re.compile(r"^[ \t]*(?:package[ \t]+provide|namespace[ \t]+export)\b", re.M),
         # #2774: the ORPHAN-CENSUS EXEMPTION. `_is_orphan` is a textual
@@ -624,7 +624,7 @@ DEFINITION: dict[str, Any] = {
         "cleanup": re.compile(
             r"\b(?:close|unset)\b|\bfile[ \t]+delete\b|rename[ \t]+[" + ID_CONTINUE + r':]+[ \t]+""'
         ),  # #2888/#2843: file delete destroys external state
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # Internal namespaces and private `_` prefixed procs.
         # #2766: contract-level absence. `namespace eval` defines a namespace
         # boundary (structure, not a per-name visibility marker) and the `proc _x`

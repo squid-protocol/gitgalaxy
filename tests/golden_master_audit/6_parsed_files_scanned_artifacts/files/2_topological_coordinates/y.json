@@ -1296,14 +1296,14 @@
     "csd/carddemo": {
       "csd/carddemo/CARDDEMO.CSD": -39.78,
       "csd/carddemo/CRDDEMO2.csd": -7.02,
-      "csd/carddemo/CRDDEMOD.csd": -65.16,
-      "csd/carddemo/CRDDEMOM.csd": -73.76,
-      "csd/carddemo/NOTICE": -74.1,
-      "csd/carddemo/PROVENANCE.md": -1.39
+      "csd/carddemo/CRDDEMOD.csd": -65.24,
+      "csd/carddemo/CRDDEMOM.csd": -73.66,
+      "csd/carddemo/NOTICE": -74.09,
+      "csd/carddemo/PROVENANCE.md": -1.44
     },
     "csd/cbsa": {
       "csd/cbsa/BANK.csd": -163.19,
-      "csd/cbsa/PROVENANCE.md": -221.61
+      "csd/cbsa/PROVENANCE.md": -221.54
     },
     "csd/z_sms_gateway": {
       "csd/z_sms_gateway/PROVENANCE.md": 102.1,

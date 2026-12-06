@@ -185,7 +185,7 @@ DEFINITION: dict[str, Any] = {
         "io": re.compile(
             r"\b(open|Pin|I2C|SPI|UART|ADC|PWM|RTC|SDCard|I2S|WLAN|LAN|socket|usocket|uos\.mount|aiohttp)\b"
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Implicit public defaults (undercased root defs) + explicit exports.
         "api": re.compile(
             r"^[ \t]*(?:async[ \t]+)?def\s+[^_]\w+|^[ \t]*class\s+[^_]\w+|^__all__[ \t]*=",
@@ -408,7 +408,7 @@ DEFINITION: dict[str, Any] = {
         "cleanup": re.compile(
             r"\b(?<!def )(close|__exit__|del|gc\.collect|cleanup)\b\s*\(|\bfinally\s*:"  # #9625 python twin
         ),  # #2888 C1: `def close(self):` declares (python twin)
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # #2766: declaration-position only (python twin parity) -- the bare-word form
         # counted every usage of a private name.
         "encapsulation": re.compile(

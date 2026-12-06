@@ -1,0 +1,228 @@
+# The Kotlin graph shape catalog (#3641 step 4). Format and statuses: tests/graph_shapes/README.md.
+# Run: python tests/tools/graph_shapes.py kotlin
+# An id is permanent: never renumber or reuse one. Every fixture is our own code.
+
+[[case]]
+id = "IMP-KT-001"
+kind = "import"
+title = "import of a class"
+shape = "import:import"
+status = "supported"
+expect = ["App/Main.kt -> Util/Helper.kt"]
+[case.files]
+"App/Main.kt" = "package app\nimport util.Helper\nclass Main { fun go() { Helper() } }\n"
+"Util/Helper.kt" = "package util\n\nclass Helper {\n    fun inst(): Int { return 2 }\n    companion object {\n        fun run(): Int { return 1 }\n    }\n}\n\nfun topRun(): Int { return 3 }\n"
+
+[[case]]
+id = "IMP-KT-002"
+kind = "import"
+title = "import of a top-level function"
+shape = "import:import"
+status = "gap"
+issue = 10127
+expect = ["App/Main.kt -> Util/Helper.kt"]
+observed = []
+[case.files]
+"App/Main.kt" = "package app\nimport util.topRun\nclass Main { fun go() { topRun() } }\n"
+"Util/Helper.kt" = "package util\n\nclass Helper {\n    fun inst(): Int { return 2 }\n    companion object {\n        fun run(): Int { return 1 }\n    }\n}\n\nfun topRun(): Int { return 3 }\n"
+
+[[case]]
+id = "IMP-KT-003"
+kind = "import"
+title = "wildcard import of a package (no edge, contract C7)"
+shape = "import:import+wildcard"
+status = "supported"
+expect = []
+[case.files]
+"App/Main.kt" = "package app\nimport util.*\nclass Main { fun go() { Helper() } }\n"
+"Util/Helper.kt" = "package util\n\nclass Helper {\n    fun inst(): Int { return 2 }\n    companion object {\n        fun run(): Int { return 1 }\n    }\n}\n\nfun topRun(): Int { return 3 }\n"
+
+[[case]]
+id = "IMP-KT-004"
+kind = "import"
+title = "import with an alias"
+shape = "import:import+alias"
+status = "supported"
+expect = ["App/Main.kt -> Util/Helper.kt"]
+[case.files]
+"App/Main.kt" = "package app\nimport util.Helper as H\nclass Main { fun go() { H() } }\n"
+"Util/Helper.kt" = "package util\n\nclass Helper {\n    fun inst(): Int { return 2 }\n    companion object {\n        fun run(): Int { return 1 }\n    }\n}\n\nfun topRun(): Int { return 3 }\n"
+
+[[case]]
+id = "IMP-KT-005"
+kind = "import"
+title = "import of a companion member"
+shape = "import:import"
+status = "supported"
+expect = ["App/Main.kt -> Util/Helper.kt"]
+[case.files]
+"App/Main.kt" = "package app\nimport util.Helper.Companion.run\nclass Main { fun go() { run() } }\n"
+"Util/Helper.kt" = "package util\n\nclass Helper {\n    fun inst(): Int { return 2 }\n    companion object {\n        fun run(): Int { return 1 }\n    }\n}\n\nfun topRun(): Int { return 3 }\n"
+
+[[case]]
+id = "IMP-KT-006"
+kind = "import"
+title = "an import in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"App/Main.kt" = "package app\nclass Main { val s = \"import util.Helper\" }\n"
+"Util/Helper.kt" = "package util\n\nclass Helper {\n    fun inst(): Int { return 2 }\n    companion object {\n        fun run(): Int { return 1 }\n    }\n}\n\nfun topRun(): Int { return 3 }\n"
+
+[[case]]
+id = "IMP-KT-007"
+kind = "import"
+title = "an import in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"App/Main.kt" = "package app\n// import util.Helper\nclass Main { val x = 1 }\n"
+"Util/Helper.kt" = "package util\n\nclass Helper {\n    fun inst(): Int { return 2 }\n    companion object {\n        fun run(): Int { return 1 }\n    }\n}\n\nfun topRun(): Int { return 3 }\n"
+
+[[case]]
+id = "IMP-KT-008"
+kind = "import"
+title = "identifiers that start with import"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"App/Main.kt" = "package app\nclass Main { val importCount = 1\n val import_it = 2 }\n"
+"Util/Helper.kt" = "package util\n\nclass Helper {\n    fun inst(): Int { return 2 }\n    companion object {\n        fun run(): Int { return 1 }\n    }\n}\n\nfun topRun(): Int { return 3 }\n"
+
+[[case]]
+id = "CALL-KT-001"
+kind = "call"
+title = "unqualified call of a function in the same class"
+shape = "call:name+in-method"
+status = "supported"
+expect = ["Main.kt:go -> Main.kt:helper"]
+[case.files]
+"Main.kt" = "class Main {\n    fun helper() {}\n    fun go() { helper() }\n}\n"
+
+[[case]]
+id = "CALL-KT-002"
+kind = "call"
+title = "call through this"
+shape = "call:this+in-method"
+status = "supported"
+expect = ["Main.kt:go -> Main.kt:helper"]
+[case.files]
+"Main.kt" = "class Main {\n    fun helper() {}\n    fun go() { this.helper() }\n}\n"
+
+[[case]]
+id = "CALL-KT-003"
+kind = "call"
+title = "call through super"
+shape = "call:super+in-method"
+status = "supported"
+expect = ["Main.kt:go -> Main.kt:helper"]
+[case.files]
+"Main.kt" = "open class Base {\n    open fun helper() {}\n}\nclass Main : Base() {\n    fun go() { super.helper() }\n}\n"
+
+[[case]]
+id = "CALL-KT-004"
+kind = "call"
+title = "call of an imported class's method through an instance"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["App/Main.kt:go -> Util/Helper.kt:Helper", "App/Main.kt:go -> Util/Helper.kt:inst"]
+[case.files]
+"App/Main.kt" = "package app\nimport util.Helper\nclass Main {\n    fun go() { val h = Helper()\n        h.inst() }\n}\n"
+"Util/Helper.kt" = "package util\n\nclass Helper {\n    fun inst(): Int { return 2 }\n    companion object {\n        fun run(): Int { return 1 }\n    }\n}\n\nfun topRun(): Int { return 3 }\n"
+
+[[case]]
+id = "CALL-KT-005"
+kind = "call"
+title = "call through a companion object"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["App/Main.kt:go -> Util/Helper.kt:run"]
+[case.files]
+"App/Main.kt" = "package app\nimport util.Helper\nclass Main {\n    fun go() { Helper.run() }\n}\n"
+"Util/Helper.kt" = "package util\n\nclass Helper {\n    fun inst(): Int { return 2 }\n    companion object {\n        fun run(): Int { return 1 }\n    }\n}\n\nfun topRun(): Int { return 3 }\n"
+
+[[case]]
+id = "CALL-KT-006"
+kind = "call"
+title = "call of an imported top-level function"
+shape = "call:name+in-method"
+status = "supported"
+expect = ["App/Main.kt:go -> Util/Helper.kt:topRun"]
+[case.files]
+"App/Main.kt" = "package app\nimport util.topRun\nclass Main {\n    fun go() { topRun() }\n}\n"
+"Util/Helper.kt" = "package util\n\nclass Helper {\n    fun inst(): Int { return 2 }\n    companion object {\n        fun run(): Int { return 1 }\n    }\n}\n\nfun topRun(): Int { return 3 }\n"
+
+[[case]]
+id = "CALL-KT-007"
+kind = "call"
+title = "constructor call of a class"
+shape = "call:name+in-method"
+status = "supported"
+expect = ["Main.kt:go -> Main.kt:Thing"]
+[case.files]
+"Main.kt" = "class Thing\nclass Main {\n    fun go() { Thing() }\n}\n"
+
+[[case]]
+id = "CALL-KT-008"
+kind = "call"
+title = "call with a trailing lambda"
+shape = "call:name+in-method+trailing-lambda"
+status = "gap"
+issue = 10127
+expect = ["Main.kt:go -> Main.kt:helper"]
+observed = []
+[case.files]
+"Main.kt" = "class Main {\n    fun helper(f: () -> Int) {}\n    fun go() { helper { 1 } }\n}\n"
+
+[[case]]
+id = "CALL-KT-009"
+kind = "call"
+title = "call with type arguments"
+shape = "call:name+in-method+type-args"
+status = "supported"
+expect = ["Main.kt:go -> Main.kt:helper"]
+[case.files]
+"Main.kt" = "class Main {\n    fun <T> helper() {}\n    fun go() { helper<Int>() }\n}\n"
+
+[[case]]
+id = "CALL-KT-010"
+kind = "call"
+title = "call of a function in an init block (the engine names the block `init`)"
+shape = "call:name+in-init"
+status = "supported"
+expect = ["Main.kt:init -> Main.kt:helper"]
+[case.files]
+"Main.kt" = "class Main {\n    fun helper() {}\n    init { helper() }\n}\n"
+
+[[case]]
+id = "CALL-KT-011"
+kind = "call"
+title = "a call in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"Main.kt" = "class Main {\n    fun helper() {}\n    val s = \"helper()\"\n}\n"
+
+[[case]]
+id = "CALL-KT-012"
+kind = "call"
+title = "a call in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"Main.kt" = "class Main {\n    fun helper() {}\n    // helper()\n    val x = 1\n}\n"
+
+[[case]]
+id = "CALL-KT-013"
+kind = "call"
+title = "a name that only starts like a call"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"Main.kt" = "class Main {\n    fun helper() {}\n    val helperCount = 1\n    fun go() { val x = helperCount }\n}\n"

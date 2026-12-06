@@ -409,6 +409,38 @@ def test_csharp_keys_cover_imports_and_every_call_head():
     assert not any(name in key for key in keys for name in ("Foo", "run", "usingCount"))
 
 
+def test_kotlin_keys_cover_imports_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b"import a.B\nimport a.*\nimport a.C as D\nclass K(val x: Int) : Base() {\n  constructor(y: Int) : this(y)\n"
+        b"  init { g() }\n  fun m() {\n    f(); f<Int>(); a.b(); a?.b(); a.b().c(); this.d(); super.e(); Foo(1)\n"
+        b"    run { 1 }\n    run(\n      1)\n  }\n}\n"
+    )
+    keys = [s.key for s in miner.kotlin_shapes(source)]
+    assert sorted(keys) == sorted(
+        [
+            "call:chained+in-method",
+            "call:name+in-init",
+            "call:name+in-method",
+            "call:name+in-method",
+            "call:name+in-method+multiline",
+            "call:name+in-method+trailing-lambda",
+            "call:name+in-method+type-args",
+            "call:new",
+            "call:selector+in-method",
+            "call:selector+in-method",
+            "call:selector+in-method+nullsafe",
+            "call:super+in-method",
+            "call:this+in-ctor",
+            "call:this+in-method",
+            "import:import",
+            "import:import+alias",
+            "import:import+wildcard",
+        ]
+    )
+    assert not any(name in key for key in keys for name in ("Foo", "run", "importCount"))
+
+
 def test_ruby_keys_cover_loads_receivers_and_bare_words():
     pytest.importorskip("tree_sitter_language_pack")
     source = (
@@ -471,6 +503,9 @@ CALL_FIXTURES = {
     "typescript": b"f<T>();\na.b();\na!.b().c();\nnew Foo<T>(1);\nrun(\n  1,\n);\na.tag`y`;\n",
     "ruby": b"f()\na.b\na.b.c\nFoo.new(1)\nrun(\n  1\n)\n",
     "rust": b"fn f() {\n    g();\n    a::b();\n    a.b();\n    a.b().c();\n    self.g();\n    run(\n      1);\n}\n",
+    "kotlin": (
+        b"class P {\n  fun f() {\n    g()\n    a.b()\n    a?.b()\n    a.b().c()\n    this.g()\n    G(1)\n    run(\n      1)\n  }\n}\n"
+    ),
     "csharp": (
         b"class P {\n  void f() {\n    g();\n    a.b();\n    a?.b();\n    a.b().c();\n    this.g();\n    base.g();\n"
         b"    new G(1);\n    run(\n      1);\n  }\n}\n"
@@ -569,6 +604,7 @@ HEAD_FIXTURES = {
         b"use a::B;\npub use a::{b, c as d};\nuse a::*;\nuse crate::x;\nuse self::y;\nuse super::z;\nmod m;\npub mod n;\n"
         b"extern crate e;\n"
     ),
+    "kotlin": b"import a.B\nimport a.b.C\nimport a.*\nimport a.b.*\nimport a.C as D\nimport a.b.E as F\nimport a.G\nimport a.b.H\nimport a.I.*\nimport a.b.J.*\nclass P\n",
     "csharp": b"using A.B;\nusing a.b.C;\nusing static A.C;\nusing static a.b.C;\nusing D = A.E;\nusing G = a.b.H;\nglobal using F;\nglobal using static A.C;\nclass P {}\n",
     "php": (
         b"<?php\nnamespace N;\nuse a\\B;\nuse a\\B as C;\nuse a\\{D, E as F};\nuse function a\\f;\nuse const a\\K;\n"

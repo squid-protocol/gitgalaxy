@@ -1332,6 +1332,99 @@ def csharp_shapes(source: bytes) -> list[Shape]:
     return found
 
 
+# ------------------------------------------------------------------------------------------------ kotlin
+
+_KT_FUNCTIONS = {
+    "function_declaration": "in-method",
+    "secondary_constructor": "in-ctor",
+    "anonymous_initializer": "in-init",
+    "lambda_literal": "in-lambda",
+    "anonymous_function": "in-lambda",
+    "getter": "in-accessor",
+    "setter": "in-accessor",
+}
+
+
+def _kt_import(node: Any) -> tuple[str, str]:
+    """(shape key, the token) of an `import` header."""
+    features = set()
+    if any(c.type == "wildcard_import" for c in node.children):
+        features.add("wildcard")
+    if any(c.type == "import_alias" for c in node.children):
+        features.add("alias")
+    target = next((c for c in node.named_children if c.type == "identifier"), None)
+    token = _text(target)
+    return _key("import", "import", features), token + (".*" if "wildcard" in features else "")
+
+
+def _kt_call(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the called name) of a call expression, a constructor delegation or a supertype call."""
+    features = set()
+    for ancestor in reversed(ancestors):
+        if ancestor.type in _KT_FUNCTIONS:
+            features.add(_KT_FUNCTIONS[ancestor.type])
+            break
+    arguments = next((c for c in node.named_children if c.type in ("call_suffix", "value_arguments")), None)
+    if node.type == "constructor_delegation_call":
+        head, name = node.children[0].type, node.children[0].type
+    elif node.type == "constructor_invocation":
+        kind = node.named_children[0]
+        head, name = "new", _text(kind.named_children[-1] if kind.named_children else kind)
+    else:
+        callee = node.named_children[0]
+        if callee.type == "simple_identifier":
+            head, name = "name", _text(callee)
+        elif callee.type == "navigation_expression":
+            receiver = callee.named_children[0]
+            tail = callee.named_children[-1]
+            name = _text(tail.named_children[-1]) if tail.named_children else ""
+            if any(c.type == "?." for c in tail.children):
+                features.add("nullsafe")
+            if receiver.type == "this_expression":
+                head = "this"
+            elif receiver.type == "super_expression":
+                head = "super"
+            elif receiver.type in ("simple_identifier", "navigation_expression"):
+                head = "selector"
+            elif receiver.type == "call_expression":
+                head = "chained"
+            else:
+                head = "other"
+        else:
+            head, name = "other", ""
+    if arguments is not None:
+        if any(c.type == "type_arguments" for c in arguments.children):
+            features.add("type-args")
+        if any(c.type == "annotated_lambda" for c in arguments.children):
+            features.add("trailing-lambda")
+        values = next((c for c in arguments.children if c.type == "value_arguments"), arguments)
+        if values.start_point[0] != values.end_point[0]:
+            features.add("multiline")
+    return _key("call", head, features), name
+
+
+def kotlin_shapes(source: bytes) -> list[Shape]:
+    import tree_sitter_language_pack  # lazy: only mining needs it
+
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root = tree_sitter_language_pack.get_parser("kotlin").parse(source).root_node
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type == "import_header":
+            key, token = _kt_import(node)
+            found.append(Shape(key, import_shape(token), line, anchor=_span(node)))
+        elif node.type in ("call_expression", "constructor_delegation_call", "constructor_invocation"):
+            key, name = _kt_call(node, ancestors)
+            arguments = next((c for c in node.named_children if c.type in ("call_suffix", "value_arguments")), None)
+            row = (arguments or node).start_point[0]
+            found.append(Shape(key, shape_family(lines[row], name), line, _span(node)))
+    return found
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -1343,6 +1436,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "php": ((".php", ".phtml"), php_shapes),
     "c": ((".c", ".h"), c_shapes),
     "csharp": ((".cs",), csharp_shapes),
+    "kotlin": ((".kt", ".kts"), kotlin_shapes),
     "scheme": ((".scm", ".ss", ".sld", ".sls", ".sps", ".sch"), scheme_shapes),
 }
 
@@ -1440,6 +1534,7 @@ _HEAD_WORDS = {
     "c": frozenset({"#include"}),
     "php": frozenset({"use", "include", "include_once", "require", "require_once"}),
     "csharp": frozenset({"using"}),
+    "kotlin": frozenset({"import"}),
     "scheme": frozenset({"import", "use-modules", "define-module", "require", *_SCM_LOADS}),
 }
 # words that are a name, not a keyword: they head an import only as the thing called

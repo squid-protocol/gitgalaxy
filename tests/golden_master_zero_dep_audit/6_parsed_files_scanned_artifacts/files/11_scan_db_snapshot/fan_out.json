@@ -796,7 +796,7 @@
         "String_Typedef@940": 0,
         "To_Ada_Declaration@436": 2,
         "To_C_Declaration@551": 1,
-        "To_GPR_Declaration@504": 1,
+        "To_GPR_Declaration@504": 2,
         "To_String@56": 0,
         "To_TOML@182": 0,
         "To_TOML@216": 0,
@@ -971,7 +971,7 @@
         "Call_Gprbuild@146": 0,
         "Check_Dir@1243": 0,
         "Check_Stored@702": 0,
-        "Commit@2085": 2,
+        "Commit@2085": 4,
         "Commit@2091": 0,
         "Compiler@338": 0,
         "Compute_Build_Hashes@926": 0,
@@ -1216,7 +1216,7 @@
         "Append@876": 2,
         "Cmp@660": 0,
         "Create@678": 0,
-        "Create_Gpr_List@592": 1,
+        "Create_Gpr_List@592": 2,
         "Default_Timeout@41": 0,
         "Diagnose@440": 0,
         "Display_Name@356": 0,
@@ -1541,9 +1541,9 @@
         "Try_To_Result_With_Param@80": 0
       },
       "ada/functional/functional-try.ads": {
-        "Map_Exception@121": 2,
+        "Map_Exception@121": 0,
         "Map_Exception@82": 0,
-        "New_Error@102": 2,
+        "New_Error@102": 0,
         "New_Error@80": 0,
         "Ok@101": 0,
         "Ok@79": 0

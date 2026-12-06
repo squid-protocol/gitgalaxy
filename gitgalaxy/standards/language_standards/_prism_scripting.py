@@ -146,6 +146,8 @@ class ScriptingComments:
         out_lines = [lines[i] if i in pod_line_set else hash_lines[i] for i in range(len(lines))]
         return "\n".join(out_lines)
 
+    _LUA_LONG_STRING_LEVELS = 6
+
     def _compile_lua_matrix(self) -> dict[str, re.Pattern]:
         """#9449: Lua `multi_style_dash` pattern: shield, then a level-matched long comment
         (`--[==[ ... ]==]`, the closer must repeat the opener's `=` run; no nesting), else a
@@ -153,8 +155,13 @@ class ScriptingComments:
         if not self.LITERAL_MASK_PATTERN:
             return {}
         try:
+            # #9640: a long string (`[[ ... ]]`, `[=[ ... ]=]`) joins the shield inside group 1, so a `--` in it is
+            # data. A backreference would shift the comment off group 2 (two consumers read it), so the levels are
+            # spelled out; a level past `_LUA_LONG_STRING_LEVELS` is left to the line comment.
+            long_strings = "|".join(rf"\[={{{n}}}\[.*?\]={{{n}}}\]" for n in range(self._LUA_LONG_STRING_LEVELS + 1))
+            shield = f"({self.LITERAL_MASK_PATTERN[1:-1]}|{long_strings})"
             pattern = re.compile(
-                rf"{self.LITERAL_MASK_PATTERN}|(--\[(=*)\[.*?\]\3\]|--[^\n]*)",
+                rf"{shield}|(--\[(=*)\[.*?\]\3\]|--[^\n]*)",
                 re.S | re.M,
             )
         except re.error as e:

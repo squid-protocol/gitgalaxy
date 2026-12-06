@@ -2514,8 +2514,9 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
   `job_flow` (`typrun`) but neither the evaluator nor the forged job acts on it (IBM: it checks syntax and runs nothing;
   the answer is the flow of the job submitted without it); no job
   completion code is computed. **Restart:** `gitgalaxy/core/jcl_restart.py` resolves a resubmitted JOB RESTART= and
-  refuses by name what it cannot place; automatic restart and checkpoint program state are not modelled, and the forged
-  batch job does not read RESTART=. A dataset a bypassed or abended step was to create is undefined by IBM and never compared.
+  refuses by name what it cannot place; automatic restart and checkpoint program state are not modelled. The forged
+  batch job refuses by name (the whole job, #4891) a JOB statement's RESTART= and an EXEC's RD= (also on a procedure step): it
+  always runs from its first step. A checkpoint call in a program is not yet refused. A dataset a bypassed or abended step was to create is undefined by IBM and never compared.
 - **Forged job temporaries (#4891).** A `&&` temporary in a generated job lives from the step that creates it (`NEW`, or
   `MOD` when the job does not have it) to the step that ends it, or to the end of the job; a bypassed step creates nothing.
   Source: IBM z/OS MVS JCL Reference, DISP for temporary data sets (`PASS` or `DELETE`; `MOD` on a data set that does not

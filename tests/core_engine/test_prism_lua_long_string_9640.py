@@ -52,3 +52,22 @@ def test_long_comment_is_still_a_comment():
 def test_long_string_opener_in_a_quoted_string_is_not_one():
     _code, comment = _streams('local s = "[[" -- real\nlocal t = "]]"\n')
     assert comment.strip() == "-- real"
+
+
+@pytest.mark.parametrize(
+    ("src", "hidden", "real"),
+    [
+        ("local a = [[ x ]] .. [[ -- TODO a ]]\n", "TODO", ""),
+        ("t = {[[ -- T1 ]], [=[ -- T2 ]=]} -- real\n", "T1", "-- real"),
+        ("local s = [[ -- T5 ]] --[[ T6 ]]\n", "T5", "--[[ T6 ]]"),
+        ("--[==[ c ]==] local s = [[ -- T4 ]]\n", "T4", "--[==[ c ]==]"),
+        ("-- [[ not long\nx = [[ -- T8 ]]\n", "T8", "-- [[ not long"),
+        ("---[[\nx = [[ -- T9 ]]\n", "T9", "---[["),
+    ],
+)
+def test_same_line_long_string_edge_cases(src, hidden, real):
+    """Several long strings on one line, long string beside a long comment, and `--[[` lookalikes."""
+    code, comment = _streams(src)
+    assert hidden not in comment
+    assert hidden in code
+    assert comment.strip() == real

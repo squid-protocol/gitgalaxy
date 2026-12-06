@@ -3251,7 +3251,7 @@
       "perl/exiftool/Makefile.PL": -0.652,
       "perl/exiftool/README": 0.0,
       "perl/exiftool/RandomAccess.pm": 0.6,
-      "perl/exiftool/exiftool": 1.123
+      "perl/exiftool/exiftool": -0.023
     },
     "perl/mojo": {
       "perl/mojo/IOLoop.pm": -0.029,
@@ -3263,7 +3263,7 @@
     "perl/spamassassin": {
       "perl/spamassassin/AsyncLoop.pm": 0.444,
       "perl/spamassassin/Bayes.pm": 2.019,
-      "perl/spamassassin/HTML.pm": 1.595,
+      "perl/spamassassin/HTML.pm": 1.599,
       "perl/spamassassin/Makefile.PL": 1.459,
       "perl/spamassassin/Message.pm": 1.045,
       "perl/spamassassin/Parser.pm": 0.322,
@@ -4021,7 +4021,7 @@
       "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": -0.153,
       "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": 0.011,
       "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 1.27,
-      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 0.671,
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 1.48,
       "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": -0.055,
       "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": 0.0,
       "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": 0.665,
@@ -4363,7 +4363,7 @@
       "shell/illumos-gate/newvers.sh": 0.0,
       "shell/illumos-gate/nfsfind.sh": 0.627,
       "shell/illumos-gate/process_msg_template.sh": 0.38,
-      "shell/illumos-gate/shareall.sh": 0.435,
+      "shell/illumos-gate/shareall.sh": 0.433,
       "shell/illumos-gate/unshareall.sh": 0.483
     },
     "shell/kubernetes": {
@@ -4400,7 +4400,7 @@
       "shell/linux/autoload.sh": 0.376,
       "shell/linux/boot__install.sh": 0.176,
       "shell/linux/check-fpatchable-function-entry.sh": 0.1,
-      "shell/linux/config3270.sh": -0.502,
+      "shell/linux/config3270.sh": 0.371,
       "shell/linux/deflate_xip_data.sh": -0.434,
       "shell/linux/gen_compat_vdso_offsets.sh": 0.0,
       "shell/linux/gen_vdso32_offsets.sh": 0.0,

@@ -4363,7 +4363,7 @@
       "shell/illumos-gate/newvers.sh": 7,
       "shell/illumos-gate/nfsfind.sh": 8,
       "shell/illumos-gate/process_msg_template.sh": 20,
-      "shell/illumos-gate/shareall.sh": 64,
+      "shell/illumos-gate/shareall.sh": 65,
       "shell/illumos-gate/unshareall.sh": 30
     },
     "shell/kubernetes": {
@@ -4400,7 +4400,7 @@
       "shell/linux/autoload.sh": 10,
       "shell/linux/boot__install.sh": 31,
       "shell/linux/check-fpatchable-function-entry.sh": 9,
-      "shell/linux/config3270.sh": 55,
+      "shell/linux/config3270.sh": 53,
       "shell/linux/deflate_xip_data.sh": 30,
       "shell/linux/gen_compat_vdso_offsets.sh": 2,
       "shell/linux/gen_vdso32_offsets.sh": 3,

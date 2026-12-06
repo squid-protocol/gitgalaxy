@@ -186,7 +186,7 @@
       "rexx/ibm_z_zos/wjscrck.rexx": 4
     },
     "ruby/homebrew_ruby": {
-      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 20
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 17
     },
     "ruby/rails": {
       "ruby/rails/Rakefile": 3

@@ -186,7 +186,7 @@
       "rexx/ibm_z_zos/wjscrck.rexx": "2 instances"
     },
     "ruby/homebrew_ruby": {
-      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": "13 instances"
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": "16 instances"
     },
     "ruby/rails": {
       "ruby/rails/Rakefile": "1 instances"

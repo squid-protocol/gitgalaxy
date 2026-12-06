@@ -90,6 +90,31 @@ Keep `/tmp/before.json`: it's the denominator for the net-change rule (step 7).
   JavaScript one: concatenate both, as `graph_shape_miner.TAGS_QUERIES` does (#9991).
 - **C++: do not map every parameter alias to its target class** (`wstring_view` / `format_string` lose meaning); map
   only where an argument is exactly the target (#9978).
+- **Resolver / shield / extractor traps (2026-12):**
+  - Spans: a C unit can run to end of file when `#if` branches split its braces (#10144); `_call_scan_shield` /
+    `_apply_literal_shield` do not preserve length, so cut raw code by unit offsets first, then shield (#10176);
+    `_blank_nested_units` returns None for keyword-sliced (Mode D) units (#10195); prism output can hold unbalanced
+    quotes, so never pair quotes across lines unchecked (#10180); the shared literal shield assumes C/Python quoting
+    (doubled-quote strings need their own pattern, #10236); Ada's shield runs before `_calls_out_rewrite` (#10168).
+  - A rewrite or mask that blanks one word can hand the match to the word before it (`a b {` -> `a {`): blank the
+    whole run or break the delimiter instead (#10200, #10228). A pre-shield that restores text can expose false calls:
+    diff `calls_out` per unit in both directions, on the corpus, not hand snippets (#10191, #10176).
+  - Resolver: this/self receivers return early in `_resolve_one`'s `_SELF_RECEIVERS` branch (#10197); the JS
+    `func_start` captures no group (`match.lastindex` is unusable, #10197); `extract_raw_imports` strips `{}`, so
+    accept `$0%/*` and `${0%/*}` and test through the extractor (#10130).
+  - Never append a unit to `functions` (even a calls-only carrier) unless it carries something: it adds a graph node,
+    moves PageRank and breaks function-count tests; a file-sized unit also runs every per-function regex, so time a
+    minified input (#10151, #10172).
+  - A ledger example records only the first textual occurrence of a callee, and a row can point at a comment: re-read
+    the unit and check the code stream dropped the line before blaming the engine (#10161, #10221).
+  - A shield fix that changes which units exist moves the baseline's FN families and the ledger together (#10135); a
+    change to a persisted per-file fact also bumps that language in `state_rehydrator.FACT_VERSIONS` (#10192); a
+    change that moves occurrences into an already-ruled ledger shape needs the bucket split (`_OWN_FAMILY_FN`, #10191).
+  - Settle TypeScript syntax with the pinned compiler, not tree-sitter (`run<T>!(x)`, #10164); tree-sitter Crystal
+    errors on real files, so no nesting oracle (#10183). scip-go skips `testdata`, gives each `func init()` of a
+    package one symbol, and `go` is off PATH (use the cached toolchain; GOPATH/GOCACHE in scratch, #10238).
+  - Bucketing one-sided compare edges: key by the full tuple and check the bucket sum equals the difference (#10238).
+    A resolver change can move the call-pair total (self-named calls leave recursion for external, #10230).
 
 ## 2. Pick one bucket
 

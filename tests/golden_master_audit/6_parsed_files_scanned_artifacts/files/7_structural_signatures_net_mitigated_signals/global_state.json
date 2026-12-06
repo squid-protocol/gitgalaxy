@@ -3246,12 +3246,12 @@
       "perl/bugzilla/Requirements.pm": 5
     },
     "perl/exiftool": {
-      "perl/exiftool/ExifTool.pm": 378,
+      "perl/exiftool/ExifTool.pm": 382,
       "perl/exiftool/META.json": 0,
       "perl/exiftool/Makefile.PL": 0,
       "perl/exiftool/README": 0,
       "perl/exiftool/RandomAccess.pm": 16,
-      "perl/exiftool/exiftool": 121
+      "perl/exiftool/exiftool": 245
     },
     "perl/mojo": {
       "perl/mojo/IOLoop.pm": 3,

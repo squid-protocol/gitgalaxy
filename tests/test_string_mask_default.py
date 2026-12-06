@@ -431,3 +431,28 @@ def test_marker_inside_a_multiline_literal_is_not_a_comment_more_languages(lang,
 @pytest.mark.parametrize("lang, src, real", _MORE_MULTILINE_CASES)
 def test_comment_after_a_multiline_literal_still_counts_more_languages(lang, src, real):
     assert _hits(lang, "planned_debt", src + real) == 1
+
+
+@pytest.mark.parametrize(
+    "lang, src",
+    [
+        ("ruby", "x = %w[a # TODO b]\n"),
+        ("ruby", "x = %q(a # TODO b)\n"),
+        ("elixir", "x = ~s(a # TODO b)\n"),
+        ("elixir", "x = ~w(a # TODO b)\n"),
+    ],
+)
+def test_marker_inside_a_same_line_quote_like_literal_is_not_a_comment(lang, src):
+    assert _hits(lang, "planned_debt", src) == 0
+
+
+@pytest.mark.parametrize(
+    "lang, src",
+    [
+        ("ruby", "x = %w[a b] # TODO real\n"),
+        ("ruby", "x = %q(a # b) # TODO real\n"),
+        ("elixir", "x = ~s(a # b) # TODO real\n"),
+    ],
+)
+def test_comment_after_a_same_line_quote_like_literal_still_counts(lang, src):
+    assert _hits(lang, "planned_debt", src) == 1

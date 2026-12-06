@@ -1977,11 +1977,28 @@ public class DatasetResolver {
             String end = dd.endAfter(abended);
             if (temporary(dd) && ("DELETE".equals(end) || end == null
                     && ("NEW".equals(dd.status()) || modCreated.get().contains(base(dd))))) {
-                delete(path(dd));
+                deleteTemporary(dd);
                 if (job.get() != null) {
                     held.getOrDefault(job.get(), new HashSet<>()).remove(base(dd));
                 }
             }
+        }
+    }
+
+    /** A temporary ends as the whole data set: a partitioned one's members are separate files here, and deleting it
+     *  by one member's name deletes every member (and the data set's own file), never another data set's (#10086). */
+    private void deleteTemporary(Dd dd) {
+        Path p = path(dd);
+        delete(p);
+        Path dir = p.getParent();
+        String prefix = base(dd) + "(";
+        if (dir == null || !Files.isDirectory(dir)) {
+            return;
+        }
+        try (Stream<Path> all = Files.list(dir)) {
+            all.filter(f -> f.getFileName().toString().startsWith(prefix)).forEach(DatasetResolver::delete);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
     }
 

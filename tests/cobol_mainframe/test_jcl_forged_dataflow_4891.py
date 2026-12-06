@@ -397,6 +397,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
+import java.util.stream.Collectors;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.Step;
 import org.springframework.batch.core.job.builder.JobBuilder;
@@ -580,6 +581,26 @@ public class ProbeJobConfig {
             resolver.endJob(7003);
             return RepeatStatus.FINISHED;
         };
+        Tasklet members = (contribution, chunk) -> {
+            DatasetResolver resolver = new DatasetResolver(System.getProperty("probe.dir"));
+            resolver.enter(7004);
+            try {
+                for (String member : List.of("&&PDSM(ONE)", "&&PDSM(TWO)", "&&PDSMORE(ONE)")) {
+                    Dd d = dd("M", member, member.equals("&&PDSM(TWO)") ? "MOD" : "NEW", "PASS");
+                    resolver.allocate(List.of(d));
+                    Files.writeString(resolver.path(d), "x;");
+                }
+                resolver.endStep(List.of(dd("M", "&&PDSM(TWO)", "OLD", "DELETE")));
+                try (Stream<Path> all = Files.list(Path.of(System.getProperty("probe.dir"), "_TEMP", "J7004"))) {
+                    System.out.println("MEMBERS\t" + all.map(f -> f.getFileName().toString()).sorted()
+                            .collect(Collectors.joining(",")));
+                }
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+            resolver.endJob(7004);
+            return RepeatStatus.FINISHED;
+        };
         Tasklet life = (contribution, chunk) -> {
             DatasetResolver resolver = new DatasetResolver(System.getProperty("probe.dir"));
             resolver.enter(7001);
@@ -632,6 +653,7 @@ public class ProbeJobConfig {
                 .next(step(repo, tx, "after notrun", look("after notrun")))
                 .next(step(repo, tx, "append", append))
                 .next(step(repo, tx, "kept", kept))
+                .next(step(repo, tx, "members", members))
                 .next(step(repo, tx, "life", life))
                 .next(step(repo, tx, "answers", answers()))
                 .build();
@@ -811,3 +833,9 @@ def test_mod_onto_an_existing_member_or_an_input_is_refused_and_writes_nothing(r
 def test_no_answer_job_is_refused_a_temporary(ran):
     rows, _, _ = ran
     assert ["ANSWERS", "allocated"] in rows
+
+
+def test_deleting_a_temporary_partitioned_data_set_deletes_every_member(ran):
+    rows, _, _ = ran
+    (members,) = [r[1] for r in rows if r[0] == "MEMBERS"]
+    assert members == "&&PDSMORE(ONE)"  # &&PDSM's two members go with it; another data set's member stays

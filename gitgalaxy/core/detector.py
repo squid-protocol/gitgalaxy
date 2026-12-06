@@ -1261,7 +1261,11 @@ def _ada_expression_function_end(code: str, start: int) -> int | None:
 
 
 # #10128: every labelled end of a unit; a qualified `end Pkg.Name;` closes `Name`.
-_ADA_NAMED_END_RE = re.compile(rf"(?<![\w.])end[ \t\r\n]+(?:[\w]+\.)*([{ID_START}][{ID_CONTINUE}]*)[ \t\r\n]*;", re.I)
+# An operator function's `end "<";` names it with the quotes, as its `func_start` capture does.
+_ADA_NAMED_END_RE = re.compile(
+    rf'(?<![\w.])end[ \t\r\n]+(?:[\w]+\.)*([{ID_START}][{ID_CONTINUE}]*|"[^"\w\n ]{{1,2}}"|"(?:and|or|xor|mod|rem|abs|not)")[ \t\r\n]*;',
+    re.I,
+)
 # #10128: a body stub and a generic formal subprogram (`with procedure P is <>;`) have no `end` of their own:
 # each ends at its `;`.
 _ADA_STUB_RE = re.compile(r"[ \t\r\n]*separate\b", re.I)
@@ -1299,9 +1303,9 @@ def _ada_unit_ends(code: str, matches: list[re.Match[str]]) -> list[int | None]:
         raw_name = match.group(match.lastindex) if match.lastindex else None
         if not raw_name:
             continue
-        # `match.end(match.lastindex)` is just past the name; a quoted operator name keeps its closing quote there
+        # just past the name (an operator's captured with both quotes)
         name_end = match.end(match.lastindex or 0)
-        ends[i] = _ada_expression_function_end(code, name_end + code.startswith('"', name_end))
+        ends[i] = _ada_expression_function_end(code, name_end)
         if ends[i] is not None:
             continue
         before = code[max(0, match.start() - 64) : match.start()].rstrip()
@@ -6841,14 +6845,20 @@ class StructuralExtractor:
                     ):
                         usage_status = 2  # 2 = Duplicate
                         duplicate_count += 1
-                    elif names_its_callees and self._is_orphan(
-                        code_stream,
-                        func,
-                        func_name,
-                        export_name_starts,
-                        orphan_occ_index,
-                        fold_case=_name_fold_case,
-                        extra_name_chars=_name_extra_chars,
+                    # #10128: an Ada operator (`"<"`) is applied infix, never by its quoted name, so
+                    # "nothing names it" is not dead code. (Only an Ada operator's name opens with a quote.)
+                    elif (
+                        names_its_callees
+                        and not (self.primary_lang_id == "ada" and func_name.startswith('"'))
+                        and self._is_orphan(
+                            code_stream,
+                            func,
+                            func_name,
+                            export_name_starts,
+                            orphan_occ_index,
+                            fold_case=_name_fold_case,
+                            extra_name_chars=_name_extra_chars,
+                        )
                     ):
                         # Nothing outside the function's own definition names it.
                         #

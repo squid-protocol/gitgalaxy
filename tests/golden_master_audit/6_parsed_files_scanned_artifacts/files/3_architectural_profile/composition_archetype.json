@@ -77,7 +77,7 @@
       "ada/alire/alire-roots.ads": "Parameter Forwarders Files",
       "ada/alire/alire-solutions-diffs.adb": "Large Core Modules (3)",
       "ada/alire/alire-solutions.adb": "Compute Cores Files",
-      "ada/alire/alire-solutions.ads": "Large Core Modules (3)",
+      "ada/alire/alire-solutions.ads": "Compute Cores Files",
       "ada/alire/alire-solver.adb": "Large Core Modules (3)",
       "ada/alire/alire-test-runner.adb": "Large Core Modules (3)",
       "ada/alire/alire-toml_index.adb": "Large Core Modules (3)",

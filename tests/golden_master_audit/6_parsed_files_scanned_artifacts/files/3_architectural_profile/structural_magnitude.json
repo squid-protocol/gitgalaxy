@@ -1294,20 +1294,20 @@
       "csd/SOURCES.md": 1.0
     },
     "csd/carddemo": {
-      "csd/carddemo/CARDDEMO.CSD": 86.9,
-      "csd/carddemo/CRDDEMO2.csd": 15.78,
-      "csd/carddemo/CRDDEMOD.csd": 10.4,
-      "csd/carddemo/CRDDEMOM.csd": 9.52,
+      "csd/carddemo/CARDDEMO.CSD": 81.1,
+      "csd/carddemo/CRDDEMO2.csd": 14.78,
+      "csd/carddemo/CRDDEMOD.csd": 9.5,
+      "csd/carddemo/CRDDEMOM.csd": 8.92,
       "csd/carddemo/NOTICE": 1.0,
       "csd/carddemo/PROVENANCE.md": 1.0
     },
     "csd/cbsa": {
-      "csd/cbsa/BANK.csd": 83.98,
+      "csd/cbsa/BANK.csd": 79.28,
       "csd/cbsa/PROVENANCE.md": 1.0
     },
     "csd/z_sms_gateway": {
       "csd/z_sms_gateway/PROVENANCE.md": 1.0,
-      "csd/z_sms_gateway/ZSMSCSD.csd": 13.54
+      "csd/z_sms_gateway/ZSMSCSD.csd": 12.14
     },
     "csharp": {
       "csharp/SOURCES.md": 1.0

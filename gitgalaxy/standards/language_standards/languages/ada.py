@@ -136,16 +136,6 @@ _ADA_NO_CALL_PARENS = (
     # a declared name before its profile, with a body or without: `procedure P (X : T);`, `function F (..) return T
     # renames G;`, `.. is null;`, `entry E (..);`, `accept E (..) do`. It declares; a call in a default is still read.
     re.compile(r"\b(?:procedure|function|entry|accept)\s+" + _ADA_DOTTED + r"\s*\(", re.I),
-    # a generic instance applies nothing: `package P is new G (T);`, `function "+" is new G (T);`
-    # (an operator's name is shielded as a string literal here, so any short quoted name is it)
-    re.compile(
-        r"\b(?:package|procedure|function)\s+(?:"
-        + _ADA_DOTTED
-        + r"""|"[^"\n]{0,3}")\s+is\s+new\s+"""
-        + _ADA_DOTTED
-        + r"\s*\(",
-        re.I,
-    ),
     # `pragma Unreferenced (This);`: a compiler directive (its arguments are still read)
     re.compile(r"\bpragma\s+" + _ADA_NAME + r"\s*\(", re.I),
     # the subtype mark of a declaration: `G : Directories.Guard (..)`, `S : constant String (1 .. 8)`

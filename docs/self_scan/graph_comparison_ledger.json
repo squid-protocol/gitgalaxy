@@ -12,7 +12,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 11,
       "last_seen_examples": [
         {
@@ -54,6 +54,14 @@
             "gitgalaxy": null,
             "tree_sitter": 427
           }
+        },
+        {
+          "file_path": "ada/alire/alire-vcss-git.adb",
+          "name": "Dirty_Files -> Character",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 650
+          }
         }
       ],
       "metric": "attribute-prefix-read-as-call",
@@ -74,7 +82,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -122,7 +130,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -178,7 +186,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -216,7 +224,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -280,7 +288,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 21,
       "last_seen_examples": [
         {
@@ -344,7 +352,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -390,7 +398,7 @@
       "investigated_at": "2026-12-05",
       "investigated_by": "claude (churn worker, #10128)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -422,7 +430,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -454,7 +462,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -486,7 +494,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -516,17 +524,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [
-        "tree_sitter"
-      ],
+      "credit_tools": [],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": "2026-12-03",
-      "investigated_by": "claude (churn worker, #3799)",
+      "investigated_at": "2026-12-05",
+      "investigated_by": "claude (churn worker, #10128)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -550,7 +556,7 @@
       "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": "All 11 read: real calls of a dotted name (Italic, Name, Updatable, Evaluate, Contains, Validity, Dependencies, Emph, Clone_Branch, Terminal) missing from the unit."
+      "verdict": "tree-sitter wrong (corrected #10128 for the 2 occurrences left; the earlier real calls no longer reproduce). `Alire.Index.All_Crate_Aliases.all (Crate)` and `Cmd.Dependents.all (Cmd.Dependents'First)` dereference an access value and index it; `all` is a reserved word and never a callee."
     },
     "ada/call/inner-named-expression_function_declaration/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -564,7 +570,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -586,7 +592,7 @@
       ],
       "metric": "inner-named-expression_function_declaration",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. The call sites sit inside nested expression functions `is (...)` (alire-publish, alire-releases, alire-solutions, alire-solver, the test runner, alr-commands); contract C8 gives them to the inner unit, and the engine gives them to the enclosing one."
     },
@@ -602,7 +608,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -616,7 +622,7 @@
       ],
       "metric": "inner-named-subprogram_body",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. All 11 sit inside nested subprogram bodies (alire-roots Add_Pins / Add_Version_Pin / Add_Link_Pin, alire-solver Is_Better and Expand_Value, alr-commands Execute); contract C8 gives them to the inner unit, and the engine gives them to the enclosing one."
     },
@@ -634,7 +640,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 11,
       "last_seen_examples": [
         {
@@ -676,6 +682,14 @@
             "gitgalaxy": 788,
             "tree_sitter": null
           }
+        },
+        {
+          "file_path": "ada/alire/alire-test-runner.adb",
+          "name": "Get_Action -> Value",
+          "readings": {
+            "gitgalaxy": 427,
+            "tree_sitter": null
+          }
         }
       ],
       "metric": "not-a-call-in-ts:attribute_designator<function_call",
@@ -696,7 +710,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -728,7 +742,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -758,7 +772,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -796,7 +810,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -836,7 +850,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -878,6 +892,14 @@
             "gitgalaxy": 946,
             "tree_sitter": null
           }
+        },
+        {
+          "file_path": "ada/alire/alire-roots.adb",
+          "name": "Export_Build_Environment -> Path",
+          "readings": {
+            "gitgalaxy": 1218,
+            "tree_sitter": null
+          }
         }
       ],
       "metric": "not-a-call-in-ts:index_constraint<index_constraint",
@@ -900,7 +922,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -946,7 +968,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -968,15 +990,17 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": "2026-12-01",
-      "investigated_by": "claude (churn worker, #3799)",
+      "investigated_at": "2026-12-05",
+      "investigated_by": "claude (churn worker, #10128)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -992,7 +1016,7 @@
       "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": "GitGalaxy wrong. The sampled names are type marks in an object declaration, e.g. `Guard : Directories.Guard (...)` (alire-publish.adb:1070, alire-roots.adb:732) and `Type_Def : Config_Type_Definition (...)` (alire-properties-configurations.adb:652); the identifier before the parenthesised constraint is the subtype, not a callee. Engine defect: a subtype with a constraint is read as a call; no credit."
+      "verdict": "GitGalaxy right (corrected #10128). The 1 occurrence left, `Load_From_Index_Internal -> Enter` (alire-toml_index.adb:453-454), is not the object `Enter : Directories.Guard`: its discriminant constraint calls `Directories.Enter (Directories.Parent (File_Name))`."
     },
     "ada/call/not-a-call-in-ts:parameter_specification<formal_part/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -1006,7 +1030,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -1044,7 +1068,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -1090,7 +1114,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -1120,7 +1144,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 26,
       "last_seen_examples": [
         {
@@ -1182,7 +1206,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -1236,7 +1260,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -1298,7 +1322,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -1330,7 +1354,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 30,
       "last_seen_examples": [
         {
@@ -1372,6 +1396,14 @@
             "gitgalaxy": 675,
             "tree_sitter": null
           }
+        },
+        {
+          "file_path": "ada/alire/alire-roots.adb",
+          "name": "Sync_Pins_From_Manifest -> Enter",
+          "readings": {
+            "gitgalaxy": 946,
+            "tree_sitter": null
+          }
         }
       ],
       "metric": "not-a-call-in-ts:selected_component<index_constraint",
@@ -1392,7 +1424,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -1454,7 +1486,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -1484,7 +1516,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -1522,7 +1554,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -1552,7 +1584,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 140,
       "last_seen_examples": [
         {
@@ -1614,7 +1646,7 @@
       "investigated_at": "2026-12-05",
       "investigated_by": "claude (churn worker, #10128)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 8,
       "last_seen_examples": [
         {
@@ -1656,6 +1688,14 @@
             "gitgalaxy": null,
             "tree_sitter": 386
           }
+        },
+        {
+          "file_path": "ada/alire/alire-vcss-git.adb",
+          "name": "Remote_Commit -> Ref",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 605
+          }
         }
       ],
       "metric": "own-bounds-indexing",
@@ -1678,7 +1718,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 52,
       "last_seen_examples": [
         {
@@ -1742,7 +1782,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-06T00:00:17Z",
+      "last_reconciled_at": "2026-12-06T02:11:00Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -34708,7 +34748,6 @@
         "fn:engine-attributes-loop-element-indexed": 1,
         "fn:own-bounds-indexing": 8,
         "fn:receiver-qualified-call": 2,
-        "fp:nested-named-function": 3,
         "fp:not-a-call-in-ts": 53
       },
       "apex": {
@@ -34774,17 +34813,17 @@
         "fn:receiver-qualified-call": 6
       },
       "fortran": {
-        "fn:bare-name-call": 7,
+        "fn:bare-name-call": 8,
         "fn:engine-attributes-past-unit-end": 107,
         "fn:engine-attributes-to-another-function": 2,
         "fp:array-the-file-sizes": 7,
         "fp:empty-argument-call": 2,
-        "fp:function-of-this-file": 25,
-        "fp:indexed-assignment-target": 8,
+        "fp:function-of-this-file": 28,
+        "fp:indexed-assignment-target": 9,
         "fp:intrinsic-function": 10,
         "fp:keyword-argument-call": 3,
         "fp:non-integer-argument-call": 4,
-        "fp:not-a-call-in-ts": 93,
+        "fp:not-a-call-in-ts": 132,
         "fp:outside-ts-function": 2,
         "fp:use-only-imported-name": 2
       },
@@ -34875,17 +34914,17 @@
       "powershell": {
         "fn:engine-attributes-inside-attribute": 8,
         "fn:engine-attributes-to-another-function": 22,
-        "fn:fragment-read-as-command": 1,
+        "fn:fragment-read-as-command": 4,
         "fn:keyword-read-as-call": 10,
         "fn:no-callee-field": 55,
         "fp:braced-variable-name": 28,
         "fp:comment-word": 10,
         "fp:module-qualifier": 4,
         "fp:nested-named-function": 1,
-        "fp:new-object-constructor": 6,
+        "fp:new-object-constructor": 4,
         "fp:not-a-call-in-ts": 19,
         "fp:outside-ts-function": 2,
-        "fp:ts-parse-error": 1
+        "fp:ts-parse-error": 3
       },
       "python": {
         "fn:bare-name-call": 10,
@@ -34893,17 +34932,17 @@
         "fn:engine-attributes-to-another-function": 3
       },
       "ruby": {
-        "fn:bare-name-call": 47,
-        "fn:engine-attributes-to-another-function": 3,
-        "fp:outside-ts-function": 57
+        "fn:bare-name-call": 46,
+        "fn:engine-attributes-to-another-function": 2,
+        "fp:outside-ts-function": 58
       },
       "rust": {
-        "fp:nested-named-function": 4,
-        "fp:not-a-call-in-ts": 275
+        "fp:nested-named-function": 3,
+        "fp:not-a-call-in-ts": 269
       },
       "scala": {
         "fn:bare-name-call": 1,
-        "fn:engine-attributes-to-another-function": 10,
+        "fn:engine-attributes-to-another-function": 1,
         "fp:nested-named-function": 4,
         "fp:not-a-call-in-ts": 4,
         "fp:outside-ts-function": 27
@@ -34957,7 +34996,7 @@
         "fn:receiver-qualified-call": 13,
         "fp:callback-attribution": 10,
         "fp:nested-named-function": 5,
-        "fp:not-a-call-in-ts": 31,
+        "fp:not-a-call-in-ts": 12,
         "fp:outside-ts-function": 5
       },
       "zig": {

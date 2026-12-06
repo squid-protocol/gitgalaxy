@@ -2008,5 +2008,5 @@ shape = "import:require-relative+bare-name"
 status = "supported"
 expect = ["app.rb -> helpers.rb"]
 [case.files]
-"app.rb" = "x = a /b\nrequire_relative 'helpers'\ny = c /d\n"
+"app.rb" = "x = 8 /2\nrequire_relative 'helpers'\ny = 8 /4\n"
 "helpers.rb" = "module Helpers\nend\n"

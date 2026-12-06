@@ -760,7 +760,7 @@ class BatchForge:
         out_elsewhere = [] if rebuilt else [d for d in same_dataset(out) if d not in elsewhere]
         # #4890: and the FD of a program of ANOTHER job that opens the input dataset (a VSAM file's records are as long
         # as the FDs of the programs that read it say; the DCB tier above needs a DCB the other jobs do not state)
-        fd = self._fd_reclen(elsewhere + out_elsewhere + self._other_jobs_rows(unit, own))
+        fd = self._fd_reclen(unit, elsewhere + out_elsewhere + self._other_jobs_rows(unit, own))
         if isinstance(fd, str):
             return fd
         tiers = [("the input DD", own), ("the same dataset elsewhere in the job", elsewhere)]
@@ -817,7 +817,7 @@ class BatchForge:
         dsns = {d["dsn"] for d in own if d.get("dsn") and not _symbol_in(d["dsn"])}
         return [d for dsn in sorted(dsns) for d in self.estate_dds.get(dsn, []) if _unit(d) != unit]
 
-    def _fd_reclen(self, rows: list[dict]) -> tuple[int, str] | str | None:
+    def _fd_reclen(self, unit: tuple, rows: list[dict]) -> tuple[int, str] | str | None:
         """#4890: the fixed record length the FD of a program states for a dataset it opens, as (length, where), the
         reason it is not a fixed length, or None when no FD states one. A DD row of another step names the dataset;
         the step's program (when the estate holds it) has a SELECT whose ASSIGN is that DD (IBM Enterprise COBOL
@@ -826,7 +826,7 @@ class BatchForge:
         records, refused; two FDs of the dataset that state different lengths disagree, refused."""
         found: dict[int, str] = {}
         for d in rows:
-            prog = self.step_programs.get((_unit(d), d.get("ordinal", -1), d.get("proc_step")))
+            prog = self.step_programs.get((_unit(d) if "file" in d else unit, d.get("ordinal", -1), d.get("proc_step")))
             key = self.programs.get(prog or "")
             for f in self.fd_facts.get(key or "", []):
                 assign = re.sub(r"^(?:[A-Z]{2}-)?(?:AS|S)-", "", str(f.get("assign") or "").upper())

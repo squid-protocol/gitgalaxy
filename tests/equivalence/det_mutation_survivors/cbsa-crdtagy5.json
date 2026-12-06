@@ -1503,28 +1503,6 @@
    ]
   },
   {
-   "id": "c140f1da02",
-   "op": "BDM",
-   "line": 441,
-   "before": "BigDecimal v1 = Cobol.add(D2.multiply(funcRandom.next(Cobol.num(f26_WS_SEED, CS))), DC_1);",
-   "after": "BigDecimal v1 = Cobol.subtract(D2.multiply(funcRandom.next(Cobol.num(f26_WS_SEED, CS))), DC_1);",
-   "verdict": "harness-gap",
-   "reason": "the DELAY amount (2 * RANDOM + 1 against 2 * RANDOM - 1: 1 or 2 against 0 seconds) shows nowhere the oracle looks: a task takes no time and EIBTIME does not move (oracle_assumptions X4), the DELAY is NORMAL for both amounts, and the response is compared as fired; 8 task numbers seeding RANDOM differently ended the same",
-   "tried": [
-    "credit-score-task-1",
-    "credit-score-task-100",
-    "credit-score-task-11",
-    "credit-score-task-2",
-    "credit-score-task-3",
-    "credit-score-task-31337",
-    "credit-score-task-5",
-    "credit-score-task-99999",
-    "delay-invreq-link-pgmiderr",
-    "delay-invreq-task-1",
-    "delay-invreq-task-large"
-   ]
-  },
-  {
    "id": "fcc99c4924",
    "op": "CON",
    "line": 455,

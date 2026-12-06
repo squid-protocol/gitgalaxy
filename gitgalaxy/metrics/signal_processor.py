@@ -1220,7 +1220,7 @@ class SignalProcessor:
 
                 if btw is not None and btw > 0.05:
                     ai_topology["insights"].append(
-                        "Cognitive Choke Point: The AI sits on the shortest path between major system domains (High Betweenness). It is acting as an intelligent router, filter, or mandatory data transformer."
+                        "Cognitive Choke Point: The AI sits on the shortest path between major system domains (High Betweenness, a structural measure, not a validated fix-risk predictor)."
                     )
 
             ai_topology["signal_mass"] = {

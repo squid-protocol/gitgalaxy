@@ -1213,13 +1213,42 @@ def _c_call(node: Any, ancestors: list[Any]) -> tuple[str, str]:
     return _key("call", "other", features), ""  # `(*fp)(3)`, `tbl[i](3)`: a function pointer
 
 
-def c_shapes(source: bytes) -> list[Shape]:
+def _cpp_call(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the called name) of a C++ call expression: the C shapes plus `ns::f()` and `f<T>()`."""
+    features = set()
+    if any(a.type in ("function_definition", "lambda_expression") for a in ancestors):
+        features.add("in-fn")
+    arguments = node.child_by_field_name("arguments")
+    if arguments is not None and arguments.start_point[0] != arguments.end_point[0]:
+        features.add("multiline")
+    callee = node.child_by_field_name("function")
+    if callee.type == "template_function":
+        features.add("template")
+        callee = callee.child_by_field_name("name") or callee
+    if callee.type == "identifier":
+        return _key("call", "name", features), _text(callee)
+    if callee.type == "qualified_identifier":
+        return _key("call", "qualified", features), _text(callee).rsplit("::", 1)[-1]
+    if callee.type == "field_expression":
+        features.add("arrow" if "->" in [c.type for c in callee.children] else "dot")
+        field = callee.child_by_field_name("field")
+        if field is not None and field.type == "template_method":
+            features.add("template")
+            field = field.child_by_field_name("name") or field
+        return _key("call", "selector", features), _text(field)
+    if callee.type == "call_expression":
+        return _key("call", "chained", features), ""
+    return _key("call", "other", features), ""  # `(*fp)(3)`, `tbl[i](3)`, a lambda called in place
+
+
+def c_shapes(source: bytes, grammar: str = "c") -> list[Shape]:
     import tree_sitter_language_pack  # lazy: only mining needs it
 
     from call_graph_resolution import shape_family
     from import_graph_accuracy import import_shape
 
-    root = tree_sitter_language_pack.get_parser("c").parse(source).root_node
+    call_of = _cpp_call if grammar == "cpp" else _c_call
+    root = tree_sitter_language_pack.get_parser(grammar).parse(source).root_node
     lines = source.decode("utf-8", "replace").split("\n")
     found: list[Shape] = []
     for node, ancestors in _walk(root):
@@ -1228,11 +1257,15 @@ def c_shapes(source: bytes) -> list[Shape]:
             key, token = _c_import(node)
             found.append(Shape(key, import_shape(token), line, anchor=_span(node)))
         elif node.type == "call_expression":
-            key, name = _c_call(node, ancestors)
+            key, name = call_of(node, ancestors)
             arguments = node.child_by_field_name("arguments")
             row = (arguments or node).start_point[0]
             found.append(Shape(key, shape_family(lines[row], name), line, _span(node)))
     return found
+
+
+def cpp_shapes(source: bytes) -> list[Shape]:
+    return c_shapes(source, "cpp")
 
 
 # ------------------------------------------------------------------------------------------------ csharp
@@ -1524,6 +1557,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "rust": ((".rs",), rust_shapes),
     "php": ((".php", ".phtml"), php_shapes),
     "c": ((".c", ".h"), c_shapes),
+    "cpp": ((".cc", ".cpp", ".cxx", ".hpp", ".hh", ".hxx", ".inl", ".ipp", ".tcc"), cpp_shapes),
     "csharp": ((".cs",), csharp_shapes),
     "kotlin": ((".kt", ".kts"), kotlin_shapes),
     "swift": ((".swift",), swift_shapes),
@@ -1622,6 +1656,7 @@ _HEAD_WORDS = {
     "java": frozenset({"import"}),
     "rust": frozenset({"use", "mod", "extern"}),
     "c": frozenset({"#include"}),
+    "cpp": frozenset({"#include"}),
     "php": frozenset({"use", "include", "include_once", "require", "require_once"}),
     "csharp": frozenset({"using"}),
     "kotlin": frozenset({"import"}),
@@ -1698,7 +1733,7 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return "an inline module loads no file"
     if lang == "rust" and word == "extern" and parent.type != "extern_crate_declaration":
         return "`extern` ABI or block loads no crate"
-    if lang == "c" and parent.type == "ERROR":
+    if lang in ("c", "cpp") and parent.type == "ERROR":
         return "the grammar did not parse the directive (a syntax error in the file)"
     if lang == "php" and parent.type == "ERROR":
         return "the grammar did not parse the statement (a syntax error in the file)"
@@ -1710,7 +1745,7 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return "a `using` statement or declaration disposes a resource, loads no file"
     if lang == "scheme":
         return _scheme_reason(word, node, ancestors)
-    if lang in ("php", "c", "csharp") or word not in _CALLED_WORDS:
+    if lang in ("php", "c", "cpp", "csharp") or word not in _CALLED_WORDS:
         return "UNSEEN"  # a PHP include is a keyword, never a call
     call = _call_of(node, ancestors)
     if call is None:

@@ -353,6 +353,33 @@ def test_scheme_keys_cover_imports_and_calls_outside_quoted_data():
     assert not any(name in key for key in keys for name in ("helper", "loop", "scheme"))
 
 
+def test_cpp_keys_cover_includes_qualified_template_and_selector_calls():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b'#include <a>\n#include "b.hpp"\n#include MAC\n'
+        b"int main() {\n  f(1); ns::g(); mk<int>(2); s.cb(); p->g(); p->t<int>(); h(1)(2); (*fp)(3); new W(1);\n"
+        b"  auto l = [] { k(); };\n}\n"
+    )
+    keys = [s.key for s in miner.cpp_shapes(source)]
+    assert sorted(keys) == sorted(
+        [
+            "import:include-sys",
+            "import:include-local",
+            "import:include+dynamic",
+            "call:name+in-fn",
+            "call:qualified+in-fn",
+            "call:name+in-fn+template",
+            "call:selector+dot+in-fn",
+            "call:selector+arrow+in-fn",
+            "call:selector+arrow+in-fn+template",
+            "call:chained+in-fn",
+            "call:name+in-fn",
+            "call:name+in-fn",
+            "call:other+in-fn",
+        ]
+    )
+
+
 def test_c_keys_cover_includes_and_every_call_head():
     pytest.importorskip("tree_sitter_language_pack")
     source = (
@@ -552,6 +579,10 @@ CALL_FIXTURES = {
     ),
     "scheme": b"(define (f)\n  (g)\n  ((h 1) 2)\n  (let loop ((n 1)) (loop n))\n  (run\n    1))\n(define w (lambda () (g)))\n(g)\n",
     "c": b"int f(void) {\n  g();\n  a.b();\n  p->b();\n  h(1)(2);\n  (*fp)(3);\n  run(\n    1);\n}\n",
+    "cpp": (
+        b"int f() {\n  g();\n  a.b();\n  p->b();\n  h(1)(2);\n  (*fp)(3);\n  ns::g();\n  mk<int>(1);\n"
+        b"  a.tpl<int>();\n  run(\n    1);\n}\n"
+    ),
     "java": b"class P {\n  void f() {\n    g();\n    a.b();\n    a.b().c();\n    this.g();\n    new G(1);\n    run(\n      1);\n  }\n}\n",
     "go": b"package p\nfunc f() {\n\tg()\n\ta.b()\n\ta.b().c()\n\tgo g()\n\tdefer a.b()\n\tfunc() { g() }()\n\th[0](1)\n\trun(\n\t\t1,\n\t)\n}\n",
 }
@@ -659,6 +690,10 @@ HEAD_FIXTURES = {
         b'#include <a.h>\n#include <sub/a.h>\n#include "b.h"\n#include "sub/c.h"\n#include "../d.h"\n'
         b'#include MAC\n#include <e.h>\n#include "f.h"\nint f(void) { return 0; }\n'
     ),
+    "cpp": (
+        b'#include <a.h>\n#include <sub/a.h>\n#include "b.h"\n#include "sub/c.h"\n#include "../d.h"\n'
+        b'#include MAC\n#include <e.h>\n#include "f.h"\nint f(void) { return 0; }\n'
+    ),
     "java": (
         b"import a.B;\nimport static a.B.c;\nimport a.*;\nimport static a.B.*;\nimport a.b.C;\nimport a.b.*;\n"
         b"import static a.b.C.d;\nimport static a.b.*;\nclass P {}\n"
@@ -742,6 +777,12 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
             "the grammar did not parse the directive (a syntax error in the file)",
         ),
         (
+            "cpp",
+            b"int a[] = {\n#include <a.h>\n};\n",
+            "#include/ERROR",
+            "the grammar did not parse the directive (a syntax error in the file)",
+        ),
+        (
             "csharp",
             b"class P { void f() { using var r = new R(); } }\n",
             "using/local_declaration_statement",
@@ -777,6 +818,7 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
         ("csharp", b'// using A.B;\nclass P { string s = "using A.B;"; int usingCount; int using_it; }\n'),
         ("php", b"<?php\n// use a\\B;\n$s = 'use a\\B; require \"c.php\";';\n$use_it = 1;\n$require = 2;\n"),
         ("c", b'// #include <a.h>\n/* #include "b.h" */\nconst char *s = "#include <c.h>";\n'),
+        ("cpp", b'// #include <a.h>\n/* #include "b.h" */\nconst char *s = "#include <c.h>";\n'),
         ("rust", b'// use a::B;\nfn f() { let s = "use a::B; mod m;"; let use_it = 1; let mod_count = 2; }\n'),
         ("swift", b'// import A\nlet s = "import A"\nlet importCount = 1\nlet import_it = 2\n'),
         ("java", b'// import a.B;\nclass P { String s = "import a.B;"; int importCount; }\n'),

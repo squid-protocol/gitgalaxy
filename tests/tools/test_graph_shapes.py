@@ -279,6 +279,43 @@ def test_rust_keys_cover_imports_and_every_call_head():
     assert not any(name in key for key in keys for name in ("println", "foo", "inline"))
 
 
+def test_php_keys_cover_imports_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b"<?php\nuse a\\B;\nuse a\\{C, D as E};\nuse function a\\f;\nrequire_once __DIR__ . '/x.php';\ninclude 'y.php';\n"
+        b"class K {\n  use T;\n  function m() {\n    f(); \\a\\f(); $a->b(); $a?->b(); $a->b()->c(); $this->d(); A::c(); self::e();\n"
+        b"    parent::m(); new Foo(1); new \\a\\Foo; $f(1); (new X)->y(); run(\n      1);\n  }\n}\n"
+    )
+    keys = [s.key for s in miner.php_shapes(source)]
+    assert sorted(keys) == sorted(
+        [
+            "call:chained+in-method",
+            "call:name+in-method",
+            "call:name+in-method+multiline",
+            "call:new+in-method",
+            "call:new+in-method+qualified",
+            "call:other+in-method",
+            "call:other+in-method",
+            "call:parent+in-method",
+            "call:qualified+in-method",
+            "call:scoped+in-method",
+            "call:self+in-method",
+            "call:selector+in-method",
+            "call:selector+in-method",
+            "call:selector+in-method+nullsafe",
+            "call:this+in-method",
+            "call:new+in-method",
+            "import:include",
+            "import:require-once+concat",
+            "import:trait",
+            "import:use",
+            "import:use+alias+group",
+            "import:use+function",
+        ]
+    )
+    assert not any(name in key for key in keys for name in ("Foo", "run", "use_it"))
+
+
 def test_ruby_keys_cover_loads_receivers_and_bare_words():
     pytest.importorskip("tree_sitter_language_pack")
     source = (
@@ -341,6 +378,10 @@ CALL_FIXTURES = {
     "typescript": b"f<T>();\na.b();\na!.b().c();\nnew Foo<T>(1);\nrun(\n  1,\n);\na.tag`y`;\n",
     "ruby": b"f()\na.b\na.b.c\nFoo.new(1)\nrun(\n  1\n)\n",
     "rust": b"fn f() {\n    g();\n    a::b();\n    a.b();\n    a.b().c();\n    self.g();\n    run(\n      1);\n}\n",
+    "php": (
+        b"<?php\nclass P {\n  function f() {\n    g();\n    \\a\\g();\n    $a->b();\n    $a?->b();\n    $a->b()->c();\n"
+        b"    $this->g();\n    A::b();\n    self::g();\n    new G(1);\n    $f(1);\n    run(\n      1);\n  }\n}\n"
+    ),
     "java": b"class P {\n  void f() {\n    g();\n    a.b();\n    a.b().c();\n    this.g();\n    new G(1);\n    run(\n      1);\n  }\n}\n",
     "go": b"package p\nfunc f() {\n\tg()\n\ta.b()\n\ta.b().c()\n\tgo g()\n\tdefer a.b()\n\tfunc() { g() }()\n\th[0](1)\n\trun(\n\t\t1,\n\t)\n}\n",
 }
@@ -429,6 +470,11 @@ HEAD_FIXTURES = {
         b"use a::B;\npub use a::{b, c as d};\nuse a::*;\nuse crate::x;\nuse self::y;\nuse super::z;\nmod m;\npub mod n;\n"
         b"extern crate e;\n"
     ),
+    "php": (
+        b"<?php\nnamespace N;\nuse a\\B;\nuse a\\B as C;\nuse a\\{D, E as F};\nuse function a\\f;\nuse const a\\K;\n"
+        b"use a\\G, a\\H;\nrequire_once __DIR__ . '/a.php';\nrequire 'b.php';\ninclude 'c.php';\ninclude_once $d;\n"
+        b"class P {\n  use T;\n  function f() {}\n}\n"
+    ),
     "java": (
         b"import a.B;\nimport static a.B.c;\nimport a.*;\nimport static a.B.*;\nimport a.b.C;\nimport a.b.*;\n"
         b"import static a.b.C.d;\nimport static a.b.*;\nclass P {}\n"
@@ -492,6 +538,12 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
             "use/use_bounds",
             "`use<..>` names captured generics, loads no module",
         ),
+        (
+            "php",
+            b"<?php\n$f = function () use ($x) { return $x; };\n",
+            "use/anonymous_function_use_clause",
+            "a closure's `use (...)` binds variables, loads no file",
+        ),
         ("rust", b"mod inline { fn q() {} }\n", "mod/mod_item", "an inline module loads no file"),
         ("rust", b'extern "C" { fn c(); }\n', "extern/extern_modifier", "`extern` ABI or block loads no crate"),
     ],
@@ -509,6 +561,7 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
         ("javascript", b"// import a\n/* @b require('c') */\nx = 'import d';\ny = `@e from f`;\n"),
         ("typescript", b"// import a\nx = \"require('b')\";\ny.import(1);\n"),
         ("ruby", b"# require 'a'\nx = \"include B\"\ny = :require\nz = { load: 1 }\n"),
+        ("php", b"<?php\n// use a\\B;\n$s = 'use a\\B; require \"c.php\";';\n$use_it = 1;\n$require = 2;\n"),
         ("rust", b'// use a::B;\nfn f() { let s = "use a::B; mod m;"; let use_it = 1; let mod_count = 2; }\n'),
         ("java", b'// import a.B;\nclass P { String s = "import a.B;"; int importCount; }\n'),
         ("go", b'package p\n// import "a"\nvar x = "import \\"b\\""\nvar y = `import "c"`\nvar importPath = 1\n'),

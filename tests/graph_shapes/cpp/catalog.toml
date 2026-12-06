@@ -1,0 +1,275 @@
+# The C++ graph shape catalog (#3641 step 4). Format and statuses: tests/graph_shapes/README.md.
+# Run: python tests/tools/graph_shapes.py cpp
+# An id is permanent: never renumber or reuse one. Every fixture is our own code.
+
+[[case]]
+id = "IMP-CPP-001"
+kind = "import"
+title = "include of a header beside the file"
+shape = "import:include-local"
+status = "supported"
+expect = ["app/main.cpp -> app/x.hpp"]
+[case.files]
+"app/main.cpp" = "#include \"x.hpp\"\n\nint main() { return 0; }\n"
+"app/x.hpp" = "int x();\n"
+
+[[case]]
+id = "IMP-CPP-002"
+kind = "import"
+title = "include of a header in a subdirectory"
+shape = "import:include-local"
+status = "supported"
+expect = ["app/main.cpp -> app/sub/x.hpp"]
+[case.files]
+"app/main.cpp" = "#include \"sub/x.hpp\"\n\nint main() { return 0; }\n"
+"app/sub/x.hpp" = "int x();\n"
+
+[[case]]
+id = "IMP-CPP-003"
+kind = "import"
+title = "include of a header up a directory"
+shape = "import:include-local"
+status = "supported"
+expect = ["app/sub/main.cpp -> app/x.hpp"]
+[case.files]
+"app/sub/main.cpp" = "#include \"../x.hpp\"\n\nint main() { return 0; }\n"
+"app/x.hpp" = "int x();\n"
+
+[[case]]
+id = "IMP-CPP-004"
+kind = "import"
+title = "angle include of a project header"
+shape = "import:include-sys"
+status = "supported"
+expect = ["app/main.cpp -> include/x.hpp"]
+[case.files]
+"app/main.cpp" = "#include <x.hpp>\n\nint main() { return 0; }\n"
+"include/x.hpp" = "int x();\n"
+
+[[case]]
+id = "IMP-CPP-005"
+kind = "import"
+title = "angle include with a directory"
+shape = "import:include-sys"
+status = "supported"
+expect = ["app/main.cpp -> include/proj/x.hpp"]
+[case.files]
+"app/main.cpp" = "#include <proj/x.hpp>\n\nint main() { return 0; }\n"
+"include/proj/x.hpp" = "int x();\n"
+
+[[case]]
+id = "IMP-CPP-006"
+kind = "import"
+title = "angle include of a standard header (no project file)"
+shape = "import:include-sys"
+status = "supported"
+expect = []
+[case.files]
+"app/main.cpp" = "#include <vector>\n\nint main() { return 0; }\n"
+
+[[case]]
+id = "IMP-CPP-007"
+kind = "import"
+title = "include of a header that does not exist"
+shape = "import:include-local"
+status = "supported"
+expect = []
+[case.files]
+"app/main.cpp" = "#include \"missing.hpp\"\n\nint main() { return 0; }\n"
+
+[[case]]
+id = "IMP-CPP-008"
+kind = "import"
+title = "include computed by a macro"
+shape = "import:include+dynamic"
+status = "gap"
+issue = 10127
+expect = ["app/main.cpp -> app/x.hpp"]
+observed = []
+[case.files]
+"app/main.cpp" = "#define HDR \"x.hpp\"\n#include HDR\n\nint main() { return 0; }\n"
+"app/x.hpp" = "int x();\n"
+
+[[case]]
+id = "IMP-CPP-009"
+kind = "import"
+title = "include in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app/main.cpp" = "const char *s = \"#include \\\"x.hpp\\\"\";\n"
+"app/x.hpp" = "int x();\n"
+
+[[case]]
+id = "IMP-CPP-010"
+kind = "import"
+title = "include in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app/main.cpp" = "// #include \"x.hpp\"\n/* #include <x.hpp> */\n"
+"app/x.hpp" = "int x();\n"
+
+[[case]]
+id = "IMP-CPP-011"
+kind = "import"
+title = "a variable named like the directive"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app/main.cpp" = "int include = 1;\nint x_hpp = 2;\n"
+"app/x.hpp" = "int x();\n"
+
+[[case]]
+id = "CALL-CPP-001"
+kind = "call"
+title = "call to a function declared in a shared header"
+shape = "call:name+in-fn"
+status = "supported"
+expect = ["app/main.cpp:main -> app/util.cpp:util"]
+[case.files]
+"app/util.hpp" = "int util(int x);\nint other(int x);\n"
+"app/util.cpp" = "#include \"util.hpp\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.cpp" = "#include \"util.hpp\"\n\nint main() {\n    return util(1);\n}\n"
+
+[[case]]
+id = "CALL-CPP-002"
+kind = "call"
+title = "call with arguments across lines"
+shape = "call:name+in-fn+multiline"
+status = "supported"
+expect = ["app/main.cpp:main -> app/util.cpp:util"]
+[case.files]
+"app/util.hpp" = "int util(int x);\nint other(int x);\n"
+"app/util.cpp" = "#include \"util.hpp\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.cpp" = "#include \"util.hpp\"\n\nint main() {\n    return util(\n        1);\n}\n"
+
+[[case]]
+id = "CALL-CPP-003"
+kind = "call"
+title = "call to a function in the same file"
+shape = "call:name+in-fn"
+status = "supported"
+expect = ["app/main.cpp:main -> app/main.cpp:local"]
+[case.files]
+"app/main.cpp" = "static int local() { return 1; }\n\nint main() {\n    return local();\n}\n"
+
+[[case]]
+id = "CALL-CPP-004"
+kind = "call"
+title = "call qualified by a namespace"
+shape = "call:qualified+in-fn"
+status = "supported"
+expect = ["app/main.cpp:main -> app/lib.cpp:util"]
+[case.files]
+"app/lib.hpp" = "namespace lib { int util(int x); }\n"
+"app/lib.cpp" = "#include \"lib.hpp\"\n\nnamespace lib { int util(int x) { return x + 1; } }\n"
+"app/main.cpp" = "#include \"lib.hpp\"\n\nint main() {\n    return lib::util(1);\n}\n"
+
+[[case]]
+id = "CALL-CPP-005"
+kind = "call"
+title = "call of a function template with explicit arguments"
+shape = "call:name+in-fn+template"
+status = "supported"
+expect = ["app/main.cpp:main -> app/util.hpp:util"]
+[case.files]
+"app/util.hpp" = "template <typename T> T util(T x) { return x; }\n"
+"app/main.cpp" = "#include \"util.hpp\"\n\nint main() {\n    return util<int>(1);\n}\n"
+
+[[case]]
+id = "CALL-CPP-006"
+kind = "call"
+title = "member call on an object"
+shape = "call:selector+dot+in-fn"
+status = "supported"
+expect = ["app/main.cpp:main -> app/box.hpp:get"]
+[case.files]
+"app/box.hpp" = "struct Box {\n    int get() { return 1; }\n};\n"
+"app/main.cpp" = "#include \"box.hpp\"\n\nint main() {\n    Box b;\n    return b.get();\n}\n"
+
+[[case]]
+id = "CALL-CPP-007"
+kind = "call"
+title = "member call through a pointer"
+shape = "call:selector+arrow+in-fn"
+status = "supported"
+expect = ["app/main.cpp:main -> app/box.hpp:get"]
+[case.files]
+"app/box.hpp" = "struct Box {\n    int get() { return 1; }\n};\n"
+"app/main.cpp" = "#include \"box.hpp\"\n\nint main() {\n    Box b;\n    Box *p = &b;\n    return p->get();\n}\n"
+
+[[case]]
+id = "CALL-CPP-008"
+kind = "call"
+title = "call of a function through a dereferenced pointer"
+shape = "call:other+in-fn"
+status = "gap"
+issue = 10127
+expect = ["app/main.cpp:main -> app/util.cpp:util"]
+observed = []
+[case.files]
+"app/util.hpp" = "int util(int x);\nint other(int x);\n"
+"app/util.cpp" = "#include \"util.hpp\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.cpp" = "#include \"util.hpp\"\n\nint main() {\n    int (*fp)(int) = util;\n    return (*fp)(1);\n}\n"
+
+[[case]]
+id = "CALL-CPP-009"
+kind = "call"
+title = "call in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app/main.cpp" = "const char *s = \"util(1)\";\n"
+"app/util.hpp" = "int util(int x);\n"
+"app/util.cpp" = "#include \"util.hpp\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+
+[[case]]
+id = "CALL-CPP-010"
+kind = "call"
+title = "call in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app/main.cpp" = "// util(1);\n/* util(2); */\n"
+"app/util.hpp" = "int util(int x);\n"
+"app/util.cpp" = "#include \"util.hpp\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+
+[[case]]
+id = "CALL-CPP-011"
+kind = "call"
+title = "a variable named like the function"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app/main.cpp" = "#include \"util.hpp\"\n\nint main() {\n    int util = 1;\n    return util;\n}\n"
+"app/util.hpp" = "int util(int x);\n"
+"app/util.cpp" = "#include \"util.hpp\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+
+[[case]]
+id = "CALL-CPP-012"
+kind = "call"
+title = "constructor call of a class"
+shape = "call:name+in-fn"
+status = "supported"
+expect = ["app/main.cpp:main -> app/box.hpp:Box"]
+[case.files]
+"app/box.hpp" = "struct Box {\n    Box(int v) {}\n};\n"
+"app/main.cpp" = "#include \"box.hpp\"\n\nint main() {\n    Box b = Box(1);\n    return 0;\n}\n"
+
+[[case]]
+id = "CALL-CPP-013"
+kind = "call"
+title = "member calls chained through returned pointers"
+shape = "call:selector+arrow+in-fn"
+status = "supported"
+expect = ["app/main.cpp:main -> app/box.hpp:get", "app/main.cpp:main -> app/box.hpp:self"]
+[case.files]
+"app/box.hpp" = "struct Box {\n    Box *self() { return this; }\n    int get() { return 1; }\n};\nBox *make();\n"
+"app/main.cpp" = "#include \"box.hpp\"\n\nint main() {\n    return make()->self()->get();\n}\n"

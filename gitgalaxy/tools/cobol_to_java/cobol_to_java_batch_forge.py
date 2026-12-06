@@ -291,6 +291,11 @@ class BatchForge:
         self.file_dds: dict[tuple, list[dict]] = {}  # #4268: every DD of a job, to find a dataset's stated DCB
         for d in (sections.get("job_dds") or {}).get("facts", []):
             self.file_dds.setdefault(_unit(d), []).append(d)
+        # #4890: the DD rows of the whole estate by dataset name, for a dataset another job of the estate wrote
+        self.estate_dds: dict[str, list[dict]] = {}
+        for d in (sections.get("job_dds") or {}).get("facts", []):
+            if d.get("dsn") and not _symbol_in(d["dsn"]):
+                self.estate_dds.setdefault(d["dsn"], []).append(d)
         self.sysin: dict[tuple[tuple, int, str | None, str], list[str]] = {}
         self.sysin_symbolic: set[tuple[tuple, int, str | None]] = set()  # #4890: a PROC deck holding &SYMBOLS
         for d in (sections.get("job_sysin") or {}).get("facts", []):
@@ -759,6 +764,9 @@ class BatchForge:
         tiers = [("the input DD", own), ("the same dataset elsewhere in the job", elsewhere)]
         if not rebuilt:
             tiers.append(("SORTOUT", out))
+        # #4890: last, the DCB other jobs of the estate state for the input datasets (a generation read here was
+        # written by one of them: a GDG's writer is another job); every input dataset must be stated by one
+        tiers.append(("the same dataset in other jobs of the estate", self._other_jobs_dds(unit, own)))
         reasons: list[str] = []
         passed_over: set[int] = set()  # lengths of the tiers not taken for want of a RECFM
         for where, rows in tiers:
@@ -786,6 +794,21 @@ class BatchForge:
                 return f"{fd[1]} says {fd[0]} bytes, but the DCB states LRECL={stated} (not taken)"
             return fd
         return "; ".join(reasons) or "the job facts carry no record length (LRECL) to lower it"
+
+    def _other_jobs_dds(self, unit: tuple, own: list[dict]) -> list[dict]:
+        """#4890: the DD rows of OTHER jobs that name the datasets of the DDs `own` (the generation ignored: any
+        generation of a group), or none when any of those datasets has no row there that states an LRECL: a dataset
+        the other jobs leave unstated cannot be guessed from its sibling."""
+        dsns = {d["dsn"] for d in own if d.get("dsn") and not _symbol_in(d["dsn"])}
+        if not dsns or len(dsns) != len({d.get("dsn") for d in own}):
+            return []  # an input with no literal name does not say which dataset it is
+        rows: list[dict] = []
+        for dsn in sorted(dsns):
+            theirs = [d for d in self.estate_dds.get(dsn, []) if _unit(d) != unit]
+            if not any(d.get("lrecl") for d in theirs):
+                return []
+            rows += theirs
+        return rows
 
     def _fd_reclen(self, unit: tuple, rows: list[dict]) -> tuple[int, str] | str | None:
         """#4890: the fixed record length the FD of a program states for a dataset it opens, as (length, where), the

@@ -304,7 +304,7 @@ DEFINITION: dict[str, Any] = {
             r"\bWRITE\s*\(\s*(?!\*|6\b)[^,]+,",
             re.I,
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Code exposed to the outside world. Visibility exports (`PUBLIC`) and FFI bridges (`BIND(C)`).
         "api": re.compile(
             r"\b(PUBLIC|BIND\s*\(\s*C\s*\))\b|"
@@ -522,7 +522,7 @@ DEFINITION: dict[str, Any] = {
         # 46. cleanup (Resource Cleanup / Teardown)
         # Explicit destruction of state or closing of streams .
         "cleanup": re.compile(r"(?i)\b(?:close|deallocate|nullify)\b"),
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # Logic hidden from view via visibility modifiers .
         "encapsulation": re.compile(r"(?i)\bprivate\b"),
         # 48. listeners (Event Listeners / Observers)

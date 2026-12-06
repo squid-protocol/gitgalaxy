@@ -104,8 +104,10 @@ program's own port, differences and options do not feed the ledger but change th
 measurement no longer describes that program. `report.json` carries per program `level`, `level_current`,
 `stale_since`, `stale_inputs`, and the summary `histogram_stale` / `levels_stale`; the summary tables show current
 and stale counts apart ("L3+: 14 (14 awaiting re-check)"). `evidence_report.py --deltas` reports stale against
-current. The release gate (`evidence_report.py --check --live`, publish.yml, #4703) still requires every level
-current: it fails while any level is stale, so a stale level is never quoted as current in anything published. The
+current. The release gate (`release_evidence_gate.py`, publish.yml) requires a refresh at most 7 days old in the tag's
+history, and the release note quotes levels as of the commit that refresh measured, where they were current; so a
+stale level is never quoted as current in anything published. `evidence_report.py --check --live` still reports
+whether every level is current at a given commit. The
 scheduled re-sweep makes the levels current again. No timestamps are stored; "stale since" is always a commit.
 
 **Unproven methods** (owner decision, #4048 Q7): under the policy switch

@@ -344,6 +344,35 @@ def _dcb_from_referback(
     return {}
 
 
+def _dcb_model_dsn(keyed: dict[str, str]) -> str | None:
+    """#4890: the dataset name a `DCB=dsn` / `DCB=(dsn,LRECL=..)` model names (JCL Reference, DCB parameter: the
+    DCB fields of that catalogued dataset), upper-cased; None for a referback (`*.`), a
+    keyword form, a symbol (`&`) or no DCB."""
+    for k, v in keyed.items():
+        if k == "DCB":
+            first = _split(v.strip().strip("()"))
+            name = first[0][1].strip().upper() if first and first[0][0] is None else ""
+            if re.fullmatch(r"[A-Z@#$][A-Z0-9@#$]{0,7}(\.[A-Z@#$][A-Z0-9@#$]{0,7})*", name):
+                return name
+    return None
+
+
+def _dcb_from_dsn(rows: list[dict[str, Any]], keyed: dict[str, str]) -> dict[str, Any]:
+    """#4890: the LRECL / RECFM the job itself states for the model dataset of `DCB=dsn` on an earlier DD (the DD
+    that wrote it). Every earlier DD of that dataset that states a field must state the same value: two values
+    (or a DD that states none) lend nothing, so the step still names the missing length. A model the job never
+    states (a dataset catalogued before the job) lends nothing."""
+    model = _dcb_model_dsn(keyed)
+    if not model:
+        return {}
+    out: dict[str, Any] = {}
+    for key in ("lrecl", "recfm"):
+        seen = {r[key] for r in rows if r["kind"] == "DD" and r.get("dsn") == model and r.get(key)}
+        if len(seen) == 1:
+            out[key] = next(iter(seen))
+    return out
+
+
 def _unquote(v: str) -> str:
     """An apostrophe-delimited value without its delimiters, a doubled quote made one; anything else as written."""
     if len(v) >= 2 and v[0] == v[-1] == "'":
@@ -729,7 +758,11 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
                     # #7065: presence-keyed abnormal-end disposition (the third DISP subparameter)
                     **({"disp_abnormal": abnormal} if abnormal else {}),
                     # #4268: presence-keyed lrecl / recfm; what the DD codes wins over what its referback lends
-                    **{**_dcb_from_referback(rows, keyed, dd_step, in_proc), **_dcb(keyed)},
+                    **{
+                        **_dcb_from_dsn(rows, keyed),
+                        **_dcb_from_referback(rows, keyed, dd_step, in_proc),
+                        **_dcb(keyed),
+                    },
                     # #8413: presence-keyed on a qualified (call override) DD: which of DISP it codes, for the merge
                     **({"disp_coded": True} if "." in name and keyed.get("DISP") else {}),
                     # #8413: presence-keyed GDGORDER of a whole-group (GDG ALL) read

@@ -101,8 +101,13 @@ def _entry(kind: str, corpus: Path, build, extra: str = "") -> Path:  # noqa: AN
 
 
 def _prune(base: Path, corpus_name: str) -> None:
-    done = sorted(base.glob(f"{corpus_name}-*/DONE"), key=lambda f: f.stat().st_mtime, reverse=True)
-    for old in done[KEEP:]:
+    used = []
+    for done in base.glob(f"{corpus_name}-*/DONE"):
+        try:
+            used.append((done.stat().st_mtime, done))
+        except FileNotFoundError:
+            continue  # a parallel run (another key, so another lock) pruned it after the glob
+    for _, old in sorted(used, reverse=True)[KEEP:]:
         shutil.rmtree(old.parent, ignore_errors=True)
         old.parent.with_name(old.parent.name + ".lock").unlink(missing_ok=True)
 

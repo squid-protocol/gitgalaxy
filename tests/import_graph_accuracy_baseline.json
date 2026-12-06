@@ -504,20 +504,17 @@
     "repos": "rack/rack"
   },
   "rust": {
-    "engine_edges": 419,
-    "families": {
-      "fn:capture-missed/no-token": 6,
-      "fp:target-not-imported/no-token": 2
-    },
+    "engine_edges": 423,
+    "families": {},
     "files": 173,
-    "fn": 6,
-    "fp": 2,
-    "hub_overlap_at_10": 0.9,
+    "fn": 0,
+    "fp": 0,
+    "hub_overlap_at_10": 0.95,
     "hub_repos": 2,
-    "hub_spearman": 0.65,
+    "hub_spearman": 0.939,
     "imports": 814,
-    "precision_pct": 99.5,
-    "recall_pct": 99.3,
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
     "repos": "BurntSushi/ripgrep, serde-rs/json"
   },
   "scala": {

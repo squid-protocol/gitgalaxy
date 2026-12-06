@@ -253081,7 +253081,8 @@
           "checkSelector"
         ],
         "registerResourceLabelFormatter@1319": [
-          "checkProposedApiEnabled"
+          "checkProposedApiEnabled",
+          "$registerResourceLabelFormatter"
         ],
         "registerSelectionRangeProvider@765": [
           "registerSelectionRangeProvider"

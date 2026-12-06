@@ -3,8 +3,7 @@
 # wrappers), by tests/tools/crucible_pins.py (get / check / sync / bump) and by every corpus-backed
 # workflow (`python3 gitgalaxy/tests/tools/crucible_pins.py get <name>`).
 #
-# Keep it to `key = "value"` lines under [table] headers: tests/_crucible_manifest.py carries a tiny
-# parser for that subset kept from when Python 3.10 was supported (tomllib is 3.11+; the floor is now 3.11, #3322).
+# Keep it to `key = "value"` lines under [table] headers; tests/_crucible_manifest.py reads it with tomllib.
 # Bump a ref with `python tests/tools/crucible_pins.py bump <name> <ref>` (it lists what else the
 # bump needs), not by hand.
 #

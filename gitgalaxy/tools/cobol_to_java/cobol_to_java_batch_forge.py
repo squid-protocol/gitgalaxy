@@ -154,7 +154,7 @@ def _cluster_sizes(deck: str) -> list[tuple[str, int, int]]:
     pair, so the caller sees the disagreement. A name that is not literal, or no RECORDSIZE, gives no entry."""
     text = re.sub(r"/\*.*?\*/", " ", "\n".join(line[:72].rstrip() for line in deck.split("\n")), flags=re.S)
     commands = re.sub(r"[ \t][-+]\n", " ", text).upper().split("\n")
-    out = []
+    out: list[tuple[str, int, int]] = []
     for command in commands:
         if not re.match(r"\s*(?:DEF|DEFINE)\s+(?:CLUSTER|CL)\b", command):
             continue

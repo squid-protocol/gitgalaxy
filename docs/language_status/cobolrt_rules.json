@@ -4074,6 +4074,7 @@
     "parseSsas",
     "catLength",
     "expandCat",
+    "foldPathBeforeCat",
     "chain",
     "isBool",
     "isCode",

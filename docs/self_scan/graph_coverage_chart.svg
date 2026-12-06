@@ -1265,15 +1265,15 @@
 </g>
 <rect class="stripe" x="16" y="1262" width="1212" height="34"/>
 <text class="lang" x="22" y="1283.0">rust</text>
-<g><title>rust imports: precision 99.5% of 419, recall 99.3% of 814; corpus BurntSushi/ripgrep, serde-rs/json</title>
+<g><title>rust imports: precision 100.0% of 423, recall 100.0% of 814; corpus BurntSushi/ripgrep, serde-rs/json</title>
 <text class="pr" x="120" y="1276.5">Precision</text>
 <rect class="track" x="166" y="1269" width="110" height="8" rx="2"/>
-<rect x="166" y="1269" width="109.5" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="281" y="1277">99.5%</text>
+<rect x="166" y="1269" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="281" y="1277">100.0%</text>
 <text class="pr" x="120" y="1288.5">Recall</text>
 <rect class="track" x="166" y="1281" width="110" height="8" rx="2"/>
-<rect x="166" y="1281" width="109.2" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="1289">99.3%</text>
+<rect x="166" y="1281" width="110.0" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="281" y="1289">100.0%</text>
 <text class="n" x="324" y="1277">n=814 imports</text>
 <text class="n" x="324" y="1289">repos 2 · files 173</text>
 </g>
@@ -1301,15 +1301,15 @@
 <text class="n" x="936" y="1277">n=1,084 edges</text>
 <text class="n" x="936" y="1289">vs rust-analyzer 1.90.0</text>
 </g>
-<g><title>rust hubs: 90% / 0.65 (repos=2) (overlap@10 / Spearman)</title>
+<g><title>rust hubs: 95% / 0.94 (repos=2) (overlap@10 / Spearman)</title>
 <text class="pr" x="1038" y="1276.5">overlap@10</text>
 <rect class="track" x="1090" y="1269" width="110" height="8" rx="2"/>
-<rect x="1090" y="1269" width="99.0" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="1205" y="1277">90%</text>
+<rect x="1090" y="1269" width="104.5" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="1205" y="1277">95%</text>
 <text class="pr" x="1038" y="1288.5">Spearman</text>
 <rect class="track" x="1090" y="1281" width="110" height="8" rx="2"/>
-<rect x="1090" y="1281" width="71.5" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="1205" y="1289">0.65</text>
+<rect x="1090" y="1281" width="103.3" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="1205" y="1289">0.94</text>
 <text class="n" x="1240" y="1277">repos=2</text>
 </g>
 <text class="lang" x="22" y="1317.0">scala</text>

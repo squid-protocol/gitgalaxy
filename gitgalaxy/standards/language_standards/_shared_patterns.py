@@ -259,6 +259,29 @@ HTML_NONEXECUTABLE_SCRIPT_TAG = re.compile(
 # C-Family / Algol-Family (name followed by optional space and open parenthesis)
 CALLS_OUT_C_STYLE = re.compile(rf"\b([{ID_START}][{ID_CONTINUE}]*)\s*\(")
 
+# #10128 (contract C1): a type written before Apple block syntax is no callee. C, C++ and Objective-C use this as
+# `_calls_out_masked_blocks`, in two places. A block declarator, `void (^done)(int)`,
+# `BOOL (^)(id)`: `(^`, at most four words (nullability, the declared name), one array bound, then `)(`. The words
+# before the type go too (`typedef T (^`), or blanking `T` alone would leave `typedef (`, a new false call. A block
+# literal's return type, `^BOOL(id x) {`: the name touching `^`, a parameter list, then the body. A block passed to
+# a call (`f(^{`, `f(^(int x){`, `f(^BOOL(id x){`) and an XOR with a call (`x ^ f(y)`) keep their names.
+BLOCK_SYNTAX_TYPE_NAME = re.compile(
+    rf"(?<![{ID_CONTINUE}])(?:[{ID_START}][{ID_CONTINUE}]*\s+){{0,4}}[{ID_START}][{ID_CONTINUE}]*"
+    rf"(?=\s*\(\s*\^(?:\s*[{ID_START}][{ID_CONTINUE}]*(?![{ID_CONTINUE}])){{0,4}}"
+    r"(?:\s*\[[^\[\]()\n]{0,40}\])?\s*\)\s*\()"
+    rf"|(?<=\^)[{ID_START}][{ID_CONTINUE}]*(?=\s*\((?:[^(){{}};]|\([^(){{}};]*\)){{0,200}}\)\s*\{{)"
+)
+
+# #10126: Lua also calls without parentheses when the one argument is a string or a table (`f"s"`, `f 'q'`,
+# `f[[s]]`, `f{..}`, `o:m"x"`). The literal shield writes every Lua string, long ones included, as `""`. The
+# paren-less form is read on the name's line only, and never after a reserved word (`return {`, `or ""`).
+_LUA_RESERVED = (
+    "and|break|do|else|elseif|end|false|for|function|goto|if|in|local|nil|not|or|repeat|return|then|true|until|while"
+)
+CALLS_OUT_LUA = re.compile(
+    rf'\b(?!(?:{_LUA_RESERVED})\b(?![ \t]*\())([{ID_START}][{ID_CONTINUE}]*)(?:\s*\(|[ \t]*(?:""|\{{))'
+)
+
 # #3359 (contract C1): the C-style pattern for languages whose `@Name(...)` is a
 # metadata annotation -- a declaration, never an invocation (java, kotlin, swift,
 # dart, groovy, scala). NOT for python/typescript/javascript, where a decorator
@@ -457,8 +480,17 @@ _RUBY_COMPOUND_WRITE = re.compile(
 _RUBY_DEF_HEAD = re.compile(rf"(?<![{ID_CONTINUE}])def[ \t]+{_RUBY_ATTR}$")
 
 
+# #10123: the head of a `define_method` body, at the start of that unit's own text. The call there makes the unit;
+# it is not a call the unit's body makes.
+_RUBY_DEFINE_METHOD_SELF = re.compile(
+    r"\A[ \t]*(?:self\.)?define(?:_singleton)?_method(?=[ \t]*(?:\([ \t]*)?"
+    rf"(?::{_RUBY_ATTR}[?!=]?|:?([\"'])[^\"'\n]{{0,200}}\1)[ \t]*(?:\)[ \t]*)?(?:\{{|do\b))"
+)
+
+
 def ruby_open_writers(text: str) -> str:
-    """Ruby's `_calls_out_rewrite` (#10123): mark attribute writes so CALLS_OUT_RUBY reads `name=`.
+    """Ruby's `_calls_out_rewrite` (#10123): mark attribute writes so CALLS_OUT_RUBY reads `name=`, and blank a
+    `define_method` unit's own head.
 
     Runs on shielded text. Lines are never added or removed; a line may grow, and Ruby reads no offset
     from the text before the rewrite. `==`, `=~`, `=>`, `<=`, `>=` and `!=` are not writes.
@@ -470,6 +502,7 @@ def ruby_open_writers(text: str) -> str:
             return m.group(0)
         return f".{m.group(1)}=\x01{m.group(2)}"
 
+    text = _RUBY_DEFINE_METHOD_SELF.sub("", text)
     text = _RUBY_COMPOUND_WRITE.sub(lambda m: f"{m[1]}{m[2]}{m[3]};{m[1]}{m[2]}{m[3]}=\x01", text)
     return _RUBY_PLAIN_WRITE.sub(plain, text)
 
@@ -661,10 +694,18 @@ CALLS_OUT_SWIFT = re.compile(
 # Scala calls: `@Name(` is an annotation (C1); bracket type arguments `f[A, B](...)` sit between
 # the name and `(`; and `new pkg.Type[T]` without `(` is a constructor call (C3).
 # #3641: a method whose argument is a block needs no `(` (`xs.foreach { .. }`, `x.map[T] { case .. }`): the name
-# follows a receiver dot and the `{` follows on its line. `match`, `type`, `this` and `super` are keywords there;
+# follows a receiver dot (or, #10126, has none) and the `{` follows on its line. `match`, `type`, `this` and `super`
+# are keywords there;
 # dotted TYPE names before a template body are blanked by scala's `_calls_out_rewrite`.
 _SCALA_TYPE_ARGS = r"\[(?:[^\[\]\n()]|\[[^\[\]\n()]{0,80}\]|\([^()\n]{0,80}\)){1,160}\]"
 _SCALA_NEW_PREFIX = r"\bnew[ \t]+(?:[" + ID_START + r"][" + ID_CONTINUE + r"]{0,63}\.){0,4}"
+# #10126: a receiver-less block argument (`synchronized { .. }`, `intercept[E] { .. }`). Keywords are excluded
+# here; scala's `_calls_out_rewrite` blanks a name whose position is not an expression (a declaration, a type, infix).
+_SCALA_NOT_BARE = (
+    "abstract|case|catch|class|def|derives|do|else|enum|export|extends|extension|false|final|finally|for|forSome|given|if|"
+    "implicit|import|lazy|match|new|null|object|override|package|private|protected|return|sealed|super|then|this|throw|"
+    "trait|true|try|type|using|val|var|while|with|yield"
+)
 CALLS_OUT_SCALA = re.compile(
     r"(?=(?:" + _SCALA_NEW_PREFIX + r")?(?<!@)\b([" + ID_START + r"][" + ID_CONTINUE + r"]*))"
     r"(?:"
@@ -678,6 +719,8 @@ CALLS_OUT_SCALA = re.compile(
     + r")?(?![ \t]*\()"
     r"|(?<!@)\b[" + ID_START + r"][" + ID_CONTINUE + r"]*(?:" + _SCALA_TYPE_ARGS + r")?\s*\("
     r"|(?<=\.)(?!(?:match|type|this|super)\b)[" + ID_START + r"][" + ID_CONTINUE + r"]*"
+    r"(?:" + _SCALA_TYPE_ARGS + r")?[ \t]*\{"
+    r"|(?<![.@$`'#\w])(?!(?:" + _SCALA_NOT_BARE + r")\b)[" + ID_START + r"][" + ID_CONTINUE + r"]*"
     r"(?:" + _SCALA_TYPE_ARGS + r")?[ \t]*\{"
     r")"
 )
@@ -715,6 +758,7 @@ QUALIFIED_CALLS_OUT_PATTERNS = (
     CALLS_OUT_RUST,
     CALLS_OUT_GO,
     CALLS_OUT_PYTHON,
+    CALLS_OUT_LUA,
 )
 
 # Unsupported / AST-Required (Shell, Markup, Data, Config)

@@ -191,10 +191,50 @@ def _blank_matches_patterns(text: str) -> str:
     return text if out is None else "".join(out)
 
 
+# #10128 (C5): a variant of an enum declared inside a unit body (`enum E { Tagged(u32) }`) declares, it constructs
+# nothing. The scan walks the balanced braces (at most `_ENUM_SPAN` chars; the first enum that does not close inside
+# that stops the scan, so unclosed input stays linear) and blanks each depth-1 name that follows `{` or `,` and is
+# followed by `(`. A discriminant's call (`D = f(),`) and a const call inside a payload type keep their names.
+_ENUM_OPEN = re.compile(r"\benum\s+[^\W\d]\w*[^{};=()]{0,300}\{")
+_ENUM_SPAN = 20000
+_VARIANT_PAREN = re.compile(r"(?P<pat>[^\W\d]\w*)\s{0,40}\(")
+
+
+def _blank_enum_variants(text: str) -> str:
+    """`text` with the name of every tuple variant of every `enum` declaration blanked."""
+    out: list[str] | None = None
+    pos = 0
+    while (m := _ENUM_OPEN.search(text, pos)) is not None:
+        depth, i, last = 1, m.end(), "{"
+        limit = min(len(text), i + _ENUM_SPAN)
+        while i < limit and depth:
+            c = text[i]
+            if c in "\"'":
+                i, last = _skip_literal(text, i), c
+                continue
+            if depth == 1 and last in "{," and (v := _VARIANT_PAREN.match(text, i)) is not None:
+                if out is None:
+                    out = list(text)
+                out[i : v.end("pat")] = " " * (v.end("pat") - i)
+                i, last = v.end("pat"), "a"
+                continue
+            if c in "([{":
+                depth += 1
+            elif c in ")]}":
+                depth -= 1
+            if not c.isspace():
+                last = c
+            i += 1
+        if depth:
+            break
+        pos = i
+    return text if out is None else "".join(out)
+
+
 def _blank_binding_patterns(text: str) -> str:
-    """`text` with every attribute, tuple-struct header, and the pattern of every `let` / `for` binding, match arm, fn parameter list and closure parameter list blanked."""
+    """`text` with every attribute, tuple-struct header, enum tuple-variant name, and the pattern of every `let` / `for` binding, match arm, fn parameter list and closure parameter list blanked."""
     text = _INTERPOLATION.sub(_blank_interpolation, _ATTRIBUTE.sub(_blank_attribute, text))
-    text = _STRUCT_DECL.sub(_blank_pattern_span, text)
+    text = _blank_enum_variants(_STRUCT_DECL.sub(_blank_pattern_span, text))
     text = _FOR_BINDING.sub(_blank_pattern_span, _LET_BINDING.sub(_blank_pattern_span, text))
     text = _FN_PARAMS.sub(_blank_fn_params, text)
     text = _SELECT_ARM_PATTERN.sub(_blank_pattern_span, text)
@@ -292,6 +332,12 @@ DEFINITION: dict[str, Any] = {
                 "Fn",
                 "FnMut",
                 "FnOnce",
+                # #10128: a keyword left before `(`: `struct (` once `_STRUCT_DECL` blanks the name,
+                # `break (x)`, a `*const (A, B)` pointer and a `&'static (dyn T)` reference
+                "struct",
+                "break",
+                "const",
+                "static",
             }
         ),
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---

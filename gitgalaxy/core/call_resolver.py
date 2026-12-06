@@ -942,7 +942,7 @@ class _Definition:
         self.line = line
         self.owner_key = owner_key  # the owning class's name key, None for a free function
         self.kind = kind  # 'function' | 'class'
-        # typescript/javascript (#3757): 'binding' | 'member'; None elsewhere
+        # typescript/javascript (#3757): 'binding' | 'member' (#10124: 'member:obj', 'member=>obj'); None elsewhere
         self.shape = shape
         # #3835: the declared parameter count (the detector's `args`), for choosing
         # among overloads in OVERLOAD_LANGS; None for a class
@@ -1024,13 +1024,20 @@ class _Set:
         return None
 
 
+def _object_of(shape: str | None) -> str | None:
+    """#10124: the object a TS/JS member belongs to (`member:api`, `member=>api`), else None."""
+    if shape and shape.startswith(("member:", "member=>")):
+        return shape[8:] if shape[6] == "=" else shape[7:]
+    return None
+
+
 class _Bucket:
     """Every definition of one name in one link group. The lookup sets are built
     on first use -- most names in a repository are never called by that name:
     `all`, `free` (free functions and classes -- what a bare call may reach),
     `methods` (functions with an owner -- what a receiver may reach)."""
 
-    __slots__ = ("_all", "_free", "_methods", "by_owner", "defs", "signatures")
+    __slots__ = ("_all", "_free", "_methods", "_objects", "by_owner", "defs", "signatures")
 
     def __init__(self) -> None:
         self.defs: list[_Definition] = []
@@ -1045,6 +1052,17 @@ class _Bucket:
         self._all: _Set | None = None
         self._free: _Set | None = None
         self._methods: _Set | None = None
+        self._objects: dict[tuple[str, str], list[_Definition]] | None = None
+
+    def members_of(self, path: str, obj: str) -> list[_Definition]:
+        """#10124: the definitions of this name that file `path`'s object `obj` holds."""
+        if self._objects is None:
+            self._objects = {}
+            for d in self.defs:
+                owner = _object_of(d.shape)
+                if owner:
+                    self._objects.setdefault((d.path, owner), []).append(d)
+        return self._objects.get((path, obj), [])
 
     def add(self, d: _Definition) -> None:
         self.defs.append(d)
@@ -1063,7 +1081,11 @@ class _Bucket:
             # #3758/#3759: an object-literal method or a member assignment has no
             # owning class but binds no name either -- a bare call cannot reach it
             self._free = _Set(
-                [d for d in self.defs if (d.kind == "class" or d.owner_key is None) and d.shape != "member"]
+                [
+                    d
+                    for d in self.defs
+                    if (d.kind == "class" or d.owner_key is None) and not (d.shape or "").startswith("member")
+                ]
             )
         return self._free
 
@@ -1758,6 +1780,7 @@ class _File:
         "rust",
         "shadowed",
         "super_stems",
+        "this_object",
     )
 
     def __init__(
@@ -1773,6 +1796,8 @@ class _File:
         self.super_stems: dict[str, set[str]] = {}
         # #3641 (CALL-PY-048): receiver heads the unit being resolved binds as variables (`def f(h): h.g()`)
         self.shadowed: frozenset[str] = frozenset()
+        # #10124: the object the unit being resolved is a non-arrow member of: what its `this` is
+        self.this_object: str | None = None
         # #8161 (X4): C/C++ -- how many include hops away each visible file is (a header's paired source counts
         # one past its header), and the files the caller's translation unit actually includes (its closure)
         self.depth = depth
@@ -2288,6 +2313,13 @@ def _resolve_one(
         pkg_hit = _go_package_call(bucket, caller, qualifier)
         if pkg_hit is not None:
             return pkg_hit
+    if caller.lang in ("javascript", "typescript") and qualifier:
+        # #10124 (CALL-JS-028): `api.run()` where this file binds `api` to an object that holds `run`, and
+        # `this.run()` from a sibling member. The object's own member is the callee, whatever type `api` declares.
+        obj = caller.this_object if qualifier == "this" else qualifier
+        held = bucket.members_of(caller.path, obj) if obj else []
+        if len(held) == 1:
+            return "file", held[0]
     if qualifier in _SELF_RECEIVERS and not ns:
         hit = walk(lineage)
         if hit is not None:
@@ -2340,7 +2372,7 @@ def _resolve_one(
         # #8161 (T3a): an object-literal / prototype member there (zod's `set(...)` in a descriptor,
         # `toJSONSchema(params)` in a class-less object) is no module export in TypeScript. JavaScript keeps one when
         # nothing else is there: a CommonJS module's exports ARE members (`exports.f = function`).
-        exported = [d for d in via if d.shape != "member"]
+        exported = [d for d in via if not (d.shape or "").startswith("member")]
         firsts: dict[str, _Definition] = {}
         for d in exported if (exported or caller.lang == "typescript") else via:
             firsts.setdefault(d.path, d)
@@ -2371,6 +2403,8 @@ def _resolve_one(
     # A receiver the engine cannot type: a variable, a call result, an external
     # module. Only a method can answer it (a free function is not reachable
     # through a receiver), and only a visible one confidently.
+    if caller.lang == "zig" and qualifier is not None and (qualifier == "std" or qualifier.startswith("std.")):
+        return "none", None  # #10126: Zig standard library (`std.mem.eql`), never a repo function
     if qualifier in _BUILTIN_NAMESPACES.get(caller.lang, ()) and bucket.defs:
         return "none", None  # #3756: `Number.isFinite`, `JSON.parse`: the global, not a repo method
     if ns:
@@ -3119,6 +3153,12 @@ def resolve_calls(
                         if _key(inner, lang) == cname_key:
                             super_stems.setdefault(cname_key, set()).add(_key(outer, lang))
         caller.super_stems = super_stems
+        # #10123: ruby's own top-level methods, which come before a module `main` includes
+        main_defs = {
+            _leaf(str(u.get("name") or ""))[0]
+            for u in f.get("functions", []) or []
+            if lang in ("ruby", "crystal") and not u.get("parent_class_name")
+        }
         # A module's own receiver types (`app = FastAPI()` at top level) hold in
         # every function of the file that does not bind that name itself.
         module_types: dict[str, str] = {}
@@ -3160,6 +3200,10 @@ def resolve_calls(
             caller_line = int(func.get("start_line", 0) or 0)
             caller_end = caller_line + int(func.get("loc", 0) or 0) - 1
             lineage = _lineage(func.get("parent_class_name") or _leaf(caller_name)[1], group, lang, parents)
+            own_lineage = lineage
+            # #10123: a top-level `include M` (the detector's `@mixins` fact) is searched after the unit's own class
+            for mixed in str((func.get("calls_out_receiver_types") or {}).get("@mixins") or "").split():
+                lineage = [*lineage, *(c for c in _lineage(mixed, group, lang, parents) if c not in lineage)]
             decorator_map = func.get("decorated_by_qualifiers") or {}
             reference_map = func.get("references_qualifiers") or {}
             # receiver -> its class's lineage, for receivers whose class the scan
@@ -3170,6 +3214,8 @@ def resolve_calls(
             local_heads = frozenset(
                 k[len("@local:") :] for k in func.get("calls_out_receiver_types") or {} if k.startswith("@local:")
             )
+            shape = str(func.get("def_shape") or "")
+            caller.this_object = _object_of(shape) if shape.startswith("member:") else None
             caller.shadowed = local_heads  # before the return-type look-ups below, which resolve through it too
             if lang == "cpp" and cpp_class_fields and lineage:
                 # Out-of-line C++ methods in `.cc` files inherit member field types declared in the class header.
@@ -3185,6 +3231,7 @@ def resolve_calls(
                 q: _lineage(c, group, lang, parents)
                 for q, c in receiver_types.items()
                 if c
+                and lang != "zig"  # #10126: a Zig type here is always a `std` one, no repo class
                 and (
                     _is_unique_class(index, group, str(c), lang)
                     if lang in _GUARD_ONLY_RECEIVER_TYPES
@@ -3231,7 +3278,7 @@ def resolve_calls(
                     if outer_files and _is_class(index, group, inner, lang):
                         typed[q] = _lineage(inner, group, lang, parents)
                         typed_scope[q] = outer_files
-                elif c and q not in typed and not _is_class(index, group, str(c), lang):
+                elif c and lang != "zig" and q not in typed and not _is_class(index, group, str(c), lang):
                     # Cross-function return type: `x = get_store()` where `get_store` has `return_type = "Store"`
                     ret_hit = _resolve_call_return_type(
                         str(c),
@@ -3312,12 +3359,16 @@ def resolve_calls(
                 init_only = kind == "call" and bool(options) and all(q == INIT_LIST_QUALIFIER for q in options)
                 options = list(dict.fromkeys(None if q == INIT_LIST_QUALIFIER else q for q in options))
 
+                if lang == "zig":
+                    # #10126: one row per (unit, callee): a `std` receiver gives no link and does not speak for the others
+                    options = [q for q in options if not str(receiver_types.get(q) or q).startswith("std.")] or options
+
                 def _resolve_option(
                     q: str | None,
                     *,
                     _bucket: _Bucket | None = bucket,
                     _caller: _File = caller,
-                    _lineage: list[str] = lineage,
+                    _lineage: list[str] = own_lineage if callee in main_defs else lineage,
                     _typed: dict[str, list[str]] = typed,
                     _typed_scope: dict[str, set[str]] = typed_scope,
                     _expr_chains: dict[str, list[str]] = expr_chains,
@@ -3411,6 +3462,8 @@ def resolve_calls(
                         external_recv = bool(recv_t) and not _is_class(index, group, recv_t, lang)
                     elif lang == "cpp":
                         external_recv = recv_t.startswith("std::")
+                    elif lang == "zig":
+                        external_recv = recv_t.startswith("std.")  # #10126
                     elif lang == "go":
                         external_recv = (
                             used not in caller.aliases

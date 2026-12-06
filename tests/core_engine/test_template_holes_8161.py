@@ -2,11 +2,17 @@
 regex literal holding a quote or backtick no longer pairs with a later one and hides the units between.
 #3641 (CALL-JS-019): a tagged template calls its tag."""
 
+import sys
+from pathlib import Path
+
 import pytest
 
 from gitgalaxy.core.detector import StructuralExtractor, _call_arity
 from gitgalaxy.core.template_holes import expose_js_holes, expose_python_holes
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from _timing import assert_scales_linearly
 
 
 def _units(lang: str, code: str) -> dict[str, list[str]]:
@@ -125,10 +131,48 @@ def _calls_in_main(lang: str, body: str) -> list[str]:
         ("return run`open", []),  # unclosed
         ("return <p>Run `npm` now</p>", []),  # JSX prose
         ("return <code>`x`</code>", []),
-        # open: no name touches the backtick
-        ("return run `x`", []),
+        # #10124 (CALL-JS-057): spaced from its template, where a value may start
+        ("return run `x`", ["run"]),
+        ("return run\t`x`", ["run"]),
+        ("return run\n`x`", ["run"]),
+        ("return run \n\n  `a ${g()}`", ["g", "run"]),
+        ("return h.run `x`", ["run"]),
+        ("return h?.run `x`", ["run"]),
+        ("return a\n    .run `x`", ["run"]),
+        ("return this.#run `x`", ["run"]),
+        ("return m.return `x`", ["return"]),  # a keyword after a dot is a property
+        ("return m.return`x`", ["return"]),
+        ("return await run `x`", ["run"]),
+        ("return (x) => run `x`", ["run"]),
+        ("const a = run `x`", ["run"]),
+        ("return g(1, run `x`)", ["g", "run"]),
+        ("const a = x || run `x`", ["run"]),
+        ("const a = 1\n  run `x`", ["run"]),
+        ("// note\n  run `x`", ["run"]),
+        # spaced, but not shown to be a tag
+        ("return `x`", []),
+        ("return typeof `x`", []),
+        ("return x in `x`", []),
+        ("switch (x) { case `a`: break }", []),
+        ("for (;;) { break\n`x` }", []),
+        ("return see the `x`", []),
+        ("return new run `x`", []),
+        ("return make() `x`", ["make"]),
+        ("return tags[0] `x`", []),
+        ("return a > `x`", []),
+        ("return 'a, run `x`'", []),
+        ("// a, run `x`\n  return 1", []),
+        ("return 1 // a, run\n  `x`", []),
+        ("return /* a, run */ `x`", []),
+        ("/* a,\n run */ `x`", []),
+        ("return /a, run `x`/", []),
+        ("return run `open", []),
+        ("return <p>\n  Run `npm` now</p>", []),
+        ("return <p>(run `npm`) <br /></p>", []),
+        # no name to call (calls_out contract, C1): only an inner call is listed
         ("return tags[0]`x`", []),
         ("return make()`x`", ["make"]),
+        ("return styled(B)`x`", ["styled"]),
     ],
 )
 def test_tagged_templates(lang, body, calls):
@@ -138,6 +182,31 @@ def test_tagged_templates(lang, body, calls):
 @pytest.mark.parametrize("body", ["return run<T>`x`", "return run!`x`", "return h.run<Array<T>>`x ${1}`"])
 def test_tagged_templates_with_typescript_syntax(body):
     assert _calls_in_main("typescript", body) == ["run"]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "let a: readonly `x`[]",
+        "let a: keyof `x`",
+        "let a: T extends `x` ? U : `y`",
+        "return v as `x`",
+        "return v satisfies `x`",
+    ],
+)
+def test_spaced_template_types_call_nothing(body):
+    assert _calls_in_main("typescript", body) == []
+
+
+def test_spaced_tag_keeps_arity_and_lines():
+    out = expose_js_holes("run\n  `a ${x} b ${f(y)}`;")
+    assert out == "run\n  (0,(x),(f(y)));"
+    assert _call_arity(out, len("run")) == 3
+
+
+@pytest.mark.parametrize("unit", ["a" + " " * 50 + "`x` ", "a." * 20 + "b `x` ", "w word `x` "])
+def test_spaced_tag_lookback_is_linear(unit):
+    assert_scales_linearly(lambda n: expose_js_holes(unit * n), 2000, 16000, what="spaced tag lookback")
 
 
 @pytest.mark.parametrize("body", ["type A = `a-${string}`", "let y: x extends `a${infer B}` ? B : never"])

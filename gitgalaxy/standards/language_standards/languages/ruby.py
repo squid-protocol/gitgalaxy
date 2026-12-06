@@ -37,8 +37,8 @@ _RB_LOAD_CALL = (
 _RB_OWN_DIR = r"(?:__dir__|File\.dirname\([ \t]*__FILE__[ \t]*\))"
 _RB_PART = r"[^'\"\n#]{1,300}['\"]"
 _RB_DIR_PREFIX = (
-    r"(?:(?:::)?File\.join[ \t]*\([ \t\n]*" + _RB_OWN_DIR + r"[ \t]*,[ \t\n]*['\"]/?"
-    r"(?=" + _RB_PART + r"[ \t\n]*\))"
+    r"(?:(?:::)?File\.join(?:[ \t]*\([ \t\n]*|[ \t]++)" + _RB_OWN_DIR + r"[ \t]*,[ \t\n]*['\"]/?"
+    r"(?=" + _RB_PART + r"(?:[ \t\n]*\)|[ \t]*+(?:$|;|\b(?:if|unless)\b)))"
     r"|(?:::)?File\.expand_path[ \t]*\([ \t\n]*['\"](?=" + _RB_PART + r"[ \t]*,[ \t\n]*" + _RB_OWN_DIR + r"[ \t\n]*\))"
     # against `__FILE__` itself the first `../` only steps from the file to its directory
     r"|(?:::)?File\.expand_path[ \t]*\([ \t\n]*['\"]\.\./(?=" + _RB_PART + r"[ \t]*,[ \t\n]*__FILE__[ \t\n]*\))"
@@ -47,10 +47,11 @@ _RB_DIR_PREFIX = (
 )
 # #10123: the modules `include` / `extend` / `prepend` name, as a constant or a comma list of constants. The lookahead
 # refuses an expression that only starts with one (`include Foo.build`). `prepend` is also a String and Array method,
-# so it counts only as a statement of its own.
+# so it counts only as a statement of its own, bare or on a constant; `send(:include, M)` names its module second.
 _RB_CONSTANT = r"(?:::)?[A-Z][" + ID_CONTINUE + r"]{0,255}+(?:::[A-Z][" + ID_CONTINUE + r"]{0,255}+){0,15}+"
 _RB_MIXIN_CAPTURE = (
-    r"(?:\b(?:include|extend)\b|(?:^|;)[ \t]*prepend\b)[ \t\n(]{1,64}+"
+    r"(?:(?:\b(?:include|extend)\b|(?:^|;)[ \t]*(?:" + _RB_CONSTANT + r"\.)?prepend\b)[ \t\n(]{1,64}+"
+    r"|\b(?:send|public_send|__send__)(?:[ \t]*+\([ \t]*+|[ \t]++):(?:include|extend|prepend)[ \t]*+,[ \t\n]{0,64}+)"
     r"(" + _RB_CONSTANT + r"(?:[ \t]*+,\s{0,200}+" + _RB_CONSTANT + r"){0,31}+)"
     r"(?![.\[:" + ID_CONTINUE + r"])"
 )
@@ -115,6 +116,10 @@ DEFINITION: dict[str, Any] = {
     "local_import_prefixes": ("./", "../"),
     # #10123: a captured constant (`include Util::Helpers`) names util/helpers.rb, when that file declares it.
     "imports_name_modules_by_constant": True,
+    # #10123: a `require` / `include` inside literal text is no import. Read from the raw source: the comment
+    # strip can cut a `#` inside a literal and leave it unclosed
+    "imports_skip_literal_text": "ruby",
+    "import_capture_raw": True,
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_RUBY,  # #3377: paren-less and `?`/`!` calls
@@ -178,7 +183,7 @@ DEFINITION: dict[str, Any] = {
             + ID_CONTINUE
             + r"]*(?:::[^\W\d]["
             + ID_CONTINUE
-            + r']*)*\.|self\.)[ \t\n]*)?|define_method[ \t\n]*\(?[ \t\n]*[:\'"]?)([^\W\d]['
+            + r']*)*\.|self\.)[ \t\n]*)?|define(?:_singleton)?_method[ \t\n]*\(?[ \t\n]*[:\'"]?)([^\W\d]['
             + ID_CONTINUE
             + r']*[=!?]?|\[\]=?|<<|>>|<=>|===?|!=|=~|!~|<=?|>=?|[+\-*/%&|^~`!])(?=[ \t\n]*[)(]|[\'"]?[ \t\n]*(?:\{|do)|[ \t\n]|$)',
             re.M,
@@ -379,7 +384,9 @@ DEFINITION: dict[str, Any] = {
         # 24. import (Dependency Inclusions)
         "import": re.compile(
             # `load` as a command only: not a receiver call (`YAML.load`) nor an assignment (`load = 1`) (#9438)
-            _RB_KEYWORD_GUARD + r"(?:require|require_relative|load|autoload)\b(?![ \t]*=(?![=~>]))[^'\"]*['\"]",
+            r"(?:\bautoload\b|"
+            + _RB_KEYWORD_GUARD
+            + r"(?:require|require_relative|load)\b)(?![ \t]*=(?![=~>]))[^'\"]*['\"]",
             re.M,
         ),
         "_dependency_capture": re.compile(

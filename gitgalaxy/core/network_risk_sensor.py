@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote
 
+from gitgalaxy.core.ada_projects import AdaProjects
 from gitgalaxy.core.copy_libraries import (
     CopyLibraries,
     DirectoryIndex,
@@ -23,6 +24,7 @@ from gitgalaxy.core.copy_libraries import (
     named_library_dirs,
 )
 from gitgalaxy.core.csharp_namespaces import CSharpNamespaces
+from gitgalaxy.core.fsharp_modules import FSharpModules
 from gitgalaxy.core.go_modules import GoModules
 from gitgalaxy.core.graph_engine import (
     GraphIndex,
@@ -192,6 +194,12 @@ CSHARP_NAMESPACE_LANGS = frozenset(
     for lang_id, definition in LANGUAGE_DEFINITIONS.items()
     if definition.get("imports_follow_csharp_namespaces")
 )
+# #10126: the languages whose `open` core/fsharp_modules.py resolves by declared module.
+FSHARP_MODULE_LANGS = frozenset(
+    lang_id
+    for lang_id, definition in LANGUAGE_DEFINITIONS.items()
+    if definition.get("imports_follow_fsharp_declarations")
+)
 _CRATE_ROOT_DIRS = frozenset({"tests", "examples", "benches"})
 # #8161: languages whose system-header includes (`<errno.h>`, `<sys/time.h>`) resolve only on the repo's include
 # path: an include root is the repo root, an `include/` or `inc/` directory, or a directory a multi-segment include
@@ -345,6 +353,8 @@ class NetworkRiskSensor:
         self._go: GoModules | None = None
         self._matlab: MatlabPackages | None = None
         self._csharp: CSharpNamespaces | None = None
+        self._fsharp: FSharpModules | None = None
+        self._ada_projects: AdaProjects | None = None
         # #3665: the scanned directory, when the caller has one (galaxyscope sets
         # it). Only used to tell two same-named candidates apart as ONE file: a
         # symlinked header (`include/X.h -> ../Core/X.h`) is scanned at both paths.
@@ -455,6 +465,13 @@ class NetworkRiskSensor:
         self._csharp = (
             CSharpNamespaces(files, self.root)
             if any(str(f.get("lang_id", "")).lower() in CSHARP_NAMESPACE_LANGS for f in files)
+            else None
+        )
+        # #10126: reads the `.gpr` files only when a unit is first left ambiguous (core/ada_projects.py).
+        self._ada_projects = AdaProjects(self.root)
+        self._fsharp = (
+            FSharpModules(files, self.root)
+            if any(str(f.get("lang_id", "")).lower() in FSHARP_MODULE_LANGS for f in files)
             else None
         )
         return resolution_map
@@ -598,6 +615,8 @@ class NetworkRiskSensor:
         # #10126: a Sass load rule names a file by Sass's own lookup, never by the name search below.
         if src_def.get("imports_follow_sass_loading") and curr_path.lower().endswith(_SASS_SUFFIXES):
             return self._resolve_sass(target_token, curr_path, resolution_map)
+        if src_def.get("imports_follow_css_rules"):
+            return self._resolve_stylesheet(target_token, curr_path, resolution_map)
         # #10123: a mixed-in constant names the file mirroring it; a miss keeps the name search below.
         if src_def.get("imports_name_modules_by_constant") and _CONSTANT_PATH.fullmatch(target_token):
             claimed, hit = self._resolve_constant_module(target_token, curr_path, resolution_map, src_lang, file_facts)
@@ -654,6 +673,9 @@ class NetworkRiskSensor:
 
         if src_def.get("imports_follow_csharp_namespaces"):
             return self._csharp.resolve_token(target_token, curr_path) if self._csharp is not None else None
+
+        if src_def.get("imports_follow_fsharp_declarations"):
+            return self._fsharp.resolve_token(target_token, curr_path) if self._fsharp is not None else None
 
         # #6572: an Elixir module name (`MyApp.Accounts.User`) is the file lib/my_app/accounts/user.ex (Macro.underscore
         # per segment); stdlib / dependency modules have no such file and draw no edge.
@@ -1145,6 +1167,18 @@ class NetworkRiskSensor:
                 return hit
         return self._resolve_path_tail(path, resolution_map)
 
+    def _resolve_stylesheet(self, spec: str, curr_path: str, resolution_map: dict[str, list[str]]) -> str | None:
+        """#10126: the file a CSS / Less / Stylus / PostCSS `@import` names, or None.
+
+        The target is a URL (`_resolve_url_reference`): a miss, a package name or a `~pkg` path draws
+        no edge. Less and Stylus also try their own suffix on a target written without one.
+        """
+        hit = self._resolve_url_reference(spec, curr_path, resolution_map)
+        suffix = posixpath.splitext(curr_path)[1].lower()
+        if hit is None and suffix in (".less", ".styl") and not posixpath.splitext(spec)[1] and "?" not in spec:
+            return self._resolve_url_reference(spec + suffix, curr_path, resolution_map)
+        return hit
+
     def _resolve_sass(self, spec: str, curr_path: str, resolution_map: dict[str, list[str]]) -> str | None:
         """#10126: the file a Sass `@use` / `@forward` / `@import` target loads, or None.
 
@@ -1570,8 +1604,9 @@ class NetworkRiskSensor:
         """#3641: the one file declaring the compilation unit `target_token`, or None.
 
         A spec (`.ads`) stands for its unit over the body. Several remaining declarers are picked
-        by the path only: the importer's own directory, else its parallel tree (contract C8).
-        No nearest-tree guess: alternative sources for one unit are chosen by a build file (#261).
+        by the path: the importer's own directory, else its parallel tree (contract C8), and
+        where the path says nothing by the GNAT project files (#10126, core/ada_projects.py).
+        No nearest-tree guess (#261).
         """
         key = target_token.casefold() if src_lang in CASE_INSENSITIVE_IMPORT_LANGS else target_token
         hits = [
@@ -1587,9 +1622,12 @@ class NetworkRiskSensor:
             return hits[0] if hits else None
         here = posixpath.dirname(curr_path.replace("\\", "/"))
         beside = [c for c in hits if posixpath.dirname(c.replace("\\", "/")) == here]
-        if beside:
-            return beside[0] if len(beside) == 1 else None
-        return self._build_variant(hits, curr_path, named=False)
+        if len(beside) == 1:
+            return beside[0]
+        picked = None if beside else self._build_variant(hits, curr_path, named=False)
+        if picked is None and src_lang == "ada" and self._ada_projects is not None:
+            picked = self._ada_projects.pick(curr_path, hits)
+        return picked
 
     def _resolve_declaration(
         self,

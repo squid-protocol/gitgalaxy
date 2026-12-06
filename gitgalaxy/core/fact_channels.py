@@ -515,7 +515,8 @@ _UOW_HANDLER_DDL = """
 # ASSIGN target; organization INDEXED | RELATIVE | SEQUENTIAL | LINE SEQUENTIAL (NULL: absent); access_mode SEQUENTIAL |
 # RANDOM | DYNAMIC; record_key / relative_key / file_status data-names as written; alternate_keys comma-joined, `+DUP` =
 # WITH DUPLICATES; fd_copies COPY members inside the file's FD entry (its record); rerun (#7065) the I-O-CONTROL RERUN
-# clause naming the file, JSON {assign, every}, NULL when none.
+# clause naming the file, JSON {assign, every}, NULL when none; fd_clauses (#4890) the FD's written record-size clauses,
+# JSON {record_contains: [min, max], varying: {from, to, depending}, recording_mode}, NULL when it writes none.
 _FILE_CONTROL_DDL = """
             CREATE TABLE IF NOT EXISTS file_control_data (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -533,6 +534,7 @@ _FILE_CONTROL_DDL = """
                 fd_copies TEXT,
                 line_number INTEGER,
                 rerun TEXT,
+                fd_clauses TEXT,
                 FOREIGN KEY(file_id) REFERENCES file_data(id) ON DELETE CASCADE
             )
         """
@@ -545,10 +547,16 @@ def _file_control_select(cursor, has_table, has_column):
         if has_table(cursor, "file_control_data") and has_column(cursor, "file_control_data", "rerun")
         else "NULL AS rerun"
     )
+    # #4890: `fd_clauses` is NULL on a baseline written before it existed.
+    fd_clauses = (
+        "fc.fd_clauses"
+        if has_table(cursor, "file_control_data") and has_column(cursor, "file_control_data", "fd_clauses")
+        else "NULL AS fd_clauses"
+    )
     return (
-        'SELECT fd.file_path AS _fp, fc.select_name, fc.assign_name AS "assign", fc.organization, '  # noqa: S608 -- rerun is one of two literals; values are bound
+        'SELECT fd.file_path AS _fp, fc.select_name, fc.assign_name AS "assign", fc.organization, '  # noqa: S608 -- rerun / fd_clauses are one of two literals; values are bound
         "fc.access_mode, fc.record_key, fc.alternate_keys, fc.relative_key, fc.file_status, fc.fd_copies, "
-        f'fc.line_number AS "line", {rerun} '
+        f'fc.line_number AS "line", {rerun}, {fd_clauses} '
         "FROM file_control_data fc JOIN file_data fd ON fc.file_id = fd.id "
         "WHERE fd.repo_name = ? AND fd.commit_hash = ? ORDER BY fc.id"
     )
@@ -615,6 +623,8 @@ _JOB_FLOW_DDL = """
                 sysout TEXT,
                 if_chain TEXT,
                 symbols TEXT,
+                disp_abnormal TEXT,
+                gdgbias TEXT,
                 FOREIGN KEY(file_id) REFERENCES file_data(id) ON DELETE CASCADE
             )
         """
@@ -832,6 +842,7 @@ def _job_flow_select(cursor, has_table, has_column):
             col("output_params", "output_params", "output_refs"),
             col("if_chain", "if_chain"),
             col("symbols", "symbols"),
+            col("disp_abnormal", "disp_abnormal", "gdgbias"),
         )
     )
     return (
@@ -1700,7 +1711,7 @@ CHANNELS = (
         ir_field="file_control",
         table="file_control_data",
         ddl=_FILE_CONTROL_DDL,
-        extra_columns=(("rerun TEXT",),),
+        extra_columns=(("rerun TEXT",), ("fd_clauses TEXT",)),
         indexes=(
             "CREATE INDEX IF NOT EXISTS idx_file_control_file_id ON file_control_data(file_id);",
             "CREATE INDEX IF NOT EXISTS idx_file_control_snapshot ON file_control_data(repo_name, commit_hash);",
@@ -1718,6 +1729,7 @@ CHANNELS = (
             "fd_copies",
             "line_number",
             "rerun",
+            "fd_clauses",
         ),
         to_row=lambda f: (
             f.get("select_name"),
@@ -1731,6 +1743,7 @@ CHANNELS = (
             f.get("fd_copies"),
             int(f.get("line", 0) or 0),
             json.dumps(f["rerun"]) if f.get("rerun") else None,
+            json.dumps(f["fd_clauses"]) if f.get("fd_clauses") else None,
         ),
         restore_select=_file_control_select,
         to_payload=lambda r: {
@@ -1745,6 +1758,7 @@ CHANNELS = (
             "fd_copies": r["fd_copies"],
             "line": int(r["line"] or 0),
             **({"rerun": json.loads(r["rerun"])} if r["rerun"] else {}),
+            **({"fd_clauses": json.loads(r["fd_clauses"])} if r["fd_clauses"] else {}),
         },
     ),
     # #4457: section-level COPY ... REPLACING statements -- per-file. A pre-#4457 baseline has no table and
@@ -2227,6 +2241,7 @@ CHANNELS = (
             ("output_params TEXT", "output_refs TEXT"),
             ("if_chain TEXT",),  # #8886
             ("symbols TEXT",),  # #4891
+            ("disp_abnormal TEXT", "gdgbias TEXT"),  # #4891
         ),
         indexes=(
             "CREATE INDEX IF NOT EXISTS idx_job_flow_file_id ON job_flow_data(file_id);",
@@ -2267,6 +2282,8 @@ CHANNELS = (
             "output_refs",
             "if_chain",
             "symbols",
+            "disp_abnormal",
+            "gdgbias",
         ),
         to_row=lambda j: (
             j.get("kind"),
@@ -2301,6 +2318,8 @@ CHANNELS = (
             json.dumps(j["output_refs"]) if j.get("output_refs") else None,
             json.dumps(j["if_chain"]) if j.get("if_chain") else None,  # #8886
             json.dumps(j["symbols"]) if j.get("symbols") else None,  # #4891
+            j.get("disp_abnormal"),  # #4891
+            j.get("gdgbias"),
         ),
         restore_select=_job_flow_select,
         to_payload=lambda r: {
@@ -2329,7 +2348,7 @@ CHANNELS = (
                 for k in ("parm_overrides", "cond_overrides", "output_params", "output_refs", "if_chain", "symbols")
                 if r[k]
             },
-            **{k: r[k] for k in ("restart", "restart_checkid", "rd") if r[k]},
+            **{k: r[k] for k in ("restart", "restart_checkid", "rd", "disp_abnormal", "gdgbias") if r[k]},
         },
     ),
 )

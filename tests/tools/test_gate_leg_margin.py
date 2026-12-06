@@ -6,10 +6,13 @@ from __future__ import annotations
 from pathlib import Path
 import sys
 
+import pytest
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "tests" / "tools"))
 
 import gate_leg_margin as glm
+import suite_shard_plan as ssp
 
 
 def _t(minutes: float) -> str:
@@ -72,10 +75,10 @@ def test_only_the_selected_os_is_checked_and_skipped_legs_are_ignored():
 
 
 def test_fewer_than_the_required_scheduled_runs_is_unconfirmed(monkeypatch, capsys):
-    monkeypatch.setattr(glm, "scheduled_jobs", lambda *_a: [[_job(W312, 10)]])
+    monkeypatch.setattr(glm, "main_jobs", lambda *_a: [[_job(W312, 10)]])
     assert glm.main(["--runs", "5"]) == 1
-    assert "UNCONFIRMED: 1 of 5 scheduled runs measured" in capsys.readouterr().out
-    monkeypatch.setattr(glm, "scheduled_jobs", lambda *_a: [[_job(W312, 10)]] * 5)
+    assert "UNCONFIRMED: 1 of 5 main runs measured" in capsys.readouterr().out
+    monkeypatch.setattr(glm, "main_jobs", lambda *_a: [[_job(W312, 10)]] * 5)
     assert glm.main(["--runs", "5"]) == 0
 
 
@@ -98,26 +101,123 @@ def test_a_step_cut_at_its_cap_is_an_observation_and_unmeasured_runs_do_not_coun
     cut = _job(W312, 30, conclusion="cancelled")
     assert glm.margins([[cut]], "windows")[("windows-latest", "3.12", 1)] == (30, 30.0, 1)
     early = _job(W312, 1, conclusion="failure")
-    monkeypatch.setattr(glm, "scheduled_jobs", lambda *_a: [[_job(W312, 10)]] * 3 + [[early]] * 2)
+    monkeypatch.setattr(glm, "main_jobs", lambda *_a: [[_job(W312, 10)]] * 3 + [[early]] * 2)
     assert glm.main(["--runs", "5"]) == 1
-    assert "UNCONFIRMED: 3 of 5 scheduled runs measured (5 sampled)" in capsys.readouterr().out
+    assert "UNCONFIRMED: 3 of 5 main runs measured (5 sampled)" in capsys.readouterr().out
 
 
-def test_replan_judges_a_pre_epoch_run_against_the_cap_the_planner_writes_today():
-    """#9660: ubuntu 3.11 part 2 ran 18.1 min under a 21 min cap before the planner floored its caps."""
-    old = _job(UBU, 18.1)  # completed 2026-11-21, before PLAN_FLOOR_EPOCH
-    assert glm.tight(glm.margins([[old]], ""), 3) == [("ubuntu-latest", "3.11", 1)]
-    rows = glm.margins([[old]], "", replan=True)
+# #10204: `--replan` judges a passed step against the cap the planner's next run writes from the same walls.
+W311P3 = "full-suite-matrix (windows-latest, 3.11, 3, 3, true, 27, 24)"
+W311P3_KEY = ("windows-latest", "3.11", 3)
+UBU_KEY = ("ubuntu-latest", "3.11", 1)
+
+
+def _runs(name: str, *walls: float) -> list[list[dict]]:
+    return [[_job(name, w)] for w in walls]
+
+
+def test_a_new_worst_the_next_plan_already_covers_is_not_tight():
+    by_run = _runs(W311P3, 21.6, 13.7, 14.9, 19.3)  # the 2026-12-05 report: step cap 24, wall 21.6, margin 2.4
+    assert glm.tight(glm.margins(by_run, ""), 3) == [W311P3_KEY]
+    rows = glm.margins(by_run, "", replan=True)
     assert glm.tight(rows, 3) == []
-    assert rows[("ubuntu-latest", "3.11", 1)][0] == 23  # ceil(18.1 + 3 + 1)
+    assert rows[W311P3_KEY] == (26, 21.6, 4)  # ceil(21.6 + 3 + 1)
 
 
-def test_replan_keeps_the_recorded_cap_of_a_post_epoch_run():
-    job = _job(UBU, 18.1)
-    job["completed_at"] = "2026-12-01T00:30:00Z"
-    assert glm.tight(glm.margins([[job]], "", replan=True), 3) == [("ubuntu-latest", "3.11", 1)]
+def test_replan_keeps_a_cut_step_on_the_cap_that_cut_it():
+    by_run = [*_runs(W311P3, 13, 14, 15), [_job(W311P3, 24, conclusion="cancelled")]]
+    rows = glm.margins(by_run, "", replan=True)
+    assert rows[W311P3_KEY][:2] == (24, 24.0)
+    assert glm.tight(rows, 3) == [W311P3_KEY]
 
 
 def test_replan_cannot_lift_a_cap_past_the_ceiling():
-    job = _job("full-suite-matrix (windows-latest, 3.12, 1, 3, true, 33, 30)", 31)
-    assert glm.tight(glm.margins([[job]], "", replan=True), 3) == [("windows-latest", "3.12", 1)]
+    rows = glm.margins(_runs(W312, 31, 20, 20), "", replan=True)
+    assert rows[("windows-latest", "3.12", 1)][0] == 32  # GATE_TIMEOUT_CEILING - STEP_MARGIN_MIN
+    assert glm.tight(rows, 3) == [("windows-latest", "3.12", 1)]
+
+
+def test_replan_never_lowers_a_recorded_cap():
+    assert glm.margins(_runs(W312, 10, 10, 10), "", replan=True)[("windows-latest", "3.12", 1)][0] == 30
+
+
+def test_a_leg_with_too_few_runs_and_no_table_entry_stays_on_its_recorded_cap():
+    rows = glm.margins(_runs(UBU, 18.1, 12), "", replan=True)  # 2 < HISTORY_MIN_OBS, ubuntu has no table entry
+    assert rows[UBU_KEY][:2] == (21, 18.1)
+    assert glm.tight(rows, 3) == [UBU_KEY]
+
+
+def test_a_leg_with_too_few_runs_is_judged_against_the_table_floor_only():
+    # SLOWEST_SEEN_MIN windows 3.11 is 21, so the plan floors at step 25 whatever this one run took
+    assert glm.margins(_runs(W311P3, 21.6), "", replan=True)[W311P3_KEY][0] == 25
+    assert glm.tight(glm.margins(_runs(W311P3, 23), "", replan=True), 3) == [W311P3_KEY]
+
+
+def test_runs_at_another_part_count_do_not_count_toward_the_floor():
+    other = "full-suite-matrix (ubuntu-latest, 3.11, 1, 3, 24, 21)"
+    rows = glm.margins([*_runs(UBU, 18.1), *_runs(other, 10, 10)], "", replan=True)
+    assert glm.tight(rows, 3) == [UBU_KEY]
+
+
+@pytest.mark.parametrize("os_name,py", [(o, p) for o, p, _speed in ssp.LEGS])
+def test_the_replanned_cap_is_the_one_the_gate_plan_writes_for_every_leg(os_name, py):
+    durations = {"t::a": 60.0}  # one part per leg, so the plan's cap is the history's floor
+    name = f"full-suite-matrix ({os_name}, {py}, 1, 1, 23, 20)"
+    by_run = _runs(name, 22, 21, 21)
+    leg = glm.parse_leg(name)
+    planned = next(
+        g
+        for g in ssp.gate_plan(durations, history=ssp.leg_walls(by_run))["matrix"]
+        if (g["os"], g["python-version"]) == (os_name, py)
+    )
+    replanned = glm.replanned_cap(leg, ssp.leg_walls(by_run))
+    assert replanned == ssp.step_floor(os_name, py, 1, ssp.leg_walls(by_run)) == 26
+    assert planned["step_timeout"] >= replanned
+    assert glm.tight(glm.margins(by_run, "", replan=True), 3) == []
+
+
+def test_the_report_labels_a_replanned_cap(monkeypatch, capsys):
+    monkeypatch.setattr(glm, "main_jobs", lambda *_a: _runs(W311P3, 21.6, 13, 14, 15, 16))
+    assert glm.main(["--os", "", "--replan"]) == 0
+    assert "part 3: next step cap 26 min, tightest 21.6 min" in capsys.readouterr().out
+    assert glm.main(["--os", ""]) == 1
+    assert "part 3: step cap 24 min" in capsys.readouterr().out
+
+
+def test_the_runs_read_are_mains_nightlies_and_post_merge_dispatches(monkeypatch):
+    """#10235: the nightly alone missed the dispatched runs, so a leg cut on one never raised the next plan."""
+    runs = [
+        {"id": 1, "event": "workflow_dispatch"},
+        {"id": 2, "event": "push"},
+        {"id": 3, "event": "schedule"},
+        {"id": 4, "event": "workflow_dispatch"},
+    ]
+    asked: list[str] = []
+
+    def fake_gh(path):
+        asked.append(path)
+        if "/jobs?" in path:
+            return {"jobs": [{"run": int(path.split("/runs/")[1].split("/")[0])}]}
+        return {"workflow_runs": runs}
+
+    monkeypatch.setattr(glm.ci_rerun_stats, "_gh", fake_gh)
+    assert glm.main_jobs(2) == [[{"run": 1}], [{"run": 3}]]  # another event is dropped before the count is applied
+    assert "branch=main" in asked[0] and "event=" not in asked[0] and "created=" not in asked[0]
+    asked.clear()
+    assert len(glm.main_jobs(10, "2026-11-22")) == 3
+    assert "created=%3E2026-11-22" in asked[0]
+
+
+def test_a_rerun_does_not_hide_the_leg_the_first_attempt_cut(monkeypatch):
+    cut = {"name": W312, "started_at": "2026-12-06T00:09:13Z", "conclusion": "failure"}
+    kept = {"name": W311, "started_at": "2026-12-06T00:09:13Z", "conclusion": "success"}
+    rerun = {"name": W312, "started_at": "2026-12-06T00:58:46Z", "conclusion": "success"}
+    asked: list[str] = []
+
+    def fake_gh(path):
+        asked.append(path)
+        return {"jobs": [cut, kept, rerun, dict(kept)]}  # attempt 2 lists the job it kept again
+
+    monkeypatch.setattr(glm.ci_rerun_stats, "_gh", fake_gh)
+    assert glm.run_jobs(7) == [cut, kept, rerun]
+    assert "filter=all" in asked[0]

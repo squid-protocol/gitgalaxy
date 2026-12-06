@@ -26,7 +26,7 @@ import tempfile
 import time
 import zipfile
 from collections import defaultdict
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
@@ -59,6 +59,7 @@ from gitgalaxy.core.scheme_imports import scheme_import_tokens
 from gitgalaxy.core.source_text import parse_source_encoding, read_source, resolve_declared_encoding
 from gitgalaxy.core.spatial_correlation import correlate_against_ledger
 from gitgalaxy.core.spatial_mapper import SpatialMapper
+from gitgalaxy.core.template_holes import blank_import_text, import_view
 from gitgalaxy.core.unicode_paths import nfc
 from gitgalaxy.core.wrapper_extractor import extract_wrapper_facts
 from gitgalaxy.core.wrapper_resolver import attach_wrappers, resolve_wrappers
@@ -489,6 +490,70 @@ def _blank_with_heredocs(blank: str, heredoc_opener: str, content: str, heredoc_
     return "".join(out)
 
 
+def _code_matches(rx: "re.Pattern[str]", content: str, is_literal: Callable[[int], bool]) -> Iterator[re.Match[str]]:
+    """The matches of `rx` whose keyword is code. The search restarts just past a rejected keyword, not at the match's
+    end: `"require "` must not consume the `require "a"` on the next line."""
+    pos = 0
+    while match := rx.search(content, pos):
+        keyword = match.start()
+        while keyword < len(content) and content[keyword] in " \t;\n":
+            keyword += 1
+        if is_literal(keyword):
+            pos = keyword + 1
+            continue
+        yield match
+        pos = match.end() if match.end() > match.start() else match.end() + 1
+
+
+# #10126: CSS / Less / SCSS load rules. Comments, strings and `url(...)` are consumed whole, so an
+# `@import` inside one is text. Every alternative may run unterminated to its line's end: linear.
+_CSS_SCAN = re.compile(
+    r"/\*[\s\S]*?(?:\*/|\Z)|(?<![^\s;{}])//[^\n]*"
+    r"|\"(?:[^\"\\\n]|\\[\s\S])*\"?|'(?:[^'\\\n]|\\[\s\S])*'?"
+    r"|url\([^)'\"\n]*\)?|@(import|use|forward)(?![\w-])",
+    re.I,
+)
+_CSS_GAP = re.compile(r"(?:\s|/\*[\s\S]*?\*/|//[^\n]*)*")
+_CSS_LESS_OPTIONS = re.compile(r"\([^()\n]{0,200}\)")
+_CSS_STRING_TARGET = re.compile(r"\"((?:[^\"\\\n]|\\.)*)\"|'((?:[^'\\\n]|\\.)*)'")
+_CSS_URL_TARGET = re.compile(r"url\((?:[ \t]*(?:\"([^\"\n]*)\"|'([^'\n]*)')[ \t]*\)|([^)'\"\n]*)\))", re.I)
+
+
+def css_import_tokens(code: str) -> set[str]:
+    """The targets of a stylesheet's `@import` / `@use` / `@forward` rules (#10126).
+
+    `@import` takes a string or `url()`, after optional Less `(options)`, and further targets only while a
+    comma directly follows (what follows a target otherwise is a media query). `@use` / `@forward` take
+    one string. A target is never split: a web-font URL holds commas.
+    """
+
+    def skip(at: int) -> int:
+        gap = _CSS_GAP.match(code, at)
+        return gap.end() if gap else at
+
+    tokens: set[str] = set()
+    pos = 0
+    while found := _CSS_SCAN.search(code, pos):
+        pos = found.end()
+        rule = (found.group(1) or "").lower()
+        if not rule:
+            continue
+        at = skip(pos)
+        if rule == "import" and (options := _CSS_LESS_OPTIONS.match(code, at)):
+            at = skip(options.end())
+        forms = (_CSS_STRING_TARGET, _CSS_URL_TARGET) if rule == "import" else (_CSS_STRING_TARGET,)
+        while target := next((m for form in forms if (m := form.match(code, at))), None):
+            spec = next((g for g in target.groups() if g is not None), "").strip()
+            if spec:
+                tokens.add(spec)
+            pos = target.end()
+            at = skip(pos)
+            if rule != "import" or not code.startswith(",", at):
+                break
+            at = skip(at + 1)
+    return tokens
+
+
 def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def: dict[str, Any]) -> set[str]:
     """The import tokens a language's `_dependency_capture` finds in `content`.
 
@@ -501,12 +566,16 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     `local_module_capture_group` (1-based; Rust `mod name;`, #3554) declares a
     LOCAL module, recorded as `./name`: never an external package. With
     `imports_skip_string_literals` (Python) a match that starts inside a string
-    literal is text, not an import (IMP-PY-025).
+    literal is text, not an import (IMP-PY-025). `imports_skip_literal_text` (Ruby, Crystal; the value is the
+    language) does the same for a keyword in a string, heredoc, `%` literal or regex, on the RAW source (#10123).
     """
     # #3641: a Scheme load form holds several targets, wrapped and spelled as lists,
     # so its forms are read whole instead of one capture per form.
     if lang_def.get("imports_follow_scheme_forms"):
         return scheme_import_tokens(content)
+    # #10126: a stylesheet's load rule holds a list of targets and may sit anywhere on a line.
+    if lang_def.get("imports_follow_css_rules"):
+        return css_import_tokens(content)
     tokens: set[str] = set()
     if lang_def.get("imports_follow_matlab_packages"):
         content = blank_matlab_for_imports(content)
@@ -538,7 +607,14 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     # IMP-PY-025: single-quoted literals stay in the code stream (a loader call's argument is one), so the
     # match's position is tested instead of blanking them.
     is_text = _python_text_test(content) if lang_def.get("imports_skip_string_literals") else None
-    for match in import_regex.finditer(content):
+    literal_lang = lang_def.get("imports_skip_literal_text")
+    matches: Iterable[re.Match[str]]
+    if literal_lang:
+        content, in_literal = import_view(content, literal_lang)
+        matches = _code_matches(import_regex, content, in_literal)
+    else:
+        matches = import_regex.finditer(content)
+    for match in matches:
         if is_text and is_text(match):
             continue
         # #4544: a module whose FILE the source names (Rust `#[path = "x.rs"] mod m;`),
@@ -905,6 +981,7 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
         return _python_namespace_imports(code) if "import" in code else {}
     if lang_id not in _NAMESPACE_IMPORT_LANGS or not any(w in code for w in ("import", "as", "require", "export")):
         return {}
+    code = blank_import_text(code)  # #10124: an alias spelled in a string binds nothing
     found: dict[str, str] = {}
     clash: set[str] = set()
     for m in _NAMESPACE_IMPORT.finditer(code):
@@ -1531,6 +1608,8 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                 try:
                     use_raw_imports = is_inert or bool(lang_defs.get(lang_id, {}).get("import_capture_raw"))
                     import_source = content_buffer if use_raw_imports else refraction.get("code_stream", content_buffer)
+                    if lang_id in _NAMESPACE_IMPORT_LANGS:  # #10124: JS / TS import text in a literal is no import
+                        import_source = blank_import_text(cast(str, import_source))
                     raw_imports.update(
                         extract_raw_imports(import_regex, cast(str, import_source), lang_defs.get(lang_id, {}))
                     )

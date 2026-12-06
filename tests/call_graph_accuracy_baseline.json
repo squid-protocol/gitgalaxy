@@ -2,22 +2,19 @@
   "ada": {
     "families": {
       "fn:attribute-prefix-read-as-call": 11,
-      "fn:bare-name-call": 2,
-      "fn:engine-attributes-function-of-this-file": 3,
       "fn:engine-attributes-loop-element-indexed": 1,
-      "fn:engine-attributes-statement-call": 7,
-      "fn:engine-attributes-to-another-function": 3,
-      "fn:receiver-qualified-call": 7,
-      "fp:nested-named-function": 11,
-      "fp:not-a-call-in-ts": 58
+      "fn:own-bounds-indexing": 8,
+      "fn:receiver-qualified-call": 2,
+      "fp:nested-named-function": 3,
+      "fp:not-a-call-in-ts": 53
     },
-    "fn": 34,
-    "fp": 69,
-    "matched_functions": 928,
+    "fn": 22,
+    "fp": 56,
+    "matched_functions": 929,
     "parse_failures": 0,
-    "precision_pct": 97.8,
-    "recall_pct": 98.9,
-    "tp": 3000
+    "precision_pct": 98.2,
+    "recall_pct": 99.3,
+    "tp": 3021
   },
   "apex": {
     "families": {
@@ -119,16 +116,16 @@
   "dart": {
     "families": {
       "fn:no-callee-field": 3,
-      "fp:not-a-call-in-ts": 46,
+      "fp:not-a-call-in-ts": 29,
       "fp:outside-ts-function": 13
     },
     "fn": 3,
-    "fp": 59,
+    "fp": 42,
     "matched_functions": 1906,
     "parse_failures": 0,
-    "precision_pct": 98.0,
+    "precision_pct": 98.6,
     "recall_pct": 99.9,
-    "tp": 2910
+    "tp": 2927
   },
   "embedded_python": {
     "families": {
@@ -286,19 +283,18 @@
   },
   "lua": {
     "families": {
-      "fn:bare-name-call": 8,
-      "fn:engine-attributes-to-another-function": 12,
-      "fn:receiver-qualified-call": 5,
+      "fn:bare-name-call": 2,
+      "fn:engine-attributes-to-another-function": 7,
       "fp:nested-named-function": 23,
       "fp:not-a-call-in-ts": 11
     },
-    "fn": 25,
+    "fn": 9,
     "fp": 34,
     "matched_functions": 623,
     "parse_failures": 0,
     "precision_pct": 97.5,
-    "recall_pct": 98.2,
-    "tp": 1331
+    "recall_pct": 99.3,
+    "tp": 1347
   },
   "matlab": {
     "families": {},
@@ -316,16 +312,16 @@
       "fn:compiler-directive-read-as-call": 1,
       "fn:engine-attributes-to-another-function": 10,
       "fp:availability-annotation": 12,
-      "fp:not-a-call-in-ts": 186,
+      "fp:not-a-call-in-ts": 141,
       "fp:outside-ts-function": 2,
       "fp:selector-keyword": 1,
       "fp:ts-parse-error": 72
     },
     "fn": 69,
-    "fp": 273,
+    "fp": 228,
     "matched_functions": 619,
     "parse_failures": 0,
-    "precision_pct": 84.7,
+    "precision_pct": 86.9,
     "recall_pct": 95.6,
     "tp": 1514
   },

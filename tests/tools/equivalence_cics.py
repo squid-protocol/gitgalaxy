@@ -4238,6 +4238,12 @@ class EquivalenceRunTest {{
                 }}
 {screen_copy}                events.add(copy);
             }}
+            if (task.waitedMillis() > 0) {{  // #9630 (X4, X18): the root task's total DELAY time, as the stub's DELAYED event
+                Map<String, Object> waitedEvent = new LinkedHashMap<>();
+                waitedEvent.put("event", "DELAYED");
+                waitedEvent.put("millis", task.waitedMillis());
+                events.add(waitedEvent);
+            }}
             if (task.currentChannel() != null) {{  // #4270 (X24): the containers left on the task's current channel
                 Map<String, Object> left = new LinkedHashMap<>();
                 left.put("event", "CONTAINERS");

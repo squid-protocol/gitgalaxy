@@ -500,6 +500,7 @@ static int expand_cat(Ssa *s, int k) {
         x->terms[0].or_ = 0;
         at += flds[x->fld].bytes;
     }
+    s[0].cat = src.cat; /* a GNP reads the levels at and above its parent from position (#4893) */
     s[depth - 1].par = src.par;
     s[depth - 1].first = src.first;
     return depth + k - 1;
@@ -593,21 +594,22 @@ static const char *parse_ssas(int db, unsigned char **raw, int n, Ssa *out) {
 }
 
 /* Command codes (#5233): Q on a get (no effect: one program, so no other program to wait for); F and L on a GU / GHU or an ISRT (a unique sequence field: no effect on ISRT, and F none on GU,
- * which starts from the first twin); L only as the last, unqualified SSA. C on the first SSA of a GU, GN or ISRT,
+ * which starts from the first twin); L only as the last SSA (also on a GN or GNP: below the root, U or V beside it too; qualified too, but not on an ISRT). C on the first SSA of a GU, GN or ISRT,
  * not an ISRT's object segment, no other command code beside it in a longer list (IBM IMS 13 APIs, "C command code",
  * pp. 213-215). Anything else is refused. */
 static void check_codes(const char *fn, const Ssa *s, int k) {
     int gu = !strncmp(fn, "GU", 2) || !strncmp(fn, "GHU", 3), is = !strncmp(fn, "ISRT", 4);
     int gn = !strncmp(fn, "GN  ", 4) || !strncmp(fn, "GHN ", 4);
-    int current = 0; /* U or V somewhere in the call */
-    for (int i = 0; i < k; i++) current |= s[i].up || s[i].vee;
+    int is_gnp = !strncmp(fn, "GNP ", 4) || !strncmp(fn, "GHNP", 4);
     if (k > 1 && s[0].cat)
         for (int i = 0; i < k; i++)
             if (s[i].par || s[i].first || s[i].last || s[i].path || s[i].enq || s[i].up || s[i].vee || s[i].norepl)
                 refuse("the command code C beside another SSA with a command code");
     for (int i = 0; i < k; i++) {
-        if (s[i].cat && (!(gu || gn || is) || i != 0 || s[i].last))
-            refuse("the command code C other than on the first SSA of a GU, GN or ISRT, without L");
+        if (s[i].cat && (!(gu || gn || is_gnp || is) || i != 0 || s[i].last))
+            refuse("the command code C other than on the first SSA of a GU, GN, GNP or ISRT, without L");
+        if (s[i].cat && is_gnp && (s[i].par || s[i].enq))
+            refuse("the command code C on a GNP beside another command code"); /* #4893: lower SSAs may follow, no other code */
         if (s[i].cat && is && k == 1) refuse("the command code C on an ISRT's object segment"); /* IBM: unqualified */
         if (s[i].path && fn[0] != 'G' && !is) { /* D on an ISRT is the path insert (#5233) */
             char what[40];
@@ -640,9 +642,9 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
             snprintf(what, sizeof what, "the command code F on a %.4s", fn);
             refuse(what);
         }
-        /* #4893: a qualified L takes the last twin that satisfies the qualification, on a GU below the root */
-        if (s[i].last && (!(gu || is) || i != k - 1 || (s[i].fld >= 0 && (!gu || current || segs[s[i].seg].parent < 0))))
-            refuse("the command code L other than on the last SSA of a GU or ISRT, qualified only below the root of a GU without U or V");
+        /* #4893: a qualified L takes the last twin that satisfies the qualification, on a GU, GN or GNP below the root */
+        if (s[i].last && (!(gu || is || gn || is_gnp) || i != k - 1 || ((gn || is_gnp) && segs[s[i].seg].parent < 0) || (s[i].fld >= 0 && (is || segs[s[i].seg].parent < 0))))
+            refuse("the command code L other than on the last SSA of a GU or ISRT (below the root; qualified only on a get) or of a GN or GNP (below the root)");
     }
 }
 
@@ -834,13 +836,25 @@ static void get(Pcb *p, const char *fn, unsigned char *io, Ssa *s, int k, int ho
             if (p->par == PAR_UNKNOWN) refuse("a GNP after a call that leaves parentage open");
             bound = p->parentage;
             if (k) {
-                int q = segs[s[0].seg].parent;
+                /* #4893: C stands for the SSAs from the root down: on a GNP only its object segment must be below the parent */
+                int q = segs[s[s[0].cat ? k - 1 : 0].seg].parent;
                 if (!descends_type(q, bound->seg)) refuse("a GNP whose SSAs name a segment outside its parent");
             }
         }
         if (p->pos == POS_UNKNOWN) refuse("a GN / GNP after a call that leaves position open");
         if (bound && (p->pos != POS_AT || (p->at != bound && !descends(p->at, bound))))
             refuse("a GNP whose position is outside its parent");
+        /* #4893: IBM, GNP: SSAs at or above the parent level are satisfied by current position, else GE and position
+         * unchanged; the PCB's feedback is the parent's, as on any qualified GNP that finds nothing */
+        if (gnp && k && s[0].cat)
+            for (int i = 0; i < k; i++) {
+                Node *a = ancestor_of_type(bound, s[i].seg);
+                if (a && !qualifies(a, &s[i])) {
+                    status(p, "GE");
+                    feedback(p, bound);
+                    return;
+                }
+            }
         from = p->pos == POS_START ? db_first(p->db) : next_in_seq(p->at);
     }
     int has_p = 0;
@@ -852,7 +866,7 @@ static void get(Pcb *p, const char *fn, unsigned char *io, Ssa *s, int k, int ho
             break;
         }
     }
-    if (n && gu && k && s[k - 1].last) { /* #5233: the last twin of the type under the parent the path found (#4893: that satisfies) */
+    if (n && k && s[k - 1].last) { /* #5233: the last twin of the type under the parent the path found (#4893: that satisfies; GU, GN, GNP) */
         Node *l = n;
         for (Node *c = n->next; c; c = c->next)
             if (c->seg == n->seg && (s[k - 1].fld < 0 || satisfies(c, s, k))) l = c;

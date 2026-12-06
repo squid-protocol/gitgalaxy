@@ -128,7 +128,7 @@ def test_a_quote_inside_a_percent_literal_does_not_swallow_code(lang):
 @pytest.mark.parametrize(
     "text",
     [
-        'puts /"/\nzz(io, "a")\n',  # a quote inside a literal this walker does not read
+        'x = y /"/ 2\nzz(io, "a")\n',  # a quote inside a `/` this walker reads as division
         'x = "left open by the comment strip\nzz(io)\ny = "a b"\n',
     ],
 )

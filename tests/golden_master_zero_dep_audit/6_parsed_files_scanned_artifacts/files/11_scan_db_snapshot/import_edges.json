@@ -17,7 +17,6 @@
       ],
       "ada/alire/alire-index_on_disk-loading.adb": [
         "fcall:ada/alire/alire-conditional_trees.adb",
-        "fcall:ada/alire/alire-releases.ads",
         "fcall:ada/functional/test_try_map_to_result.adb"
       ],
       "ada/alire/alire-origins.adb": [
@@ -141,7 +140,6 @@
         "fcall:ada/functional/test_try_map_to_result.adb"
       ],
       "ada/functional/functional-try.ads": [
-        "fcall:ada/functional/functional-try.adb",
         "import:ada/functional/functional-option.ads",
         "import:ada/functional/functional-result.ads"
       ],
@@ -1752,44 +1750,12 @@
       ]
     },
     "fsharp/giraffe_web": {
-      "fsharp/giraffe_web/Auth.fs": [
-        "import:php/magento2/Http.php"
-      ],
-      "fsharp/giraffe_web/Core.fs": [
-        "import:php/magento2/Http.php"
-      ],
-      "fsharp/giraffe_web/Csrf.fs": [
-        "import:php/magento2/Http.php"
-      ],
       "fsharp/giraffe_web/EndpointRouting.fs": [
         "fcall:fsharp/giraffe_web/FormatExpressions.fs",
-        "import:fsharp/giraffe_web/Routing.fs",
-        "import:php/magento2/Http.php"
-      ],
-      "fsharp/giraffe_web/HttpContextExtensions.fs": [
-        "import:php/magento2/Http.php"
-      ],
-      "fsharp/giraffe_web/Middleware.fs": [
-        "import:php/magento2/Http.php"
-      ],
-      "fsharp/giraffe_web/Negotiation.fs": [
-        "import:php/magento2/Http.php"
-      ],
-      "fsharp/giraffe_web/Preconditional.fs": [
-        "import:php/magento2/Http.php"
-      ],
-      "fsharp/giraffe_web/RequestLimitation.fs": [
-        "import:php/magento2/Http.php"
-      ],
-      "fsharp/giraffe_web/ResponseCaching.fs": [
-        "import:php/magento2/Http.php"
+        "fcall:fsharp/giraffe_web/Routing.fs"
       ],
       "fsharp/giraffe_web/Routing.fs": [
-        "import:fsharp/giraffe_web/FormatExpressions.fs",
-        "import:php/magento2/Http.php"
-      ],
-      "fsharp/giraffe_web/Streaming.fs": [
-        "import:php/magento2/Http.php"
+        "import:fsharp/giraffe_web/FormatExpressions.fs"
       ]
     },
     "go/core": {

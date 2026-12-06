@@ -16440,13 +16440,9 @@
       ],
       "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": [
         "AutoCorrector",
-        "language/go",
         "rubocops/extend/formula_cop"
       ],
-      "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": [
-        "do\n        expect  cask .to raise_error(Cask::CaskInvalidError)\n      end\n    end\n\n    context",
-        "do\n        expect  cask .to raise_error(Cask::CaskInvalidError)\n      end\n    end\n  end\n\n  describe"
-      ],
+      "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": [],
       "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": [
         "cmd/shared_examples/args_parse",
         "dev-cmd/which-update"
@@ -19797,7 +19793,6 @@
         "./_namespaces/ts.performance.js"
       ],
       "typescript/typescript_compiler/checker.ts": [
-        "$moduleSpecifier",
         "./_namespaces/ts.js",
         "./_namespaces/ts.moduleSpecifiers.js",
         "./_namespaces/ts.performance.js"
@@ -19899,7 +19894,6 @@
         "eslint-plugin-jsdoc",
         "fs",
         "path",
-        "sinon.stub(...)",
         "typescript-eslint"
       ],
       "typescript/vscode/extHost.api.impl.ts": [

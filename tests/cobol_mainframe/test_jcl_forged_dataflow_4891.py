@@ -130,12 +130,12 @@ def test_a_temporary_is_deleted_after_the_answers_step(case, configs):
     wrapped = set(re.findall(r'steps\.dropping\(steps\.\w+\("(\w+)"', config))
     named, deleting = set(), set()
     for step, body in re.findall(r"List<Dd> DDS_(\w+) = List\.of\((.*)\);", config):
-        # a system-named temporary aside: job_dds records no disposition for it
-        for status, end in re.findall(r'new Dd\("[^"]+", "&&(?!SYS)[^"]+", ([^,]+), ([^,]+), [^)]+\)', body):
+        for dsn, status, end in re.findall(r'new Dd\("[^"]+", "(&&[^"]+)", ([^,]+), ([^,]+), [^)]+\)', body):
             named.add(step)
-            if end == '"DELETE"' or (end == "null" and status == '"NEW"'):
+            # a system-named temporary is held too, but job_dds records no disposition for the answers to check
+            if not dsn.startswith("&&SYS") and (end == '"DELETE"' or (end == "null" and status == '"NEW"')):
                 deleting.add(step)
-    assert wrapped == named  # every step naming a temporary is held to its lifetime
+    assert wrapped == named  # every step with a temporary is held to its lifetime
     want = {t["deleted_after"] for t in case.get("temporaries", {}).values()} - {"JOB"}
     assert deleting == want
 
@@ -163,6 +163,41 @@ def test_a_merge_input_that_is_a_concatenation_is_not_lowered():
     dds = [{"dd": "SORTIN01", "dsn": d, "lrecl": 80, "recfm": "FB"} for d in ("A.ONE", "A.TWO")]
     step = srt._step(srt._forge([*dds, {"dd": "SORTOUT", "dsn": "C"}], " MERGE FIELDS=(1,4,CH,A),EQUALS\n"))
     assert step.lowered is None and "SORTIN01 is a concatenation (not modelled)" in step.refused
+
+
+# step -> (its DD statements, whether the job holds the step's temporaries to their lifetime)
+_HELD = {
+    "SYSSPACE": (["//IN       DD SPACE=(TRK,1)"], True),
+    "SYSUNIT": (["//IN       DD UNIT=SYSDA"], True),
+    "SYSMIXED": (["//IN       DD DSN=A.B,DISP=SHR", "//WORK     DD UNIT=SYSDA,SPACE=(TRK,1)", "//OUT      DD DUMMY"], True),
+    "NAMED": (["//IN       DD DSN=&&X,DISP=(NEW,PASS)"], True),
+    "MEMBER": (["//IN       DD DSN=&&LIB(M),DISP=(NEW,PASS),SPACE=(TRK,(1,1,1))"], True),
+    "PERM": (["//IN       DD DSN=A.B,DISP=(NEW,CATLG),UNIT=SYSDA,SPACE=(TRK,1)"], False),
+    "NODSN": (["//IN       DD DUMMY", "//OUT      DD SYSOUT=*", "//SYSIN    DD *", "X", "/*"], False),
+}  # fmt: skip
+
+
+def test_every_step_with_a_temporary_named_or_not_is_held_to_its_lifetime(tmp_path):
+    """#10086: a system-named temporary has no DSN in the facts, and its step is allocated and ended like any other, so
+    one no program opens is still an empty data set. Written in the job and in a procedure it calls."""
+    lines = ["//HELDJOB  JOB", "//WORKPROC PROC", "//INPROC   EXEC PGM=RPT", "//IN       DD UNIT=SYSDA", "// PEND"]
+    for step, (dds, _) in _HELD.items():
+        lines += [f"//{step:<8} EXEC PGM=RPT", *dds]
+    lines.append("//CALL     EXEC WORKPROC")
+    proc._write(tmp_path / "repo/jcl/HELDJOB.jcl", lines)
+    ir = load_galaxy_ir(scan_to_db(tmp_path / "repo", tmp_path / "scan"))
+    skeletons = {"RPT": {"program": {"program_ids": ["RPT"], "file": "cbl/RPT.cbl"},
+                         "sections": {"dataset_lineage": {"facts": [{"dd_name": "IN", "modes": ["INPUT"]}]}}}}  # fmt: skip
+    sections = {"job_steps": {"facts": ir.job_steps()}, "job_dds": {"facts": ir.job_dds()}}
+    forge = slice1.forge_mod.BatchForge(skeletons, {"sections": sections}, "com.gitgalaxy", slice1.load_target(None))
+    (batch,) = [group for key, group in forge.sources().items() if key[1] == "batch"]
+    (job,) = forge.applications
+    config = batch[job.cls]
+    steps = {st.name: st for j in forge.applications for st in j.steps}
+    (inproc,) = [name for name in steps if name not in _HELD]
+    want = {name: held for name, (_, held) in _HELD.items()} | {inproc: True}
+    wrapped = set(re.findall(r'steps\.dropping\(steps\.\w+\("([^"]+)"', config))
+    assert {name: name in wrapped for name in steps} == want
 
 
 _MEMBERS = {"instream": ["DD *", "DATA", "/*"], "path": ["DD PATH='/u/x'"], "dataset": ["DD DSN=A.{n},DISP=SHR"]}
@@ -362,6 +397,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
+import java.util.stream.Collectors;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.Step;
 import org.springframework.batch.core.job.builder.JobBuilder;
@@ -545,6 +581,26 @@ public class ProbeJobConfig {
             resolver.endJob(7003);
             return RepeatStatus.FINISHED;
         };
+        Tasklet members = (contribution, chunk) -> {
+            DatasetResolver resolver = new DatasetResolver(System.getProperty("probe.dir"));
+            resolver.enter(7004);
+            try {
+                for (String member : List.of("&&PDSM(ONE)", "&&PDSM(TWO)", "&&PDSMORE(ONE)")) {
+                    Dd d = dd("M", member, member.equals("&&PDSM(TWO)") ? "MOD" : "NEW", "PASS");
+                    resolver.allocate(List.of(d));
+                    Files.writeString(resolver.path(d), "x;");
+                }
+                resolver.endStep(List.of(dd("M", "&&PDSM(TWO)", "OLD", "DELETE")));
+                try (Stream<Path> all = Files.list(Path.of(System.getProperty("probe.dir"), "_TEMP", "J7004"))) {
+                    System.out.println("MEMBERS\t" + all.map(f -> f.getFileName().toString()).sorted()
+                            .collect(Collectors.joining(",")));
+                }
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+            resolver.endJob(7004);
+            return RepeatStatus.FINISHED;
+        };
         Tasklet life = (contribution, chunk) -> {
             DatasetResolver resolver = new DatasetResolver(System.getProperty("probe.dir"));
             resolver.enter(7001);
@@ -597,6 +653,7 @@ public class ProbeJobConfig {
                 .next(step(repo, tx, "after notrun", look("after notrun")))
                 .next(step(repo, tx, "append", append))
                 .next(step(repo, tx, "kept", kept))
+                .next(step(repo, tx, "members", members))
                 .next(step(repo, tx, "life", life))
                 .next(step(repo, tx, "answers", answers()))
                 .build();
@@ -776,3 +833,9 @@ def test_mod_onto_an_existing_member_or_an_input_is_refused_and_writes_nothing(r
 def test_no_answer_job_is_refused_a_temporary(ran):
     rows, _, _ = ran
     assert ["ANSWERS", "allocated"] in rows
+
+
+def test_deleting_a_temporary_partitioned_data_set_deletes_every_member(ran):
+    rows, _, _ = ran
+    (members,) = [r[1] for r in rows if r[0] == "MEMBERS"]
+    assert members == "&&PDSMORE(ONE)"  # &&PDSM's two members go with it; another data set's member stays

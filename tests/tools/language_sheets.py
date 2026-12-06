@@ -19,6 +19,10 @@ THE SIX STATS (each a pure function of a committed file; nothing is measured her
     keywords    tests/family_validity_baseline.json               families by score, plus decoy-only
     rosetta     docs/language_sheets/rosetta_snapshot.json        probe cells passed / failed
 
+    A language no parser or analyser can check (AGC) may instead carry tests/llm_read_baseline_<lang>.json: its
+    functions and calls graded against blind LLM readers' keys (method `llm-read`, which needs a note). Like the
+    answer-key ledger, it never replaces an independent measurement.
+
     Every number here is as the baseline holds it. The functions and imports figures are raw (before the
     disagreement ledgers are applied); graph_coverage_chart.py shows the ledger-validated ones.
 
@@ -624,6 +628,64 @@ def ground_truth_stats(ledger: Path = GROUND_TRUTH) -> dict[str, dict[str, Stat]
     return out
 
 
+LLM_READ_GLOB = "llm_read_baseline_*.json"
+# (stat, baseline section, unit, what the readers listed)
+LLM_READ_STATS = (
+    ("functions", "functions", "routines", "routine entries"),
+    ("calls", "calls", "call sites", "call sites"),
+)
+
+
+def llm_read_stats(tests_dir: Path = TESTS) -> dict[str, dict[str, Stat]]:
+    """{stat: {lang: Stat}} from tests/llm_read_baseline_<lang>.json: the engine graded against blind LLM readers'
+    keys, for a language no parser or analyser can check. Pooled over every reader; one card row per model.
+
+    A baseline section holds, per model, `truth` (items the readers listed, inside the contract), `matched` (of those,
+    found by the engine) and optionally `reported` (what the engine produced over the same files, for precision)."""
+    out: dict[str, dict[str, Stat]] = {}
+    for path in sorted(tests_dir.glob(LLM_READ_GLOB)):
+        lang = path.stem.removeprefix("llm_read_baseline_")
+        b = _read(path)
+        if not b:
+            continue
+        readers = b.get("readers", {})
+        for stat, section, unit, what in LLM_READ_STATS:
+            by_model = b.get(section) or {}
+            truth = sum(r["truth"] for r in by_model.values())
+            if not truth:
+                continue
+            matched = sum(r["matched"] for r in by_model.values())
+            reported = sum(r.get("reported", 0) for r in by_model.values())
+            metrics = [
+                (k, v)
+                for k, v in (
+                    ("precision", _ratio(matched, reported) if reported else None),
+                    ("recall", _ratio(matched, truth)),
+                )
+                if v is not None
+            ]
+            detail = [
+                (
+                    readers.get(model, {}).get("model", model),
+                    f"{r['matched']:,} of {r['truth']:,} {what} matched"
+                    + (f"; {r['reported']:,} reported" if r.get("reported") else "")
+                    + f" ({readers.get(model, {}).get('keys', '?')} keys, {readers.get(model, {}).get('files', '?')} files)",
+                )
+                for model, r in by_model.items()
+            ]
+            detail += [(k, v) for k, v in (b.get("detail", {}).get(section) or {}).items()]
+            out.setdefault(stat, {})[lang] = Stat(
+                metrics=metrics,
+                n=truth,
+                unit=unit,
+                method="llm-read",
+                reference=f"blind LLM readers' keys ({', '.join(r.get('model', m) for m, r in readers.items())}) on {b.get('corpus', 'its corpus')}",
+                source=f"tests/{path.name}",
+                extra={"detail": detail},
+            )
+    return out
+
+
 # Which language each ledger field is evidence for. A field not listed here belongs to cobol: COBOL itself and the CICS,
 # IMS, MQ and Db2 calls inside it.
 ANSWER_KEY_FIELDS = {
@@ -790,9 +852,10 @@ def load_all() -> tuple[list[str], dict[str, dict[str, Stat]]]:
 
     langs = gcc.all_languages()
     stats = {name: fn() for name, fn in LOADERS.items()}
-    for stat, by_lang in ground_truth_stats().items():
-        for lang, st in by_lang.items():
-            stats[stat].setdefault(lang, st)  # never replace an independent tree-sitter / analyser measurement
+    for extra in (ground_truth_stats(), llm_read_stats()):
+        for stat, by_lang in extra.items():
+            for lang, st in by_lang.items():
+                stats[stat].setdefault(lang, st)  # never replace an independent tree-sitter / analyser measurement
     return langs, stats
 
 

@@ -66,6 +66,44 @@ def _ada_opens_a_statement(text: str, end: int) -> bool:
     return last in _ADA_STATEMENT_OPENERS and (before, last) not in _ADA_NOT_AN_OPENER
 
 
+# A candidate selected from an applied result: `F (X).Name;`, `T.Header ("a").New_Row;`. Starts at the `)`.
+_ADA_APPLIED_STATEMENT = re.compile(r"\)\s*(?:\.\s*[" + ID_START + r"][" + ID_CONTINUE + r"]*\s*)+(?=;)")
+
+
+def _ada_before(text: str, i: int) -> int:
+    """The index of the last non-blank character before `i`, or -1."""
+    i -= 1
+    while i >= 0 and text[i].isspace():
+        i -= 1
+    return i
+
+
+def _ada_applied_name_start(text: str, i: int) -> int | None:
+    """Where the whole name starts whose argument list closes at `text[i]`, or None when it is no name.
+
+    The walk stops at a `;`, so candidates (each ends in one) never walk over each other: linear."""
+    while i >= 0:
+        if text[i] == ")":
+            depth = 0
+            while i >= 0 and text[i] != ";":
+                depth += (text[i] == ")") - (text[i] == "(")
+                if not depth:
+                    break
+                i -= 1
+            if depth:
+                return None
+            i = _ada_before(text, i)  # what is applied: a name or another group
+            continue
+        word = _ADA_BEFORE_TICK.search(text, max(0, i + 1 - _ADA_BACK_WINDOW), i + 1)
+        if word is None or (word.group(0).lower() in _ADA_RESERVED and word.group(0).lower() != "all"):
+            return None  # `(Expr).C`, `T'(..).C`
+        dot = _ada_before(text, word.start())
+        if dot < 0 or text[dot] not in ".'":
+            return word.start()
+        i = _ada_before(text, dot)
+    return None
+
+
 def _ada_open_bare_calls(text: str, out: list[str]) -> None:
     """The `;` in `out` ending a bare call statement of `text` becomes `(`, so `calls_out` reads the name."""
     for m in _ADA_BARE_STATEMENT.finditer(text):
@@ -76,6 +114,15 @@ def _ada_open_bare_calls(text: str, out: list[str]) -> None:
             end -= 1
         if _ada_opens_a_statement(text, end):
             out[text.index(";", m.end())] = "("
+    # #10128: a statement that is only a name is a call (RM 5.1), also when the name starts with an applied one.
+    for m in _ADA_APPLIED_STATEMENT.finditer(text):
+        if m.group(0).rsplit(".", 1)[1].strip().lower() in _ADA_RESERVED:
+            continue  # `F (X).all;`
+        start = _ada_applied_name_start(text, m.start())
+        if start is None:
+            continue
+        if _ada_opens_a_statement(text, _ada_before(text, start) + 1):
+            out[m.end()] = "("
 
 
 # #10128: a `name (` that applies nothing. Each match ends at that `(`.
@@ -102,13 +149,60 @@ _ADA_NO_CALL_PARENS = (
 # precedes the `..`; a membership test or a quantified expression there (`F (X in 1 .. 9)`) is an argument.
 _ADA_RANGE_PARENS = re.compile(r"(?<![" + ID_CONTINUE + r"])" + _ADA_NAME + r"\s*(\()(?=([^();=,]{0,80}?)\.\.)")
 _ADA_RANGE_ARGUMENT = re.compile(r"\b(?:in|for)\b", re.I)
+# `Line (Line'First)`: what an array attribute of the same name indexes is that array. Group 2 is the `(`.
+_ADA_OWN_BOUNDS_PARENS = re.compile(
+    r"(?<![" + ID_CONTINUE + r".'])(" + _ADA_NAME + r"(?:\." + _ADA_NAME + r")*)\s*(\()"
+    r"(?=\s*\1\s*'(?:First|Last|Length|Range)\b)",
+    re.I,
+)
 # `T'Class (Object)` converts to the class-wide type of `T` (contract C3): `Class` names no function.
 _ADA_CLASS_WIDE = re.compile(r"'Class(?=\s*\()", re.I)
 
 
+# #10128: the literal shield pairs any two apostrophes, but an Ada one is usually an attribute or
+# qualification tick (`A'First + F (1) + B'Last` lost `F`, and the `..` of `A (A'First .. A'Last)`).
+_ADA_TICK = "\x01"  # what a tick is while the shield runs: no quote, no blank, no name character
+_ADA_QUOTE_OR_SKIP = re.compile(r"""--[^\n]*|"[^"\n]*"|'""")
+_ADA_BEFORE_TICK = re.compile(r"[" + ID_CONTINUE + r"]+\Z")
+
+
+def _ada_is_a_tick(text: str, i: int) -> bool:
+    """Whether the apostrophe at `text[i]` is a tick: it follows a name (no reserved word but `all`), a `)` or a
+    string. The same rule as `literal_shields.f_ada_char`."""
+    j = i - 1
+    while j >= 0 and text[j] in " \t":
+        j -= 1
+    if j < 0:
+        return False
+    if text[j] in ')"':
+        return True
+    word = _ADA_BEFORE_TICK.search(text, max(0, j - _ADA_BACK_WINDOW), j + 1)
+    if word is None:
+        return False
+    return word.group(0).lower() == "all" or word.group(0).lower() not in _ADA_RESERVED
+
+
+def _ada_calls_out_pre_shield(text: str) -> str:
+    """`_calls_out_pre_shield`, same length: hides each tick from the literal shield (`_ada_calls_out_rewrite`
+    puts it back), and blanks the character of a literal (`'''`, `'\\'`) so the shield pairs its two quotes."""
+    out = list(text)
+    pos = 0
+    while (m := _ADA_QUOTE_OR_SKIP.search(text, pos)) is not None:
+        i, pos = m.start(), m.end()
+        if m.group(0) != "'":
+            continue  # a comment or a string: the shield's own business
+        if _ada_is_a_tick(text, i):
+            out[i] = _ADA_TICK
+        elif text[i + 2 : i + 3] == "'" and text[i + 1] != "\n":
+            out[i + 1] = " "
+            pos = i + 3
+    return "".join(out)
+
+
 def _ada_calls_out_rewrite(text: str) -> str:
-    """`_calls_out_rewrite`, same length: opens bare call statements, and shuts (`(` to `[`) every
-    parenthesis after a name that applies nothing. Both read the unrewritten `text`."""
+    """`_calls_out_rewrite`, same length: restores the ticks, opens bare call statements, and shuts (`(` to `[`)
+    every parenthesis after a name that applies nothing. Both read the `text` with its ticks restored."""
+    text = text.replace(_ADA_TICK, "'")
     out = list(text)
     _ada_open_bare_calls(text, out)
     for pattern in _ADA_NO_CALL_PARENS:
@@ -117,6 +211,8 @@ def _ada_calls_out_rewrite(text: str) -> str:
     for m in _ADA_RANGE_PARENS.finditer(text):
         if not _ADA_RANGE_ARGUMENT.search(m.group(2)):
             out[m.start(1)] = "["
+    for m in _ADA_OWN_BOUNDS_PARENS.finditer(text):
+        out[m.start(2)] = "["
     for m in _ADA_CLASS_WIDE.finditer(text):
         out[m.start() : m.end()] = " " * len(m.group(0))
     return "".join(out)
@@ -175,6 +271,7 @@ DEFINITION: dict[str, Any] = {
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_C_STYLE,
+        "_calls_out_pre_shield": _ada_calls_out_pre_shield,
         "_calls_out_rewrite": _ada_calls_out_rewrite,
         # #3359 (contract C2) / #10128: a reserved word is never a callee (`access procedure (`,
         # `A'Range (1)`); `Volatile` and `Suppress` are pragma names.

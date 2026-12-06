@@ -910,6 +910,124 @@ def test_command_code_c_before_lower_ssas_answers_the_same_on_both_runtimes(tmp_
     assert cobol_db == java_db
 
 
+# #4893: command code C alone on a GNP / GHNP, calls appended to DLICMD (so after Q82). Written from IBM IMS 15.4
+# Application Programming APIs before either runtime ran it: Table 57 "Command codes and related calls" marks C for GNP /
+# GHNP; "C command code": the concatenated key "is the equivalent of giving all the SSA in the path to the segment
+# qualified on their keys"; GNP call: SSAs for levels above the established parent "must be satisfied by the current
+# position at that level. If they cannot be satisfied using the current position, a GE status code is returned and the
+# existing position remains unchanged. The last SSA must be for a segment that is below the established parent level."
+GNP_C_STEPS = [
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "C-CE2", "IOA", "SHOW1", "[  ] E002BOB"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] E011ABEL"),  # parentage is still D100
+    # the key's DEPT level is not the parent: GE, and the next GNP goes on from E011
+    ("GNP", "C-CE3", "IOA", "SHOW1", "[GE]"),
+    ("GNP", "", "IOA", "SHOW1", "[GK] P1ALPHA"),  # GK: another segment type at the same level
+    # a three-level key under an EMP parent: two of its levels are read from position
+    ("GU", "S-DEPT S-EMP", "IOA", "SHOW1", "[  ] E001NEWNM"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GNP", "C-CS3", "IOA", "SHOW1", "[GE]"),
+    ("GNP", "C-CS2", "IOA", "SHOW1", "[  ] S2JAVA"),
+    # GHNP: the segment is held, so the REPL goes through
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GHNP", "C-CE2", "IOA", "SHOW1", "[  ] E002BOB"),
+    ("REPL", "", "IOA", "SHOW1", "[  ] E002BOB"),
+]
+GNP_C_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(GNP_C_STEPS, 83)]
+
+
+# #4893: command code C followed by a lower-level SSA on a GNP / GHNP. IBM IMS 15.4 Application Programming APIs, "C command
+# code": the key is the SSAs of the path to the segment "qualified on their keys", and a path call may continue with SSAs
+# for lower levels (the ILLNESS *C(key) then TREATMNT example); GNP: SSAs for levels above the parent must be satisfied by
+# position, else GE with position unchanged. Written from that text before either runtime ran it.
+GNP_CL_STEPS = [
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "C-CE1 S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GNP", "C-CE1 S-SKL", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GNP", "C-CE1 S-SKL", "IOA", "SHOW1", "[GE]"),  # E001 has no third skill, and the search stays under D100
+    # the key's DEPT level is not the parent: GE whatever follows
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "C-CE3 S-SKL", "IOA", "SHOW1", "[GE]"),
+    # GHNP: the segment is held, so the REPL goes through
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GHNP", "C-CE1 S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("REPL", "", "IOA", "SHOW1", "[  ] S1COBOL"),
+]
+CE1 = """       01  C-CE1.
+           05 FILLER             PIC X(11) VALUE 'EMP     *C('.
+           05 FILLER             PIC X(8) VALUE 'D100E001'.
+           05 FILLER             PIC X VALUE ')'.
+"""
+
+
+def _gnp_cl():
+    appended = _appended(GNP_CL_STEPS, ())
+
+    def edit(s: str) -> str:
+        s = _swap("       LINKAGE SECTION.", CE1 + CS3 + "       LINKAGE SECTION.")(s)
+        return appended(_swap("       01  F-GHU ", "       01  F-GHNP PIC X(4) VALUE 'GHNP'.\n       01  F-GHU ")(s))
+
+    return edit
+
+
+@E2E
+def test_command_code_c_before_a_lower_ssa_on_a_gnp_answers_the_same_on_both_runtimes(tmp_path):
+    expected = CMD_EXPECTED + [f"Q{q} {answer}" for q, (*_, answer) in enumerate(GNP_CL_STEPS, 83)]
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=_gnp_cl())
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=_gnp_cl())
+    assert _lines(cobol_out) == expected
+    assert _lines(java_out) == expected
+    assert cobol_db == java_db
+
+
+def _gnp_c(then: tuple[str, ...] = ()):
+    appended = _appended(GNP_C_STEPS, then)
+
+    def edit(s: str) -> str:
+        s = _swap("       LINKAGE SECTION.", CS3 + "       LINKAGE SECTION.")(s)
+        return appended(_swap("       01  F-GHU ", "       01  F-GHNP PIC X(4) VALUE 'GHNP'.\n       01  F-GHU ")(s))
+
+    return edit
+
+
+@E2E
+def test_command_code_c_alone_on_a_gnp_answers_the_same_on_both_runtimes(tmp_path):
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=_gnp_c())
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=_gnp_c())
+    assert _lines(cobol_out) == CMD_EXPECTED + GNP_C_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + GNP_C_EXPECTED
+    assert cobol_db == java_db
+
+
+@E2E
+@pytest.mark.parametrize(
+    "then, why",
+    [
+        # parent is E001 and the key's object is an EMP: not below the parent
+        (
+            (
+                "CALL 'CBLTDLI' USING F-GU PCB1 IOA S-DEPT S-EMP",
+                "CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-CE2",
+            ),
+            "a GNP whose SSAs name a segment outside its parent",
+        ),
+        (
+            ("CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-CE2 C-EL",),
+            "the command code C beside another SSA with a command code",
+        ),
+        (("CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-CE2P",), "the command code C on a GNP beside another command code"),
+    ],
+    ids=["object-at-parent-level", "lower-ssa-with-code", "with-p"],
+)
+def test_an_unmodelled_c_on_a_gnp_is_refused_by_both_runtimes(tmp_path, then, why):
+    edit = _gnp_c(then=then)
+    with pytest.raises(AssertionError, match=why):
+        _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert why in e.value.stderr.decode("utf-8")
+
+
 # #10081: IBM, "A database record can contain a maximum of 255 segment types" (Database Administration)
 def _types(db: str, parent: str, first: int, last: int) -> tuple[list[str], list[str]]:
     """dbd.cfg SEGM and FIELD lines: segment types T<first>..T<last> under `parent`, each 4 bytes, all sequence field."""
@@ -1111,6 +1229,175 @@ def test_command_code_l_on_a_qualified_ssa_takes_the_last_that_satisfies_on_both
     assert cobol_db == java_db
 
 
+# #4893: command code L on an unqualified last SSA of a GN / GHN below the root, calls appended to DLICMD (so after Q82:
+# D100 holds EMPs E001, E002, E011; D200 E003, E004, E030; D400 E010; D500 E020). IBM IMS 15.4 Application Programming
+# APIs, command-code table (Table 57), allows L on every get; IMS 13 (SC19-3647-04), "L command code", p. 218: "Using L
+# with GU, GN, and GNP indicates to IMS that you want the last occurrence of the segment type that satisfies the
+# qualification you have provided. The qualification is the segment type or the qualification statement of the SSA."
+# Written from that text before either runtime ran it.
+L_GN_STEPS = [
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    # going forward the first EMP is E001; L takes the last of its twins
+    ("GN", "C-EL", "IOA", "SHOW1", "[  ] E011ABEL"),
+    # parentage and position are on the segment L chose: E011 has no dependents, and the next EMP is under D200
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
+    ("GN", "S-EMP", "IOA", "SHOW1", "[  ] E003CAROL"),
+    # from inside a twin chain: the last one under the same parent, not the next one (E004)
+    ("GN", "C-EL", "IOA", "SHOW1", "[  ] E030CY"),
+    # then the next parent that has one (D300 has none), then the next, then the end of the database
+    ("GN", "C-EL", "IOA", "SHOW1", "[  ] E010ZED"),
+    ("GN", "C-EL", "IOA", "SHOW1", "[  ] E020DEE"),
+    ("GN", "C-EL", "IOA", "SHOW1", "[GB]"),
+    # GHN under a parent SSA: the hold is on the segment L chose
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GHN", "S-DEPT C-EL", "IOA", "SHOW1", "[  ] E011ABEL"),
+    ("REPL", "", "IOA", "SHOW1", "[  ] E011ABEL"),
+]
+L_GN_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(L_GN_STEPS, 83)]
+
+
+def _l_gn(s: str) -> str:
+    return _appended(L_GN_STEPS)(s)
+
+
+@E2E
+def test_command_code_l_on_a_gn_takes_the_last_twin_on_both_runtimes(tmp_path):
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=_l_gn)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=_l_gn)
+    assert _lines(cobol_out) == CMD_EXPECTED + L_GN_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + L_GN_EXPECTED
+    assert cobol_db == java_db
+
+
+# #4893: command code L on an unqualified last SSA of a GNP / GHNP, calls appended to DLICMD (so after Q82). IBM IMS
+# 13 Application Programming APIs (SC19-3647-04), "L command code", p. 218: "Using L with GU, GN, and GNP indicates to
+# IMS that you want the last occurrence of the segment type that satisfies the qualification you have provided. The
+# qualification is the segment type or the qualification statement of the SSA."; the GNP search stays below the parent
+# (APIs p.208). Written from that text before either runtime ran it.
+L_GNP_STEPS = [
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    # the first EMP below D100 is E001; L takes the last of its twins
+    ("GNP", "C-EL", "IOA", "SHOW1", "[  ] E011ABEL"),
+    # parentage is still D100; E011 has no dependents, so the next one is another type at the EMP level
+    ("GNP", "", "IOA", "SHOW1", "[GK] P1ALPHA"),
+    # from inside the twin chain: the next EMP found going forward is E002, and L takes the last twin, E011
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "S-EMP", "IOA", "SHOW1", "[  ] E001NEWNM"),
+    ("GNP", "C-EL", "IOA", "SHOW1", "[  ] E011ABEL"),
+    # a lower parent: the last SKILL under the EMP, then nothing more below it
+    ("GU", "S-DEPT S-EMP", "IOA", "SHOW1", "[  ] E001NEWNM"),
+    ("GNP", "C-SKL", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
+    # GHNP: the hold is on the segment L chose
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GHNP", "C-EL", "IOA", "SHOW1", "[  ] E011ABEL"),
+    ("REPL", "", "IOA", "SHOW1", "[  ] E011ABEL"),
+]
+L_GNP_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(L_GNP_STEPS, 83)]
+
+
+def _l_gnp(s: str) -> str:
+    s = _swap("       01  F-GHU ", "       01  F-GHNP PIC X(4) VALUE 'GHNP'.\n       01  F-GHU ")(s)
+    return _appended(L_GNP_STEPS)(s)
+
+
+@E2E
+def test_command_code_l_on_a_gnp_takes_the_last_twin_on_both_runtimes(tmp_path):
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=_l_gnp)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=_l_gnp)
+    assert _lines(cobol_out) == CMD_EXPECTED + L_GNP_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + L_GNP_EXPECTED
+    assert cobol_db == java_db
+
+
+# #4893: command code L on a qualified last SSA of a GN / GHN / GNP / GHNP below the root, calls appended to DLICMD (so
+# after Q82; D100 holds E001, E002, E011; D200 E003, E004, E030; D400 E010; D500 E020). IBM IMS 13 Application
+# Programming APIs (SC19-3647-04), "L command code", p. 218: "Using L with GU, GN, and GNP indicates to IMS that you want
+# the last occurrence of the segment type that satisfies the qualification you have provided. The qualification is the
+# segment type or the qualification statement of the SSA." Written from that text before either runtime ran it.
+L_QGN_STEPS = [
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    # going forward the first EMP below E011 is E001; L takes the last twin that satisfies, E002 (not E011)
+    ("GN", "Q-ELT", "IOA", "SHOW1", "[  ] E002BOB"),
+    # parentage is the segment found: E002 has no dependents
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
+    # the first EMP in E003..E009 going forward is E003 (D200); the last that satisfies under D200 is E004
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GN", "Q-ERNG", "IOA", "SHOW1", "[  ] E004DAVE"),
+    # a qualified GN that finds nothing stays refused by name (not modelled, whatever the command code)
+    # a GNP stays below the parent: D100's first EMP below E011 is E001, the last that satisfies is E002, then no more
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "Q-ELT", "IOA", "SHOW1", "[  ] E002BOB"),
+    ("GNP", "Q-ELT", "IOA", "SHOW1", "[GE]"),
+    # GHN / GHNP: the hold is on the segment L chose
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GHN", "Q-ELT", "IOA", "SHOW1", "[  ] E002BOB"),
+    ("REPL", "", "IOA", "SHOW1", "[  ] E002BOB"),
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GHNP", "Q-ELT", "IOA", "SHOW1", "[  ] E002BOB"),
+    ("REPL", "", "IOA", "SHOW1", "[  ] E002BOB"),
+]
+L_QGN_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(L_QGN_STEPS, 83)]
+
+
+def _l_qgn(s: str) -> str:
+    s = _swap("       01  F-GHU ", "       01  F-GHNP PIC X(4) VALUE 'GHNP'.\n       01  F-GHU ")(s)
+    s = _appended(L_QGN_STEPS)(s)
+    return _swap("       LINKAGE SECTION.", L_QUAL_SSAS + "       LINKAGE SECTION.")(s)
+
+
+@E2E
+def test_command_code_l_on_a_qualified_gn_gnp_takes_the_last_that_satisfies_on_both_runtimes(tmp_path):
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=_l_qgn)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=_l_qgn)
+    assert _lines(cobol_out) == CMD_EXPECTED + L_QGN_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + L_QGN_EXPECTED
+    assert cobol_db == java_db
+
+
+# #4893: command code L beside U or V, calls appended to DLICMD (so after Q82; D100 holds E001, E002, E011; D200 E003,
+# E004, E030). IBM IMS 13 Application Programming APIs (SC19-3647-04), "L command code", p. 218: L takes "the last
+# occurrence of the segment type that satisfies the qualification you have provided". ASSUMPTION (register I5): the text
+# read does not mention U or V beside L; U / V qualify their own levels by the current position, so they join the
+# qualification and L takes the last twin that satisfies all of it. Written before either runtime ran it.
+L_CURRENT_STEPS = [
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    # U on the DEPT the position is on: the last EMP below D100, and a qualified L: the last that satisfies
+    ("GU", "C-DU C-EL", "IOA", "SHOW1", "[  ] E011ABEL"),
+    ("GU", "C-DU Q-ELT", "IOA", "SHOW1", "[  ] E002BOB"),
+    ("GU", "C-DV C-EL", "IOA", "SHOW1", "[  ] E011ABEL"),
+    # a GN from the DEPT: its first EMP going forward is E001, and L takes the last twin, E011
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GN", "C-DU C-EL", "IOA", "SHOW1", "[  ] E011ABEL"),
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GN", "C-DU Q-ELT", "IOA", "SHOW1", "[  ] E002BOB"),
+    # the position moves to D200: U follows it
+    ("GU", "C-DQ", "IOA", "SHOW1", "[  ] D200OPS"),
+    ("GU", "C-DU C-EL", "IOA", "SHOW1", "[  ] E030CY"),
+    ("GU", "C-DU Q-ELF", "IOA", "SHOW1", "[  ] E003CAROL"),
+    # GHU: the hold is on the segment L chose
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GHU", "C-DU C-EL", "IOA", "SHOW1", "[  ] E011ABEL"),
+    ("REPL", "", "IOA", "SHOW1", "[  ] E011ABEL"),
+]
+L_CURRENT_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(L_CURRENT_STEPS, 83)]
+
+
+def _l_current(s: str) -> str:
+    s = _swap("       01  F-GHU ", "       01  F-GHNP PIC X(4) VALUE 'GHNP'.\n       01  F-GHU ")(s)
+    s = _appended(L_CURRENT_STEPS)(s)
+    return _swap("       LINKAGE SECTION.", L_QUAL_SSAS + "       LINKAGE SECTION.")(s)
+
+
+@E2E
+def test_command_code_l_beside_u_or_v_takes_the_last_twin_on_both_runtimes(tmp_path):
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=_l_current)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=_l_current)
+    assert _lines(cobol_out) == CMD_EXPECTED + L_CURRENT_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + L_CURRENT_EXPECTED
+    assert cobol_db == java_db
+
+
 def _swap(old: str, new: str):
     def edit(s: str) -> str:
         assert old in s
@@ -1163,8 +1450,6 @@ def _swaps(*pairs: tuple[str, str]):
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GN PCB1 IOA C-DL"),
          "the command code L other than"),
         (_swap("F-ISRT PCB1 IOA C-DQ C-EF", "F-ISRT PCB1 IOA C-DQ C-EP"), "the command code P on a ISRT"),
-        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-CE2"),
-         "the command code C other than"),
         (_swap("IOA S-DEPT S-EMP C-SKL", "IOA C-CE2 C-CS2"), "the command code C other than"),  # a second C
         # IBM's *D-before-*C path call: C not on the first SSA
         (_swap("IOA S-DEPT S-EMP C-SKL", "IOA C-DD C-CE2"), "the command code C other than"),
@@ -1174,14 +1459,12 @@ def _swaps(*pairs: tuple[str, str]):
          "the command code D beside C"),
         (_swap("IOA S-DEPT C-EL", "IOA C-DL C-EL"), "the command code L other than"),  # L on a path SSA
         (_swap("IOA C-DQ C-EL", "IOA C-DQL C-EL"), "the command code L other than"),  # qualified L on a path SSA
-        # a qualified L: on the root (IBM disregards it there), on a GN, on an ISRT, beside U
+        # a qualified L: on the root of a GU or a GN (IBM disregards it there), on an ISRT
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DQL"),
          "the command code L other than"),
-        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GN PCB1 IOA S-DEPT C-EQL"),
+        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GN PCB1 IOA C-DQL"),
          "the command code L other than"),
         (_swap("F-ISRT PCB1 IOA C-DQ C-EF", "F-ISRT PCB1 IOA C-DQ C-EQL"), "the command code L other than"),
-        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DU C-EQL"),
-         "the command code L other than"),
     ],
 )  # fmt: skip
 def test_the_command_codes_not_modelled_are_refused_by_name_on_both_runtimes(tmp_path, edit, why):

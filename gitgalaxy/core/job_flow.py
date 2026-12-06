@@ -52,7 +52,8 @@
 #     (step_name, dd_name, in_proc, line), so no reader takes the rest for the whole concatenation.
 #     An in-stream control deck (`DD *` / `DD DATA` named SYSIN, SYMNAMES, SORTCNTL, DFSPARM, ICETOOL's TOOLIN and its USING(xxxx) xxxxCNTL, IKJEFT01's
 #     SYSTSIN, BPXBATCH's STDPARM / STDIN / STDENV, #4268) is an INSTREAM row: step_name, dd_name, in_proc, line,
-#     instream (the body as written); `line` is the DD statement's last physical line (the body starts on the next). Other in-stream DDs (SORTIN, SYSUT1 data) are not kept. SYSTSIN's commands
+#     instream (the body as written); `line` is the DD statement's last physical line (the body starts on the next). Other in-stream DDs (SORTIN, SYSUT1 data) are not kept,
+#     except that a qualified (call override) one leaves a DD_STAR row: step_name, dd_name, in_proc, line (#4891). SYSTSIN's commands
 #     are also read by the runs / systsin_member channel (RUN PROGRAM).
 #   - Its own statement reader, bounded per statement: a DD with a dotted
 #     override name (`//PRC001.FILEIN DD`) and IF / ELSE / ENDIF, which the
@@ -261,12 +262,13 @@ def _disp_normal(value: str | None) -> str | None:
 
 
 def _disp_abnormal(value: str | None) -> str | None:
-    """#7065: DISP's abnormal-end disposition (z/OS MVS JCL Reference, DISP) -- `(NEW,CATLG,DELETE)` -> DELETE -- or None."""
+    """#7065: DISP's abnormal-end disposition (z/OS MVS JCL Reference, DISP) -- `(NEW,CATLG,DELETE)` -> DELETE -- or None. A `&symbol`
+    there is kept as written: dropping it would read as "none coded", which applies the normal disposition."""
     if value is None:
         return None
     parts = value.strip("()").split(",")
     end = parts[2].strip().upper() if len(parts) > 2 else ""
-    return end if end in _NORMAL_ENDS else None
+    return end if end in _NORMAL_ENDS or "&" in end else None
 
 
 # DD operands that name where the data comes from (not a system-named temporary): in-stream, a ddname, a subsystem, a z/OS UNIX path
@@ -340,6 +342,46 @@ def _dcb_from_referback(
                 and r["in_proc"] == in_proc):  # fmt: skip
             return {k: r[k] for k in ("lrecl", "recfm") if r.get(k)}
     return {}
+
+
+def _dcb_model_dsn(keyed: dict[str, str]) -> str | None:
+    """#4890: the dataset name a `DCB=dsn` / `DCB=(dsn,LRECL=..)` model names (JCL Reference, DCB parameter: the
+    DCB fields of that catalogued dataset), upper-cased; None for a referback (`*.`), a
+    keyword form, a symbol (`&`) or no DCB."""
+    for k, v in keyed.items():
+        if k == "DCB":
+            first = _split(v.strip().strip("()"))
+            name = first[0][1].strip().upper() if first and first[0][0] is None else ""
+            if re.fullmatch(
+                r"[A-Z"
+                + NATIONAL
+                + r"@#$][A-Z"
+                + NATIONAL
+                + r"0-9@#$]{0,7}(\.[A-Z"
+                + NATIONAL
+                + r"@#$][A-Z"
+                + NATIONAL
+                + r"0-9@#$]{0,7})*",
+                name,
+            ):
+                return name
+    return None
+
+
+def _dcb_from_dsn(rows: list[dict[str, Any]], keyed: dict[str, str]) -> dict[str, Any]:
+    """#4890: the LRECL / RECFM the job itself states for the model dataset of `DCB=dsn` on an earlier DD (the DD
+    that wrote it). Every earlier DD of that dataset that states a field must state the same value: two values
+    (or a DD that states none) lend nothing, so the step still names the missing length. A model the job never
+    states (a dataset catalogued before the job) lends nothing."""
+    model = _dcb_model_dsn(keyed)
+    if not model:
+        return {}
+    out: dict[str, Any] = {}
+    for key in ("lrecl", "recfm"):
+        seen = {r[key] for r in rows if r["kind"] == "DD" and r.get("dsn") == model and r.get(key)}
+        if len(seen) == 1:
+            out[key] = next(iter(seen))
+    return out
 
 
 def _unquote(v: str) -> str:
@@ -660,8 +702,32 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
             if not dsn:
                 # #7065: a DD that asks for space or a unit and names no dataset is a system-named temporary
                 if _is_temp_dd(field):
+                    # #10086: presence-keyed DISP of the temporary (a DD that codes none keeps the old row shape)
                     rows.append(
-                        dict(blank, kind="TEMP", step_name=dd_step, dd_name=dd_name or None, in_proc=in_proc, line=line)
+                        dict(
+                            blank,
+                            kind="TEMP",
+                            step_name=dd_step,
+                            dd_name=dd_name or None,
+                            in_proc=in_proc,
+                            line=line,
+                            **({"disp": d} if (d := _disp(keyed.get("DISP"))) else {}),
+                            **({"disp_normal": n} if (n := _disp_normal(keyed.get("DISP"))) else {}),
+                            **({"disp_abnormal": n} if (n := _disp_abnormal(keyed.get("DISP"))) else {}),
+                        )
+                    )
+                elif "." in name and any(k is None and v.strip().upper() in ("*", "DATA") for k, v in _split(field)):
+                    # #4891: a call override with in-stream data whose body is not kept (not a control DD). Presence-keyed
+                    # on qualified names; only the forged job's override refusal reads it
+                    rows.append(
+                        dict(
+                            blank,
+                            kind="DD_STAR",
+                            step_name=dd_step,
+                            dd_name=dd_name or None,
+                            in_proc=in_proc,
+                            line=line,
+                        )
                     )
                 elif "." in name and keyed.get("DISP"):
                     # #8413: a call override that codes only a DISP (JCL Reference pp. 28-29: it merges into the
@@ -703,7 +769,11 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
                     # #7065: presence-keyed abnormal-end disposition (the third DISP subparameter)
                     **({"disp_abnormal": abnormal} if abnormal else {}),
                     # #4268: presence-keyed lrecl / recfm; what the DD codes wins over what its referback lends
-                    **{**_dcb_from_referback(rows, keyed, dd_step, in_proc), **_dcb(keyed)},
+                    **{
+                        **_dcb_from_dsn(rows, keyed),
+                        **_dcb_from_referback(rows, keyed, dd_step, in_proc),
+                        **_dcb(keyed),
+                    },
                     # #8413: presence-keyed on a qualified (call override) DD: which of DISP it codes, for the merge
                     **({"disp_coded": True} if "." in name and keyed.get("DISP") else {}),
                     # #8413: presence-keyed GDGORDER of a whole-group (GDG ALL) read

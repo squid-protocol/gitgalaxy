@@ -674,7 +674,7 @@
         "Create@759": "Parameter Forwarders",
         "Create_Tree@148": "Parameter Forwarders",
         "Del@66": "Parameter Forwarders",
-        "Delete_Links@282": "Interface Declarations",
+        "Delete_Links@282": "I/O & Config Routines",
         "Delete_Links@284": "Compute Cores",
         "Delete_Temporaries@159": "I/O & Config Routines",
         "Detect_Root_Path@186": "I/O & Config Routines",
@@ -947,7 +947,7 @@
         "Add_Version_Pin@224": "Many-Argument Workhorses",
         "Confirm_And_Commit@38": "Compute Cores",
         "Convert_Ref_To_Commit@396": "I/O & Config Routines",
-        "Finalize@539": "Parameter Forwarders",
+        "Finalize@539": "Defensive Guards",
         "Finalize@541": "Defensive Guards",
         "Find_Updatable@97": "I/O & Config Routines",
         "New_Root@24": "Parameter Forwarders",
@@ -959,6 +959,7 @@
       },
       "ada/alire/alire-roots.adb": {
         "Add_Link_Pin@997": "Many-Argument Workhorses",
+        "Add_Pins@958": "Many-Argument Workhorses",
         "Add_Version_Pin@970": "Compute Cores",
         "Adjust@2163": "Type Conversions",
         "Build@114": "Many-Argument Workhorses",
@@ -970,7 +971,7 @@
         "Call_Gprbuild@146": "Compute Cores",
         "Check_Dir@1243": "Compute Cores",
         "Check_Stored@702": "Parameter Forwarders",
-        "Commit@2085": "Parameter Forwarders",
+        "Commit@2085": "I/O & Config Routines",
         "Commit@2091": "Parameter Forwarders",
         "Compiler@338": "Parameter Forwarders",
         "Compute_Build_Hashes@926": "Parameter Forwarders",
@@ -1529,7 +1530,7 @@
         "Run@15": "Defensive Guards"
       },
       "ada/functional/functional-try-to_result.ads": {
-        "Map_Exception@32": "Annotated & Test Methods"
+        "Map_Exception@32": "Parameter Forwarders"
       },
       "ada/functional/functional-try.adb": {
         "Try_To_Any_Result_With_Param@37": "Defensive Guards",
@@ -1540,9 +1541,9 @@
         "Try_To_Result_With_Param@80": "Defensive Guards"
       },
       "ada/functional/functional-try.ads": {
-        "Map_Exception@121": "Encapsulated Accessors",
-        "Map_Exception@82": "Encapsulated Accessors",
-        "New_Error@102": "Encapsulated Accessors",
+        "Map_Exception@121": "Parameter Forwarders",
+        "Map_Exception@82": "Parameter Forwarders",
+        "New_Error@102": "Parameter Forwarders",
         "New_Error@80": "Parameter Forwarders",
         "Ok@101": "Parameter Forwarders",
         "Ok@79": "Parameter Forwarders"

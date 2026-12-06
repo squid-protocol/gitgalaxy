@@ -90,3 +90,22 @@ def test_the_catalogue_describes_the_gsam_isrt_refusals_both_runtimes_make():
     # only the Java side knows the I/O area's length; only the C side can be called without one
     assert 'refuse("a GSAM ISRT whose I/O area is shorter than the DBD\'s record")' in java
     assert 'refuse("a GSAM ISRT with no I/O area")' in c
+
+
+def test_no_burned_program_reads_a_gsam_key_feedback_area_after_a_successful_call():
+    """#10046 (register I4): z/OS puts a record search argument in a GSAM PCB's key feedback area after a successful ISRT
+    (APAR PK94661); both runtimes leave X'00' there. That is safe only while no burned program reads the area on the
+    success path. DBUNLDGS reads PASFL-KEYFB / PADFL-KEYFB only in the branch taken when the PCB status is not blank."""
+    text = read_source(_app() / "cbl" / "DBUNLDGS.CBL").text
+    code = ["".join(ln[6:72]).rstrip() for ln in text.splitlines() if len(ln) > 6 and ln[6] not in "*/"]
+    refs = {"PASFL": [], "PADFL": []}
+    for i, ln in enumerate(code):
+        for prefix, hits in refs.items():
+            if f"{prefix}-KEYFB" in ln:
+                hits.append(i)
+    for prefix, hits in refs.items():
+        assert hits, f"{prefix}-KEYFB is no longer read: drop this pin's premise"
+        for i in hits:
+            guard = " ".join(code[max(0, i - 2) : i])  # the IF line, then the DISPLAY of the status, then this DISPLAY
+            assert re.search(rf"IF\s+{prefix}-PCB-STATUS\s+NOT\s+EQUAL\s+TO\s+SPACES", guard), (prefix, code[i])
+            assert re.match(r"\s*DISPLAY\b", code[i]), code[i]  # only displayed, never moved or tested

@@ -122,26 +122,26 @@
       "avg_exposures": {
         "api_exposure": 0.31,
         "churn": 0.0,
-        "cognitive_load": 13.95,
+        "cognitive_load": 15.22,
         "concurrency": 0.71,
         "dead_code": 0.21,
         "documentation": 96.3,
-        "safety_score": 42.11,
+        "safety_score": 42.21,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 48.15,
-        "state_flux": 22.95,
-        "tech_debt": 22.88,
+        "state_flux": 24.65,
+        "tech_debt": 35.55,
         "verification": 74.16
       },
       "file_count": 27,
-      "total_mass": 8471.74
+      "total_mass": 8440.08
     },
     "ada/functional": {
       "avg_exposures": {
         "api_exposure": 3.19,
         "churn": 0.0,
-        "cognitive_load": 5.04,
+        "cognitive_load": 5.07,
         "concurrency": 0.0,
         "dead_code": 5.47,
         "documentation": 56.52,
@@ -149,12 +149,12 @@
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 5.74,
-        "tech_debt": 32.31,
+        "state_flux": 5.77,
+        "tech_debt": 32.34,
         "verification": 15.84
       },
       "file_count": 23,
-      "total_mass": 698.7
+      "total_mass": 692.78
     },
     "agc_assembly": {
       "avg_exposures": {

@@ -276,10 +276,8 @@ id = "IMP-RB-025"
 kind = "import"
 title = "require spelled in a string"
 decoy = "string"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = []
-observed = ["app.rb -> helpers.rb"]
 [case.files]
 "app.rb" = "HINT = 'require \"helpers\"'\n"
 "helpers.rb" = "def run\n  1\nend\n"
@@ -289,10 +287,8 @@ id = "IMP-RB-026"
 kind = "import"
 title = "require spelled in a heredoc"
 decoy = "string"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = []
-observed = ["app.rb -> helpers.rb"]
 [case.files]
 "app.rb" = "TEXT = <<~DOC\n  require_relative \"helpers\"\nDOC\n"
 "helpers.rb" = "def run\n  1\nend\n"
@@ -727,10 +723,8 @@ id = "CALL-RB-035"
 kind = "call"
 title = "call inside define_method"
 shape = "call:name+in-block+parenthesized"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.rb:main -> helpers.rb:run"]
-observed = []
 [case.files]
 "app.rb" = "require_relative \"helpers\"\n\nclass App\n  define_method(:main) do\n    run()\n  end\nend\n"
 "helpers.rb" = "def run\n  1\nend\n"
@@ -1544,6 +1538,83 @@ expect = []
 "helpers.rb" = "module Helpers\nend\n"
 
 [[case]]
+id = "IMP-RB-050"
+kind = "import"
+title = "require_relative spelled in a multi-line string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "HINT = \"\nrequire_relative 'helpers'\n\"\n"
+"helpers.rb" = "module Helpers\nend\n"
+
+[[case]]
+id = "IMP-RB-051"
+kind = "import"
+title = "require_relative spelled in a percent literal"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "HINT = %q{require_relative 'helpers'}\n"
+"helpers.rb" = "module Helpers\nend\n"
+
+[[case]]
+id = "IMP-RB-052"
+kind = "import"
+title = "require_relative spelled in a regex"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "HINT = /require_relative 'helpers'/\n"
+"helpers.rb" = "module Helpers\nend\n"
+
+[[case]]
+id = "IMP-RB-053"
+kind = "import"
+title = "include spelled in a heredoc"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "HINT = <<~RUBY\n  include Helpers\nRUBY\n"
+"helpers.rb" = "module Helpers\nend\n"
+
+[[case]]
+id = "IMP-RB-054"
+kind = "import"
+title = "require_relative after __END__"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "__END__\nrequire_relative 'helpers'\n"
+"helpers.rb" = "module Helpers\nend\n"
+
+[[case]]
+id = "IMP-RB-055"
+kind = "import"
+title = "require_relative inside an interpolation hole"
+shape = "import:require-relative+bare-name"
+status = "supported"
+expect = ["app.rb -> helpers.rb"]
+[case.files]
+"app.rb" = "X = \"#{require_relative 'helpers'}\"\n"
+"helpers.rb" = "module Helpers\nend\n"
+
+[[case]]
+id = "IMP-RB-056"
+kind = "import"
+title = "require_relative after a literal that spells one"
+shape = "import:require-relative+bare-name"
+status = "supported"
+expect = ["app.rb -> helpers.rb"]
+[case.files]
+"app.rb" = "X = \"require_relative \"\nrequire_relative 'helpers'\n"
+"helpers.rb" = "module Helpers\nend\n"
+
+[[case]]
 id = "CALL-RB-090"
 kind = "call"
 title = "constructor written Cls::new"
@@ -1850,4 +1921,114 @@ status = "supported"
 expect = []
 [case.files]
 "app.rb" = "require_relative \"helpers\"\n\ndef main\n  \"x\".match(/run(a|b)/)\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-117"
+kind = "call"
+title = "call inside a brace define_method body"
+shape = "call:name+in-block+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\nclass App\n  define_method(:main) { run() }\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-118"
+kind = "call"
+title = "call inside a string-named define_method with block parameters"
+shape = "call:name+in-block+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\nclass App\n  define_method \"main\" do |a|\n    run(a)\n  end\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-119"
+kind = "call"
+title = "call inside define_singleton_method"
+shape = "call:name+in-block+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndefine_singleton_method(:main) {\n  run()\n}\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-120"
+kind = "call"
+title = "define_method text in a heredoc declares nothing"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main\n  s = <<~X\n    define_method(:main) do\n      run()\n    end\n  X\n  s\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-057"
+kind = "import"
+title = "require_relative spelled in a command-argument regex"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "puts /require_relative 'helpers'/\n"
+"helpers.rb" = "module Helpers\nend\n"
+
+[[case]]
+id = "IMP-RB-058"
+kind = "import"
+title = "require_relative spelled in a regex after an operator"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "X = 1 > /require_relative 'helpers'/\n"
+"helpers.rb" = "module Helpers\nend\n"
+
+[[case]]
+id = "IMP-RB-059"
+kind = "import"
+title = "require_relative spelled in a regex spanning lines"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "HINT = /\n  require_relative 'helpers'\n/x\n"
+"helpers.rb" = "module Helpers\nend\n"
+
+[[case]]
+id = "IMP-RB-060"
+kind = "import"
+title = "require_relative between two divisions"
+shape = "import:require-relative+bare-name"
+status = "supported"
+expect = ["app.rb -> helpers.rb"]
+[case.files]
+"app.rb" = "x = 8 /2\nrequire_relative 'helpers'\ny = 8 /4\n"
+"helpers.rb" = "module Helpers\nend\n"
+
+[[case]]
+id = "IMP-RB-061"
+kind = "import"
+title = "require File.join without parentheses"
+shape = "import:require+computed"
+status = "supported"
+expect = ["app.rb -> helpers.rb"]
+[case.files]
+"app.rb" = "require File.join __dir__, \"helpers\"\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-062"
+kind = "import"
+title = "File.join without parentheses and a variable segment"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require File.join __dir__, \"helpers\", name\n"
 "helpers.rb" = "def run\n  1\nend\n"

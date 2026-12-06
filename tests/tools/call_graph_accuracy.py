@@ -308,6 +308,7 @@ def _leaf_name(node: Any, depth: int = 0) -> str | None:
         "call",
         "function_call",
         "subscript_expression",
+        "indexing_expression",  # kotlin `xs[i](v)`, `xs[i]!!(v)`: `i` is the index, not the callee
         "indirect_access",
     ):
         return None
@@ -391,11 +392,21 @@ def _hs_is_pattern(node: Any) -> bool:
     return False
 
 
+def _dart_wraps_callee(node: Any) -> bool:
+    """A selector between the callee and its arguments: the `!` of `f!(x)`, or the `<T>` of `f<T>!(x)`."""
+    if node is None or node.type != "selector":
+        return False
+    if not node.named_children:
+        return node.text == b"!"
+    return node.named_children[0].type == "type_arguments"
+
+
 def _dart_callee(node: Any) -> str | None:
     """dart has no call node: `a.b.save(x)` is identifier, selector(.b), selector(.save), selector(argument_part).
 
     The call is the `argument_part`; its callee is the name just before it: the identifier, or the
-    selector (`.save`, `?.save`) or cascade selector (`..save`) holding one.
+    selector (`.save`, `?.save`) or cascade selector (`..save`) holding one. A null assertion (`f!(x)`) and
+    explicit type arguments before one (`f<T>!(x)`) are selectors of their own, stepped over (#10126).
     """
     if node.type != "argument_part":
         # `const Foo(1)` opens with a `const_builtin` token; `const Foo.named(1)` names `named` (the
@@ -404,6 +415,8 @@ def _dart_callee(node: Any) -> str | None:
         return _leaf_name(named[-1]) if named else None
     parent = node.parent
     prev = parent.prev_named_sibling if parent is not None and parent.type == "selector" else node.prev_named_sibling
+    while _dart_wraps_callee(prev):
+        prev = prev.prev_named_sibling
     if prev is None:
         return None
     if prev.type == "identifier":
@@ -1086,8 +1099,10 @@ def _split_cause(
         # A statement that is a name can only be a call; `X (I)` in an expression may be indexing.
         return "fn:engine-attributes-statement-call"
     if lang == "ada" and label.startswith("fn:") and calls:
-        ada = _ada_split(elsewhere, callee, calls) or (
-            _ada_corpus_split(callee, fn, calls, corpus) if elsewhere else None
+        ada = (
+            _ada_split(elsewhere, callee, calls)
+            or (_ada_corpus_split(callee, fn, calls, corpus) if elsewhere else None)
+            or _ada_own_bounds(callee, calls)
         )
         if ada:
             return ada
@@ -1239,6 +1254,18 @@ def _ada_split(elsewhere: bool, callee: str, calls: list[Any]) -> str | None:
     shadowed = rb"(?im)(?:^|[(;])\s*(?:\w+\s*,\s*)*%s\s*(?:,\s*\w+\s*)*:(?!=)|\bfor\s+%s\s+(?:of|in)\b" % (word, word)
     if re.search(declared, code) and not re.search(shadowed, code):
         return "fn:engine-attributes-function-of-this-file"
+    return None
+
+
+def _ada_own_bounds(callee: str, calls: list[Any]) -> str | None:
+    """`Line (Line'First)`: what an array attribute of the same name opens indexes or slices that array."""
+    root = calls[0]
+    while root.parent is not None:
+        root = root.parent
+    word = re.escape(callee.encode())
+    shape = rb"(?i)(?:[\w.]*\.)?%s\s*\(\s*(?:[\w.]*\.)?%s\s*'\s*(?:first|last|length|range)\b" % (word, word)
+    if all(re.match(shape, root.text[n.start_byte - root.start_byte :]) for n in calls):
+        return "fn:own-bounds-indexing"
     return None
 
 
@@ -1527,6 +1554,7 @@ _OWN_FAMILY_FN = (
     "fragment-read-as-command",
     "method-clause-read-as-call",
     "binding-formals-read-as-call",
+    "own-bounds-indexing",
     "clause-head-read-as-call",
     "quoted-template-read-as-call",
     "output-template-form",

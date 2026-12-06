@@ -13,7 +13,7 @@ from typing import Any
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 
 from .._shared_patterns import (
-    CALLS_OUT_C_STYLE,
+    CALLS_OUT_LUA,
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
@@ -73,7 +73,7 @@ DEFINITION: dict[str, Any] = {
     "import_path_mirrors_module_path": True,
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
-        "calls_out": CALLS_OUT_C_STYLE,
+        "calls_out": CALLS_OUT_LUA,  # #10126: `f"s"`, `f{..}` as well as `f(`
         # #3359 (contract C2): keywords and special forms, never calls. The
         # built-ins that used to lead this set are calls (#3361).
         "_calls_out_ignore": frozenset(
@@ -267,7 +267,11 @@ DEFINITION: dict[str, Any] = {
             # parentheses: `require "math"` vs `require("math")`. The `\(?` safely
             # bridges both syntaxes.
             # =====================================================================
-            r"\b(?:require|dofile)[ \t\n]*\(?[ \t\n]*['\"]([^'\"]+)['\"]"
+            # #10124: a member of that name (`loader.require`, `obj:require`, `x.dofile`) is not the loader;
+            # `..` concatenation and the globals table (`_G.require`, `_ENV.require`) are.
+            r"\b(?:require(?:(?<![.:]require)|(?<=\.\.require)|(?<=(?<![\w.:])_G\.require)|(?<=(?<![\w.:])_ENV\.require))"
+            r"|dofile(?:(?<![.:]dofile)|(?<=\.\.dofile)|(?<=(?<![\w.:])_G\.dofile)|(?<=(?<![\w.:])_ENV\.dofile)))"
+            r"[ \t\n]*\(?[ \t\n]*['\"]([^'\"]+)['\"]"
             r"|\bx?pcall[ \t\n]*\([ \t\n]*(?:require|dofile)[ \t\n]*,[ \t\n]*(?:[\w.]{1,64}[ \t\n]*,[ \t\n]*)?['\"]([^'\"]+)['\"]",
             re.M,
         ),

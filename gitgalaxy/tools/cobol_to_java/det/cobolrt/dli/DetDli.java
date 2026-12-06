@@ -1025,6 +1025,7 @@ public final class DetDli {
             at += n;
             out[i] = x;
         }
+        out[0].cat = s[0].cat; // a GNP reads the levels at and above its parent from position (#4893)
         out[depth - 1].par = s[0].par;
         out[depth - 1].first = s[0].first;
         return out;
@@ -1037,16 +1038,13 @@ public final class DetDli {
 
     /** Command codes (#5233): Q on a get (no effect: one program, so no other program to wait for); F and L on a GU / GHU or an ISRT, C on the first SSA of a GU / GHU / GN / GHN / ISRT (not an ISRT's object segment,
      *  no other command code beside it in a longer list: IBM IMS 13 APIs, "C command code", pp. 213-215), P on a GU / GHU / GN / GHN / GNP / GHNP, on any number of SSAs (the lowest one sets parentage; a GNP searches the old parent first: APIs p.208) (a unique sequence field: no effect on ISRT, and F none on
-     *  GU, which starts from the first twin); L on a GU only as the last SSA; qualified, only below the root (IBM disregards L at the root level: APIs, "L command code")
-     *  and in a call with no U or V. Anything else is refused. */
+     *  GU, which starts from the first twin); L on a GU, GN or GNP only as the last SSA; qualified or on a GN / GNP, only below the root (IBM disregards L at the root level: APIs, "L command code")
+     *  (beside U or V too: they only fix which parent's twins L picks the last of, #4893). Anything else is refused. */
     private static void checkCodes(String fn, Ssa[] s) {
         boolean gu = fn.startsWith("GU") || fn.startsWith("GHU");
         boolean isrt = fn.equals("ISRT");
         boolean gn = fn.equals("GN  ") || fn.equals("GHN ");
-        boolean current = false; // U or V somewhere in the call
-        for (Ssa x : s) {
-            current |= x.up || x.vee;
-        }
+        boolean gnp = fn.equals("GNP ") || fn.equals("GHNP");
         if (s.length > 1 && s[0].cat != null) {
             for (Ssa x : s) {
                 if (x.par || x.first || x.last || x.path || x.enq || x.up || x.vee || x.noRepl) {
@@ -1055,8 +1053,11 @@ public final class DetDli {
             }
         }
         for (int i = 0; i < s.length; i++) {
-            if (s[i].cat != null && (!(gu || gn || isrt) || i != 0 || s[i].last)) {
-                throw refuse("the command code C other than on the first SSA of a GU, GN or ISRT, without L");
+            if (s[i].cat != null && (!(gu || gn || gnp || isrt) || i != 0 || s[i].last)) {
+                throw refuse("the command code C other than on the first SSA of a GU, GN, GNP or ISRT, without L");
+            }
+            if (s[i].cat != null && gnp && (s[i].par || s[i].enq)) {
+                throw refuse("the command code C on a GNP beside another command code"); // #4893: lower SSAs may follow, no other code
             }
             if (s[i].cat != null && isrt && s.length == 1) {
                 throw refuse("the command code C on an ISRT's object segment"); // IBM: the object segment must be unqualified
@@ -1082,10 +1083,12 @@ public final class DetDli {
             if (s[i].first && !gu && !isrt) {
                 throw refuse("the command code F on a " + fn.trim());
             }
-            // #4893: a qualified L takes the last twin that satisfies the qualification, on a GU below the root
-            if (s[i].last && (!(gu || isrt) || i != s.length - 1
-                    || s[i].fld >= 0 && (!gu || current || SEGS.get(s[i].seg).parent < 0))) {
-                throw refuse("the command code L other than on the last SSA of a GU or ISRT, qualified only below the root of a GU without U or V");
+            // #4893: a qualified L takes the last twin that satisfies the qualification, on a GU, GN or GNP below the root
+            // #4893: on a GN / GNP it is the first one found going forward
+            if (s[i].last && (!(gu || isrt || gn || gnp) || i != s.length - 1
+                    || (gn || gnp) && SEGS.get(s[i].seg).parent < 0
+                    || s[i].fld >= 0 && (isrt || SEGS.get(s[i].seg).parent < 0))) {
+                throw refuse("the command code L other than on the last SSA of a GU or ISRT (below the root; qualified only on a get) or of a GN or GNP (below the root)");
             }
         }
     }
@@ -1305,7 +1308,8 @@ public final class DetDli {
                     throw refuse("a GNP after a call that leaves parentage open");
                 }
                 bound = p.parentage;
-                if (k > 0 && !descendsType(SEGS.get(s[0].seg).parent, bound.seg)) {
+                // #4893: C stands for the SSAs from the root down, so on a GNP only its object segment must be below the parent
+                if (k > 0 && !descendsType(SEGS.get(s[s[0].cat != null ? k - 1 : 0].seg).parent, bound.seg)) {
                     throw refuse("a GNP whose SSAs name a segment outside its parent");
                 }
             }
@@ -1315,6 +1319,18 @@ public final class DetDli {
             if (bound != null && (p.pos != POS_AT || (p.at != bound && !descends(p.at, bound)))) {
                 throw refuse("a GNP whose position is outside its parent");
             }
+            // #4893: IBM, GNP: SSAs at or above the parent level are satisfied by current position, else GE and
+            // position unchanged; the PCB's feedback is the parent's, as on any qualified GNP that finds nothing
+            if (gnp && k > 0 && s[0].cat != null) {
+                for (Ssa x : s) {
+                    Node a = ancestorOfType(bound, x.seg);
+                    if (a != null && !qualifies(a, x)) {
+                        status(p, "GE");
+                        feedback(p, bound);
+                        return;
+                    }
+                }
+            }
             from = p.pos == POS_START ? dbFirst(p.db) : nextInSeq(p.at);
         }
         boolean hasP = false;
@@ -1322,7 +1338,7 @@ public final class DetDli {
             hasP |= x.par;
         }
         Node n = firstSatisfying(from, bound, s, k);
-        if (n != null && gu && k > 0 && s[k - 1].last) {
+        if (n != null && k > 0 && s[k - 1].last) {
             // #5233: the last twin of the type under the parent the path found; #4893: of those that satisfy a qualified SSA
             for (Node c : n.parent.kids) {
                 if (c.seg == n.seg && (s[k - 1].fld < 0 || satisfies(c, s, k))) {

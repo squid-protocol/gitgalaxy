@@ -2,7 +2,12 @@
 
 import pytest
 
-from gitgalaxy.core.detector import StructuralExtractor
+from gitgalaxy.core.detector import (
+    _CALLS_OUT_GLOBAL_IGNORE,
+    _CALLS_OUT_GLOBAL_IGNORE_NOT_KEYWORDS,
+    _NEVER_MEMBER_WORDS,
+    StructuralExtractor,
+)
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 # language -> (unit template around a body)
@@ -13,6 +18,11 @@ UNITS = {
     "zig": "fn main(p: anytype) void {\n%s\n}\n",
     "php": "<?php\nfunction main($p, $x) {\n%s\n}\n",
     "perl": "sub main {\n  my ($p, $x) = @_;\n%s\n}\n",
+    "swift": "func main(p: P, x: Int) {\n%s\n}\n",
+    "scala": "def main(p: P, x: Int) = {\n%s\n}\n",
+    "groovy": "def main(p, x) {\n%s\n}\n",
+    "dart": "void main(p, x) {\n%s\n}\n",
+    "lua": "function main(p, x)\n%s\nend\n",
 }
 
 
@@ -78,3 +88,70 @@ def test_bare_keyword_beside_a_member_adds_no_bare_receiver():
 def test_member_call_does_not_revive_self_recursion():
     assert "catch" not in _unit("javascript", "  this.catch(x);", name="catch")["calls_out_to"]
     assert "catch" in _unit("javascript", "  p.catch(x);", name="catch")["calls_out_to"]
+
+
+def _ignored(lang: str) -> set[str]:
+    own = LANGUAGE_DEFINITIONS[lang]["rules"].get("_calls_out_ignore") or frozenset()
+    return set((_CALLS_OUT_GLOBAL_IGNORE - _CALLS_OUT_GLOBAL_IGNORE_NOT_KEYWORDS.get(lang, frozenset())) | own)
+
+
+# #10126: the whole ignore vocabulary of each language, written as a member
+@pytest.mark.parametrize(
+    "lang,sep",
+    [("swift", "."), ("scala", "."), ("groovy", "."), ("dart", "."), ("dart", ".."), ("lua", "."), ("lua", ":")],
+)
+def test_every_ignored_word_is_a_call_as_a_member_unless_reserved(lang, sep):
+    reserved = _NEVER_MEMBER_WORDS.get(lang, frozenset())
+    words = _ignored(lang)
+    if lang == "lua":
+        words -= reserved  # `p.for(x)` is not Lua: the `for` opens a block
+    kept = {w for w in words if w in _unit(lang, f"  p{sep}{w}(x)")["calls_out_to"]}
+    assert kept == words - reserved
+
+
+@pytest.mark.parametrize(
+    "lang,body,member",
+    [
+        ("swift", "  p?.return(x)", "return"),
+        ("swift", "  p!.catch(x)", "catch"),
+        ("swift", "  m(.if(x))", "if"),
+        ("swift", "  p.catch { e in m(e) }", "catch"),
+        ("swift", "  p\n    .catch(x)", "catch"),
+        ("swift", "  Foo.for<Int>(x)", "for"),
+        ("scala", "  p.include[A](x)", "include"),
+        ("scala", "  p.await { x }", "await"),
+        ("groovy", "  p?.if(x)", "if"),
+        ("groovy", "  p*.in(x)", "in"),
+        ("dart", "  p?.import(x);", "import"),
+        ("dart", "  p!.when(x);", "when"),
+        ("dart", "  p\n    ..include(x);", "include"),
+        ("dart", "  p.include<int>(x);", "include"),
+        ("lua", "  p.include 'x'", "include"),
+        ("lua", "  p:try{ x }", "try"),
+    ],
+)
+def test_member_forms_10126(lang, body, member):
+    assert member in _unit(lang, body)["calls_out_to"]
+
+
+@pytest.mark.parametrize(
+    "lang,body,word",
+    [
+        ("swift", "  if (x > 0) { m() }", "if"),
+        ("swift", "  for i in 0...switch (x) { }", "switch"),
+        ("swift", '  m("p.catch(x)") // p.catch(x)', "catch"),
+        ("scala", "  while (x > 0) { m() }", "while"),
+        ("scala", '  m("p.include(x)") // p.include(x)', "include"),
+        ("groovy", "  switch (x) { }", "switch"),
+        ("groovy", "  p.super(x)", "super"),
+        ("groovy", "  p.this(x)", "this"),
+        ("dart", "  m([...await (x)]);", "await"),
+        ("dart", "  if (x) { m(); }", "if"),
+        ("dart", "  m('p.when(x)'); // p.when(x)", "when"),
+        ("lua", "  local s = x..include(x)", "include"),
+        ("lua", "  ::done:: switch(x)", "switch"),
+        ("lua", "  m('p:try(x)') -- p:try(x)", "try"),
+    ],
+)
+def test_not_a_member_10126(lang, body, word):
+    assert word not in _unit(lang, body)["calls_out_to"]

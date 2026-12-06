@@ -19,6 +19,12 @@
 #          rerun         the I-O-CONTROL RERUN clause naming the file, when one does
 #                        (#7065): {assign (the checkpoint data set), every (the record
 #                        count of EVERY n RECORDS; None for an END OF REEL / UNIT form)}
+#          fd_clauses    the record-size clauses of the file's FD entry, only the ones
+#                        written (#4890): {record_contains: [min, max] (RECORD CONTAINS
+#                        n [TO m]), varying: {from, to, depending} (RECORD [IS] VARYING
+#                        [IN SIZE] [FROM n] [TO m] [DEPENDING ON name]), recording_mode:
+#                        F | V | U | S (RECORDING MODE [IS])}. Facts as written: whether
+#                        an FD length is the DD's LRECL is the reader's call.
 #   JCL    one row per IDCAMS DEFINE CLUSTER / ALTERNATEINDEX / PATH in an
 #          in-stream SYSIN (vsam_define_data):
 #          kind CLUSTER | AIX | PATH, name, organization (INDEXED / NUMBERED /
@@ -390,6 +396,55 @@ def _fd_copies(text: str) -> dict[str, str]:
     return out
 
 
+def _fd_clauses(text: str) -> dict[str, dict[str, Any]]:
+    """FD / SD name -> the record-size clauses of its entry, up to the entry's period (IBM Enterprise COBOL
+    Language Reference, FD entry: RECORD CONTAINS / RECORD IS VARYING / RECORDING MODE). Only a clause that is
+    written appears; the first FD of a name wins. `RECORD CONTAINS n CHARACTERS` is [n, n]."""
+    out: dict[str, dict[str, Any]] = {}
+    for fd in _FD.finditer(text):
+        end = _FD_END.search(text, fd.end())
+        stop = min(end.start() if end else len(text), fd.end() + _FD_LIMIT)
+        toks: list[str] = []
+        for tm in _TOKEN.finditer(text, fd.end(), stop):
+            if tm.group(0) == ".":
+                break
+            toks.append(tm.group(0).upper())
+        clause: dict[str, Any] = {}
+        n = len(toks)
+        for i, t in enumerate(toks):
+            if t == "RECORD" and i + 1 < n:
+                j = i + 1
+                if toks[j] == "CONTAINS" and j + 1 < n and toks[j + 1].isdigit():
+                    lo = int(toks[j + 1])
+                    hi = int(toks[j + 3]) if j + 3 < n and toks[j + 2] == "TO" and toks[j + 3].isdigit() else lo
+                    clause.setdefault("record_contains", [lo, hi])
+                else:
+                    if toks[j] == "IS":
+                        j += 1
+                    if j < n and toks[j] == "VARYING":
+                        var: dict[str, Any] = {"from": None, "to": None, "depending": None}
+                        k = j + 1
+                        while k < n and toks[k] in ("IN", "SIZE", "FROM", "TO", "CHARACTERS", "DEPENDING", "ON"):
+                            if toks[k] in ("FROM", "TO") and k + 1 < n and toks[k + 1].isdigit():
+                                var[toks[k].lower()] = int(toks[k + 1])
+                                k += 1
+                            elif toks[k] == "DEPENDING":
+                                k += 2 if k + 1 < n and toks[k + 1] == "ON" else 1
+                                if k < n:
+                                    var["depending"] = toks[k]
+                            k += 1
+                        clause.setdefault("varying", var)
+            elif t == "RECORDING" and i + 1 < n and toks[i + 1] == "MODE":
+                j = i + 2
+                if j < n and toks[j] == "IS":
+                    j += 1
+                if j < n and toks[j] in ("F", "V", "U", "S"):
+                    clause.setdefault("recording_mode", toks[j])
+        if clause:
+            out.setdefault(fd.group(1).upper(), clause)
+    return out
+
+
 _IO_CONTROL = re.compile(
     r"(?<![A-Z" + NATIONAL + WIDE_DIGITS + WIDE_HYPHENS + r"0-9-])I-O-CONTROL[ \t\u3000]{0,20}\.", re.I
 )
@@ -434,9 +489,12 @@ def cobol_file_control(code_stream: str) -> list[dict[str, Any]]:
     rows = _select_rows(text, lambda off: bisect.bisect_left(newlines, off) + 1)
     copies = _fd_copies(text)
     reruns = _rerun_clauses(text) if "RERUN" in text.upper() else {}
+    fd_clauses = _fd_clauses(text) if "RECORD" in text.upper() else {}
     for r in rows:
         r["fd_copies"] = copies.get((r["select_name"] or "").upper())
         # Added only when present: an always-present empty key breaks exact-equality tests.
         if (r["select_name"] or "").upper() in reruns:
             r["rerun"] = reruns[r["select_name"].upper()]
+        if (r["select_name"] or "").upper() in fd_clauses:
+            r["fd_clauses"] = fd_clauses[r["select_name"].upper()]
     return [r for r in rows if r["select_name"]]

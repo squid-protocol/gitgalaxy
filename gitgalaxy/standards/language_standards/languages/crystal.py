@@ -52,6 +52,10 @@ DEFINITION: dict[str, Any] = {
     "imports_expand_globs": True,
     # #10123: a captured constant (`include Util::Helpers`) names util/helpers.cr, when that file declares it.
     "imports_name_modules_by_constant": True,
+    # #10123: a `require` / `include` inside literal text is no import. Read from the raw source: the comment
+    # strip can cut a `#` inside a literal and leave it unclosed
+    "imports_skip_literal_text": "crystal",
+    "import_capture_raw": True,
     "rules": {
         "calls_out": CALLS_OUT_RUBY,
         # Crystal keywords the shared ruby pattern's own keyword list lacks: never calls.

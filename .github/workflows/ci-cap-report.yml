@@ -8,7 +8,9 @@ name: CI cap report
 # metadata only and never runs pull-request code.
 #
 # The Gate's own caps no longer need this to stay safe: the plan job (suite_shard_plan.py --gate --history-runs)
-# floors each leg's cap at the measured worst wall x 1.3 and adds a part to a leg measured over its target.
+# floors each leg's cap at the measured worst wall x 1.3 and adds a part to a leg measured over its target. So the Gate
+# step (`--replan`) judges a passed leg against the cap the NEXT plan writes, and fails only on what the planner cannot
+# cover: a cut leg, a wall past the cap ceiling, a leg with no planner floor yet (#10204).
 
 on:
   schedule:

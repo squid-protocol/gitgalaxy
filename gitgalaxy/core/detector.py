@@ -20,7 +20,7 @@ import logging
 import math
 import re
 import time
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from keyword import kwlist
 from typing import Any, ClassVar, TypedDict, cast
 
@@ -1692,7 +1692,7 @@ def _split_params(text: str, angle: bool = False) -> int:
     return count + (0 if last.endswith(",") and depth == 0 else 1)
 
 
-def _anonymous_literals(stream: str, spec: dict[str, Any], units: list[dict[str, Any]]) -> list[dict[str, int]]:
+def _anonymous_literals(stream: str, spec: dict[str, Any], units: Sequence[Mapping[str, Any]]) -> list[dict[str, int]]:
     """#9890: the unnamed callables (`_anonymous_literals` registry key) in a literal-shielded `stream`, as
     `{start_idx, args}`. A callable no unit owns has no `functions[]` entry, so its declared parameters sit in no unit's
     `args`; this is the extra surface that carries them. A match whose text before it, back to its unit's start, holds no

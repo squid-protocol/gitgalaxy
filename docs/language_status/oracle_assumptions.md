@@ -7121,13 +7121,13 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     limit was not found in the text read, so it is a refusal, not a status. **Not traced / differs by refusal:** the
     runtime still refuses these command-code shapes (`Ssa` checks in `DetDli.checkCodes`, mirrored in `ggdli.c`; the
     per-code IBM trace is in I5): `L` anywhere but the last SSA of the call, `L` on a root SSA of a GN / GNP, a qualified
-    `L` on a root SSA or on an ISRT, and `L` beside `U` or `V` (until #10239 lands); `P` on an ISRT, and a GNP after a
+    `L` on a root SSA or on an ISRT, and `L` beside `U` or `V` (until #10239 lands); a GNP after a
     GE / GB whose `P` level was satisfied; `C` on any SSA but the first, a second `C`, `C` with `L` or any other
     command code in the call, `C` on an ISRT's object segment, and `C` on a GNP beside another code. IBM's Table 57
     allows `P` on every get and ISRT, `L` on every get, and `C` on every get and on ISRT ("You can use the C command
     code for all Get calls and for the ISRT call"). Accepted since #4893's command-code PRs (both runtimes, fixtures
     `DLICMD` and the `test_det_dli.py` step lists, in I5): `L` on the last SSA of a GU / GN / GNP (unqualified or
-    qualified; below the root for a GN / GNP); `P` on a GU / GHU / GN / GHN / GNP / GHNP, on one or several SSAs; `C`
+    qualified; below the root for a GN / GNP); `P` on a GU / GHU / GN / GHN / GNP / GHNP / ISRT, on one or several SSAs; `C`
     on the first SSA of a GU / GN / GNP / ISRT, alone or before lower-level SSAs. These are refusals, not wrong answers,
     so the rule stays ASSUMED with the choice named, not DIFFERS.
   - **RT-DLI-STATE, stays ASSUMED.** IBM documents the stored order, not how a harness loads it: "When you use a
@@ -7483,7 +7483,7 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     segment of that SSA's type, or the segment itself) instead of at the lowest segment retrieved, so a following GNP
     walks the dependents of that segment. `P` on the last SSA is the default. Position and the I/O area are those of
     the retrieved segment. With `P` on more than one SSA the lowest of them sets parentage. A GNP with `P` searches under the parentage
-    it found and then moves it. `P` on an ISRT is not modelled; it is refused, not guessed. IBM check (#4893):
+    it found and then moves it. `P` on an ISRT (#4893) is accepted and changes nothing modelled: the insert is the one without it, and parentage stays open as after any ISRT (a GNP after it is refused). IBM check (#4893):
     - MATCHED, a GU or GN: "To set parentage at a higher level, you can use the P command code in a GU, GN, or GNP call", and it
       "remains in effect for subsequent GNP calls" (APIs p.208).
     - MATCHED, a GNP: "If you use P with a GNP call, IMS processes the GNP call with the parentage that was already set by
@@ -7491,7 +7491,8 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
       (APIs p.208; Table 57 lists P for GNP / GHNP).
     - MATCHED, P at more than one level: "Use the P command code at only one level of the call. If you mistakenly use P
       in multiple levels of a call, IMS sets parentage at the lowest level of the call that includes P" (APIs p.208).
-    - Refused where IBM answers (not a wrong answer): P on an ISRT (APIs Table 57 allows it); a GNP after
+    - MATCHED, an ISRT: APIs Table 57 lists P for ISRT. Where IMS leaves parentage after an ISRT is not stated in the text read, so it is left open, not guessed. The proof is `ISRT_P_STEPS` (Q83-Q88), P on the object SSA and on the parent SSA.
+    - Refused where IBM answers (not a wrong answer): a GNP after
       a GE (GU, or GNP with P) or GB (GN with P) whose P level was satisfied ("P is still valid"). Which levels a call that failed had satisfied is not tracked, so the next GNP is refused by
       name for every such GE / GB with P, even where no P level was satisfied.
     The proof is

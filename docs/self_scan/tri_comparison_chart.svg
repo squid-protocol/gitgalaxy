@@ -312,7 +312,7 @@
 <text class="badge-label" x="654.0" y="671.0">G</text>
 <rect class="bar-track" x="682" y="651" width="88" height="34" rx="2"/>
 <rect x="682" y="651" width="88" height="10" rx="2" fill="#2a78d6"/>
-<text class="bar-value-label" x="726.0" y="659">84‡</text>
+<text class="bar-value-label" x="726.0" y="659">42‡</text>
 <rect class="stripe" x="16" y="690" width="780" height="44"/>
 <text class="lang-label" x="20" y="715.5">csharp</text>
 <rect class="bar-track" x="154" y="695" width="88" height="34" rx="2"/>

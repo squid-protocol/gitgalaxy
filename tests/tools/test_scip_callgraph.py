@@ -4,6 +4,7 @@ is needed; the scip-java gate itself is the end-to-end check."""
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -725,4 +726,4 @@ def test_compdb_lists_each_platform_build_of_a_c_file(tmp_path):
     assert len(builds["a.c"]) == 2 and "-D_WIN32" in builds["a.c"][1] and "-D_WIN32" not in builds["a.c"][0]
     assert len(builds["b.c"]) == 1 and "-D_WIN32" not in builds["b.c"][0]
     assert len(builds["c.c"]) == 1 and "-D_MSC_VER=1800" in builds["c.c"][0] and "-D_WIN32" in builds["c.c"][0]
-    assert all(a[0].startswith("/") and "-ferror-limit=0" in a for args in builds.values() for a in args)
+    assert all(os.path.isabs(a[0]) and "-ferror-limit=0" in a for args in builds.values() for a in args)

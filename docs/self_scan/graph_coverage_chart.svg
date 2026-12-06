@@ -196,11 +196,11 @@
 <text class="n" x="324" y="257">n=328 imports</text>
 <text class="n" x="324" y="269">repos 1 · files 361</text>
 </g>
-<g><title>crystal callee names: precision 88.5% of 1,036, recall 92.5% of 1,003</title>
+<g><title>crystal callee names: precision 88.5% of 1,036, recall 92.5% of 1,003 (raw 88.0% / 90.9%; 1 shapes without a verdict)</title>
 <text class="pr" x="426" y="256.5">Precision</text>
 <rect class="track" x="472" y="249" width="110" height="8" rx="2"/>
 <rect x="472" y="249" width="97.3" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="257">88.5%</text>
+<text class="val" x="587" y="257">88.5%*</text>
 <text class="pr" x="426" y="268.5">Recall</text>
 <rect class="track" x="472" y="261" width="110" height="8" rx="2"/>
 <rect x="472" y="261" width="101.8" height="8" rx="2" fill="#eda100"/>
@@ -1239,11 +1239,11 @@
 <text class="n" x="324" y="1243">n=281 imports</text>
 <text class="n" x="324" y="1255">repos 1 · files 106</text>
 </g>
-<g><title>ruby callee names: precision 95.5% of 1,291, recall 96.0% of 1,285</title>
+<g><title>ruby callee names: precision 95.5% of 1,291, recall 96.0% of 1,285 (raw 95.5% / 96.0%; 1 shapes without a verdict)</title>
 <text class="pr" x="426" y="1242.5">Precision</text>
 <rect class="track" x="472" y="1235" width="110" height="8" rx="2"/>
 <rect x="472" y="1235" width="105.0" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="1243">95.5%</text>
+<text class="val" x="587" y="1243">95.5%*</text>
 <text class="pr" x="426" y="1254.5">Recall</text>
 <rect class="track" x="472" y="1247" width="110" height="8" rx="2"/>
 <rect x="472" y="1247" width="105.6" height="8" rx="2" fill="#eda100"/>

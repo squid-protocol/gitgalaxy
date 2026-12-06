@@ -4424,7 +4424,7 @@
       "shell/moby/check-config.sh": 225,
       "shell/moby/cli.sh": 14,
       "shell/moby/dev.sh": 7,
-      "shell/moby/dockerd-rootless-setuptool.sh": 403,
+      "shell/moby/dockerd-rootless-setuptool.sh": 401,
       "shell/moby/dockerd-rootless.sh": 94,
       "shell/moby/dockerize-disk.sh": 43,
       "shell/moby/download-frozen-image-v2.sh": 288,

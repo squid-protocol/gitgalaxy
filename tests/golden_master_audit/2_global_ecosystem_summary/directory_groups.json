@@ -6487,11 +6487,11 @@
       "avg_exposures": {
         "api_exposure": 0.14,
         "churn": 0.0,
-        "cognitive_load": 38.49,
+        "cognitive_load": 38.55,
         "concurrency": 0.0,
-        "dead_code": 0.34,
+        "dead_code": 0.69,
         "documentation": 36.84,
-        "safety_score": 69.86,
+        "safety_score": 69.91,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -6500,7 +6500,7 @@
         "verification": 22.82
       },
       "file_count": 19,
-      "total_mass": 1838.86
+      "total_mass": 1825.76
     },
     "shell/freebsd-src": {
       "avg_exposures": {
@@ -6519,7 +6519,7 @@
         "verification": 3.26
       },
       "file_count": 29,
-      "total_mass": 1848.06
+      "total_mass": 1802.96
     },
     "shell/freebsd_sysbuild": {
       "avg_exposures": {
@@ -6582,7 +6582,7 @@
       "avg_exposures": {
         "api_exposure": 1.55,
         "churn": 0.0,
-        "cognitive_load": 27.99,
+        "cognitive_load": 28.07,
         "concurrency": 16.44,
         "dead_code": 0.0,
         "documentation": 47.75,
@@ -6591,11 +6591,11 @@
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 71.73,
-        "tech_debt": 28.89,
+        "tech_debt": 28.96,
         "verification": 11.0
       },
       "file_count": 27,
-      "total_mass": 3398.94
+      "total_mass": 3396.84
     },
     "shell/linux": {
       "avg_exposures": {
@@ -6624,16 +6624,16 @@
         "concurrency": 10.79,
         "dead_code": 0.34,
         "documentation": 50.0,
-        "safety_score": 58.27,
+        "safety_score": 58.25,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 69.45,
-        "tech_debt": 12.78,
+        "tech_debt": 11.8,
         "verification": 21.79
       },
       "file_count": 16,
-      "total_mass": 1288.86
+      "total_mass": 1278.18
     },
     "shell/reactos": {
       "avg_exposures": {

@@ -4375,7 +4375,7 @@
       "shell/kubernetes/common.sh": 1,
       "shell/kubernetes/config-common.sh": 0,
       "shell/kubernetes/config-default.sh": 0,
-      "shell/kubernetes/configure-helper.sh": 7,
+      "shell/kubernetes/configure-helper.sh": 8,
       "shell/kubernetes/e2e-cluster-size.sh": 2,
       "shell/kubernetes/etcd.sh": 0,
       "shell/kubernetes/gen-swagger-docs.sh": 0,

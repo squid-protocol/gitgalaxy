@@ -4292,7 +4292,7 @@
       "shell/freebsd-src/ed_test.sh": 0,
       "shell/freebsd-src/format_string_test.sh": 0,
       "shell/freebsd-src/functional_test.sh": 0,
-      "shell/freebsd-src/hostname_test.sh": 1,
+      "shell/freebsd-src/hostname_test.sh": 0,
       "shell/freebsd-src/legacy_test.sh": 0,
       "shell/freebsd-src/ln_test.sh": 0,
       "shell/freebsd-src/ls_tests.sh": 0,

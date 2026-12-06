@@ -12538,11 +12538,11 @@
     "shell/darwin-xnu": {
       "Average Risk Exposures": {
         "API Exposure": "0.14%",
-        "Cognitive Load Exposure": "38.49%",
-        "Commented Logic Exposure": "0.34%",
+        "Cognitive Load Exposure": "38.55%",
+        "Commented Logic Exposure": "0.69%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "36.84%",
-        "Error & Exception Exposure": "69.86%",
+        "Error & Exception Exposure": "69.91%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
@@ -12551,7 +12551,7 @@
         "Testing Exposure": "22.82%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 1838.86,
+      "Directory Group Magnitude": 1825.76,
       "Ecosystem Fingerprint (Archetypes)": {
         "file_cluster_11": "5.3%",
         "file_cluster_12": "5.3%",
@@ -12598,7 +12598,7 @@
         "Testing Exposure": "3.26%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 1848.06,
+      "Directory Group Magnitude": 1802.96,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "3.4%",
         "file_cluster_11": "17.2%",
@@ -12773,7 +12773,7 @@
     "shell/kubernetes": {
       "Average Risk Exposures": {
         "API Exposure": "1.55%",
-        "Cognitive Load Exposure": "27.99%",
+        "Cognitive Load Exposure": "28.07%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "16.44%",
         "Documentation Exposure": "47.75%",
@@ -12782,11 +12782,11 @@
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "71.73%",
-        "Tech Debt Exposure": "28.89%",
+        "Tech Debt Exposure": "28.96%",
         "Testing Exposure": "11.0%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 3398.94,
+      "Directory Group Magnitude": 3396.84,
       "Ecosystem Fingerprint (Archetypes)": {
         "file_cluster_11": "3.7%",
         "file_cluster_12": "11.1%",
@@ -12884,16 +12884,16 @@
         "Commented Logic Exposure": "0.34%",
         "Concurrency Exposure": "10.79%",
         "Documentation Exposure": "50.0%",
-        "Error & Exception Exposure": "58.27%",
+        "Error & Exception Exposure": "58.25%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "69.45%",
-        "Tech Debt Exposure": "12.78%",
+        "Tech Debt Exposure": "11.8%",
         "Testing Exposure": "21.79%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 1288.86,
+      "Directory Group Magnitude": 1278.18,
       "Ecosystem Fingerprint (Archetypes)": {
         "file_cluster_12": "12.5%",
         "file_cluster_14": "12.5%",

@@ -594,15 +594,13 @@ static const char *parse_ssas(int db, unsigned char **raw, int n, Ssa *out) {
 }
 
 /* Command codes (#5233): Q on a get (no effect: one program, so no other program to wait for); F and L on a GU / GHU or an ISRT (a unique sequence field: no effect on ISRT, and F none on GU,
- * which starts from the first twin); L only as the last SSA (also on a GN or GNP: below the root, no U or V; qualified too, but not on an ISRT). C on the first SSA of a GU, GN or ISRT,
+ * which starts from the first twin); L only as the last SSA (also on a GN or GNP: below the root, U or V beside it too; qualified too, but not on an ISRT). C on the first SSA of a GU, GN or ISRT,
  * not an ISRT's object segment, no other command code beside it in a longer list (IBM IMS 13 APIs, "C command code",
  * pp. 213-215). Anything else is refused. */
 static void check_codes(const char *fn, const Ssa *s, int k) {
     int gu = !strncmp(fn, "GU", 2) || !strncmp(fn, "GHU", 3), is = !strncmp(fn, "ISRT", 4);
     int gn = !strncmp(fn, "GN  ", 4) || !strncmp(fn, "GHN ", 4);
     int is_gnp = !strncmp(fn, "GNP ", 4) || !strncmp(fn, "GHNP", 4);
-    int current = 0; /* U or V somewhere in the call */
-    for (int i = 0; i < k; i++) current |= s[i].up || s[i].vee;
     if (k > 1 && s[0].cat)
         for (int i = 0; i < k; i++)
             if (s[i].par || s[i].first || s[i].last || s[i].path || s[i].enq || s[i].up || s[i].vee || s[i].norepl)
@@ -645,8 +643,8 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
             refuse(what);
         }
         /* #4893: a qualified L takes the last twin that satisfies the qualification, on a GU, GN or GNP below the root */
-        if (s[i].last && (!(gu || is || gn || is_gnp) || i != k - 1 || ((gn || is_gnp) && (current || segs[s[i].seg].parent < 0)) || (s[i].fld >= 0 && (is || current || segs[s[i].seg].parent < 0))))
-            refuse("the command code L other than on the last SSA of a GU or ISRT (below the root, without U or V; qualified only on a get) or of a GN or GNP (below the root, without U or V)");
+        if (s[i].last && (!(gu || is || gn || is_gnp) || i != k - 1 || ((gn || is_gnp) && segs[s[i].seg].parent < 0) || (s[i].fld >= 0 && (is || segs[s[i].seg].parent < 0))))
+            refuse("the command code L other than on the last SSA of a GU or ISRT (below the root; qualified only on a get) or of a GN or GNP (below the root)");
     }
 }
 

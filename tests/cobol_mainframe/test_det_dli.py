@@ -958,6 +958,41 @@ def test_command_code_c_after_unqualified_d_ssas_answers_the_same_on_both_runtim
     assert cobol_db == java_db
 
 
+# #4893: command code C after unqualified D SSAs on a GNP / GHNP, calls appended to DLICMD (so after Q82). IBM IMS 15.4
+# Application Programming APIs, "C command code": "To return segments to your program in the path to the segment specified by
+# the concatenated key, you can use unqualified SSA containing the D command code" (`PATIENT *D` then `ILLNESS *C(key)`);
+# Table 57 marks both C and D for GNP / GHNP; GNP: SSAs for levels above the established parent "must be satisfied by the
+# current position at that level", else GE with position unchanged. A D level above the parent comes from position.
+GNP_CD_STEPS = [
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "C-DD C-CE2", "IOP", "SHOWP", "[  ] D100/E002/"),  # the parent DEPT is returned, then the EMP the key names
+    ("GNP", "C-DD C-CE3", "IOP", "SHOWC", "[GE]"),  # the key's DEPT is not the parent: GE
+    ("GU", "S-DEPT S-EMP", "IOA", "SHOW1", "[  ] E001NEWNM"),
+    ("GNP", "C-DD C-ED C-CS2", "IOP", "SHOWP", "[  ] D100/E001/S2"),  # D on both levels above the SKILL
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GHNP", "C-DD C-CE1", "IOP", "SHOWP", "[  ] D100/E001/"),  # GHNP: the path call holds the last segment
+]
+GNP_CD_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(GNP_CD_STEPS, 83)]
+
+
+def _gnp_cd():
+    cpath = _cpath(GNP_CD_STEPS)
+
+    def edit(s: str) -> str:
+        return cpath(_swap("       01  F-GHU ", "       01  F-GHNP PIC X(4) VALUE 'GHNP'.\n       01  F-GHU ")(s))
+
+    return edit
+
+
+@E2E
+def test_command_code_c_after_unqualified_d_ssas_on_a_gnp_answers_the_same_on_both_runtimes(tmp_path):
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=_gnp_cd())
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=_gnp_cd())
+    assert _lines(cobol_out) == CMD_EXPECTED + GNP_CD_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + GNP_CD_EXPECTED
+    assert cobol_db == java_db
+
+
 # #4893: command code C alone on a GNP / GHNP, calls appended to DLICMD (so after Q82). Written from IBM IMS 15.4
 # Application Programming APIs before either runtime ran it: Table 57 "Command codes and related calls" marks C for GNP /
 # GHNP; "C command code": the concatenated key "is the equivalent of giving all the SSA in the path to the segment

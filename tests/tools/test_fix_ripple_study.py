@@ -64,6 +64,45 @@ def test_hunk_name_is_c_only():
     assert frs.hunk_name("func (r *T) name(x int)") == "func"  # why Go and Java need their own rule
 
 
+def test_hunk_names_per_language():
+    assert frs.go_hunk_name("func (r *T) name(x int) error {") == "name"
+    assert frs.go_hunk_name("func plain(x int) {") == "plain"
+    assert frs.go_hunk_name("type Server struct {") is None
+    assert frs.java_hunk_name("    public static <T> List<T> of(T a, T b) {") == "of"
+    assert frs.java_hunk_name("  @Override protected void run(final int x) throws IOException {") == "run"
+    assert frs.java_hunk_name("public class Foo extends Bar {") is None
+    assert frs.java_hunk_name("    if (x) {") is None
+
+
+def _lang_repo(tmp_path: Path, fname: str, v0: str, v1: str) -> Path:
+    r = tmp_path / "lr"
+    r.mkdir()
+    _git(r, "init", "-q")
+    (r / fname).write_text(v0, encoding="utf-8")
+    _git(r, "add", fname)
+    _git(r, "commit", "-q", "-m", "initial import", "--date=2023-01-01T00:00:00")
+    (r / fname).write_text(v1, encoding="utf-8")
+    _git(r, "commit", "-qam", "fix bug in handler", "--date=2023-02-01T00:00:00")
+    return r
+
+
+def test_go_attribution_uses_the_receiver_free_name(tmp_path: Path):
+    v0 = "package p\n\ntype T struct{}\n\nfunc (r *T) Handle(x int) int {\n\ty := x\n\treturn y + 1\n}\n\nfunc other() int {\n\treturn 2\n}\n"
+    r = _lang_repo(tmp_path, "m.go", v0, v0.replace("y + 1", "y + 2"))
+    assert frs.mine_touches(r, since="2000-01-01", lang="go")["B"] == {("m.go", "Handle"): 1}
+
+
+def test_java_attribution_names_the_method_not_the_class(tmp_path: Path):
+    v0 = "public class A {\n    private int n;\n\n    public int count(int x) {\n        int y = x;\n        return y + 1;\n    }\n}\n"
+    r = _lang_repo(tmp_path, "A.java", v0, v0.replace("y + 1", "y + 2"))
+    assert frs.mine_touches(r, since="2000-01-01", lang="java")["B"] == {("A.java", "count"): 1}
+
+
+def test_unknown_lang_is_refused(repo: Path):
+    with pytest.raises(SystemExit):
+        frs.mine_touches(repo, lang="cobol")
+
+
 def test_mining_counts_commits_per_function(repo: Path):
     t = frs.mine_touches(repo, since="2000-01-01")
     assert t["B"] == {("m.c", "a"): 1}

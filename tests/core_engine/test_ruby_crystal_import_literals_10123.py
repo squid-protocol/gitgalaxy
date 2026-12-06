@@ -58,6 +58,8 @@ BOTH = {
     "regex_multiline_command_modifier": "match? /a\n{}\n/x if y\n",
     "regex_multiline_after_plus": "x = a + /a\n{}\n/.source\n",
     "regex_multiline_after_then": "case a\nwhen 1 then /a\n{}\n/\nend\n",
+    "heredoc_in_string_hole": 'x = "#{{ f(<<-A) }}"\n  {}\n  A\n',
+    "heredoc_in_string_hole_text": 'x = "a #{{ <<-A }} b"\n  {}\n  A\n',
     "regex_multiline_match": "s =~ /a\n{}\n/\n",
 }
 RUBY_ONLY = {
@@ -124,6 +126,9 @@ def test_a_load_spelled_in_literal_text_is_no_import(lang, name):
 
 
 REAL = [
+    'x = "#{ a << b }"\nrequire "real"\n',
+    'x = "#{ f(<<-A) }"\nrequire "real"\n',  # no terminator: nothing is blanked
+    'x = "#{ f(<<-A) }"\n  text\n  A\nrequire "real"\n',
     'require "real"\n',
     'x = "require "\nrequire "real"\n',
     'x = <<-A\n  text\n  A\nrequire "real"\n',

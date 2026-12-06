@@ -4272,7 +4272,7 @@
       "shell/darwin-xnu/make_symbol_aliasing.sh": "Mixed (82.9% Spaces / 17.1% Tabs)",
       "shell/darwin-xnu/makesyscalls.sh": "Mixed (3.0% Spaces / 97.0% Tabs)",
       "shell/darwin-xnu/persona_test_run_src.sh": "Tabs",
-      "shell/darwin-xnu/remote_build.sh": "Mixed (65.3% Spaces / 34.7% Tabs)",
+      "shell/darwin-xnu/remote_build.sh": "Mixed (63.0% Spaces / 37.0% Tabs)",
       "shell/darwin-xnu/setup.sh": "Neutral / No Indentation",
       "shell/darwin-xnu/test.sh": "Mixed (73.5% Spaces / 26.5% Tabs)",
       "shell/darwin-xnu/validate_blacklist.sh": "Tabs",

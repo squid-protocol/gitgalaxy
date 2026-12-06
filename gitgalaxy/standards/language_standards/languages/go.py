@@ -420,6 +420,8 @@ DEFINITION: dict[str, Any] = {
             "globals": "go_declaration_group",
             "branch": "outside_literals",
             "short_circuit": "outside_literals",
+            # #9830: a `func name(...)` written inside a string literal (interpreted or raw) declares nothing.
+            "args": "outside_literals",
             "encapsulation": "go_package_main",  # #5897: lowercase in `package main` is not a visibility choice
         },
         # #3072: every state_mutation arm requires one of `=`/`++`/`--`/`<-`/

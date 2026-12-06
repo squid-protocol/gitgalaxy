@@ -4042,7 +4042,7 @@
     },
     "ruby/rails_http_token_auth": {
       "ruby/rails_http_token_auth/MIT-LICENSE": 0.0,
-      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 2.013
+      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 1.399
     },
     "ruby/selenium_ruby": {
       "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": 2.812,
@@ -4179,7 +4179,7 @@
       "scheme/racket/cpnanopass.ss": 1.801,
       "scheme/racket/eval.c": 0.379,
       "scheme/racket/fun.c": 0.197,
-      "scheme/racket/io.ss": 1.617,
+      "scheme/racket/io.ss": 1.58,
       "scheme/racket/schemify.rkt": -0.197,
       "scheme/racket/thread.rkt": 0.881
     },

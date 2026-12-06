@@ -1102,8 +1102,9 @@ public final class DetDli {
             }
         }
         for (int i = 0; i < s.length; i++) {
-            if (s[i].cat != null && (!(gu || gn || gnp || isrt) || i != 0 || s[i].last)) {
-                throw refuse("the command code C other than on the first SSA of a GU, GN, GNP or ISRT, without L");
+            // #4893: L beside C on a lone C SSA of a get is accepted: every key is unique, so the last twin that satisfies it is the only one
+            if (s[i].cat != null && (!(gu || gn || gnp || isrt) || i != 0 || s[i].last && (isrt || s.length > 1))) {
+                throw refuse("the command code C other than on the first SSA of a GU, GN, GNP or ISRT, with L only alone on a get");
             }
             if (s[i].cat != null && gnp && (s[i].par || s[i].enq)) {
                 throw refuse("the command code C on a GNP beside another command code"); // #4893: lower SSAs may follow, no other code
@@ -1135,7 +1136,7 @@ public final class DetDli {
             // #4893: a qualified L takes the last twin that satisfies the qualification, on a GU, GN or GNP below the root
             // #4893: on a GN / GNP it is the first one found going forward
             // #4893: before the last SSA, L is modelled on a GU / GHU only (below the root; at the root IBM disregards it)
-            if (s[i].last && (!(gu || isrt || gn || gnp) || i != s.length - 1 && !(gu && !hasUV(s))
+            if (s[i].last && s[i].cat == null && (!(gu || isrt || gn || gnp) || i != s.length - 1 && !(gu && !hasUV(s))
                     || gnp && SEGS.get(s[i].seg).parent < 0
                     || s[i].fld >= 0 && isrt)) {
                 throw refuse("the command code L other than on an SSA of a GU, on the last SSA of a GN or ISRT (qualified only on a get) or of a GNP (below the root)");

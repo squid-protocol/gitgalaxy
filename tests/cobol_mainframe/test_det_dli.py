@@ -984,6 +984,69 @@ GNP_C_STEPS = [
 GNP_C_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(GNP_C_STEPS, 83)]
 
 
+# #4893: command code L beside C on the one C SSA of a get (*CL), calls appended to DLICMD (so after Q82). IBM IMS 15.4
+# Application Programming APIs, Table 57 "Command codes and related calls" marks both C and L for every get; "L command
+# code": L "indicates that you want to retrieve the last segment occurrence that satisfies the SSA", and "C command
+# code": the key "is the equivalent of giving all the SSA in the path to the segment qualified on their keys". Every key is
+# unique, so the last occurrence that satisfies the key is the occurrence it names: *CL answers what *C answers (register I5,
+# ASSUMPTION: the text does not say C and L together). Written from that text before either runtime ran it.
+CL_STEPS = [
+    ("GU", "C-LE2", "IOA", "SHOW1", "[  ] E002BOB"),
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GN", "C-LE2", "IOA", "SHOW1", "[  ] E002BOB"),
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),  # parentage is that EMP, which is childless
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "C-LE2", "IOA", "SHOW1", "[  ] E002BOB"),  # a GNP: the DEPT level is read from position
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GHN", "C-LS2", "IOA", "SHOW1", "[  ] S2JAVA"),  # GHN, three levels: the hold lets the REPL through
+    ("REPL", "", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GU", "C-LX9", "IOA", "SHOW1", "[GE]"),  # a key that names nothing
+]
+CL_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CL_STEPS, 83)]
+CL_ITEMS = """       01  C-LE2.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CL('.
+           05 FILLER             PIC X(8) VALUE 'D100E002'.
+           05 FILLER             PIC X VALUE ')'.
+       01  C-LS2.
+           05 FILLER             PIC X(12) VALUE 'SKILL   *CL('.
+           05 FILLER             PIC X(10) VALUE 'D100E001S2'.
+           05 FILLER             PIC X VALUE ')'.
+       01  C-LX9.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CL('.
+           05 FILLER             PIC X(8) VALUE 'D100E999'.
+           05 FILLER             PIC X VALUE ')'.
+"""
+
+
+def _cl(steps=CL_STEPS, then: tuple[str, ...] = ()):
+    appended = _appended(steps, then)
+
+    def edit(s: str) -> str:
+        return appended(_swap("       LINKAGE SECTION.", CL_ITEMS + "       LINKAGE SECTION.")(s))
+
+    return edit
+
+
+@E2E
+def test_command_code_c_with_l_on_a_get_answers_the_same_on_both_runtimes(tmp_path):
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=_cl())
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=_cl())
+    assert _lines(cobol_out) == CMD_EXPECTED + CL_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CL_EXPECTED
+    assert cobol_db == java_db
+
+
+@E2E
+def test_command_code_c_with_l_before_a_lower_ssa_is_refused_by_the_java_runtime_and_ggdli(tmp_path):
+    edit = _cl(steps=[], then=("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-LE2 S-SKL",))
+    why = "the command code C beside another SSA with a command code"
+    with pytest.raises(AssertionError, match=why):
+        _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert why in e.value.stderr.decode("utf-8")
+
+
 # #4893: command code C followed by a lower-level SSA on a GNP / GHNP. IBM IMS 15.4 Application Programming APIs, "C command
 # code": the key is the SSAs of the path to the segment "qualified on their keys", and a path call may continue with SSAs
 # for lower levels (the ILLNESS *C(key) then TREATMNT example); GNP: SSAs for levels above the parent must be satisfied by

@@ -9680,7 +9680,6 @@
           "__builtin_memcpy"
         ],
         "CallSystem@366": [
-          "__attribute__",
           "IsXnu",
           "SystemCall"
         ],
@@ -9695,7 +9694,6 @@
           "SearchPath"
         ],
         "Exit@376": [
-          "__attribute__",
           "IsLinux",
           "IsAarch64",
           "CallSystem",
@@ -9739,7 +9737,6 @@
           "Print"
         ],
         "Pexit@580": [
-          "__attribute__",
           "Perror",
           "Exit"
         ],
@@ -9769,12 +9766,10 @@
           "AccessCommand"
         ],
         "ShowUsage@932": [
-          "__attribute__",
           "Print",
           "Exit"
         ],
         "Spawn@633": [
-          "__attribute__",
           "Pexit",
           "MAX",
           "MIN",
@@ -12733,8 +12728,6 @@
         "_Py_EnterRecursiveCallUnchecked@52": [
           "_Py_get_machine_stack_pointer",
           "Py_FatalError",
-          "__attribute__",
-          "__visibility__",
           "assert",
           "snprintf",
           "_PyErr_Format",
@@ -12768,8 +12761,6 @@
           "_Py_get_machine_stack_pointer",
           "_Py_InitializeRecursionLimits",
           "Py_FatalError",
-          "__attribute__",
-          "__visibility__",
           "assert",
           "snprintf",
           "_PyErr_Format",
@@ -13700,7 +13691,6 @@
           "_Py_FREELIST_SIZE"
         ],
         "_PyDict_DelItemIf@3003": [
-          "int",
           "assert",
           "PyDict_Check",
           "Py_BEGIN_CRITICAL_SECTION",
@@ -14319,7 +14309,6 @@
           "_PyDict_CheckConsistency"
         ],
         "delitemif_lock_held@2961": [
-          "int",
           "_PyAnyDict_CAST",
           "assert",
           "can_modify_dict",
@@ -15056,7 +15045,6 @@
           "Py_DECREF"
         ],
         "do_lookup@1052": [
-          "int",
           "_DK_ENTRIES",
           "DK_MASK",
           "dictkeys_get_index",
@@ -22953,9 +22941,7 @@
           "ATB_ANY_TO_FREE",
           "gc_dump_alloc_table"
         ],
-        "gc_get_ptr@744": [
-          "__attribute__"
-        ],
+        "gc_get_ptr@744": [],
         "gc_get_ptr_area@397": [
           "MP_STATE_MEM",
           "NEXT_AREA"
@@ -24177,12 +24163,10 @@
           "exit"
         ],
         "merge@1959": [
-          "int",
           "NEXT"
         ],
         "minimum_size_type@4341": [],
         "msort@2011": [
-          "int",
           "NEXT",
           "merge"
         ],
@@ -48508,9 +48492,7 @@
           "CB_PROTOTYPE_P",
           "cb_ref"
         ],
-        "list_cache_sort@418": [
-          "int"
-        ],
+        "list_cache_sort@418": [],
         "literal_value@9922": [
           "CB_TREE_CLASS",
           "cb_get_int",
@@ -51448,7 +51430,6 @@
         "cob_get_long_ascii_sign@2419": [],
         "cob_get_long_ebcdic_sign@2457": [],
         "cob_gmp_free@200": [
-          "void",
           "mp_get_memory_functions",
           "freefunc",
           "strlen",
@@ -197779,7 +197760,6 @@
           "scheme_signal_error"
         ],
         "scheme_dynamic_wind@9660": [
-          "void",
           "ASSERT_SUSPEND_BREAK_ZERO",
           "pre",
           "MALLOC_ONE_RT",

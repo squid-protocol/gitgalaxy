@@ -141,7 +141,7 @@
       "agc_assembly/apollo-11_comanche055_cm/ORBITAL_INTEGRATION.agc": 2.818,
       "agc_assembly/apollo-11_comanche055_cm/RCS-CSM_DIGITAL_AUTOPILOT.agc": 0.674,
       "agc_assembly/apollo-11_comanche055_cm/REENTRY_CONTROL.agc": 2.041,
-      "agc_assembly/apollo-11_comanche055_cm/SERVICE_ROUTINES.agc": 0.693,
+      "agc_assembly/apollo-11_comanche055_cm/SERVICE_ROUTINES.agc": 0.664,
       "agc_assembly/apollo-11_comanche055_cm/T4RUPT_PROGRAM.agc": 1.121
     },
     "agc_assembly/apollo-11_luminary099_lm": {
@@ -529,13 +529,13 @@
     },
     "c/cpython": {
       "c/cpython/Makefile.pre.in": 1.963,
-      "c/cpython/ceval.c": 0.201,
+      "c/cpython/ceval.c": 0.227,
       "c/cpython/compile.c": 0.023,
       "c/cpython/dictobject.c": 0.308,
-      "c/cpython/frameobject.c": 0.142,
-      "c/cpython/gc.c": -0.797,
-      "c/cpython/object.c": 0.462,
-      "c/cpython/typeobject.c": 0.157
+      "c/cpython/frameobject.c": 0.164,
+      "c/cpython/gc.c": -0.766,
+      "c/cpython/object.c": 0.487,
+      "c/cpython/typeobject.c": 0.183
     },
     "c/doom": {
       "c/doom/LICENSE.TXT": 0.0,
@@ -1224,7 +1224,7 @@
       "cpp/godot/main.h": 1.188,
       "cpp/godot/node.cpp": -0.005,
       "cpp/godot/node.h": 0.636,
-      "cpp/godot/object.cpp": -0.231,
+      "cpp/godot/object.cpp": -0.255,
       "cpp/godot/object.h": 0.531,
       "cpp/godot/rendering_server_default.cpp": 0.265,
       "cpp/godot/rendering_server_default.h": 0.093,
@@ -2947,7 +2947,7 @@
       "lua/redis/readonly.lua": -0.238,
       "lua/redis/sieve.lua": 0.642,
       "lua/redis/sort.lua": 1.035,
-      "lua/redis/strict.lua": 1.177,
+      "lua/redis/strict.lua": 1.149,
       "lua/redis/table.lua": 0.243,
       "lua/redis/trace-calls.lua": -0.758,
       "lua/redis/trace-globals.lua": -0.196,
@@ -3605,7 +3605,7 @@
       "python/fastapi/fastapi/cli.py": 0.107,
       "python/fastapi/fastapi/concurrency.py": 1.656,
       "python/fastapi/fastapi/datastructures.py": 1.26,
-      "python/fastapi/fastapi/encoders.py": -0.012,
+      "python/fastapi/fastapi/encoders.py": -0.038,
       "python/fastapi/fastapi/exception_handlers.py": -0.046,
       "python/fastapi/fastapi/exceptions.py": -0.004,
       "python/fastapi/fastapi/logger.py": 0.0,
@@ -4124,7 +4124,7 @@
       "rust/tokio/tokio_udp.rs": 1.411
     },
     "rust/tokio_util_rand": {
-      "rust/tokio_util_rand/rand.rs": -1.12
+      "rust/tokio_util_rand/rand.rs": -1.146
     },
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": -0.664,
@@ -4246,7 +4246,7 @@
       "shell/curl/ech_tests.sh": 2.34,
       "shell/curl/firefox-db2pem.sh": 0.279,
       "shell/curl/gnv_curl_configure.sh": 0.276,
-      "shell/curl/initscript.sh": 0.521,
+      "shell/curl/initscript.sh": 0.497,
       "shell/curl/make-docs.sh": 0.208,
       "shell/curl/make-include.sh": -0.015,
       "shell/curl/make-lib.sh": 0.567,
@@ -4980,7 +4980,7 @@
     "yacc/prometheus_goyacc": {
       "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": -0.674,
       "yacc/prometheus_goyacc/model_textparse_promlex.l": -0.731,
-      "yacc/prometheus_goyacc/promql_parser_generated_parser.y": 0.279
+      "yacc/prometheus_goyacc/promql_parser_generated_parser.y": 0.216
     },
     "yacc/sqlite_lemon": {
       "yacc/sqlite_lemon/LICENSE.md": 0.0,

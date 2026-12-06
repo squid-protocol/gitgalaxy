@@ -265,11 +265,18 @@ CALLS_OUT_C_STYLE = re.compile(rf"\b([{ID_START}][{ID_CONTINUE}]*)\s*\(")
 # before the type go too (`typedef T (^`), or blanking `T` alone would leave `typedef (`, a new false call. A block
 # literal's return type, `^BOOL(id x) {`: the name touching `^`, a parameter list, then the body. A block passed to
 # a call (`f(^{`, `f(^(int x){`, `f(^BOOL(id x){`) and an XOR with a call (`x ^ f(y)`) keep their names.
+# A function-pointer declarator is the same shape with `*` (`int (*cmp)(const void *)`, `(int (*)(int))cb`,
+# `typedef void (*cb_t)(int)`): its return type is no callee either. The `(*` needs a space before it, or
+# `pick(*p)(x)` (a call whose result is called) would lose `pick`. A `__attribute__((...))` specifier and an
+# `NS_*SWIFT*(...)` bridging macro are declaration metadata (the `*_AVAILABLE` family is Objective-C's own pattern).
 BLOCK_SYNTAX_TYPE_NAME = re.compile(
-    rf"(?<![{ID_CONTINUE}])(?:[{ID_START}][{ID_CONTINUE}]*\s+){{0,4}}[{ID_START}][{ID_CONTINUE}]*"
-    rf"(?=\s*\(\s*\^(?:\s*[{ID_START}][{ID_CONTINUE}]*(?![{ID_CONTINUE}])){{0,4}}"
+    rf"(?<![{ID_CONTINUE}])(?:[{ID_START}][{ID_CONTINUE}]{{0,80}}\s+){{0,4}}[{ID_START}][{ID_CONTINUE}]{{0,80}}"
+    rf"(?=(?:\s*\(\s*\^|[ \t]+\(\s*\*)(?:\s*[{ID_START}][{ID_CONTINUE}]*(?![{ID_CONTINUE}])){{0,4}}"
     r"(?:\s*\[[^\[\]()\n]{0,40}\])?\s*\)\s*\()"
     rf"|(?<=\^)[{ID_START}][{ID_CONTINUE}]*(?=\s*\((?:[^(){{}};]|\([^(){{}};]*\)){{0,200}}\)\s*\{{)"
+    # a GCC/Clang attribute specifier and an Apple Swift-bridging attribute macro: declaration metadata, not calls
+    rf"|(?<![{ID_CONTINUE}])__attribute__(?:__)?\s*\(\((?:[^()]|\([^()]*\)){{0,200}}\)\)"
+    rf"|(?<![{ID_CONTINUE}])NS_[A-Z0-9_]{{0,40}}SWIFT[A-Z0-9_]{{0,40}}\s*\((?:[^()]|\([^()]*\)){{0,200}}\)"
 )
 
 # #10126: Lua also calls without parentheses when the one argument is a string or a table (`f"s"`, `f 'q'`,

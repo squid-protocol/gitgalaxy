@@ -1966,3 +1966,47 @@ expect = []
 [case.files]
 "app.rb" = "require_relative \"helpers\"\n\ndef main\n  s = <<~X\n    define_method(:main) do\n      run()\n    end\n  X\n  s\nend\n"
 "helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-057"
+kind = "import"
+title = "require_relative spelled in a command-argument regex"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "puts /require_relative 'helpers'/\n"
+"helpers.rb" = "module Helpers\nend\n"
+
+[[case]]
+id = "IMP-RB-058"
+kind = "import"
+title = "require_relative spelled in a regex after an operator"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "X = 1 > /require_relative 'helpers'/\n"
+"helpers.rb" = "module Helpers\nend\n"
+
+[[case]]
+id = "IMP-RB-059"
+kind = "import"
+title = "require_relative spelled in a regex spanning lines"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "HINT = /\n  require_relative 'helpers'\n/x\n"
+"helpers.rb" = "module Helpers\nend\n"
+
+[[case]]
+id = "IMP-RB-060"
+kind = "import"
+title = "require_relative between two divisions"
+shape = "import:require-relative+bare-name"
+status = "supported"
+expect = ["app.rb -> helpers.rb"]
+[case.files]
+"app.rb" = "x = 8 /2\nrequire_relative 'helpers'\ny = 8 /4\n"
+"helpers.rb" = "module Helpers\nend\n"

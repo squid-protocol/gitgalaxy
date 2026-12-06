@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import sys
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Iterator
@@ -769,6 +770,126 @@ def java_shapes(source: bytes) -> list[Shape]:
     return found
 
 
+# ------------------------------------------------------------------------------------------------ rust
+
+_RS_FUNCTIONS = {
+    "function_item": "in-fn",
+    "closure_expression": "in-closure",
+    "const_item": "in-const",
+    "static_item": "in-const",
+}
+
+
+def _rs_import(node: Any) -> tuple[str, str]:
+    """(shape key, the path) of a `use` declaration, `mod name;` or `extern crate`."""
+    features = set()
+    if any(c.type == "visibility_modifier" for c in node.children):
+        features.add("pub")
+    if node.type == "mod_item":
+        return _key("import", "mod", features), _text(node.child_by_field_name("name"))
+    if node.type == "extern_crate_declaration":
+        return _key("import", "extern-crate", features), _text(node.child_by_field_name("name"))
+    path = node.child_by_field_name("argument")
+    token = _text(path)
+    for sub, _ in _walk(path):
+        if sub.type == "use_list":
+            features.add("list")
+        elif sub.type == "use_as_clause":
+            features.add("alias")
+        elif sub.type == "use_wildcard":
+            features.add("wildcard")
+    first = re.match(r"\s*(crate|self|super)\b", token)
+    if first:
+        features.add(first.group(1))
+    return _key("import", "use", features), token
+
+
+def _rs_callee(function: Any) -> tuple[Any, str, set[str]]:
+    """(the callee node with a turbofish removed, the called name, features)."""
+    features = set()
+    if function.type == "generic_function":
+        features.add("turbofish")
+        function = function.child_by_field_name("function")
+    if function.type == "identifier":
+        name = _text(function)
+    elif function.type == "scoped_identifier":
+        name = _text(function.child_by_field_name("name"))
+    elif function.type == "field_expression":
+        name = _text(function.child_by_field_name("field"))
+    else:
+        name = ""
+    return function, name, features
+
+
+def _rs_context(ancestors: list[Any]) -> set[str]:
+    features = set()
+    for ancestor in reversed(ancestors):
+        if ancestor.type in _RS_FUNCTIONS:
+            features.add(_RS_FUNCTIONS[ancestor.type])
+            break
+    if ancestors and ancestors[-1].type == "await_expression":
+        features.add("await")
+    return features
+
+
+def _rs_call(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the called name) of a call expression or macro invocation."""
+    features = _rs_context(ancestors)
+    if node.type == "macro_invocation":
+        macro = node.child_by_field_name("macro")
+        if macro.type == "scoped_identifier":
+            features.add("scoped")
+            macro = macro.child_by_field_name("name")
+        return _key("call", "macro", features), _text(macro)
+    callee, name, more = _rs_callee(node.child_by_field_name("function"))
+    features |= more
+    arguments = node.child_by_field_name("arguments")
+    if arguments is not None and arguments.start_point[0] != arguments.end_point[0]:
+        features.add("multiline")
+    if callee.type == "identifier":
+        head = "name"
+    elif callee.type == "scoped_identifier":
+        path = callee.child_by_field_name("path")
+        head = "self-type" if path is not None and _text(path) == "Self" else "scoped"
+    elif callee.type == "field_expression":
+        value = callee.child_by_field_name("value")
+        if value.type == "self":
+            head = "self"
+        elif value.type in ("call_expression", "await_expression", "try_expression", "macro_invocation"):
+            head = "chained"
+        elif value.type in ("identifier", "field_expression", "scoped_identifier"):
+            head = "selector"
+        else:
+            head = "other"
+    else:
+        head = "other"
+    return _key("call", head, features), name
+
+
+def rust_shapes(source: bytes) -> list[Shape]:
+    import tree_sitter_language_pack  # lazy: only mining needs it
+
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root = tree_sitter_language_pack.get_parser("rust").parse(source).root_node
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type == "mod_item" and node.child_by_field_name("body") is not None:
+            continue  # an inline module loads no file
+        if node.type in ("use_declaration", "mod_item", "extern_crate_declaration"):
+            key, token = _rs_import(node)
+            found.append(Shape(key, import_shape(token), line, anchor=_span(node)))
+        elif node.type in ("call_expression", "macro_invocation"):
+            key, name = _rs_call(node, ancestors)
+            arguments = node.child_by_field_name("arguments")
+            row = (arguments or node).start_point[0]
+            found.append(Shape(key, shape_family(lines[row], name), line, _span(node)))
+    return found
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -776,6 +897,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "ruby": ((".rb", ".rake", ".gemspec", ".ru"), ruby_shapes),
     "go": ((".go",), go_shapes),
     "java": ((".java",), java_shapes),
+    "rust": ((".rs",), rust_shapes),
 }
 
 
@@ -789,6 +911,7 @@ TAGS_QUERIES = {
     "ruby": ("ruby",),
     "go": ("go",),
     "java": ("java",),
+    "rust": ("rust",),
 }
 _TAGS_CALLS = ("reference.call", "reference.class")  # not reference.type / reference.implementation: no call
 
@@ -861,6 +984,7 @@ _HEAD_WORDS = {
     "ruby": _RB_LOADS | _RB_MIXINS,
     "go": frozenset({"import"}),
     "java": frozenset({"import"}),
+    "rust": frozenset({"use", "mod", "extern"}),
 }
 # words that are a name, not a keyword: they head an import only as the thing called
 _CALLED_WORDS = frozenset({"__import__", "import_module", "require"}) | _RB_LOADS | _RB_MIXINS
@@ -910,6 +1034,14 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return "`import.meta` loads no module"
     if parent.type == "import_alias":
         return "a namespace alias loads no module"
+    if lang == "rust" and parent.type == "token_tree":
+        return "a word inside a macro body is not parsed as code"
+    if lang == "rust" and parent.type == "use_bounds":
+        return "`use<..>` names captured generics, loads no module"
+    if lang == "rust" and word == "mod" and parent.child_by_field_name("body") is not None:
+        return "an inline module loads no file"
+    if lang == "rust" and word == "extern" and parent.type != "extern_crate_declaration":
+        return "`extern` ABI or block loads no crate"
     if word not in _CALLED_WORDS:
         return "UNSEEN"
     call = _call_of(node, ancestors)

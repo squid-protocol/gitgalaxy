@@ -3246,12 +3246,12 @@
       "perl/bugzilla/Requirements.pm": 27
     },
     "perl/exiftool": {
-      "perl/exiftool/ExifTool.pm": 1568,
+      "perl/exiftool/ExifTool.pm": 1592,
       "perl/exiftool/META.json": 0,
       "perl/exiftool/Makefile.PL": 0,
       "perl/exiftool/README": 0,
       "perl/exiftool/RandomAccess.pm": 76,
-      "perl/exiftool/exiftool": 293
+      "perl/exiftool/exiftool": 977
     },
     "perl/mojo": {
       "perl/mojo/IOLoop.pm": 16,
@@ -4400,7 +4400,7 @@
       "shell/linux/autoload.sh": 1,
       "shell/linux/boot__install.sh": 3,
       "shell/linux/check-fpatchable-function-entry.sh": 0,
-      "shell/linux/config3270.sh": 13,
+      "shell/linux/config3270.sh": 14,
       "shell/linux/deflate_xip_data.sh": 9,
       "shell/linux/gen_compat_vdso_offsets.sh": 1,
       "shell/linux/gen_vdso32_offsets.sh": 1,

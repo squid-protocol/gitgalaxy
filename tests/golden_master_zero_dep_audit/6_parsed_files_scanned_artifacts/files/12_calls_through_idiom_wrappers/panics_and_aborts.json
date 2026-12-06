@@ -1,10 +1,6 @@
 {
   "groups": {
     "ada/alire": {
-      "ada/alire/alire-dependencies-states.ads": {
-        "Literal Sites": 3,
-        "Wrapped Sites": 1
-      },
       "ada/alire/alr-commands-init.adb": {
         "Literal Sites": 1,
         "Wrapped Sites": 4
@@ -106,7 +102,7 @@
     },
     "perl/exiftool": {
       "perl/exiftool/exiftool": {
-        "Literal Sites": 2,
+        "Literal Sites": 6,
         "Wrapped Sites": 2
       }
     },

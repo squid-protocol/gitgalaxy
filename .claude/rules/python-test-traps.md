@@ -162,3 +162,16 @@ paths:
 
 * `actions/runs` rows mostly have empty `pull_requests`: resolve with `pulls?head=squid-protocol:<branch>` (#6984).
 * `gh` cannot download an `actions/cache` entry: a workflow to be inspected must also upload an artifact (#7029).
+## Regex, golden and cache traps
+
+* **Regex-module traps (2026-12).** A `gitgalaxy/core` module that imports `language_standards` cannot be imported at
+  module level by a `languages/<lang>.py` file (cycle): wrap the call in a function (#10129). A per-name regex built
+  with `ID_CONTINUE` fails two `test_wrapper_extractor.py` guards: compile one pattern, compare the captured name
+  (#10129). Dense regex literals can fail the X-Ray entropy gate even in ASCII: build them from parts (#10187).
+  `test_typescript_strict.py` pins `_dependency_capture` group numbers: append new alternatives after the existing
+  ones (#10115). `assert_redos_immune` takes one payload per call, and a `.match` pattern still needs `\A` (#10195).
+  `embedded_python`'s `_dependency_capture` is line-anchored (#10156). `redos_recheck.py` needs
+  `npm ci --ignore-scripts --prefix ci/recheck` in a fresh worktree (#10156).
+* **Golden-master JSON parts show as binary in `git diff`:** parse the JSON to inspect drift (#10214). A shared
+  on-disk cache read by pytest-xdist workers needs more than a per-key lock: pruning can remove a globbed path
+  before use (#10231).

@@ -1,5 +1,5 @@
 {
- "commit": "2c6e0e256",
+ "commit": "49d6b3671",
  "components": {
   "capabilities": {
    "groups": [
@@ -1085,7 +1085,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-06T20:18:49Z",
+  "as_of": "2026-12-06T20:20:32Z",
   "core": {
    "closed": 271,
    "open": 11,
@@ -1158,9 +1158,9 @@
     "total": 22
    },
    {
-    "closed": 68,
+    "closed": 69,
     "number": 6,
-    "open": 3,
+    "open": 2,
     "title": "Side Quests \ud83d\uddfa\ufe0f",
     "total": 71
    },
@@ -1418,8 +1418,8 @@
    }
   ],
   "sweep": {
-   "closed": 110,
-   "open": 4,
+   "closed": 111,
+   "open": 3,
    "total": 114
   },
   "title_counts": {

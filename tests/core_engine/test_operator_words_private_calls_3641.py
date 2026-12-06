@@ -88,3 +88,25 @@ def test_the_scan_stays_linear(filler):
         _unit("javascript", "  for (const e of (x)) {}\n  " + filler * n)
 
     assert_scales_linearly(work, 2_000, 8_000, repeats=3, what=f"operator-word scan of {filler!r}")
+
+
+@pytest.mark.parametrize(
+    "head",
+    [
+        "for (const e of (x as Y).list)",
+        "for (const e of (x satisfies Y).list)",
+        "for (const e of (x as Y[]))",
+        "for await (const e of (x as Y).list)",
+        "for ((m as any).v of (x as Y).list)",
+    ],
+)
+def test_for_of_over_a_typescript_cast_is_not_a_call(head):
+    # #10124: the head is legal TypeScript only; the body call proves the unit was still read.
+    calls = _unit("typescript", f"  {head} {{ p(); }}")["calls_out_to"]
+    assert "of" not in calls
+    assert "p" in calls
+
+
+def test_private_keyword_call_after_a_non_null_assertion():
+    unit = _unit("typescript", "  m.x!.#if(x);")
+    assert "if" in unit["calls_out_to"]

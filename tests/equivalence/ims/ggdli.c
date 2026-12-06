@@ -654,8 +654,9 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
             if (s[i].par || s[i].first || s[i].last || s[i].path || s[i].enq || s[i].up || s[i].vee || s[i].norepl)
                 refuse("the command code C beside another SSA with a command code");
     for (int i = 0; i < k; i++) {
-        if (s[i].cat && (!(gu || gn || is_gnp || is) || i != 0 || s[i].last))
-            refuse("the command code C other than on the first SSA of a GU, GN, GNP or ISRT, without L");
+        /* #4893: L beside C on a lone C SSA of a get is accepted: every key is unique, so the last twin that satisfies it is the only one */
+        if (s[i].cat && (!(gu || gn || is_gnp || is) || i != 0 || (s[i].last && (is || k > 1))))
+            refuse("the command code C other than on the first SSA of a GU, GN, GNP or ISRT, with L only alone on a get");
         if (s[i].cat && is_gnp && (s[i].par || s[i].enq))
             refuse("the command code C on a GNP beside another command code"); /* #4893: lower SSAs may follow, no other code */
         if (s[i].cat && is && k == 1) refuse("the command code C on an ISRT's object segment"); /* IBM: unqualified */

@@ -1105,6 +1105,20 @@ class NetworkRiskSensor:
                 nearest = self._nearest_tree(path_matches, curr_path)
                 if nearest is not None:
                     return nearest
+        elif (
+            not path_matches
+            and not is_relative
+            and len(candidates) > 1
+            and LANGUAGE_DEFINITIONS.get(src_lang or "", {}).get("include_names_file_literally")
+        ):
+            # #10128: the token's path context picked none -- a bare `"Utilities.h"`, or a framework prefix no
+            # directory has (`<AsyncDisplayKit/ASVideoNode.h>`) -- so the same-named headers are all that is
+            # left; the one in the importer's own tree is the one its include path reaches (same rule as
+            # #6266). Needs a shared directory and no tie: `<SDWebImage/X.h>` for a file that lives only under
+            # a sibling module (nothing shared) stays unmatched.
+            nearest = self._nearest_tree(self._collapse_same_file(candidates), curr_path)
+            if nearest is not None:
+                return nearest
 
         # Stage 3 (#3199): the token carries no path context that separates
         # these candidates. Dropping the edge outright threw away most real

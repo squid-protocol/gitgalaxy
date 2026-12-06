@@ -19076,7 +19076,7 @@
       "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": "GitGalaxy missed them: the two-file truth sets are one file -- SDWebImage/include/SDWebImage/*.h are symlinks to SDWebImage/Core/*.h; the resolver counts the symlink as a second candidate, calls the import ambiguous and draws no edge. Engine defect #3648."
+      "verdict": "GitGalaxy right on the 3 left (re-read 2026-12-06, #10128). Seven of the ten were engine misses, fixed: a bare `\"Utilities.h\"` or a framework prefix no directory has (`<AsyncDisplayKit/ASVideoNode.h>`) among several same-named headers now takes the one in the importer's own tree. The 3 left: WebImage/SDWebImage.h:89-90 `#if __has_include(<SDWebImage/MKAnnotationView+WebCache.h>)` names a directory the file is not under (it lives in SDWebImageMapKit/, a module the guard tests for), so the truth set of the real file plus its symlink over-reads the suffix; and examples_extra/VideoTableView/Sample/NicCageNode.mm imports `<AsyncDisplayKit/ASVideoNode.h>` from a tree sharing nothing with either Source/ASVideoNode.h or the sample app's own examples/Videos/Sample/ASVideoNode.h: nothing in the repository picks one."
     },
     "ocaml/import/truth-names-several-files/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -35161,8 +35161,7 @@
         "fp:target-not-imported/path-with-dirs": 1
       },
       "objective-c": {
-        "fn:truth-names-several-files/dotted-module": 4,
-        "fn:truth-names-several-files/path-with-dirs": 6
+        "fn:truth-names-several-files/path-with-dirs": 3
       },
       "ocaml": {},
       "perl": {

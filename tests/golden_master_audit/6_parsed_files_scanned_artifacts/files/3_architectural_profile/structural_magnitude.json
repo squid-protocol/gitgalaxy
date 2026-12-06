@@ -1492,7 +1492,7 @@
       "dockerfile/moby/builder/dockerfile/copy.go": 296.32,
       "dockerfile/moby/builder/dockerfile/copy_test.go": 18.54,
       "dockerfile/moby/builder/dockerfile/copy_unix.go": 49.52,
-      "dockerfile/moby/builder/dockerfile/copy_windows.go": 70.96,
+      "dockerfile/moby/builder/dockerfile/copy_windows.go": 17.68,
       "dockerfile/moby/builder/dockerfile/dispatchers.go": 484.62,
       "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 418.88,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 23.72,

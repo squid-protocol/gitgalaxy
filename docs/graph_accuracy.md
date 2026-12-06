@@ -409,13 +409,13 @@ python tests/tools/scip_callgraph.py compare <go-callgraph.json> scip.json
   edges and finds none that VTA misses.
 - **cobra clears the bar** even if every missing edge is real. 113 of its 117 are calls of a
   func value (`c.Run(c, args)`).
-- **gin does not.** Its 740 missing edges: 379 calls of a func value, 235 through a repo
-  interface, 64 through an outside interface (`w.WriteHeader` on an `http.ResponseWriter`), 34
-  `err.Error()` and 5 from `testdata`. To reach 90%, no more than 259 of them could be real.
+- **gin does not.** Its 740 missing edges: 379 calls of a func value, 253 through a repo
+  interface, 68 through an outside interface (`w.WriteHeader` on an `http.ResponseWriter`), 34
+  `err.Error()` and 6 from `testdata`. To reach 90%, no more than 258 of them could be real.
 - **Samples of 24, ordered by a hash of the edge, judged in source:** 23 of 24 repo-interface
   edges name a method that can run there (one is possible by type only), and 8 of 24
-  func-value edges do. Those two buckets alone then hold about 350 real calls, so coverage of
-  correct edges is about 87% at most. This is a sample estimate, not a ruled ledger. The
+  func-value edges do. Those two buckets alone then hold about 370 real calls, so coverage of
+  correct edges is about 86% at most. This is a sample estimate, not a ruled ledger. The
   outside-interface and `err.Error()` buckets were not ruled.
 - **go-callgraph over-approximates func values.** 151 of the 379 are one line,
   `value.handlers[0](nil)` in `tree_test.go`. Every tree that line sees is built from

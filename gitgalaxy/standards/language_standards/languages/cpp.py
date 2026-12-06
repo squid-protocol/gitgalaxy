@@ -14,6 +14,7 @@ from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: comp
 from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTINUE, ID_START
 
 from .._shared_patterns import (
+    BLOCK_SYNTAX_TYPE_NAME,
     C_MACRO_FUNC_START_GUARD,
     C_MACRO_FUNC_START_SOURCE,
     CALLS_OUT_C_STYLE_GENERIC,
@@ -150,6 +151,7 @@ DEFINITION: dict[str, Any] = {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         # #3644: type-argument lists before `(` (`static_cast<int>(`, `new Array<T>()`).
         "calls_out": CALLS_OUT_C_STYLE_GENERIC,
+        "_calls_out_masked_blocks": BLOCK_SYNTAX_TYPE_NAME,  # #10128: `void (^done)(int)` calls nothing
         # #3359 (contract C2): keywords and special forms, never calls
         "_calls_out_ignore": frozenset(
             {

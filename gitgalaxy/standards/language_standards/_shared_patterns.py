@@ -259,6 +259,19 @@ HTML_NONEXECUTABLE_SCRIPT_TAG = re.compile(
 # C-Family / Algol-Family (name followed by optional space and open parenthesis)
 CALLS_OUT_C_STYLE = re.compile(rf"\b([{ID_START}][{ID_CONTINUE}]*)\s*\(")
 
+# #10128 (contract C1): a type written before Apple block syntax is no callee. C, C++ and Objective-C use this as
+# `_calls_out_masked_blocks`, in two places. A block declarator, `void (^done)(int)`,
+# `BOOL (^)(id)`: `(^`, at most four words (nullability, the declared name), one array bound, then `)(`. The words
+# before the type go too (`typedef T (^`), or blanking `T` alone would leave `typedef (`, a new false call. A block
+# literal's return type, `^BOOL(id x) {`: the name touching `^`, a parameter list, then the body. A block passed to
+# a call (`f(^{`, `f(^(int x){`, `f(^BOOL(id x){`) and an XOR with a call (`x ^ f(y)`) keep their names.
+BLOCK_SYNTAX_TYPE_NAME = re.compile(
+    rf"(?<![{ID_CONTINUE}])(?:[{ID_START}][{ID_CONTINUE}]*\s+){{0,4}}[{ID_START}][{ID_CONTINUE}]*"
+    rf"(?=\s*\(\s*\^(?:\s*[{ID_START}][{ID_CONTINUE}]*(?![{ID_CONTINUE}])){{0,4}}"
+    r"(?:\s*\[[^\[\]()\n]{0,40}\])?\s*\)\s*\()"
+    rf"|(?<=\^)[{ID_START}][{ID_CONTINUE}]*(?=\s*\((?:[^(){{}};]|\([^(){{}};]*\)){{0,200}}\)\s*\{{)"
+)
+
 # #10126: Lua also calls without parentheses when the one argument is a string or a table (`f"s"`, `f 'q'`,
 # `f[[s]]`, `f{..}`, `o:m"x"`). The literal shield writes every Lua string, long ones included, as `""`. The
 # paren-less form is read on the name's line only, and never after a reserved word (`return {`, `or ""`).
@@ -467,8 +480,17 @@ _RUBY_COMPOUND_WRITE = re.compile(
 _RUBY_DEF_HEAD = re.compile(rf"(?<![{ID_CONTINUE}])def[ \t]+{_RUBY_ATTR}$")
 
 
+# #10123: the head of a `define_method` body, at the start of that unit's own text. The call there makes the unit;
+# it is not a call the unit's body makes.
+_RUBY_DEFINE_METHOD_SELF = re.compile(
+    r"\A[ \t]*(?:self\.)?define(?:_singleton)?_method(?=[ \t]*(?:\([ \t]*)?"
+    rf"(?::{_RUBY_ATTR}[?!=]?|:?([\"'])[^\"'\n]{{0,200}}\1)[ \t]*(?:\)[ \t]*)?(?:\{{|do\b))"
+)
+
+
 def ruby_open_writers(text: str) -> str:
-    """Ruby's `_calls_out_rewrite` (#10123): mark attribute writes so CALLS_OUT_RUBY reads `name=`.
+    """Ruby's `_calls_out_rewrite` (#10123): mark attribute writes so CALLS_OUT_RUBY reads `name=`, and blank a
+    `define_method` unit's own head.
 
     Runs on shielded text. Lines are never added or removed; a line may grow, and Ruby reads no offset
     from the text before the rewrite. `==`, `=~`, `=>`, `<=`, `>=` and `!=` are not writes.
@@ -480,6 +502,7 @@ def ruby_open_writers(text: str) -> str:
             return m.group(0)
         return f".{m.group(1)}=\x01{m.group(2)}"
 
+    text = _RUBY_DEFINE_METHOD_SELF.sub("", text)
     text = _RUBY_COMPOUND_WRITE.sub(lambda m: f"{m[1]}{m[2]}{m[3]};{m[1]}{m[2]}{m[3]}=\x01", text)
     return _RUBY_PLAIN_WRITE.sub(plain, text)
 

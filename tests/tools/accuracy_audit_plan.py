@@ -104,6 +104,8 @@ EVERYTHING = {
         "gitgalaxy/core/detector.py",
         "gitgalaxy/core/prism.py",
         T + "call_graph_accuracy.py",
+        T + "graph_ledger.py",  # #10127: the family gate call_graph_accuracy imports
+        T + "tree_sitter_accuracy_audit.py",  # #10127: its reference side
         BASELINE,
         ".github/workflows/call-graph-accuracy-audit.yml",
     ),

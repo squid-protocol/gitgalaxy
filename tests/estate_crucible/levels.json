@@ -115,8 +115,9 @@
         {"name": "MQSUBRQ subscription request", "horrors": ["H-0143"]},
         {"name": "a message handle on MQGET", "horrors": ["H-0144"]},
         {"name": "MQSTAT (no IBM page read confirms it on z/OS)", "horrors": []},
-        {"name": "a message handle on MQPUT (MQPMO, z/OS support not yet checked)", "horrors": []},
-        {"name": "the MQCB callback routine itself", "horrors": []}
+        {"name": "a message handle on MQPUT (MQPMO version 3)", "horrors": ["H-0146"]},
+        {"name": "the MQCB callback routine itself", "horrors": ["H-0145"]},
+        {"name": "an MQCB callback named by function pointer (SET ... TO ENTRY)", "horrors": ["H-0147"]}
       ]
     },
     {

@@ -133,10 +133,11 @@ package" scoring.
 dependency, never at the cost of false edges). In R and HCL a package or module *is* its folder, so every
 file in that folder is a correct import target: a Terraform `source = "../.."` and an R `library(pkg)` of a
 package held in the repository depend on those files, and there is no one package file to point at. No other
-language gets this exception. The graph comparison scores both that way. The engine today draws no edge
-where such an import names several files, which is a recall miss. It also draws none where the package
-holds one R file (a package's own test runner calling `library()`): the name is captured but not resolved
-to the folder. The #3799 ledger records this under its `r/import/capture-missed` shape, judged a recall miss.
+language gets this exception. The graph comparison scores both that way. The engine draws that edge (#10126): an HCL module `source` of `./m`, `../m`, `.` or `..` is one edge to each `.tf`
+file directly in the folder, and an R `library(pkg)` (or `require`, `requireNamespace`, `loadNamespace`) of a package
+whose `DESCRIPTION` is in the repo is one edge to each `R/*.R` file of it (`core/r_packages.py`), the importer
+excluded. A package name several `DESCRIPTION` files declare resolves to the one holding the importer, else to none.
+A registry address, a git URL or a package outside the repo draws no edge, and no name search runs for either.
 
 **C8 · A build variant resolves to the importer's own variant** (#3641, decided by Joe
 2026-09-25). When the same file exists in parallel source trees for different builds

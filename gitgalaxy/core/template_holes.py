@@ -1109,11 +1109,16 @@ def _command_argument(text: str, i: int) -> bool:
 
 
 def _may_span_lines(text: str, i: int) -> bool:
-    """Whether a regex opening at `i` may be spaced or span lines: only right after `=`, `(`, `,`, `[` or `=~`."""
+    """Whether a regex opening at `i` may span lines: right after `=`, `(`, `,`, `[` or `=~` (spaced or not), or as
+    an unspaced command argument or after an operator / `then` / `else` (#10123). The closer is checked by the caller."""
     k = i
     while k and text[k - 1] in " \t":
         k -= 1
-    return text[k - 1 : k] in ("=", "(", ",", "[", "~")
+    if text[k - 1 : k] in ("=", "(", ",", "[", "~"):
+        return True
+    return text[i + 1 : i + 2] not in (" ", "\t", "\r", "\n", "") and (
+        _after_operator(text, i) or _command_argument(text, i)
+    )
 
 
 # (start, end, holes) of a literal; `holes` is None for a comment

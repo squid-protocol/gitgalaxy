@@ -73,6 +73,7 @@ DEFINITION: dict[str, Any] = {
             "short_circuit": "outside_literals",
             # #9330: `and` / `or` in a message string is not an operator
             "bitwise_ops": "outside_literals",
+            "args": "outside_literals",  # #9784: a signature inside a raw string declares nothing
         },
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_KOTLIN,  # #3359 C1 annotation guard; #4124 `X<T>(`; #6266 `x.f { .. }`

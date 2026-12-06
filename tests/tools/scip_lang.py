@@ -28,6 +28,14 @@ prototype and `= default` / `delete` / `0` have none). Names follow clang_callgr
 for a method written outside its class, `name` for a body written `MACRO(name) {` and for a gtest
 `TEST(suite, name)`. A reference to a constructor or to an operator is a call without a `(`
 (`Foo x;`, `a == b`). `compile_commands()` writes the compilation database with that tool's flags.
+
+Ruby (scip-ruby 0.5.1, the #10127 pilot; a one-off comparison with the engine's own graph, no reference and
+no gate lane): `enclosing_range` is the whole `def ... end`, but it is also written for an `attr_accessor`
+line, a `let`, and a spec block (`<it '...'>`), none of which is a method body, so `normalize()` keeps
+an extent only when its source starts with `def`. A method symbol is `Mod#Class#name().` and a singleton
+method `Mod#`<Class:Class>`#name().`: both are the bare `name`, as the engine names them. A reference to a
+method symbol is a call with or without parentheses (`obj.name`, `name?`, `puts x`), except a symbol
+literal (`:name`, `method(:name)`) and the `def` line itself.
 """
 
 from __future__ import annotations
@@ -48,6 +56,7 @@ from gitgalaxy.core.source_text import read_source
 
 LANGS = frozenset({"csharp", "kotlin", "php"})
 C_LANGS = frozenset({"c", "cpp"})  # not gate lanes: no M3 scope
+RUBY = "ruby"  # not a gate lane either: no reference to gate against (#10127)
 # each language's constructor names in its SCIP symbols (scip-java's Kotlin: `<init>`, as Java)
 CONSTRUCTOR_NAMES = {"csharp": frozenset({".ctor", ".cctor"}), "php": frozenset({"__construct"})}
 
@@ -503,6 +512,9 @@ def normalize(docs: list[sc.Document], sources: dict[str, list[str]], lang: str)
     if lang in C_LANGS:
         c_symbols(docs, sources)
     for d in docs:
+        if lang == RUBY:
+            _ruby_extents(sources[d.path], d)
+            continue
         lines = sources[d.path]
         for o in d.occurrences:
             if lang == "kotlin":
@@ -530,6 +542,31 @@ def normalize(docs: list[sc.Document], sources: dict[str, list[str]], lang: str)
                     start -= 1
                 if start != span[0]:
                     o.range = [start, 0, span[2], span[3]]
+
+
+_RUBY_DEF = re.compile(r"def\b")
+
+
+def _ruby_extents(lines: list[str], d: sc.Document) -> None:
+    """Keep a method definition's `enclosing_range` only when it is a `def ... end`: scip-ruby gives an
+    `attr_accessor` line, a `let` and a spec block one too, and no code of a method runs there."""
+    for o in d.occurrences:
+        if not o.is_definition or not o.enclosing:
+            continue
+        span = sc._span(o.enclosing)
+        text = lines[span[0]][span[1] :] if span[0] < len(lines) else ""
+        if not _RUBY_DEF.match(text):
+            o.enclosing = []
+
+
+def _ruby_is_call(lines: list[str], span: tuple[int, int, int, int], symbol: str) -> bool:
+    """A reference to a Ruby method symbol runs it, with or without an argument list; a symbol literal
+    (`:name`, `method(:name)`) and the name on its own `def` line do not."""
+    desc = sc._descriptors(symbol)
+    if not desc or desc[-1][1] != "()." or span[0] >= len(lines):
+        return False
+    head = lines[span[0]][: span[1]]
+    return not head.endswith(":") and not re.search(r"\bdef\s+(?:self\.)?$", head)
 
 
 def name(symbol: str, lang: str) -> str | None:
@@ -571,9 +608,11 @@ def passed_in_macro(lines: list[str], span: tuple[int, int, int, int], symbol: s
 
 def is_call(lines: list[str], span: tuple[int, int, int, int], lang: str, symbol: str = "") -> bool:
     """Kotlin: a call needs no `(` (a trailing lambda, an infix call); a `::f` reference and a KDoc
-    `[f]` link are not calls. C++: a constructor or operator needs none. Others: the shared rule only."""
+    `[f]` link are not calls. C++: a constructor or operator needs none. Ruby: any method reference. Others: the shared rule only."""
     if lang == "cpp":
         return _called_without_parens(lines, span, symbol)
+    if lang == RUBY:
+        return _ruby_is_call(lines, span, symbol)
     if lang != "kotlin":
         return False
     head = lines[span[0]][: span[1]] if span[0] < len(lines) else ""

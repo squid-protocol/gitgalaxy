@@ -84,6 +84,7 @@ DEFINITION: dict[str, Any] = {
             "short_circuit": "outside_literals",
             # #9341: `"~!@#$%^&*"` in a fixture string is text, not a shift or xor.
             "bitwise_ops": "outside_literals",
+            "args": "outside_literals",  # #9784
         },
         # Epic #3264 / ledger: `@Name(` is an attribute (C1); dotted trailing closures (`q.async { }`) are calls
         "calls_out": CALLS_OUT_SWIFT,

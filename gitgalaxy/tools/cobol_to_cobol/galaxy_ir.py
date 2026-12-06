@@ -172,10 +172,10 @@ from typing import Any
 from gitgalaxy.core.cobol_preprocessor import replace_text as _replace_text  # #5648: shared with det/
 from gitgalaxy.core.compiler_options import effective as effective_options
 from gitgalaxy.core.invocation_resolver import SQL_ROUTINE_LANGUAGES
-from gitgalaxy.core.jcl_proc import JclProcRefused
+from gitgalaxy.core.jcl_proc import JclProcRefused, _jcllib_order
 from gitgalaxy.core.jcl_proc import _substitute as _jcl_symbols
 from gitgalaxy.core.jcl_runners import _IMS_RUNNERS, _TSO_RUNNERS, systsin_programs
-from gitgalaxy.core.job_flow import ASSEMBLER_PROCS, ASSEMBLER_PROGRAMS
+from gitgalaxy.core.job_flow import ASSEMBLER_PROCS, ASSEMBLER_PROGRAMS, _statements
 from gitgalaxy.core.source_text import read_source
 from gitgalaxy.core.unicode_paths import nfc
 from gitgalaxy.tools.cobol_to_cobol import pli_mapping
@@ -995,6 +995,7 @@ _DISP_STATUS = re.compile("NEW|OLD|SHR|MOD")
 _DISP_END = re.compile("KEEP|CATLG|DELETE|PASS|UNCATLG")
 _SYSOUT_CLASS = re.compile("[A-Z0-9*]")
 _RUNNER_PROGRAMS = _TSO_RUNNERS | _IMS_RUNNERS
+_SYMBOL_NAME = re.compile(r"&([A-Z@#$][A-Z0-9@#$]*)", re.I)  # #4891: a JCL symbol's name
 _NEST_LEVELS = 15  # JCL Reference: procedures nest up to 15 levels
 _COND_ON_STEP = re.compile(r"[0-9][ \t]*,[ \t]*[A-Z]{2}[ \t]*,")  # a COND test that names a step
 _DD_KINDS = ("DD", "DUMMY", "SYSOUT", "TEMP", "UNCARRIED")
@@ -3683,9 +3684,10 @@ class GalaxyIR:
                 )
         return out
 
-    def _jcl_member(self, name: str | None, proc: bool) -> tuple[str | None, list]:
+    def _jcl_member(self, name: str | None, proc: bool, order: Sequence[str] = ()) -> tuple[str | None, list]:
         """(the one JCL file named `name`, every candidate). A PROC prefers a
-        procedure member (`.prc`/`.proc`, or a `proc` directory); a job the rest."""
+        procedure member (`.prc`/`.proc`, or a `proc` directory); a job the rest. Where that leaves several, `order`
+        (the job's JCLLIB ORDER, #4891) picks: see `_ordered_member`."""
         if not name:
             return None, []
         hits = sorted(
@@ -3698,7 +3700,71 @@ class GalaxyIR:
             return Path(p).suffix.lower() in (".prc", ".proc") or "proc" in {x.lower() for x in Path(p).parts[:-1]}
 
         preferred = [p for p in hits if is_proc(p) == proc] or hits
-        return (preferred[0] if len(preferred) == 1 else None), hits
+        if len(preferred) == 1:
+            return preferred[0], hits
+        return self._ordered_member(hits, order), hits
+
+    def _ordered_member(self, hits: list, order: Sequence[str]) -> str | None:
+        """#4891: JCL Reference, JCLLIB: "The system searches the libraries in the order in which you specify them".
+        A library is a directory named for it. A library with no such directory may hold the member unseen, and two
+        copies under one library name leave it open: neither is answered (None)."""
+        if not hits or not order:
+            return None
+        libraries = {Path(f.file_path).parent.name.upper() for f in self.files.values() if f.language == "jcl"}
+        for library in order:
+            if library not in libraries:
+                return None
+            found = [p for p in hits if Path(p).parent.name.upper() == library]
+            if found:
+                return found[0] if len(found) == 1 else None
+        return None
+
+    def _jcl_text(self, ef: EngineFile) -> str | None:
+        """The source of a scanned JCL file, when the caller has the tree (`source_root`)."""
+        if self.source_root is None or not (path := self.source_root / ef.file_path).is_file():
+            return None
+        return read_source(path, declared=self.source_page(ef.file_path)).text
+
+    def _jcllib(self, ef: EngineFile, rows: list) -> list[str]:
+        """#4891: the libraries the JCLLIB ORDER of the job whose rows are `rows` names, in coded order. [] when it
+        codes none, the source is not at hand, or its symbols do not resolve."""
+        job = next((r for r in rows if r.kind == "JOB"), None)
+        text = self._jcl_text(ef) if job else None
+        if job is None or text is None:
+            return []
+        cards = sorted(r.line for r in ef.job_flow if r.kind == "JOB")
+        end = next((n for n in cards if n > job.line), None)
+        first = 0 if job.line == cards[0] else job.line
+        try:
+            return _jcllib_order([s for s in _statements(text) if first <= s[0] and (end is None or s[0] < end)])
+        except JclProcRefused:
+            return []
+
+    def _group_sets(self, name: str | None, order: Sequence[str], depth: int = 1) -> list | None:
+        """#4891: the SET rows INCLUDE group `name` assigns, nested groups in place, for a group that holds nothing
+        but SET, OUTPUT and INCLUDE statements; else None (not spliced). Read from the member's source: a statement
+        the scan records no row for must not pass unseen. Without the source only an OUTPUT-only group is answered."""
+        member, _cands = self._jcl_member(name, False, order)
+        mf = self.files.get(member or "")
+        if mf is None or depth > _NEST_LEVELS:
+            return None
+        text = self._jcl_text(mf)
+        if text is None:
+            return [] if mf.job_flow and all(r.kind == "OUTPUT" for r in mf.job_flow) else None
+        if {s[2] for s in _statements(text)} - {"SET", "OUTPUT", "INCLUDE"}:
+            return None
+        if any(line.strip() and not line.startswith(("//", "/*")) for line in text.splitlines()):
+            return None  # in-stream data
+        out: list = []
+        for r in mf.job_flow:
+            if r.kind == "SET":
+                out.append(r)
+            elif r.kind == "INCLUDE":
+                inner = self._group_sets(r.name, order, depth + 1)
+                if inner is None:
+                    return None
+                out += inner
+        return out
 
     def job_submissions(self) -> list:
         """Every job submission to the internal reader the repository shows (#3448).
@@ -4549,9 +4615,24 @@ class GalaxyIR:
         starts = [i for i, r in enumerate(rows) if r.kind == "JOB"]
         ends = [*starts[1:], len(rows)] if starts else []
         return [
-            ({"job_index": n + 1} if len(starts) > 1 else {}, rows[i], rows[0 if n == 0 else i : end])
+            ({"job_index": n + 1} if len(starts) > 1 else {}, rows[i], self._with_group_sets(ef, rows[a:end]))
             for n, (i, end) in enumerate(zip(starts, ends, strict=True))
+            for a in (0 if n == 0 else i,)
         ]
+
+    def _with_group_sets(self, ef: EngineFile, rows: list) -> list:
+        """#4891: `rows` with, after each job-level INCLUDE row, the SETs its group assigns, as if coded on the
+        INCLUDE's line: "the values are valid for use on subsequent JCL statements" (JCL Reference, INCLUDE)."""
+        if not any(r.kind == "INCLUDE" and not r.in_proc for r in rows):
+            return rows
+        order = self._jcllib(ef, rows)
+        out: list = []
+        for r in rows:
+            out.append(r)
+            if r.kind == "INCLUDE" and not r.in_proc:
+                sets = self._group_sets(r.name, order) or []
+                out += [dataclasses.replace(s, line=r.line, in_proc=None) for s in sets]
+        return out
 
     def _job_at(self, ef: EngineFile, line: int) -> int:
         """Which job of `ef` a line is in (1-based, #10008); 1 above the first card or with no card."""
@@ -4569,7 +4650,7 @@ class GalaxyIR:
         own = [r for r in rows if r.kind == "STEP" and (r.in_proc or "").upper() == proc.upper()]
         if own:
             return ef.file_path, own
-        member, _cands = self._jcl_member(proc, True)
+        member, _cands = self._jcl_member(proc, True, self._jcllib(ef, rows))
         mf = self.files.get(member or "")
         if mf is None:
             return None, []
@@ -4603,16 +4684,29 @@ class GalaxyIR:
             table[k] = None if "&" in value else value
         return {k: v for k, v in table.items() if v is not None}
 
-    def _include_refusal(self, rows: list) -> str | None:
-        """#4891: this path does not splice INCLUDE groups, and a group may hold DD, SET or EXEC statements. Only a
-        group that is one member holding OUTPUT statements and nothing else changes no step."""
+    def _include_refusal(self, ef: EngineFile, job_rows: list, rows: list) -> str | None:
+        """#4891: why an INCLUDE among `rows` (the job's statements, `job_rows`, and those of the procedures it calls)
+        is not applied. Only a group of SET and OUTPUT statements is (`_group_sets`); inside a procedure only one that
+        assigns nothing. A symbol a group assigns is carried to the procedures called after it, not to the job's own
+        statements (`_with_group_sets`), so one that uses it is not answered."""
+        order = self._jcllib(ef, job_rows)
+        assigned: set[str] = set()
         for r in rows:
             if r.kind != "INCLUDE":
                 continue
-            member, _cands = self._jcl_member(r.name, False)
-            mf = self.files.get(member or "")
-            if mf is None or not mf.job_flow or any(x.kind != "OUTPUT" for x in mf.job_flow):
+            sets = self._group_sets(r.name, order)
+            if sets is None or (sets and r.in_proc):
                 return f"uses INCLUDE MEMBER={r.name}, whose statements are not applied to the forged job"
+            assigned |= {x.name.upper() for x in sets if x.name}
+        own = {x.name.upper() for x in ef.job_flow if x.kind == "SET" and x.name}
+        for r in job_rows:
+            if r.kind not in ("STEP", *_DD_KINDS):
+                continue
+            for value in (r.program, r.parm, r.cond, r.dsn, r.disp, r.sysout):
+                used = {n.upper() for n in _SYMBOL_NAME.findall(str(value or "").replace("&&", ""))}
+                # an in-stream procedure's own statements take the call's table, unless the engine read an older SET
+                if hit := sorted(used & assigned & own if r.in_proc else used & assigned):
+                    return f"uses the symbol &{hit[0]}, which an INCLUDE group sets, on a statement of the job file"
         return None
 
     @staticmethod
@@ -4796,7 +4890,7 @@ class GalaxyIR:
                             entry["dd_override_refused"] = why  # presence-keyed, #4891
                         entry["expands_to"] = [self._proc_step_entry(f, *x) for x in steps_of]
                     steps.append(entry)
-                why = self._include_refusal(included)
+                why = self._include_refusal(f, rows, included)
                 out.append({"file": f.file_path, "job": job.name, **job_key, "cond": job.cond, "steps": steps,
                             **({"include_refused": why} if why else {})})  # fmt: skip
         return out

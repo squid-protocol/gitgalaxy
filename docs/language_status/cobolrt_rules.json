@@ -4069,7 +4069,7 @@
   {
    "id": "RT-DLI-SSA",
    "family": "DLI",
-   "title": "SSAs: segment name, unqualified (blank) or qualified (field, relational operator, value, ')'); qualification statements joined by AND (& or *) and OR (+ or |), AND binding tighter, at most 1024 on a call; AC / AJ / AK as IBM answers them; command codes F, L, P, C, D and - (L only on the last SSA of a GU, GN, GNP or ISRT (below the root of a GU, qualified or not, and of a GN or GNP, never with U or V), P only on a get call (on several SSAs the lowest sets parentage), C only on the first SSA of a GU, GN or ISRT (not an ISRT's object segment, no other command code beside it in a longer list), or alone on a GNP, D on a get call), the other codes, the independent AND (#) and missing levels refused",
+   "title": "SSAs: segment name, unqualified (blank) or qualified (field, relational operator, value, ')'); qualification statements joined by AND (& or *) and OR (+ or |), AND binding tighter, at most 1024 on a call; AC / AJ / AK as IBM answers them; command codes F, L, P, C, D and - (L only on the last SSA of a GU, GN, GNP or ISRT (below the root of a GU, qualified or not, and of a GN or GNP, never with U or V), P only on a get call (on several SSAs the lowest sets parentage), C only on the first SSA of a GU, GN or ISRT (not an ISRT's object segment, no other command code beside it in a longer list), or on a GNP (with lower-level SSAs, no other command code), D on a get call), the other codes, the independent AND (#) and missing levels refused",
    "methods": [
     "parseSsas",
     "catLength",

@@ -4,7 +4,7 @@ context = "legacy/mainframe"
 parsers = "None. AGC has no tree-sitter grammar; yaYUL (the Virtual AGC assembler) assembles the listings but emits no call graph, and Universal Ctags only lists labels."
 corpus = "The Apollo 11 flight software (chrislgarry/Apollo-11): Comanche055 (Command Module) and Luminary099 (Lunar Module), about 130,000 lines in 175 files. There is no other public AGC estate of size."
 reference_analyser = "None independent of LLM readers."
-best_method = "Blind LLM reads of the source against a written contract (#9971, owner rulings 2026-12-02): every file read twice, by Claude and by Gemini, without seeing each other or the engine, then the engine graded against both. No human AGC programmer has signed any field."
+best_method = "Blind LLM reads of the source against a written contract (#9971, owner rulings 2026-12-02): Claude and Gemini readers who saw neither each other nor the engine wrote answer keys for 173 of the 175 files (29 read by both models), and the engine was graded against every key (tests/llm_read_baseline_agc_assembly.json, method llm-read). No human AGC programmer has signed any field."
 why = "A 1960s flight computer with two instruction sets (basic machine code and the interpretive language), bank switching, and jump tables; one historical code base and no maintained tooling."
 status = "unconfirmed"
 

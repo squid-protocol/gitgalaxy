@@ -14,6 +14,7 @@ from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: comp
 from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTINUE, ID_START
 
 from .._shared_patterns import (
+    BLOCK_SYNTAX_TYPE_NAME,
     C_MACRO_FUNC_START_SOURCE,
     CALLS_OUT_C_STYLE,
     COMMENTED_STATEMENT_C_FAMILY,
@@ -87,6 +88,7 @@ DEFINITION: dict[str, Any] = {
         "_scope_filters": {"branch": "outside_literals", "short_circuit": "outside_literals"},
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_C_STYLE,
+        "_calls_out_masked_blocks": BLOCK_SYNTAX_TYPE_NAME,  # #10128: `void (^done)(int)` calls nothing
         # #9042: a bare call through a parameter / local / file-scope pointer variable names no function
         "_calls_out_file_pass": _mark_variable_calls,
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---

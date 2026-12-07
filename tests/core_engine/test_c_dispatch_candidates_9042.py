@@ -172,7 +172,8 @@ def test_candidates_persist_and_rehydrate(tmp_path):
         lambda n: "typedef int t;\n" + "}" + " " * (n * 20) + "x\n",
         lambda n: "typedef int t;\n" + "} a;\n" * n,
         lambda n: "struct" + " " * (n * 20) + "s\n",
-        lambda n: "void run(T *o) {\n" + "  o->go(1);\n" * n + "}\n",
+        # 4x the calls: 4000 of them run under the helper's 50 ms floor (`_timing.MIN_RELIABLE_S`)
+        lambda n: "void run(T *o) {\n" + "  o->go(1);\n" * (n * 4) + "}\n",
         lambda n: "static T *o;\n" * (n // 4),
     ],
 )

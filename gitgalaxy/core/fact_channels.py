@@ -625,6 +625,7 @@ _JOB_FLOW_DDL = """
                 symbols TEXT,
                 disp_abnormal TEXT,
                 gdgbias TEXT,
+                typrun TEXT,
                 FOREIGN KEY(file_id) REFERENCES file_data(id) ON DELETE CASCADE
             )
         """
@@ -843,6 +844,7 @@ def _job_flow_select(cursor, has_table, has_column):
             col("if_chain", "if_chain"),
             col("symbols", "symbols"),
             col("disp_abnormal", "disp_abnormal", "gdgbias"),
+            col("typrun", "typrun"),
         )
     )
     return (
@@ -2242,6 +2244,7 @@ CHANNELS = (
             ("if_chain TEXT",),  # #8886
             ("symbols TEXT",),  # #4891
             ("disp_abnormal TEXT", "gdgbias TEXT"),  # #4891
+            ("typrun TEXT",),  # #10065
         ),
         indexes=(
             "CREATE INDEX IF NOT EXISTS idx_job_flow_file_id ON job_flow_data(file_id);",
@@ -2284,6 +2287,7 @@ CHANNELS = (
             "symbols",
             "disp_abnormal",
             "gdgbias",
+            "typrun",
         ),
         to_row=lambda j: (
             j.get("kind"),
@@ -2320,6 +2324,7 @@ CHANNELS = (
             json.dumps(j["symbols"]) if j.get("symbols") else None,  # #4891
             j.get("disp_abnormal"),  # #4891
             j.get("gdgbias"),
+            j.get("typrun"),  # #10065
         ),
         restore_select=_job_flow_select,
         to_payload=lambda r: {
@@ -2348,7 +2353,7 @@ CHANNELS = (
                 for k in ("parm_overrides", "cond_overrides", "output_params", "output_refs", "if_chain", "symbols")
                 if r[k]
             },
-            **{k: r[k] for k in ("restart", "restart_checkid", "rd", "disp_abnormal", "gdgbias") if r[k]},
+            **{k: r[k] for k in ("restart", "restart_checkid", "rd", "disp_abnormal", "gdgbias", "typrun") if r[k]},
         },
     ),
 )

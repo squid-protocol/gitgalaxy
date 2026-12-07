@@ -54,6 +54,7 @@ LANG_CODES = {
     "scala": "SCA",
     "lua": "LUA",
     "dart": "DART",
+    "zig": "ZIG",
     "scheme": "SC",
 }
 KINDS = {"import": "IMP", "call": "CALL"}

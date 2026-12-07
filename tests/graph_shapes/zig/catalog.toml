@@ -1,0 +1,458 @@
+# The Zig graph shape catalog (#3641 step 4). Format and statuses: tests/graph_shapes/README.md.
+# Run: python tests/tools/graph_shapes.py zig
+# An id is permanent: never renumber or reuse one. Every fixture is our own code.
+
+[[case]]
+id = "IMP-ZIG-001"
+kind = "import"
+title = "import of a sibling file"
+shape = "import:import"
+status = "supported"
+expect = ["src/main.zig -> src/helper.zig"]
+[case.files]
+"src/main.zig" = "const helper = @import(\"helper.zig\");\n"
+"src/helper.zig" = "pub fn run() i32 {\n    return 1;\n}\n"
+
+[[case]]
+id = "IMP-ZIG-002"
+kind = "import"
+title = "import of a file in a subdirectory"
+shape = "import:import"
+status = "supported"
+expect = ["src/main.zig -> src/util/helper.zig"]
+[case.files]
+"src/main.zig" = "const helper = @import(\"util/helper.zig\");\n"
+"src/util/helper.zig" = "pub fn run() i32 {\n    return 1;\n}\n"
+
+[[case]]
+id = "IMP-ZIG-003"
+kind = "import"
+title = "import of a parent-directory file"
+shape = "import:import"
+status = "supported"
+expect = ["src/app/main.zig -> src/helper.zig"]
+[case.files]
+"src/app/main.zig" = "const helper = @import(\"../helper.zig\");\n"
+"src/helper.zig" = "pub fn run() i32 {\n    return 1;\n}\n"
+
+[[case]]
+id = "IMP-ZIG-004"
+kind = "import"
+title = "import of one member"
+shape = "import:import+member"
+status = "supported"
+expect = ["src/main.zig -> src/helper.zig"]
+[case.files]
+"src/main.zig" = "const run = @import(\"helper.zig\").run;\n"
+"src/helper.zig" = "pub fn run() i32 {\n    return 1;\n}\n"
+
+[[case]]
+id = "IMP-ZIG-005"
+kind = "import"
+title = "usingnamespace of an imported file"
+shape = "import:import+usingnamespace"
+status = "supported"
+expect = ["src/main.zig -> src/helper.zig"]
+[case.files]
+"src/main.zig" = "pub usingnamespace @import(\"helper.zig\");\n"
+"src/helper.zig" = "pub fn run() i32 {\n    return 1;\n}\n"
+
+[[case]]
+id = "IMP-ZIG-006"
+kind = "import"
+title = "import inside a function"
+shape = "import:import+in-function"
+status = "supported"
+expect = ["src/main.zig -> src/helper.zig"]
+[case.files]
+"src/main.zig" = "pub fn go() i32 {\n    const helper = @import(\"helper.zig\");\n    return helper.run();\n}\n"
+"src/helper.zig" = "pub fn run() i32 {\n    return 1;\n}\n"
+
+[[case]]
+id = "IMP-ZIG-007"
+kind = "import"
+title = "import inside a test block"
+shape = "import:import+in-test"
+status = "supported"
+expect = ["src/main.zig -> src/helper.zig"]
+[case.files]
+"src/main.zig" = "test \"helper\" {\n    _ = @import(\"helper.zig\");\n}\n"
+"src/helper.zig" = "pub fn run() i32 {\n    return 1;\n}\n"
+
+[[case]]
+id = "IMP-ZIG-008"
+kind = "import"
+title = "a public re-export const"
+shape = "import:import"
+status = "supported"
+expect = ["src/main.zig -> src/helper.zig"]
+[case.files]
+"src/main.zig" = "pub const helper = @import(\"helper.zig\");\n"
+"src/helper.zig" = "pub fn run() i32 {\n    return 1;\n}\n"
+
+[[case]]
+id = "IMP-ZIG-009"
+kind = "import"
+title = "import of a zon data file"
+shape = "import:import+member+zon"
+status = "supported"
+expect = ["src/main.zig -> src/pkg.zon"]
+[case.files]
+"src/main.zig" = "const version = @import(\"pkg.zon\").version;\n"
+"src/pkg.zon" = ".{ .version = \"1.0.0\" }\n"
+
+[[case]]
+id = "IMP-ZIG-010"
+kind = "import"
+title = "import of std is outside the repository"
+shape = "import:import+sdk"
+status = "supported"
+expect = []
+[case.files]
+"src/main.zig" = "const std = @import(\"std\");\n"
+"src/other.zig" = "pub fn run() i32 {\n    return 1;\n}\n"
+
+[[case]]
+id = "IMP-ZIG-011"
+kind = "import"
+title = "import of a module that build.zig names"
+shape = "import:import+module"
+status = "supported"
+expect = ["src/main.zig -> src/helper.zig"]
+[case.files]
+"build.zig" = "const std = @import(\"std\");\n\npub fn build(b: *std.Build) void {\n    _ = b.addModule(\"helper\", .{ .root_source_file = b.path(\"src/helper.zig\") });\n}\n"
+"src/main.zig" = "const helper = @import(\"helper\");\n"
+"src/helper.zig" = "pub fn run() i32 {\n    return 1;\n}\n"
+
+[[case]]
+id = "IMP-ZIG-012"
+kind = "import"
+title = "cInclude of a header in the repository"
+shape = "import:cinclude"
+status = "gap"
+issue = 10127
+expect = ["src/main.zig -> src/helper.h"]
+observed = []
+[case.files]
+"src/main.zig" = "const c = @cImport({\n    @cInclude(\"helper.h\");\n});\n"
+"src/helper.h" = "int run(void);\n"
+
+[[case]]
+id = "IMP-ZIG-013"
+kind = "import"
+title = "import in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"src/main.zig" = "// const helper = @import(\"helper.zig\");\n"
+"src/helper.zig" = "pub fn run() i32 {\n    return 1;\n}\n"
+
+[[case]]
+id = "IMP-ZIG-014"
+kind = "import"
+title = "import in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"src/main.zig" = "const s = \"@import(\\\"helper.zig\\\")\";\n"
+"src/helper.zig" = "pub fn run() i32 {\n    return 1;\n}\n"
+
+[[case]]
+id = "IMP-ZIG-015"
+kind = "import"
+title = "import in a multiline string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"src/main.zig" = "const s =\n    \\\\const helper = @import(\"helper.zig\");\n;\n"
+"src/helper.zig" = "pub fn run() i32 {\n    return 1;\n}\n"
+
+[[case]]
+id = "IMP-ZIG-016"
+kind = "import"
+title = "a function named import is no @import"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"src/main.zig" = "fn import(path: []const u8) []const u8 {\n    return path;\n}\n\npub fn go() []const u8 {\n    return import(\"helper.zig\");\n}\n"
+"src/helper.zig" = "pub fn run() i32 {\n    return 1;\n}\n"
+
+[[case]]
+id = "CALL-ZIG-001"
+kind = "call"
+title = "unqualified call in the same file"
+shape = "call:name+in-function"
+status = "supported"
+expect = ["src/main.zig:go -> src/main.zig:helper"]
+[case.files]
+"src/main.zig" = "fn helper() i32 {\n    return 1;\n}\n\npub fn go() i32 {\n    return helper();\n}\n"
+
+[[case]]
+id = "CALL-ZIG-002"
+kind = "call"
+title = "call through an imported file's const"
+shape = "call:selector+in-function"
+status = "supported"
+expect = ["src/main.zig:go -> src/helper.zig:run"]
+[case.files]
+"src/main.zig" = "const helper = @import(\"helper.zig\");\n\npub fn go() i32 {\n    return helper.run();\n}\n"
+"src/helper.zig" = "pub fn run() i32 {\n    return 1;\n}\n"
+
+[[case]]
+id = "CALL-ZIG-003"
+kind = "call"
+title = "call of a member bound to a const"
+shape = "call:name+in-function"
+status = "supported"
+expect = ["src/main.zig:go -> src/helper.zig:run"]
+[case.files]
+"src/main.zig" = "const run = @import(\"helper.zig\").run;\n\npub fn go() i32 {\n    return run();\n}\n"
+"src/helper.zig" = "pub fn run() i32 {\n    return 1;\n}\n"
+
+[[case]]
+id = "CALL-ZIG-004"
+kind = "call"
+title = "call straight off @import"
+shape = "call:import-member+in-function"
+status = "gap"
+issue = 10127
+expect = ["src/main.zig:go -> src/helper.zig:run"]
+observed = []
+[case.files]
+"src/main.zig" = "pub fn go() i32 {\n    return @import(\"helper.zig\").run();\n}\n"
+"src/helper.zig" = "pub fn run() i32 {\n    return 1;\n}\n"
+
+[[case]]
+id = "CALL-ZIG-005"
+kind = "call"
+title = "self method call"
+shape = "call:self+in-function"
+status = "supported"
+expect = ["src/main.zig:go -> src/main.zig:helper"]
+[case.files]
+"src/main.zig" = "const S = struct {\n    fn helper(self: S) i32 {\n        _ = self;\n        return 1;\n    }\n\n    pub fn go(self: S) i32 {\n        return self.helper();\n    }\n};\n"
+
+[[case]]
+id = "CALL-ZIG-006"
+kind = "call"
+title = "static call on a type"
+shape = "call:selector+in-function"
+status = "supported"
+expect = ["src/main.zig:go -> src/main.zig:helper"]
+[case.files]
+"src/main.zig" = "const S = struct {\n    fn helper() i32 {\n        return 1;\n    }\n};\n\npub fn go() i32 {\n    return S.helper();\n}\n"
+
+[[case]]
+id = "CALL-ZIG-007"
+kind = "call"
+title = "method call on a value of a local struct"
+shape = "call:selector+in-function"
+status = "supported"
+expect = ["src/main.zig:go -> src/main.zig:helper"]
+[case.files]
+"src/main.zig" = "const S = struct {\n    fn helper(self: S) i32 {\n        _ = self;\n        return 1;\n    }\n};\n\npub fn go() i32 {\n    const s = S{};\n    return s.helper();\n}\n"
+
+[[case]]
+id = "CALL-ZIG-008"
+kind = "call"
+title = "call of a generic type function and a method on its result"
+shape = "call:chained+in-function"
+status = "gap"
+issue = 10127
+expect = ["src/main.zig:go -> src/main.zig:Box", "src/main.zig:go -> src/main.zig:make"]
+observed = ["src/main.zig:go -> src/main.zig:Box"]
+[case.files]
+"src/main.zig" = "fn Box(comptime T: type) type {\n    return struct {\n        pub fn make() T {\n            return 1;\n        }\n    };\n}\n\npub fn go() i32 {\n    return Box(i32).make();\n}\n"
+
+[[case]]
+id = "CALL-ZIG-009"
+kind = "call"
+title = "decl literal call"
+shape = "call:dot-literal+in-function"
+status = "supported"
+expect = ["src/main.zig:go -> src/main.zig:init"]
+[case.files]
+"src/main.zig" = "const S = struct {\n    fn init() S {\n        return .{};\n    }\n};\n\npub fn go() S {\n    const s: S = .init();\n    return s;\n}\n"
+
+[[case]]
+id = "CALL-ZIG-010"
+kind = "call"
+title = "call through a pointer dereference"
+shape = "call:selector+deref+in-function"
+status = "supported"
+expect = ["src/main.zig:go -> src/main.zig:helper"]
+[case.files]
+"src/main.zig" = "const S = struct {\n    fn helper(self: S) i32 {\n        _ = self;\n        return 1;\n    }\n};\n\npub fn go(p: **S) i32 {\n    return p.*.helper();\n}\n"
+
+[[case]]
+id = "CALL-ZIG-011"
+kind = "call"
+title = "call on an unwrapped optional"
+shape = "call:selector+in-function+optional"
+status = "supported"
+expect = ["src/main.zig:go -> src/main.zig:helper"]
+[case.files]
+"src/main.zig" = "const S = struct {\n    fn helper(self: S) i32 {\n        _ = self;\n        return 1;\n    }\n};\n\npub fn go(o: ?S) i32 {\n    return o.?.helper();\n}\n"
+
+[[case]]
+id = "CALL-ZIG-012"
+kind = "call"
+title = "call on an indexed element"
+shape = "call:selector+in-function+index"
+status = "supported"
+expect = ["src/main.zig:go -> src/main.zig:helper"]
+[case.files]
+"src/main.zig" = "const S = struct {\n    fn helper(self: S) i32 {\n        _ = self;\n        return 1;\n    }\n};\n\npub fn go(items: []S) i32 {\n    return items[0].helper();\n}\n"
+
+[[case]]
+id = "CALL-ZIG-013"
+kind = "call"
+title = "call after try"
+shape = "call:name+in-function"
+status = "supported"
+expect = ["src/main.zig:go -> src/main.zig:helper"]
+[case.files]
+"src/main.zig" = "fn helper() !i32 {\n    return 1;\n}\n\npub fn go() !i32 {\n    return try helper();\n}\n"
+
+[[case]]
+id = "CALL-ZIG-014"
+kind = "call"
+title = "call as a catch fallback"
+shape = "call:name+in-function"
+status = "supported"
+expect = ["src/main.zig:go -> src/main.zig:helper", "src/main.zig:go -> src/main.zig:risky"]
+[case.files]
+"src/main.zig" = "fn helper() i32 {\n    return 1;\n}\n\nfn risky() !i32 {\n    return 1;\n}\n\npub fn go() i32 {\n    return risky() catch helper();\n}\n"
+
+[[case]]
+id = "CALL-ZIG-015"
+kind = "call"
+title = "deferred call"
+shape = "call:name+in-function"
+status = "supported"
+expect = ["src/main.zig:go -> src/main.zig:helper"]
+[case.files]
+"src/main.zig" = "fn helper() void {}\n\npub fn go() void {\n    defer helper();\n}\n"
+
+[[case]]
+id = "CALL-ZIG-016"
+kind = "call"
+title = "call in a test block"
+shape = "call:selector+in-test"
+status = "gap"
+issue = 10127
+expect = ["src/main.zig:<module> -> src/helper.zig:run"]
+observed = []
+[case.files]
+"src/main.zig" = "const helper = @import(\"helper.zig\");\n\ntest \"run\" {\n    _ = helper.run();\n}\n"
+"src/helper.zig" = "pub fn run() i32 {\n    return 1;\n}\n"
+
+[[case]]
+id = "CALL-ZIG-017"
+kind = "call"
+title = "call in a top-level comptime block"
+shape = "call:name"
+status = "gap"
+issue = 10127
+expect = ["src/main.zig:<module> -> src/main.zig:helper"]
+observed = []
+[case.files]
+"src/main.zig" = "fn helper() void {}\n\ncomptime {\n    helper();\n}\n"
+
+[[case]]
+id = "CALL-ZIG-018"
+kind = "call"
+title = "multiline call"
+shape = "call:name+in-function+multiline"
+status = "supported"
+expect = ["src/main.zig:go -> src/main.zig:helper"]
+[case.files]
+"src/main.zig" = "fn helper(a: i32) i32 {\n    return a;\n}\n\npub fn go() i32 {\n    return helper(\n        1,\n    );\n}\n"
+
+[[case]]
+id = "CALL-ZIG-019"
+kind = "call"
+title = "async call"
+shape = "call:name+async+in-function"
+status = "supported"
+expect = ["src/main.zig:go -> src/main.zig:helper"]
+[case.files]
+"src/main.zig" = "fn helper() void {}\n\npub fn go() void {\n    _ = async helper();\n}\n"
+
+[[case]]
+id = "CALL-ZIG-020"
+kind = "call"
+title = "@call of a function"
+shape = "call:at-call+in-function"
+status = "gap"
+issue = 10127
+expect = ["src/main.zig:go -> src/main.zig:helper"]
+observed = []
+[case.files]
+"src/main.zig" = "fn helper() i32 {\n    return 1;\n}\n\npub fn go() i32 {\n    return @call(.auto, helper, .{});\n}\n"
+
+[[case]]
+id = "CALL-ZIG-021"
+kind = "call"
+title = "a builtin is not the function of the same name"
+shape = "call:builtin+in-function"
+status = "gap"
+issue = 10127
+expect = []
+observed = ["src/main.zig:go -> src/main.zig:intCast"]
+[case.files]
+"src/main.zig" = "fn intCast(a: u8) u8 {\n    return a;\n}\n\npub fn go(a: u32) u8 {\n    return @intCast(a);\n}\n"
+
+[[case]]
+id = "CALL-ZIG-022"
+kind = "call"
+title = "a std-typed receiver is not a repository method"
+shape = "call:selector+in-function"
+status = "supported"
+expect = []
+[case.files]
+"src/main.zig" = "const std = @import(\"std\");\n\nfn wait() void {}\n\npub fn go(io: std.Io) void {\n    var g: std.Io.Group = .init;\n    g.wait(io);\n}\n"
+
+[[case]]
+id = "CALL-ZIG-023"
+kind = "call"
+title = "call in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"src/main.zig" = "fn helper() i32 {\n    return 1;\n}\n\npub fn go() i32 {\n    // helper()\n    return 0;\n}\n"
+
+[[case]]
+id = "CALL-ZIG-024"
+kind = "call"
+title = "call in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"src/main.zig" = "fn helper() i32 {\n    return 1;\n}\n\npub fn go() []const u8 {\n    return \"helper()\";\n}\n"
+
+[[case]]
+id = "CALL-ZIG-025"
+kind = "call"
+title = "call in a multiline string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"src/main.zig" = "fn helper() i32 {\n    return 1;\n}\n\npub fn go() []const u8 {\n    return\n        \\\\helper()\n    ;\n}\n"
+
+[[case]]
+id = "CALL-ZIG-026"
+kind = "call"
+title = "a name that only contains the function's name"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"src/main.zig" = "fn helper() i32 {\n    return 1;\n}\n\npub fn go() i32 {\n    const helper_count: i32 = 2;\n    return helper_count;\n}\n"

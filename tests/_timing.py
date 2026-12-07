@@ -7,6 +7,9 @@ A test that asserts "this took < 1.0 s" on a wall clock measures the CI runner, 
    while other workers run is not counted, which is most of the noise on a loaded machine.
 2. Take the MINIMUM of several repeats. Noise only ever adds time, so the minimum converges on the
    cost of the code itself.
+3. Pause the cyclic garbage collector while the clock runs (as `timeit` does). A full collection walks every
+   live object, so late in a suite process it charges the session's heap to whichever input allocates enough
+   to trigger it: a linear pass read 9x to 14x for a 4x input on CI (#10424).
 
 `assert_scales_linearly` then proves the property the tests care about, "no quadratic or catastrophic
 growth", as a RATIO between a small and a large input of the same work (linear ~k, quadratic ~k^2 for
@@ -17,8 +20,10 @@ what a super-linear regression would cost on that payload (state both in the cal
 
 from __future__ import annotations
 
+import gc
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from typing import Any
 
 # Smallest CPU time we trust as a ratio denominator: below this the clock tick, not the code, dominates.
@@ -34,15 +39,28 @@ REDOS_LIMIT_S = 1.0
 CPU_REPEATS = 3
 
 
+@contextmanager
+def _gc_paused() -> Iterator[None]:
+    """Collector off for the block, then back to how it was."""
+    was_enabled = gc.isenabled()
+    gc.disable()
+    try:
+        yield
+    finally:
+        if was_enabled:
+            gc.enable()
+
+
 def best_cpu_seconds(work: Callable[[], Any], repeats: int = 5, clock: Callable[[], float] | None = None) -> float:
     """The minimum CPU time of `repeats` runs of `work` (see the module docstring for why).
     `clock` is injectable so the helper (and `linear_assert`) can be tested on a deterministic clock."""
     clock = clock or time.thread_time
     best = float("inf")
-    for _ in range(repeats):
-        start = clock()
-        work()
-        best = min(best, clock() - start)
+    with _gc_paused():
+        for _ in range(repeats):
+            start = clock()
+            work()
+            best = min(best, clock() - start)
     return best
 
 
@@ -58,12 +76,13 @@ def cpu_best_of(
     a passing check costs one run and only a slow first run pays for the retries."""
     clock = clock or time.thread_time
     best = float("inf")
-    for _ in range(repeats):
-        start = clock()
-        work()
-        best = min(best, clock() - start)
-        if limit_s is not None and best < limit_s:
-            break
+    with _gc_paused():
+        for _ in range(repeats):
+            start = clock()
+            work()
+            best = min(best, clock() - start)
+            if limit_s is not None and best < limit_s:
+                break
     return best
 
 

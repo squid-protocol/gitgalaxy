@@ -93,7 +93,7 @@ DEFINITION: dict[str, Any] = {
         "_calls_out_file_pass": _mark_variable_calls,
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch (Control Flow / Branching)
-        # Decisions and jumps. EXCLUDES exit/abort (bailout_hits).
+        # Decisions and jumps. EXCLUDES exit/abort (Error Exits).
         "branch": re.compile(r"\b(if|else|switch|case|default|for|while|do)\b|\?"),
         "short_circuit": re.compile(r"&&|\|\|"),
         # 2. args (Calls & Signatures With Arguments)
@@ -154,7 +154,7 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 3. structural_boundaries (Structural Keywords)
-        # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and const (freeze_hits).
+        # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and const (Immutability).
         "structural_boundaries": re.compile(
             r"\b(struct|union|enum|typedef|return|break|continue|void|restrict|auto|bool|true|false|_BitInt|alignas|alignof)\b"
         ),
@@ -332,7 +332,7 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 11. flux (State Mutation)
-        # Mutation of state. EXCLUDES const/constexpr (freeze_hits).
+        # Mutation of state. EXCLUDES const/constexpr (Immutability).
         "state_mutation": re.compile(
             # #2765 contract: one hit is a statement that writes a new value into state
             # that already exists. A declaration is not a write, even with an initializer,

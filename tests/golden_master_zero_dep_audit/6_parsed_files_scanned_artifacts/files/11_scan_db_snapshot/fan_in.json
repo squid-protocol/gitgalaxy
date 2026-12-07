@@ -20944,18 +20944,18 @@
         "parse_content_disposition@133": 1
       },
       "crystal/crystal_stdlib_http/formdata_builder.cr": {
-        "content_type@38": 0,
+        "content_type@38": 1,
         "fail@125": 2,
         "field@48": 0,
         "file@56": 1,
-        "finish@77": 0,
+        "finish@77": 2,
         "generate_content_disposition@89": 1,
         "initialize@26": 2
       },
       "crystal/crystal_stdlib_http/formdata_parser.cr": {
-        "has_next?@41": 1,
+        "has_next?@41": 2,
         "initialize@4": 0,
-        "next@30": 0
+        "next@30": 1
       },
       "crystal/crystal_stdlib_http/formdata_part.cr": {
         "initialize@13": 0

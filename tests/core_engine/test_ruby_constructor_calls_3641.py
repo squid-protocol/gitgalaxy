@@ -371,3 +371,14 @@ def test_crystal_local_bound_to_a_construction():
     assert ("main", "greeter.cr:hello") in _edges(files, "crystal")
     files["app.cr"] = "def main(g)\n  g.hello\nend\n"
     assert ("main", "greeter.cr:hello") not in _edges(files, "crystal")
+
+
+@pytest.mark.parametrize("lang, ext", [("ruby", "rb"), ("crystal", "cr")])
+def test_top_level_local_does_not_type_a_defs_receiver(lang, ext):
+    # a `def` cannot see a top-level local, so only the top-level call is typed
+    app = "g = Greeter.new\ndef f\n  g.hello\nend\ng.hello\n"
+    greeter = "class Greeter\n  def hello\n  end\nend\n"
+    other = "class Other\n  def hello\n  end\nend\n"
+    edges = _edges({f"app.{ext}": app, f"greeter.{ext}": greeter, f"other.{ext}": other}, lang)
+    assert ("__global_context__", f"greeter.{ext}:hello") in edges
+    assert not {e for e in edges if e[0] == "f"}

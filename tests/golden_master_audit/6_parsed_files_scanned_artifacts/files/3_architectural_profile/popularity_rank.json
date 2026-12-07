@@ -1265,7 +1265,7 @@
       "crystal/crystal_stdlib_http/cookies.cr": 4,
       "crystal/crystal_stdlib_http/formdata.cr": 2,
       "crystal/crystal_stdlib_http/formdata_builder.cr": 1,
-      "crystal/crystal_stdlib_http/formdata_parser.cr": 0,
+      "crystal/crystal_stdlib_http/formdata_parser.cr": 1,
       "crystal/crystal_stdlib_http/formdata_part.cr": 0,
       "crystal/crystal_stdlib_http/headers.cr": 2,
       "crystal/crystal_stdlib_http/log.cr": 1,

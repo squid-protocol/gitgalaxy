@@ -1320,7 +1320,8 @@
       ],
       "crystal/crystal_stdlib_http/formdata.cr": [
         "fcall:crystal/crystal_stdlib_http/common.cr",
-        "fcall:crystal/crystal_stdlib_http/formdata_builder.cr"
+        "fcall:crystal/crystal_stdlib_http/formdata_builder.cr",
+        "fcall:crystal/crystal_stdlib_http/formdata_parser.cr"
       ],
       "crystal/crystal_stdlib_http/formdata_builder.cr": [
         "fcall:crystal/crystal_stdlib_http/common.cr"

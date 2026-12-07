@@ -253,7 +253,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(open\s+(?:file|socket|process)|read\s+from|write\s+to|post\s+[^\n]{1,300}?\s+to\s+url|get\s+url|put\s+url|load\s+url)\b",
             re.I,
         ),
-        # 10. api: Public Surface Area. Exposed surface area (Any non-private handler).
+        # 10. api (Public / Exported Surface). Exposed surface area (Any non-private handler).
         "api": re.compile(
             r"^[ \t]*(?:public[ \t]+)?(?!(?:private)[ \t]+)(?:on|command|function|getprop|setprop)[ \t]+[a-zA-Z0-9_-]+",
             re.I | re.M,

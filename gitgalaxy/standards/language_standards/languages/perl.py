@@ -273,7 +273,7 @@ DEFINITION: dict[str, Any] = {
         "io": re.compile(
             r"\b(open|sysopen|sysread|syswrite|opendir|DBI->connect|Mojo::UserAgent|HTTP::Tiny|LWP::UserAgent|socket|connect|bind)\b|<[A-Z_0-9]+>|<>"
         ),
-        # 10. api: Public Surface Area. Exposed surface area (Exports and modern routing).
+        # 10. api (Public / Exported Surface). Exposed surface area (Exports and modern routing).
         # BUG FIX #2730 (api contract): every alternative above is a
         # module-level export *list*, and each one also lands on a rule that
         # already owns it (`@EXPORT_OK = (...)` is a state_mutation, `use

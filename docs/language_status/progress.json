@@ -1,5 +1,5 @@
 {
- "commit": "580240e48",
+ "commit": "87e1e744e",
  "components": {
   "capabilities": {
    "groups": [
@@ -1085,7 +1085,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-07T19:53:20Z",
+  "as_of": "2026-12-07T20:20:49Z",
   "core": {
    "closed": 271,
    "open": 11,
@@ -1333,9 +1333,9 @@
     "total": 52
    },
    {
-    "closed": 19,
+    "closed": 21,
     "number": 32,
-    "open": 2,
+    "open": 0,
     "title": "Trust But Verify \ud83d\udee1\ufe0f \u2014 Security Claims vs Evidence",
     "total": 21
    },

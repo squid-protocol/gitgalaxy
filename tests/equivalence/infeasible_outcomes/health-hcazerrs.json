@@ -1,0 +1,22 @@
+{
+  "format": "infeasible-outcomes/2",
+  "case": "health-hcazerrs",
+  "entries": [
+    {
+      "unit": "MAINLINE",
+      "line": 83,
+      "kind": "IF",
+      "outcome": "true",
+      "family": "G",
+      "reason": "`IF WS-INVOKEPROG NOT = SPACES` is true only when ASSIGN INVOKINGPROG names a program, i.e. the task reached HCAZERRS through an EXEC CICS LINK or XCTL (IBM CICS TS, ASSIGN INVOKINGPROG: blank for the first program of a task). This case starts HCAZERRS itself, as the first program of a task (transid HCAZ, STARTCODE TD), so INVOKINGPROG is blank on every scenario it can state; the case format has no field naming a caller (equivalence_cics.py passes only the case program as the first program of the task). The arm is taken, with INVOKINGPROG the caller, by the LINKed HCAZERRS tasks of the estate callers (e.g. health-hcatdb01 WRITE-ERROR-MESSAGE), which are judged on the caller program, not on HCAZERRS. This entry is a statement about this standalone case, for owner review. Same shape as genapp-lgstsq MAINLINE:68."
+    },
+    {
+      "unit": "MAINLINE",
+      "line": 128,
+      "kind": "IF",
+      "outcome": "false",
+      "family": "G",
+      "reason": "`If WS-FLAG = 'R'` is false only when WS-FLAG is 'C', which the `IF WS-INVOKEPROG NOT = SPACES` arm (line 83) sets and nothing else assigns; the other arm sets 'R' and WS-FLAG has no VALUE. This case starts HCAZERRS as the first program of a task, so INVOKINGPROG is blank (see the entry for line 83), WS-FLAG is always 'R' and the SEND TEXT always runs. This entry is a statement about this standalone case, for owner review. Same shape as genapp-lgstsq MAINLINE:113."
+    }
+  ]
+}

@@ -389,6 +389,99 @@ def test_top_level_local_does_not_type_a_defs_receiver(lang, ext):
     assert not {e for e in edges if e[0] == "f"}
 
 
+# #10123: only a class-level `new` is the class's own. An instance method of that name (a controller action) is not.
+_MAKER = "class Maker\n  def initialize\n  end\n\n  def hello\n    1\n  end\n\n{body}end\n"
+_INSTANCE_NEWS = [
+    "  def new\n    1\n  end\n",
+    "  def new(a = nil)\n    a\n  end\n",
+    "  def new; end\n",
+    "  private def new\n    1\n  end\n",
+    "  private\n\n  def new\n    1\n  end\n",
+]
+
+
+@pytest.mark.parametrize("method", _INSTANCE_NEWS)
+@pytest.mark.parametrize("lang, ext", [("ruby", "rb"), ("crystal", "cr")])
+def test_an_instance_method_named_new_is_not_the_class_new(method, lang, ext):
+    files = {f"maker.{ext}": _MAKER.format(body=method), f"app.{ext}": "def main\n  g = Maker.new\n  g.hello\nend\n"}
+    assert {e for e in _edges(files, lang) if e[0] == "main"} == {
+        ("main", f"maker.{ext}:initialize"),
+        ("main", f"maker.{ext}:hello"),
+    }
+
+
+def test_a_define_method_new_is_an_instance_method():
+    own = _MAKER.format(body="  define_method(:new) do\n    1\n  end\n")
+    assert _main("  Maker.new\n", maker=own) == {("main", "maker.rb:initialize")}
+
+
+def test_instance_new_on_a_class_without_initialize():
+    assert _main("  Maker.new\n", maker="class Maker\n  def new\n    1\n  end\nend\n") == {("main", "maker.rb:Maker")}
+
+
+@pytest.mark.parametrize("caller", ["  def self.copy\n    new\n  end\n", "  def copy\n    self.class.new\n  end\n"])
+def test_own_class_construction_beside_an_instance_new(caller):
+    own = _MAKER.format(body="  def new\n    1\n  end\n\n" + caller)
+    assert ("copy", "maker.rb:initialize") in _edges({"maker.rb": own})
+
+
+def test_bare_new_in_an_instance_method_still_calls_the_instance_new():
+    own = _MAKER.format(body="  def new\n    1\n  end\n\n  def create\n    new\n  end\n")
+    assert {e for e in _edges({"maker.rb": own}) if e[0] == "create"} == {("create", "maker.rb:new")}
+
+
+@pytest.mark.parametrize(
+    "method",
+    [
+        "  def self.new\n    1\n  end\n",
+        "  def self.new; 1; end\n",
+        "  def Maker.new\n    1\n  end\n",
+        "  private def self.new\n    1\n  end\n",
+        "  private_class_method def self.new\n    1\n  end\n",
+        "  class << self\n    def new\n      1\n    end\n  end\n",
+        "  class << self\n    define_method(:new) { 1 }\n  end\n",
+        "  define_singleton_method(:new) do\n    1\n  end\n",
+        "  self.define_singleton_method(:new) do\n    1\n  end\n",
+    ],
+)
+def test_every_class_level_new_keeps_the_call(method):
+    assert _main("  Maker.new\n", maker=_MAKER.format(body=method)) == {("main", "maker.rb:new")}
+
+
+def test_class_level_new_written_outside_the_class_body():
+    own = _MAKER.format(body="") + "\ndef Maker.new\n  1\nend\n"
+    assert ("main", "maker.rb:initialize") not in _main("  Maker.new\n", maker=own)
+
+
+def test_another_classs_own_new_does_not_block():
+    other = "class Other\n  def self.new\n    1\n  end\nend\n"
+    own = _MAKER.format(body="  def new\n    1\n  end\n")
+    assert _main("  Maker.new\n", maker=own, other=other) == {("main", "maker.rb:initialize")}
+
+
+@pytest.mark.parametrize(
+    "method",
+    [
+        "  private def self.copy\n    new\n  end\n",
+        "  define_singleton_method(:copy) do\n    new\n  end\n",
+    ],
+)
+def test_bare_new_under_a_prefixed_singleton_head(method):
+    assert ("copy", "node.rb:initialize") in _edges({"node.rb": _NODE.format(body=method)})
+
+
+def test_bare_new_in_another_constants_singleton_method_builds_that_constant():
+    code = "class Other\n  def Maker.copy\n    new\n  end\nend\n"
+    edges = _edges({"maker.rb": _MAKER.format(body=""), "other.rb": code})
+    assert {e for e in edges if e[0] == "copy"} == {("copy", "maker.rb:initialize")}
+
+
+@pytest.mark.parametrize("head", ["def self.new", "private def self.new", "def Maker.new"])
+def test_crystal_class_level_new_keeps_the_call(head):
+    files = {"maker.cr": _MAKER.format(body=f"  {head}\n    1\n  end\n"), "app.cr": "def main\n  Maker.new\nend\n"}
+    assert ("main", "maker.cr:initialize") not in _edges(files, "crystal")
+
+
 # --- #10123: same-named classes in different modules are told apart by their full module path ---
 
 INIT = "    def initialize\n      @a = 1\n    end\n"
@@ -467,6 +560,13 @@ def test_a_path_without_initialize_reaches_the_class():
 def test_no_edge_when_the_path_names_no_one_class(call, files):
     edges = {target for _, target in _main(f"  {call}\n", **files)}
     assert not {e for e in edges if e.endswith((":initialize", ":Widget", ":HTTP"))}, edges
+
+
+@pytest.mark.parametrize("head, a_new", [("def self.new", False), ("def new", False), ("def self.new", True)])
+def test_only_the_named_class_s_own_new_blocks_its_path(head, a_new):
+    method = f"    {head}\n      1\n    end\n"
+    alpha, beta = _nested("Alpha", INIT + (method if a_new else "")), _nested("Beta", INIT + ("" if a_new else method))
+    assert (("main", "a.rb:initialize") in _main("  Alpha::Widget.new\n", a=alpha, b=beta)) is not a_new
 
 
 def test_only_nested_classes_carry_a_path():

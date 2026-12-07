@@ -17568,7 +17568,7 @@
       "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": "All 4 read: function calls and a function-like macro written by name (C3). GitGalaxy misses them."
+      "verdict": "All 4 read: function calls and a function-like macro written by name (C3). GitGalaxy misses them. Cause (re-read 2026-12-07, #10128): not an extraction miss. Each sits under `DEBUG_ENABLED`, `VULKAN_ENABLED` or `GLES3_ENABLED`, which nothing in the scan defines, so `preproc_toggles.py` (#6770) reads the branch as dead. Whether that is right for a build-system toggle is undecided, so the credit stays with tree-sitter."
     },
     "objective-c/call/compiler-directive-read-as-call/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [

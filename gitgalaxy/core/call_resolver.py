@@ -73,6 +73,9 @@ C_STATIC_SHAPE = "static"
 C_MACRO_NAMED_SHAPE = "macro"
 # #8161 (PR 5): the `def_shape` of a Kotlin extension function (`fun T.f()`: free, yet reached through a receiver) and a C# extension method
 EXTENSION_SHAPE = "extension"
+# #10123: the `def_shape` prefix of a Ruby/Crystal class-level `new` (`def self.new`, one in `class << self`),
+# followed by the class it belongs to. An instance method `new` carries none: it does not construct the class.
+SINGLETON_NEW_SHAPE = "singleton:"
 
 # #5699: languages where a bare `f(` inside a method `f` is never the method (it needs `self.f` /
 # `this.f` / `$this->f`), so it may reach a free `f`. The detector keeps such a call for a unit
@@ -1663,7 +1666,7 @@ def _constructed_class(
     Every segment must be a constant naming a repository class or module (`Net::HTTP.new` is not a repo
     `HTTP`), and a scoped name's namespaces must be declared in the leaf's file. A class with its own
     `new` keeps the call. A repeated segment (`Cask::Cask`), same-named classes in one file, or a scoped
-    leaf declared in several files cannot be told apart.
+    leaf declared in several files cannot be told apart. Only a class-level `new` is the class's own (#10123).
 
     #10123: `self.class` (also what the detector records for a bare `new` in a `def self.x`) is the unit's own class,
     `owner`: it is read as that class's name, so a module (no class there) or an unowned unit draws nothing.
@@ -1687,7 +1690,8 @@ def _constructed_class(
     if any(paths.isdisjoint(d.path for d in index[(group, _key(s, lang))].defs) for s in segments[:-1]):
         return None
     news = index.get((group, _key("new", lang)))
-    if news is not None and news.by_owner.get(_key(leaf, lang)):
+    own_new = SINGLETON_NEW_SHAPE + leaf
+    if news is not None and any(d.shape == own_new for d in news.defs):
         return None
     return leaf
 
@@ -1710,7 +1714,7 @@ def _path_class(index: dict[tuple[str, str], "_Bucket"], group: str, chain: str,
         return None
     news = index.get((group, _key("new", lang)))
     elsewhere = {d.path for d in defs} - {found[0].path}
-    if news is not None and any(d.path not in elsewhere for d in news.by_owner.get(_key(leaf, lang), [])):
+    if news is not None and any(d.shape == SINGLETON_NEW_SHAPE + leaf and d.path not in elsewhere for d in news.defs):
         return None
     return path
 

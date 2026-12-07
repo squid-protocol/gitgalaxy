@@ -505,6 +505,13 @@ public class ProbeJobConfig {
                 resolver.allocate(nul);
                 System.out.println("RESPOOL\\t" + Files.size(resolver.path(nul.get(3))));
                 System.out.println("EARLIER\\t" + Files.size(spool));
+                for (String mode : List.of("INPUT", "I-O", "OUTPUT", "EXTEND")) {
+                    try {
+                        System.out.println("SPOOLOPEN\\t" + mode + "\\t" + (DatasetResolver.parts("OUT", mode, spool) == null));
+                    } catch (UnsupportedOperationException e) {
+                        System.out.println("SPOOLOPEN\\t" + mode + "\\trefused");
+                    }
+                }
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
             }
@@ -772,6 +779,9 @@ def test_a_dummy_reads_empty_and_a_sysout_spools_what_is_written(ran):
     assert ["SPOOL", "7"] in rows  # the spool keeps it (#10086) ...
     assert ["RESPOOL", "0"] in rows  # the next step's DD of that name is a new, empty spool ...
     assert ["EARLIER", "7"] in rows  # ... and the earlier step's spool still holds what it wrote (#10086)
+    # an OPEN INPUT / I-O of a SYSOUT DD is refused by name (IBM refuses it); OUTPUT / EXTEND are not
+    assert [r[2] for r in rows if r[0] == "SPOOLOPEN" and r[1] in ("INPUT", "I-O")] == ["refused", "refused"]
+    assert [r[2] for r in rows if r[0] == "SPOOLOPEN" and r[1] in ("OUTPUT", "EXTEND")] == ["true", "true"]
 
 
 def test_a_temporary_outside_its_life_is_refused_by_name(ran):

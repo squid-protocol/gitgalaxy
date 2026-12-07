@@ -287,9 +287,19 @@ def test_external_and_internal_estates_are_apart_and_the_levels_show_their_build
     for lv in report["components"]["crucibles"]["estate_crucible"]["levels"]:
         assert lv["name"] in texts
         assert f"built {lv['built']} of {lv['constructs']} planned constructs ({lv['built_pct'] or 0:.0f}%)" in texts
-        assert ("first run pending" if not lv["first_run"] else f"first run {lv['first_run']['date']}") in texts
-    # our own estates have no planted-bug run yet: their L5 bar says so instead of drawing a zero
-    assert texts.count("L5 not yet started") >= len(report["components"]["crucibles"]["estate_crucible"]["levels"])
+        fr, now = lv["first_run"], lv.get("latest_translate")
+        if now:  # a re-measure sits beside the first-time number, which stays
+            assert f"translated {now['whole']} of {now['programs']} whole" in texts
+            assert f"first run {fr['date']}: {fr['translate']['whole']} of {fr['translate']['programs']}" in texts
+        elif fr:
+            assert f"translated {fr['translate']['whole']} of {fr['translate']['programs']} whole" in texts
+            assert f"first run {fr['date']}" in texts
+        else:
+            assert "first run pending" in texts
+    # a level that has no translate run says so instead of drawing a zero
+    unrun = [lv for lv in report["components"]["crucibles"]["estate_crucible"]["levels"] if not lv["first_run"]]
+    assert texts.count("L5 not yet started") >= len(unrun)
+    assert "not translated yet by design" not in " ".join(texts)
 
 
 def test_every_program_below_l4_is_named_with_its_reason(report):

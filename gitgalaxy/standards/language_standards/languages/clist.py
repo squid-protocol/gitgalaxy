@@ -80,7 +80,7 @@ DEFINITION: dict[str, Any] = {
             + r"{1,64}[ \t]*=)",
             re.I | re.M,
         ),
-        # args: the `PROC n positional keyword(default)` statement declares the parameters;
+        # args (Calls & Signatures With Arguments): the `PROC n positional keyword(default)` statement declares the parameters;
         # the group is the parameter list so the per-function count is the real one.
         "args": re.compile(_STMT_START + r"PROC[ \t]+\d{1,3}[ \t]*([^\n]{0,200})", re.I | re.M),
         "structural_boundaries": re.compile(_L + r"(?:PROC|END|RETURN|SYSCALL)" + _R, re.I),
@@ -121,7 +121,7 @@ DEFINITION: dict[str, Any] = {
             re.I | re.M,
         ),
         "api": None,
-        # state_mutation: `SET &x = ...` is the write (CLIST's only assignment).
+        # state_mutation (State Mutation): `SET &x = ...` is the write (CLIST's only assignment).
         "state_mutation": re.compile(_STMT_START + r"SET[ \t]+&" + _NAME + r"{1,64}", re.I | re.M),
         "dead_code": re.compile(
             r"/\*[ \t]*(?:SET[ \t]+&"

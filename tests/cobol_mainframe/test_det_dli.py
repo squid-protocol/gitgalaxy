@@ -1422,6 +1422,42 @@ def test_command_code_l_beside_c_on_an_isrt_answers_the_same_on_both_runtimes(tm
     assert cobol_db == java_db
 
 
+# #4893: *CF on the C SSA of an ISRT, appended to DLICMD (so after Q82). IBM IMS 15.4 Application Programming APIs: Table 57
+# allows C on the ISRT call and F on it too; "F command code": start the search at the first occurrence under the parent. The
+# C SSA names the parent by its whole key path, so it is unique and F changes nothing: each call answers what the same call
+# with *C answers (CPATH_ISRT_STEPS holds the *C twin). Written from that text before either runtime ran it.
+CF_ISRT_STEPS = [
+    ("ISRT", "C-FE2 S-SKL", "N-SK3", "SHOWC", "[  ]"),  # E002 had no skill
+    ("GU", "C-CE2 S-SKL", "IOA", "SHOW1", "[  ] S3GO"),
+    ("ISRT", "C-FE2 S-SKL", "N-SK3", "SHOWC", "[II]"),  # the same skill again
+    ("ISRT", "C-FX9 S-SKL", "N-SK3", "SHOWC", "[GE]"),  # no such parent
+]
+CF_ISRT_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CF_ISRT_STEPS, 83)]
+CF_ISRT_ITEMS = """       01  C-FE2.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CF('.
+           05 FILLER             PIC X(8) VALUE 'D100E002'.
+           05 FILLER             PIC X VALUE ')'.
+       01  C-FX9.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CF('.
+           05 FILLER             PIC X(8) VALUE 'D100E999'.
+           05 FILLER             PIC X VALUE ')'.
+"""
+
+
+@E2E
+def test_command_code_f_beside_c_on_an_isrt_answers_the_same_on_both_runtimes(tmp_path):
+    base = _cpath(CF_ISRT_STEPS)
+
+    def edit(s: str) -> str:
+        return _swap("       LINKAGE SECTION.", CL_ITEMS + CF_ISRT_ITEMS + "       LINKAGE SECTION.")(base(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CF_ISRT_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CF_ISRT_EXPECTED
+    assert cobol_db == java_db
+
+
 # #4893: *CL followed by a lower-level SSA on a get, appended to DLICMD (so after Q82). Same text as CL_STEPS plus "C command
 # code": a path call may continue with SSAs for lower levels after the C SSA. The key is unique, so L changes nothing: each
 # call answers what the same call with *C answers (GNP_CL_STEPS below holds the *C twin). Written before either runtime ran it.

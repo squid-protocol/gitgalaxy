@@ -138,7 +138,7 @@ DEFINITION: dict[str, Any] = {
             }
         ),
         # 1. branch (Control Flow / Branching)
-        # Decisions and logical jumps. EXCLUDES raise/throw (bailout_hits).
+        # Decisions and logical jumps. EXCLUDES raise/throw (Error Exits).
         "branch": re.compile(r"\b(if|unless|elsif|else|case|when|in|for|while|until)\b|(?<![" + ID_CONTINUE + r"])\?"),
         "short_circuit": re.compile(r"&&|\|\|"),
         # 2. args (Calls & Signatures With Arguments)
@@ -164,7 +164,7 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 3. structural_boundaries (Structural Keywords)
-        # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and const (freeze_hits).
+        # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and const (Immutability).
         "structural_boundaries": re.compile(
             r"\b(class|module|def|yield|return|super|alias|undef|require|require_relative|include|extend|prepend|attr_reader|attr_writer|attr_accessor|Data\.define|begin|retry)\b"
         ),
@@ -265,7 +265,7 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 11. flux (State Mutation)
-        # Mutation of state. EXCLUDES const (freeze_hits).
+        # Mutation of state. EXCLUDES const (Immutability).
         # BUG FIX: the 6 bang-method alternatives (`merge!`, `update!`,
         # `gsub!`, `map!`, `select!`, `reject!`) all end on `!`
         # (non-word), so the shared trailing \b could never fire --
@@ -281,7 +281,7 @@ DEFINITION: dict[str, Any] = {
             # now counts too. Anchored like lua/js (statement start + lvalue with
             # `.attr`/`[idx]` tails) with `[ \t]+=` requiring a space before `=`; the
             # lvalue is lowercase-initial so a `CONST = 1` constant assignment stays
-            # excluded (that is freeze_hits, not flux), and `(?![=~>])` drops `==`,
+            # excluded (that is Immutability, not flux), and `(?![=~>])` drops `==`,
             # `=~` and the `=>` hash rocket. Needs re.M for the `^` anchor.
             r"(?:^|;)[ \t]*[a-z_]["
             + ID_CONTINUE

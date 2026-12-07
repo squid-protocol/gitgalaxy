@@ -1292,6 +1292,44 @@ def test_eib_calen_is_not_settled_when_anything_reads_it_or_the_edit_leaves_the_
     assert not _calen(_CALEN_TXT, _CL, _CL.replace("calen =", "calen +="))
 
 
+_LINK = "            calen = DetCics.eibCalen(task, task.linkArea().length);"
+
+
+def test_eib_calen_link_area_fallback_deleted_is_settled_9630():
+    assert _calen(_CALEN_TXT, _LINK, "            /* " + _LINK.strip() + " */")
+    assert not _calen(_CALEN_TXT, _LINK, _LINK.replace("length", "length + 1"))  # a changed fallback is not settled
+    read = _CALEN_TXT.replace("f142_EIBRESP.get(); }", "f142_EIBRESP.get(); f121_EIBCALEN.get(); }")
+    assert not _calen(read, _LINK, "            /* " + _LINK.strip() + " */")
+
+
+_CABACK_TXT = (
+    "class P {\n"
+    "    private Runnable caBack = () -> { };\n"
+    "    void runTask() {\n"
+    "        caBack = () -> { };\n"
+    "        caBack.run();\n"
+    "    }\n"
+    "}\n"
+)
+_CB = "        caBack.run();"
+
+
+def _caback(text, before, after):
+    got = _plumb(text, before, after)
+    return bool(got) and got["result"] == "caback-noop"
+
+
+def test_caback_run_deleted_is_settled_only_while_caback_is_always_the_noop_9630():
+    assert _caback(_CABACK_TXT, _CB, "        /* caBack.run(); */")
+    assert not _caback(_CABACK_TXT, _CB, "        caBack.run(); caBack.run();")  # not a deletion
+    live = _CABACK_TXT.replace(
+        "caBack = () -> { };\n        caBack.run", "caBack = () -> { copyBack(); };\n        caBack.run"
+    )
+    assert not _caback(live, _CB, "        /* caBack.run(); */")  # a real assignment makes it a copy-back
+    other = _CABACK_TXT.replace("        caBack.run();", "        caBack = this::copy;\n        caBack.run();")
+    assert not _caback(other, _CB, "        /* caBack.run(); */")
+
+
 def test_input_layout_reads_a_program_the_case_carries_8885(tmp_path, monkeypatch):
     """`program_source: @case/<file>` (a lowered JCL SORT step) is in no corpus: input_layout found no file for it."""
     import equivalence_common as common

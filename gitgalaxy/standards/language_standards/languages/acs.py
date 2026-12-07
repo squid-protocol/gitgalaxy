@@ -43,7 +43,7 @@ DEFINITION: dict[str, Any] = {
         # 1. branch: decisions that split flow (`?:`, `&&`, `||` included; `case` labels are arms).
         "branch": re.compile(r"\b(?:if|else|switch|case|while|until|for|do)\b|\?", re.I),
         "short_circuit": re.compile(r"&&|\|\|"),
-        # 2. args: the parameter list a script or function DECLARES (`script 1 (int a)` / `function int F(int a)`).
+        # 2. args (Calls & Signatures With Arguments): the parameter list a script or function DECLARES (`script 1 (int a)` / `function int F(int a)`).
         "args": re.compile(
             r"^[ \t]*(?:script[ \t]+" + _SCRIPT_NAME + r"|" + _FUNC_HEAD + r")[ \t]*"
             r"(\([^)\n]{0,300}\))",
@@ -69,9 +69,9 @@ DEFINITION: dict[str, Any] = {
         "high_risk_execution": None,
         # 9. io: console variables and commands, the only channel out of the VM (variable slots are state, not io).
         "io": re.compile(r"\b(?:GetCVar|GetCVarString|SetCVar|GetUserCVar|SetUserCVar|ConsoleCommand)[ \t]*\(", re.I),
-        # 10. api: scripts are reachable from outside by number or name; a `function` is file-local unless imported.
+        # 10. api (Public / Exported Surface): scripts are reachable from outside by number or name; a `function` is file-local unless imported.
         "api": re.compile(r"^[ \t]*script[ \t]+" + _SCRIPT_NAME, re.M | re.I),
-        # 11. state_mutation: a statement writing into existing state (a typed declaration is not a write).
+        # 11. state_mutation (State Mutation): a statement writing into existing state (a typed declaration is not a write).
         "state_mutation": re.compile(
             r"(?:^|[;{}])[ \t]*[A-Za-z_]\w*(?:\[[^\]\n]{0,80}\])*"
             r"[ \t]*(?:[-+*/%&|^]|<<|>>)?=(?![=>])(?![^\n(]{0,300},[ \t]*(?=\n|\Z))"

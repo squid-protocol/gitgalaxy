@@ -209,11 +209,10 @@
    "line": 140,
    "before": "calen = DetCics.eibCalen(task, task.linkArea().length);",
    "after": "/* calen = DetCics.eibCalen(task, task.linkArea().length); */",
-   "verdict": "case-gap",
-   "reason": "GetspndService.java line 140: the deleted assignment sits under `task.linkArea() != null`, which needs an entry with a COMMAREA; the case has commarea null and no named commarea fields, so an input that enters with one is missing; DELAY EXPIRED and INVREQ RESP2 22 faults survived",
+   "verdict": "equivalent",
+   "reason": "GetspndService.java line 140: the deleted link-area fallback only feeds calen into Cobol.store(EIBCALEN), which nothing in GETSPND reads (empty LINKAGE SECTION, no EIBCALEN test); the guard `task.linkArea() != null` and `.length` cannot throw, so a COMMAREA entry cannot show the change (eib-calen-unread, a fact of the port's text)",
    "tried": [
-    "delay-expired",
-    "delay-invreq-22"
+    "eib-calen-unread"
    ]
   },
   {
@@ -222,11 +221,10 @@
    "line": 149,
    "before": "caBack.run();",
    "after": "/* caBack.run(); */",
-   "verdict": "case-gap",
-   "reason": "GetspndService.java line 149: caBack.run() copies the COMMAREA back to the caller after the program ends; the case has commarea null and the harness cannot express an entry with an area (no named commarea fields), so an input that enters with one is missing; DELAY EXPIRED and INVREQ RESP2 22 faults survived",
+   "verdict": "equivalent",
+   "reason": "GetspndService.java line 149: caBack is declared `() -> { }` and only ever assigned that same no-op, because GETSPND has an empty LINKAGE SECTION and no COMMAREA to copy back, so no entry (LINK, XCTL or a byte COMMAREA) makes caBack.run() do anything; the deleted call is never seen (caback-noop, a fact of the port's text)",
    "tried": [
-    "delay-expired",
-    "delay-invreq-22"
+    "caback-noop"
    ]
   },
   {
@@ -301,11 +299,10 @@
    "line": 247,
    "before": "caBack.run();",
    "after": "/* caBack.run(); */",
-   "verdict": "case-gap",
-   "reason": "GetspndService.java line 247: caBack.run() copies the COMMAREA back to the caller after the program ends; the case has commarea null and the harness cannot express an entry with an area (no named commarea fields), so an input that enters with one is missing; DELAY EXPIRED and INVREQ RESP2 22 faults survived",
+   "verdict": "equivalent",
+   "reason": "GetspndService.java line 247 (the RETURN): caBack is declared `() -> { }` and only ever assigned that same no-op, because GETSPND has an empty LINKAGE SECTION and no COMMAREA to copy back, so no entry (LINK, XCTL or a byte COMMAREA) makes caBack.run() do anything; the deleted call is never seen (caback-noop, a fact of the port's text)",
    "tried": [
-    "delay-expired",
-    "delay-invreq-22"
+    "caback-noop"
    ]
   },
   {

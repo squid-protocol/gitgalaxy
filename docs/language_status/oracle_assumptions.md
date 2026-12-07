@@ -7512,7 +7512,7 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     both runtimes read it as one SSA per level qualified EQ on that level's key, so position, parentage, feedback and GE are
     those of the ordinary path call (so a GN whose key names nothing ahead of position is refused as any qualified GN that
     finds nothing is). Also on a GNP / GHNP, alone or before lower-level SSAs (below). Refused by name: C on a GNP / GHNP beside another command code, C on an SSA other than the first (but for unqualified D SSAs of its ancestors before it on a get, below), a second C, C with L unless the C SSA is the call's only SSA on a get, a C
-    SSA followed by others when any SSA of the call carries another command code, C on an ISRT's object segment; a C with no
+    SSA followed by others when any SSA of the call carries another command code (but P or L on the C SSA of a get, below), C on an ISRT's object segment; a C with no
     parentheses is AJ. IBM check (#4893):
     - MATCHED, C followed by lower levels (IMS 13 Application Programming APIs, "C command code", pp.213-215, and
       Table 52): C is allowed on GU / GHU, GN / GHN, GNP / GHNP and ISRT; IBM's example reads `PATIENT(PATNO EQ ...)`,
@@ -7557,6 +7557,11 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
       above the parent is GE as for a lone C. The proof is `test_det_dli.py` (`GNP_CD_STEPS`), expected output written from
       that text before either runtime ran it. (The "C past the first SSA, AJ" restriction in the same chapter is for Fast Path secondary
       index and multiple SSA support only.)
+    - MATCHED, P on the C SSA of a GU / GHU / GN / GHN with lower-level SSAs after it (#4893; APIs 15.4, Table 57 marks P and C for
+      every get; "P command code" sets parentage at the level of the SSA it is coded on, and the C SSA is the path down to
+      its segment): parentage is the C segment, so a GNP after the call walks that segment's children. Both runtimes carry
+      the P onto the expanded C level. Still refused: P on a GNP / GHNP beside C, on an ISRT, and on a lower SSA after C. The proof
+      is `test_det_dli.py` (`CP_LOWER_STEPS`), expected output written from that text before either runtime ran it.
     - Refused, no status stated: C on an ISRT's object segment (IBM says it must be unqualified, not how the call answers).
     - ASSUMPTION: both runtimes answer AJ for a key that does not end at its `)`; no IBM text for a short key was found
       (searched: APIs command code reference, a concatenated-key search of APIs and Messages and Codes vol. 4).

@@ -2,6 +2,7 @@
 `dispatch` candidates, never as an edge. No type, no binding, or a type the text does not settle: nothing."""
 
 import sqlite3
+import tracemalloc
 
 import pytest
 from _timing import assert_scales_linearly
@@ -185,3 +186,25 @@ def test_the_type_pass_is_linear(build):
         mark_variable_calls(code, [unit])
 
     assert_scales_linearly(run, 4000, 16000, what="type pass")
+
+
+@pytest.mark.parametrize(
+    "code, bytes_per_char",
+    [
+        ("void run(T *o) {\n" + "  o->go(1);\n" * 4000 + "}\n", 60),  # 34; 95 with a match object per token
+        ("static T t[] = {" + "a, " * 4000 + "};\nvoid run(void) { }\n", 85),  # 53; 124
+        ("void run(void) {\n T t[] = {" + "a, " * 4000 + "};\n}\n", 90),  # 63; 125
+    ],
+    ids=["call arguments", "file-scope table", "local table"],
+)
+def test_the_type_pass_holds_no_match_object_per_token(code, bytes_per_char):
+    """#10451: what made the linearity test above fail on a loaded runner, as a bound no runner's speed moves."""
+    unit = {"name": "run", "start_idx": code.index("void run"), "end_idx": len(code), "start_line": 1}
+    unit |= {"calls_out_to": ["go"], "calls_out_qualifiers": {"go": ["o"]}}
+    tracemalloc.start()
+    try:
+        mark_variable_calls(code, [unit])
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert peak < bytes_per_char * len(code), f"{peak / len(code):.0f} bytes per input character"

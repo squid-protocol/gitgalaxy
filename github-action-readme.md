@@ -3,7 +3,7 @@
 [![Marketplace](https://img.shields.io/badge/GitHub-Marketplace-blue.svg)](#)
 [![Architecture](https://img.shields.io/badge/Architecture-AST--Free_Physics-00BFFF.svg)](#)
 
-Gitgalaxy is a static analysis tool that can assess full repos, comprised of mixes of [59 languages](README.md#languages) and map out the architecture, provide risk exposures and actionable fixes to lower those exposures. The result is a deterministic knowledge graph of the repository, built without ever requiring the code to compile. 
+Gitgalaxy is a static analysis tool that can assess full repos, comprised of mixes of [66 languages](README.md#languages) and map out the architecture, provide risk exposures and actionable fixes to lower those exposures. The result is a deterministic knowledge graph of the repository, built without ever requiring the code to compile. 
 
 This GitHub Action drops our security sentinels, AI-agent guardrails, and architectural cartography tools directly into your CI/CD pipeline, and can automatically generate living architectural documentation.
 

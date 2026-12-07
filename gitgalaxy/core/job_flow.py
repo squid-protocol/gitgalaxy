@@ -169,6 +169,7 @@ def _statements(code_stream: str) -> list[tuple[int, str, str, str]]:
 
 
 _INSTREAM_DD = re.compile(r"^//([^ \t]*)[ \t]+DD[ \t]+(\*|DATA)((?:,[^ \t]*)?)(?:[ \t]|$)", re.I)
+_ANY_DD = re.compile(r"^//([^ \t]*)[ \t]+DD(?:[ \t]|$)", re.I)
 _DLM = re.compile(r"DLM=(?:'(..)'|(..))", re.I)
 # The control-statement DDs a utility reads in-stream (DFSORT: SYSIN / SYMNAMES, SORTCNTL, DFSPARM; ICETOOL: TOOLIN;
 # IKJEFT01: SYSTSIN, the DSN / BIND subcommands; BPXBATCH: STDPARM, STDIN, STDENV, #4890).
@@ -214,10 +215,14 @@ def _instream_scan(code_stream: str, dds: frozenset[str] | None = _CONTROL_DDS) 
     lines = code_stream.split("\n")
     out: dict[int, tuple[str, int]] = {}
     i = 0
+    above = ""  # the name an unnamed DD (a concatenation member) takes: the DD statement above it
     while i < len(lines):
         m = _INSTREAM_DD.match(lines[i][:72])
+        named = _ANY_DD.match(lines[i][:72])
         i += 1
-        if not m or (dds is not None and not is_control_dd(m.group(1))):
+        if named and named.group(1):
+            above = named.group(1)
+        if not m or (dds is not None and not is_control_dd(m.group(1) or above)):
             continue
         dd_line = i
         operands = m.group(3)  # the operand text from the comma after `*`

@@ -644,6 +644,13 @@ static int fold_path_before_cat(const char *fn, Ssa *s, int k) {
     return k - c;
 }
 
+/* #4893: any SSA of the call carries D (a path call) */
+static int has_path(const Ssa *s, int k) {
+    for (int i = 0; i < k; i++)
+        if (s[i].path) return 1;
+    return 0;
+}
+
 /* Command codes (#5233): Q on a get (no effect: one program, so no other program to wait for); F and L on a GU / GHU or an ISRT (a unique sequence field: no effect on ISRT, and F none on GU,
  * which starts from the first twin); L only as the last SSA, or on a GU before it too, below the root (also on a GN or GNP: U or V beside it too; qualified too, but not on an ISRT; on a GNP only below the root, on a GU / GN at the root IBM disregards it). C on the first SSA of a GU, GN or ISRT,
  * not an ISRT's object segment, no other command code beside it in a longer list (IBM IMS 13 APIs, "C command code",
@@ -693,8 +700,8 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
             refuse(what);
         }
         /* #4893: a qualified L takes the last twin that satisfies the qualification, on a GU, GN or GNP below the root */
-        if (s[i].last && !s[i].cat && (!(gu || is || gn || is_gnp) || (i != k - 1 && !((gu || gn || is_gnp) && !has_uv(s, k))) || (is_gnp && segs[s[i].seg].parent < 0) || (s[i].fld >= 0 && is)))
-            refuse("the command code L other than on an SSA of a GU, on the last SSA of a GN or ISRT (qualified only on a get) or of a GNP (below the root)");
+        if (s[i].last && !s[i].cat && (!(gu || is || gn || is_gnp) || (i != k - 1 && !((gu || gn || is_gnp) && !has_uv(s, k)) && !(is && !has_path(s, k))) || (is_gnp && segs[s[i].seg].parent < 0) || (s[i].fld >= 0 && is && i == k - 1)))
+            refuse("the command code L other than on an SSA of a GU or an ISRT's parent, on the last SSA of a GN or ISRT (qualified only on a get) or of a GNP (below the root)");
     }
 }
 
@@ -1174,13 +1181,18 @@ static void isrt(Pcb *p, unsigned char *io, Ssa *s, int k) {
     } else {
         if (segs[s[0].seg].parent >= 0) refuse("an ISRT whose SSAs leave out the root level");
         parent = NULL;
-        for (Node *c = db_first(p->db); c; c = next_in_seq(c))
-            if (satisfies(c, s, k - 1)) {
-                parent = c;
-                break;
-            }
+        int mid_l = 0; /* #4893: L on a parent SSA (check_codes): that level takes the last twin that satisfies it, the walk of descend_l (the root disregards L) */
+        for (int i = 0; i < k - 1; i++) mid_l |= s[i].last;
+        Node *reached = NULL;
+        if (mid_l) parent = descend_l(s, k - 1, 0, &dbs[p->db].root, &reached);
+        else
+            for (Node *c = db_first(p->db); c; c = next_in_seq(c))
+                if (satisfies(c, s, k - 1)) {
+                    parent = c;
+                    break;
+                }
         if (!parent) {
-            Node *best = NULL;
+            Node *best = mid_l ? reached : NULL;
             for (int j = k - 2; j >= 1 && !best; j--)
                 for (Node *c = db_first(p->db); c; c = next_in_seq(c))
                     if (satisfies(c, s, j)) {

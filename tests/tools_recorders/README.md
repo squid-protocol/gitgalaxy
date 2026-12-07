@@ -1,4 +1,6 @@
-### Tools, Recorders & Code Forges Test Suite
+# Tools, Recorders & Code Forges Test Suite
+
+[GitGalaxy](../../README.md) / [tests](../README.md) / **tools_recorders**
 
 This directory contains the validation suite for GitGalaxy's output-generation layer — the
 stage that turns extracted structural data into 3D visualization payloads, generated Java
@@ -7,7 +9,7 @@ services, and AI-agent remediation tickets.
 Structural extraction is only half the pipeline. If the recorder leaks memory building the 3D
 visualization payload, or a code generator lets an LLM fill in a legacy boundary it shouldn't,
 the output stops being trustworthy regardless of how correct the extraction was. This suite
-validates that GitGalaxy translates extracted data into WebGL arrays, Java microservices, and
+validates that GitGalaxy translates extracted data into WebGPU arrays, Java microservices, and
 bounded AI remediation tickets without losing or corrupting it along the way.
 
 ---
@@ -26,7 +28,7 @@ python -m pytest tests/tools_recorders/ -v
 ### Test Index
 
 #### 1. Telemetry & Hardware Constraints
-* **`test_gpu_recorder.py`** — Validates the [GPU Recorder](../../docs/wiki/02-13-gpu-recorder.md). Proves the engine correctly performs the memory layout pivot (array-of-structs to struct-of-arrays) required for WebGL 3D rendering, and specifically verifies that Python references are actively popped from memory during that pivot (Stage 3.3) to prevent out-of-memory crashes on large repositories.
+* **`test_gpu_recorder.py`** — Validates the [GPU Recorder](../../docs/wiki/02-13-gpu-recorder.md). Proves the engine correctly performs the memory layout pivot (array-of-structs to struct-of-arrays) required for WebGPU 3D rendering, and specifically verifies that Python references are actively popped from memory during that pivot (Stage 3.3) to prevent out-of-memory crashes on large repositories.
 * **`test_batch_test_harness.py`** — Validates the [Batch Test Harness](../../docs/wiki/05-06-batch-test-harness.md). Proves the multi-repository batch orchestrator survives hostile environments — catching fatal Maven compilation errors and triggering a 5-minute kill-switch on frozen external subprocesses without crashing the master loop.
 
 #### 2. Legacy Scaffolding Forges (Golden Images)

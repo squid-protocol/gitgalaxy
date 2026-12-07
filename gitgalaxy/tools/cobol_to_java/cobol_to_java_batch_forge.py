@@ -101,6 +101,9 @@ class Step:
     temp_refs: dict[str, tuple[Step, str]] = field(
         default_factory=dict
     )  # #10086: `*.step.dd` -> the temporary's step, DD
+    instream: list[tuple[int, str, str]] = field(
+        default_factory=list
+    )  # #10086: (line, DD, body) of each in-stream deck the program step is handed
     symbol_refused: str | None = None  # #10065: a plain step's PGM, PARM, DSN or DISP still holds a `&symbol`
     not_ported: str = ""  # why the lowered program is not run (the det translation failed or holds holes)
     lowered_note: str = ""  # where its record length came from
@@ -318,11 +321,15 @@ class BatchForge:
                 self.estate_dds.setdefault(d["dsn"], []).append(d)
         self.sysin: dict[tuple[tuple, int, str | None, str], list[str]] = {}
         self.sysin_symbolic: set[tuple[tuple, int, str | None]] = set()  # #4890: a PROC deck holding &SYMBOLS
+        self.sysin_lines: dict[tuple[tuple, int, str | None], list[tuple[int, str, str]]] = {}  # #10086
         for d in (sections.get("job_sysin") or {}).get("facts", []):
             if d.get("symbolic"):
                 self.sysin_symbolic.add((_unit(d), d["ordinal"], d.get("proc_step")))
             self.sysin.setdefault((_unit(d), d["ordinal"], d.get("proc_step"), d.get("dd") or ""), []).append(
                 d.get("body") or ""
+            )
+            self.sysin_lines.setdefault((_unit(d), d["ordinal"], d.get("proc_step")), []).append(
+                (d.get("line") or 0, d.get("dd") or "", d.get("body") or "")
             )
         self.gdg_bases = {
             d["dsn"] for d in (sections.get("job_dds") or {}).get("facts", []) if d.get("dsn") and d.get("generation")
@@ -409,6 +416,8 @@ class BatchForge:
                           dds.get((unit, s["ordinal"], ps["step"] if inner is not None else None), []),
                           self.programs.get(prog or ""))  # fmt: skip
                 st.parm = _passed_parm(ps.get("parm"))
+                if st.key:  # #10086: an estate program is handed the in-stream decks the step codes
+                    st.instream = sorted(self.sysin_lines.get((unit, s["ordinal"], st.proc_step), []))
                 st.if_chain = self._if_chain(s, ps, inner is not None)
                 if prog in COPY:
                     st.refused = self._iebgener_refusal(unit, s["ordinal"], st)
@@ -1107,13 +1116,38 @@ class BatchForge:
         return base[0].lower() + base[1:]
 
     @staticmethod
+    def _instream_dd(name: str, body: str) -> str:
+        """#10086: a deck as a `Dd.instream` literal; one past a Java string constant's limit is refused by name."""
+        if len(body.encode("utf-8")) > 20000:
+            return f"Dd.unbindable({_jstr(name)}, {_jstr('an in-stream deck too long for a Java string constant')})"
+        return f"Dd.instream({_jstr(name)}, {_jstr(body, True)})"
+
+    @staticmethod
     def _dds(st: Step) -> str:
         seen = 0
         out = []
+        decks = list(getattr(st, "instream", None) or [])  # #10086: (line, DD, body), line order
+        # an in-stream member of a concatenation has an UNCARRIED row at its line: bound in its place below
+        members = {
+            d.get("line"): m
+            for d in st.dds
+            if d.get("kind") == "UNCARRIED"
+            and (m := next((x for x in decks if x[1] == d.get("dd") and x[0] == d.get("line")), None))
+        }
+        decks = [x for x in decks if x not in members.values()]
+        # a deck whose DD name a dataset DD of the step also carries (a procedure's DD an override replaces) is not
+        # bound here: IBM matches by position and the facts do not say which won
+        named = {d.get("dd") for d in st.dds if d.get("kind") != "UNCARRIED"}
+        clash = {dd for _, dd, _ in decks if dd in named}
         for d in st.dds:
             if not d.get("dd"):
                 continue
             name = d["dd"]
+            if name in clash:
+                continue
+            if d.get("kind") == "UNCARRIED" and d.get("line") in members:
+                out.append(BatchForge._instream_dd(name, members[d["line"]][2]))
+                continue
             if (
                 st.concat and st.lowered and name == "SORTIN"
             ):  # the k-th dataset of the concatenation is the lowered input SORTIN<k>
@@ -1147,6 +1181,13 @@ class BatchForge:
                 f"new Dd({_jstr(name)}, {_jstr(dsn)}, {_jstr(status)}, "
                 f"{_jstr(d.get('disp_normal'))}, {_jstr(d.get('generation'))}){abnormal}"
             )
+        for _line, name, body in decks:  # a DD the step codes in-stream alone, or the rest of such a concatenation
+            if name in clash:
+                continue
+            out.append(BatchForge._instream_dd(name, body))
+        for name in sorted(clash):
+            why = "an in-stream DD over a procedure's dataset DD of the same name: IBM matches those by position"
+            out.append(f"Dd.unbindable({_jstr(name)}, {_jstr(why)})")
         if st.key:  # the program is handed no part of a concatenation whose order is not known
             for name in BatchForge._overridden(st.dds):
                 why = "a concatenation written in more than one place (a call override): IBM matches those DDs by position"
@@ -1748,6 +1789,11 @@ public record Dd(String name, String dsn, String status, String normalEnd, Strin
         return new Dd(name, null, null, null, null, "SYSOUT", sysoutClass, output, null, null);
     }
 
+    /** #10086: an in-stream DD (`DD *` / `DATA`): its records are the data set, one per line, carried in `output`. */
+    public static Dd instream(String name, String body) {
+        return new Dd(name, null, null, null, null, "INSTREAM", null, body, null, null);
+    }
+
     /** A concatenation the generated job cannot bind as IBM does: refused by name when the program opens it. */
     public static Dd unbindable(String name, String why) {
         return new Dd(name, null, null, null, null, "UNBINDABLE", null, why, null, null);
@@ -1864,7 +1910,7 @@ public class DatasetResolver {
     private Path concatenation(Dd dd) {
         StringBuilder list = new StringBuilder();
         for (Dd part : dd.parts()) {
-            if (part.kind() != null) {
+            if (part.kind() != null && !"INSTREAM".equals(part.kind())) {
                 throw new UnsupportedOperationException(dd.name() + " concatenates "
                         + ("UNBINDABLE".equals(part.kind()) ? part.output() : "a " + part.kind()
                                 + " DD: what IBM reads then is not modelled") + " (#4891)");
@@ -1911,7 +1957,7 @@ public class DatasetResolver {
     public Path path(Dd dd) {
         if (dd == null) {
             throw new UnsupportedOperationException("the step binds no dataset to this DD name: it has no such DD, "
-                    + "or an in-stream one, which is not carried into the generated job (#4891)");
+                    + "or an in-stream one the facts carry no deck for (#4891, #10086)");
         }
         if ("CONCATENATION".equals(dd.kind())) {
             return concatenation(dd);
@@ -1921,6 +1967,9 @@ public class DatasetResolver {
         }
         if ("DUMMY".equals(dd.kind())) {
             return empty(dd);
+        }
+        if ("INSTREAM".equals(dd.kind())) {
+            return instream(dd);
         }
         if ("SYSOUT".equals(dd.kind())) {
             return spool(dd);
@@ -1970,6 +2019,18 @@ public class DatasetResolver {
                 Files.write(file, new byte[0]);
             }
             return file;
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /** In-stream data: a file of the job's own holding the records (a read-only data set; a write of it is IBM's
+     *  error, and what is written to this copy is no claim). Written afresh each time the DD is resolved. */
+    private Path instream(Dd dd) {
+        try {
+            Path dir = Files.createDirectories(temporaries(job.get() == null ? 0L : job.get()));
+            String body = dd.output().isEmpty() ? "" : dd.output() + "\\n";
+            return Files.writeString(dir.resolve("INSTREAM." + dd.name() + "." + Integer.toHexString(body.hashCode())), body);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

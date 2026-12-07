@@ -840,3 +840,12 @@ family. `unreferenced_by_name` shows the same B > A effect as in Python (typescr
 rather than removing them), and is the open owner decision above, not decided here.
 
 Siblings not re-measured here: cpp's remaining families beyond the three in the previous table, and any language outside the seven.
+
+### fragile_debt across every string-masked language (#9640 slice 3, 2026-12-07)
+
+`tests/test_string_mask_fragile_debt_9640.py` pins the family for all 57 languages in `STRING_MASKED_LANGS` that carry a
+`fragile_debt` rule (one string-literal probe counting 0 and one comment probe counting at least 1 each). Under a mutant that masks
+no language, 56 of the 57 string probes count a hit (the 57th, `hlasm`, counts 0 even unmasked: its `X DC C'...'` probe does not discriminate, so the pin there only guards against a new hit).
+Seven languages outside the masked set still read a quoted value (`html`, `agc_assembly`, `clist`, `m4`, `jcl`, `bms`, `csd`): each
+needs a verified literal shield first (`docs/agents/literal-shield-validation.md`); the test pins that set so a change shows up.
+`nix` has no `fragile_debt` rule. A YAML plain scalar (`x: TODO`) is not a string, so it counts.

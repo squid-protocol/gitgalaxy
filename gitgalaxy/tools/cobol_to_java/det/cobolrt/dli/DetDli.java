@@ -1098,8 +1098,8 @@ public final class DetDli {
         boolean gnp = fn.equals("GNP ") || fn.equals("GHNP");
         if (s.length > 1 && s[0].cat != null) {
             for (Ssa x : s) {
-                // #4893: L, and on a get P, Q, U and V, on the C SSA itself are accepted (a unique key: expandCat drops L; P sets parentage at the C segment; Q changes nothing modelled; U / V are ignored on a qualified SSA, expandCat builds fresh SSAs), F too on a GU (it starts from the first twin); on a lower SSA they stay refused
-                if (x.par && (x != s[0] || isrt) || x.first && (x != s[0] || !gu) || x.last && x != s[0] || x.path && (x != s[0] || isrt) || x.enq && (x != s[0] || isrt) || (x.up || x.vee) && (x != s[0] || isrt) || x.noRepl) {
+                // #4893: L, and on a get P, Q, U and V, on the C SSA itself are accepted (a unique key: expandCat drops L; P sets parentage at the C segment; Q changes nothing modelled; U / V are ignored on a qualified SSA, expandCat builds fresh SSAs), F too on a GU and an ISRT (it starts from the first twin, and the key is unique); on a lower SSA they stay refused
+                if (x.par && (x != s[0] || isrt) || x.first && (x != s[0] || !(gu || isrt)) || x.last && x != s[0] || x.path && (x != s[0] || isrt) || x.enq && (x != s[0] || isrt) || (x.up || x.vee) && (x != s[0] || isrt) || x.noRepl) {
                     throw refuse("the command code C beside another SSA with a command code");
                 }
             }

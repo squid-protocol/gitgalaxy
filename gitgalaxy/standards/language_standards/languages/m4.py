@@ -117,7 +117,7 @@ DEFINITION: dict[str, Any] = {
         # 9. io (I/O & Network Boundaries)
         # Reading system values, creating temp files, or emitting generated configurations.
         "io": re.compile(r"\b(?:sysval|mkstemp|maketemp|m4_mkstemp|m4_maketemp|AC_CONFIG_FILES|AC_OUTPUT)\b"),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # M4 macros are inherently public, but these explicitly export state into the generated Makefile/C headers.
         "api": re.compile(r"\b(?:AC_SUBST|AC_DEFINE|AC_PROVIDE|m4_provide)\b"),
         # #2872: the ORPHAN-CENSUS EXEMPTION -- see the matching note in
@@ -261,7 +261,7 @@ DEFINITION: dict[str, Any] = {
         # 46. cleanup (Resource Cleanup / Teardown)
         # Macro unloading and Autotest tear-downs.
         "cleanup": re.compile(r"\b(?:m4_popdef|popdef|AT_CLEANUP)\b"),
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # Forbidding specific patterns from reaching the output script.
         # #2766: contract-level absence. m4_pattern_forbid is an error-generation
         # directive (an assertion shape), not a name-visibility marker; m4 macros are

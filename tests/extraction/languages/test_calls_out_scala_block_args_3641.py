@@ -1,7 +1,7 @@
 """
 #3641 (calls_out contract C3, docs/calls_out_rule_contract.md): a Scala method whose argument is a block needs no
 parentheses. `xs.foreach { .. }`, `x.map[T] { case .. }` never reached `calls_out_to`; nor did the receiver-less
-form, `synchronized { .. }`, `intercept[E] { .. }` (#10126).
+form, `synchronized { .. }`, `intercept[E] { .. }`, nor Scala 3's colon argument, `xs.map: x =>` (#10126).
 
 A name before `{` also ends a TYPE or a declaration (`extends a.B {`, `object A {`), which is not a call.
 
@@ -203,6 +203,81 @@ def test_a_non_call_brace_does_not_hand_its_call_to_the_word_before(body, word):
 
 
 @pytest.mark.parametrize(
+    "body, callees",
+    [
+        ("xs.foreach:\n      x => x", {"foreach"}),
+        ("xs.foreach: x =>\n      x", {"foreach"}),
+        ("xs.map: (x) =>\n      x", {"map"}),
+        ("xs.map: (x: Int) =>\n      x", {"map"}),
+        ("xs.map: (a, b: (Int, Int)) =>\n      a", {"map"}),
+        ("xs.map: _ =>\n      1", {"map"}),
+        ("xs.map: implicit x =>\n      x", {"map"}),
+        ("xs.run: ctx ?=>\n      ctx", {"run"}),
+        ("xs.map[Int]: x =>\n      x", {"map"}),
+        ("val ys = xs.map: x =>\n      x", {"map"}),
+        ("xs\n      .map: x =>\n        x\n      .filter:\n        x => true", {"map", "filter"}),
+        ("xs.map: x => // double\n      x", {"map"}),
+        ("xs.collect:\n      case x => x", {"collect"}),
+        ("wrap(\n      xs\n    ).foreach: x =>\n      x", {"foreach"}),
+        ("xs.foreach: x =>\n      x.foreach: y =>\n        y", {"foreach"}),
+        ("val c = '('\n    xs.foreach:\n      x => x", {"foreach"}),
+        ("locally:\n      1", {"locally"}),
+        ("val n = synchronized:\n      1", {"synchronized"}),
+        ("intercept[Error]:\n      boom", {"intercept"}),
+        ("val a = 1\n    locally:\n      a", {"locally"}),
+        ("xs.foreach: x =>\n      locally:\n        x", {"foreach", "locally"}),
+        ("if (ok) then\n      locally:\n        1", {"locally"}),
+    ],
+)
+def test_colon_argument_calls_are_recorded(body, callees):
+    assert callees <= set(_unit(body)["calls_out_to"])
+
+
+def test_colon_argument_call_keeps_its_qualifier():
+    assert _unit("handler.partitions.foreach: p =>\n      p")["calls_out_qualifiers"]["foreach"] == [
+        "handler.partitions"
+    ]
+
+
+@pytest.mark.parametrize(
+    "body, absent",
+    [
+        ("class Local:\n      val a = 1", "Local"),
+        ("object Local extends pkg.Base:\n      val a = 1", "Base"),
+        ("class A(x: Int = 1) extends pkg.Base:\n      val a = 1", "Base"),
+        ("trait A extends Root with pkg.Mixin:\n      val a = 1", "Mixin"),
+        ("class A extends Root,\n      pkg.Mixin:\n      val a = 1", "Mixin"),
+        ("class A extends\n      pkg.Base:\n      val a = 1", "Base"),
+        ("class A derives pkg.Show:\n      val a = 1", "Show"),
+        ("class A extends Root\n      , pkg.Mixin:\n      val a = 1", "Mixin"),
+        ("class A extends Root(\n      1\n    ), pkg.Mixin:\n      val a = 1", "Mixin"),
+        ("given pkg.Ord[Int]:\n      val a = 1", "Ord"),
+        ("given [T] => (o: Ord[T]) => pkg.Ord[T]:\n      val a = 1", "Ord"),
+        ("package kafka.server:\n      val a = 1", "server"),
+        ("val limit:\n      Int = 1", "limit"),
+        ("def make(first: Int, second:\n        Boolean): Int = 1", "second"),
+        ("def make(\n      second:\n        Boolean): Int = 1", "second"),
+        ("def make(\n      @unused\n      second:\n        Boolean): Int = 1", "second"),
+        ("val v = (other.value:\n      Int)", "value"),
+        ("val v = (\n      other.value:\n        Int\n    )", "value"),
+        ("x match\n      case e: Throwable =>\n        1", "e"),
+        ("self: Base =>\n      val a = 1", "self"),
+        ("outer: pkg.Base =>\n      val a = 1", "outer"),
+        ("run(xs: _*)", "xs"),
+        ("val z = head ::\n      tail", "head"),
+        ("val z = xs.head +:\n      tail", "head"),
+        ("val z = xs.foo_:\n      tail", "foo_"),
+        ("val z = xs.map: x => x", "map"),  # one line: a type ascription, not an argument
+        ("val z = xs.size:\n    next", "size"),  # nothing indented below
+        ('val s = "xs.foreach:"\n      s', "foreach"),
+        ("// xs.foreach:\n      xs", "foreach"),
+    ],
+)
+def test_a_line_ending_in_a_colon_is_not_always_a_call(body, absent):
+    assert absent not in _unit(body)["calls_out_to"]
+
+
+@pytest.mark.parametrize(
     "payload",
     ["a." * 20000, ".a[" * 20000, "extends a.b {" * 3000, "a.b[[" * 10000, "a[" * 20000, "a[b]" * 10000],
 )
@@ -215,7 +290,9 @@ def test_rewrite_scales_linearly():
     assert_scales_linearly(lambda n: rewrite("x extends a.b { y.f { z map { " * n), 4000, 16000, what="scala rewrite")
 
 
-@pytest.mark.parametrize("unit", ["a b { c { ", "x\n  f {\n", "\n\n\n\nf {"])
+@pytest.mark.parametrize(
+    "unit", ["a b { c { ", "x\n  f {\n", "\n\n\n\nf {", "a.f:\n\n\n  ", "a.f: (x, ", "( a.f:\n  ", "given => a.f:\n  "]
+)
 def test_bare_brace_rewrite_scales_linearly(unit):
     rewrite = _RULES["_calls_out_rewrite"]
     assert_scales_linearly(lambda n: rewrite(unit * n), 4000, 16000, what="scala bare brace rewrite")

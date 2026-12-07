@@ -23,10 +23,12 @@ Rules, all in decide() (pure: a snapshot in, actions out):
     reopened by hand stays open until another run);
   * a failure with cancelled legs says so, and one with NO failed leg (only cancelled ones) says that it is not a
     verdict on the code;
-  * (event path) a first-attempt failure whose every failed job lost its runner ("The hosted runner lost communication
-    with the server", or "not acquired by Runner", where the job ends `cancelled` with no steps, #8673: infra, not
-    code) gets its failed jobs rerun ONCE, and the issue says so. A runner lost in
-    det-mutation kept Evidence Refresh red for 38 h in Nov 2026: the next scheduled run was the only retry;
+  * (event path) a first-attempt failure whose every failed job is infra, not code, gets its failed jobs rerun ONCE, and
+    the issue says so. Infra: it lost its runner ("The hosted runner lost communication with the server", or "not
+    acquired by Runner", where the job ends `cancelled` with no steps, #8673), or ci_retry.sh gave up on a network fetch
+    (its INFRASTRUCTURE annotation). A summary job (ci_digest.PARTS, ROLLUPS) over only such jobs does not count against
+    the rerun. A runner lost in det-mutation kept Evidence Refresh red for 38 h in Nov 2026, and one Db2 shard's driver
+    download did the same in Dec 2026 (#10444): the next scheduled run was the only retry;
   * (reconcile path) a red that has stood REVERIFY_AFTER_H with newer commits on main, no run of that workflow queued or
     running, and no re-verify in REVERIFY_EVERY_H, gets the workflow dispatched on main (a fix that merged hours
     after the nightly failed waited a day for the next nightly to close its issue: Full Suite Gate, 22 h). Runs made
@@ -43,14 +45,19 @@ import re
 import subprocess
 import sys
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ci_digest
 
 LABEL = "ci-red-main"
 PREFIX = "main is red: "
 EVENTS = ("push", "schedule", "workflow_dispatch")
 FAILED_JOB = ("failure", "timed_out")
-# GitHub's annotation text when the runner dies under a job (not the job's own failure)
+# Annotation text of a failure that is not the job's own: GitHub's when the runner dies, ci_retry.sh's when it gives up
 INFRA_MARKS = (
+    "infrastructure (not a code defect)",  # ci_retry.sh: a network fetch failed every attempt (#10444)
     "lost communication with the server",
     "received a shutdown signal",
     "was not acquired by runner",  # a hosted runner that never came (macOS capacity, #8673): the job ends `cancelled`
@@ -59,6 +66,10 @@ REVERIFY_AFTER_H = 4  # a red must have stood this long before a re-verify (the 
 REVERIFY_EVERY_H = 12  # at most one re-verify dispatch per issue per this many hours
 REVERIFY_MARK = "<!-- main-watch reverify at="
 REOPEN_WITHIN_H = 72  # an issue closed longer ago than this is history: a new red gets a new issue
+# workflow -> summary job -> the jobs it summarises, where ci_digest.PARTS (the PR check names) does not say it
+ROLLUPS: dict[str, dict[str, str]] = {
+    "Evidence Refresh": {"db2": r"^db2 (\d+/\d+|records)$", "refresh": r"^db2( (\d+/\d+|records))?$"},
+}
 
 
 def title_of(wf: str) -> str:
@@ -91,14 +102,29 @@ def legs_note(failed: list[str], cancelled: list[str]) -> str:
 
 
 def infra_loss(annotations: list[str]) -> bool:
-    """True when any annotation says the runner itself died under the job."""
+    """True when any annotation says the runner died under the job, or a retried network fetch gave up."""
     return any(m in a.lower() for a in annotations for m in INFRA_MARKS)
 
 
-def rerun_wanted(attempt: int, failed_jobs: list[tuple[str, list[str]]]) -> bool:
-    """Rerun the failed jobs only on a first attempt where EVERY failed job lost its runner: one real failure among
-    them means a person must look (a rerun would hide it behind a green leg), and a second attempt is never retried."""
-    return attempt == 1 and bool(failed_jobs) and all(infra_loss(a) for _, a in failed_jobs)
+def rerun_wanted(attempt: int, failed_jobs: list[tuple[str, list[str]]], wf: str = "") -> bool:
+    """Rerun the failed jobs only on a first attempt where EVERY failed job is infra, or a summary job whose failed parts
+    all are: one real failure among them means a person must look (a rerun would hide it behind a green leg), and a
+    second attempt is never retried."""
+    if attempt != 1 or not failed_jobs:
+        return False
+    rollups = {**ci_digest.PARTS, **ROLLUPS.get(wf, {})}
+    excused = {name for name, notes in failed_jobs if infra_loss(notes)}
+    while True:  # a summary of a summary (Evidence Refresh: db2 shard -> db2 -> refresh) takes a second pass
+        more = set()
+        for name, _ in failed_jobs:
+            if name in excused or name not in rollups:
+                continue
+            parts = [other for other, _ in failed_jobs if re.match(rollups[name], other)]
+            if parts and all(other in excused for other in parts):
+                more.add(name)
+        if not more:
+            return all(name in excused for name, _ in failed_jobs)
+        excused |= more
 
 
 def _hours(a: str, b: str) -> float:
@@ -158,8 +184,9 @@ def decide(s: dict[str, Any]) -> list[dict[str, Any]]:
         note = legs_note(s.get("failed", []), s.get("cancelled", []))
         if s.get("retry"):
             note += (
-                "\n\nEvery failed job lost its runner (infra, not the code): its failed jobs were rerun once "
-                "automatically. This issue closes when that rerun, or the next run, is green on main."
+                "\n\nEvery failed job lost its runner or a network fetch, or only summarises one that did (infra, not "
+                "the code): its failed jobs were rerun once automatically. This issue closes when that rerun, or the "
+                "next run, is green on main."
             )
         if issue:
             return [
@@ -327,7 +354,7 @@ def failed_jobs(repo: str, run_id: int) -> list[tuple[str, list[str]]]:
         if j.get("conclusion") in FAILED_JOB or j.get("conclusion") == "cancelled":
             notes = gh("api", f"repos/{repo}/check-runs/{j['id']}/annotations") or []
             msgs = [n.get("message") or "" for n in notes]
-            # a cancelled job counts only when it lost its runner: a superseded run or a timeout hang says nothing
+            # a cancelled job counts only when it is infra: a superseded run or a timeout hang says nothing
             if j.get("conclusion") in FAILED_JOB or infra_loss(msgs):
                 out.append((j["name"], msgs))
     return out
@@ -344,7 +371,7 @@ def cmd_event(repo: str, dry: bool) -> None:
     rerun = False
     if env["CONCLUSION"] == "failure" and env.get("RUN_ID"):
         snap["failed"], snap["cancelled"] = run_legs(repo, int(env["RUN_ID"]))
-        rerun = rerun_wanted(int(env.get("RUN_ATTEMPT") or 1), failed_jobs(repo, int(env["RUN_ID"])))
+        rerun = rerun_wanted(int(env.get("RUN_ATTEMPT") or 1), failed_jobs(repo, int(env["RUN_ID"])), wf)
         snap["retry"] = rerun
     if title_of(wf) in issues:
         snap["issue"] = issue_text(repo, issues[title_of(wf)])
@@ -352,7 +379,7 @@ def cmd_event(repo: str, dry: bool) -> None:
         snap["reopen"] = reopen_candidate(repo, wf, int(env["RUN_ID"]))
     apply(repo, decide(snap), dry)  # the issue first: a rerun that dies again must not leave the red unrecorded
     if rerun:
-        print(f"{wf}: every failed job lost its runner; rerunning the failed jobs once")
+        print(f"{wf}: every failed job is infra or summarises one; rerunning the failed jobs once")
         if not dry:
             gh("api", "-X", "POST", f"repos/{repo}/actions/runs/{env['RUN_ID']}/rerun-failed-jobs")
 

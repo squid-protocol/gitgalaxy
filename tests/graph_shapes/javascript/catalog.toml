@@ -1863,3 +1863,14 @@ status = "supported"
 expect = ["app.js:main -> app.js:if"]
 [case.files]
 "app.js" = "const chain = {\n  if(a) {\n    return a;\n  },\n};\nexport function main(x) {\n  return chain.if(x);\n}\n"
+
+[[case]]
+id = "CALL-JS-120"
+kind = "call"
+title = "braced class header with text after the inner brace keeps its if method"
+shape = "call:attribute+name-argument"
+status = "supported"
+expect = ["app.js:main -> helpers.js:Chain", "app.js:main -> helpers.js:if"]
+[case.files]
+"app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  return c.if(x);\n}\n"
+"helpers.js" = "export class Chain extends (Base || {} || Other) {\n  if(a) {\n    return a;\n  }\n}\n"

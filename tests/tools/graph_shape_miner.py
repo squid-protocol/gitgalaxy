@@ -1547,6 +1547,115 @@ def swift_shapes(source: bytes) -> list[Shape]:
     return found
 
 
+# ------------------------------------------------------------------------------------------------ scala
+
+_SC_FUNCTIONS = {
+    "function_definition": "in-method",
+    "lambda_expression": "in-lambda",
+    "given_definition": "in-given",
+    "class_definition": "in-body",
+    "object_definition": "in-body",
+    "trait_definition": "in-body",
+}
+
+
+def _sc_import(node: Any) -> tuple[str, str]:
+    """(shape key, the token) of an `import` declaration: the dotted path before any `*`, `given` or `{...}`."""
+    features = set()
+    parts = []
+    for child in node.named_children:
+        if child.type == "identifier":
+            parts.append(_text(child))
+        elif child.type == "namespace_wildcard":
+            features.add("given" if any(c.type == "given" for c in child.children) else "wildcard")
+        elif child.type == "namespace_selectors":
+            features.add("selectors")
+            if any(c.type in ("arrow_renamed_identifier", "as_renamed_identifier") for c in child.named_children):
+                features.add("rename")
+        elif child.type in ("arrow_renamed_identifier", "as_renamed_identifier"):
+            features.add("rename")
+            parts.append(_text(child.named_children[0]))
+    token = ".".join(parts)
+    return _key("import", "import", features), token + (".*" if features & {"wildcard", "given"} else "")
+
+
+def _sc_call(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the called name) of a call, an `new` expression or an infix call."""
+    features = set()
+    for ancestor in reversed(ancestors):
+        if ancestor.type in _SC_FUNCTIONS:
+            features.add(_SC_FUNCTIONS[ancestor.type])
+            break
+    arguments = None
+    if node.type == "instance_expression":
+        kind = next(
+            (c for c in node.named_children if c.type in ("type_identifier", "generic_type", "stable_type_identifier")),
+            None,
+        )
+        head = "new"
+        name = _text(
+            kind.named_children[-1]
+            if kind is not None and kind.type != "type_identifier" and kind.named_children
+            else kind
+        )
+        arguments = next((c for c in node.named_children if c.type == "arguments"), None)
+    elif node.type == "infix_expression":
+        head, name = "infix", _text(node.named_children[1])
+    else:
+        callee = node.named_children[0]
+        arguments = next((c for c in node.named_children[1:] if c.type in ("arguments", "block", "case_block")), None)
+        if callee.type == "generic_function":
+            features.add("type-args")
+            callee = callee.named_children[0]
+        if callee.type == "identifier":
+            head, name = "name", _text(callee)
+        elif callee.type == "field_expression":
+            receiver = callee.named_children[0]
+            name = _text(callee.named_children[-1])
+            if receiver.type == "identifier" and _text(receiver) in ("this", "super"):
+                head = _text(receiver)
+            elif receiver.type in ("identifier", "field_expression"):
+                head = "selector"
+            elif receiver.type == "call_expression":
+                head = "chained"
+            else:
+                head = "other"
+        elif callee.type == "call_expression":
+            head, name = "curried", ""
+        else:
+            head, name = "other", ""
+    if arguments is not None:
+        if arguments.type in ("block", "case_block"):
+            features.add("trailing-block")
+        elif arguments.start_point[0] != arguments.end_point[0]:
+            features.add("multiline")
+    return _key("call", head, features), name
+
+
+def scala_shapes(source: bytes) -> list[Shape]:
+    import tree_sitter_language_pack  # lazy: only mining needs it
+
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root = tree_sitter_language_pack.get_parser("scala").parse(source).root_node
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type == "import_declaration":
+            key, token = _sc_import(node)
+            found.append(Shape(key, import_shape(token), line, anchor=_span(node)))
+        elif node.type in ("call_expression", "instance_expression") or (
+            node.type == "infix_expression"
+            and len(node.named_children) > 1
+            and node.named_children[1].type == "identifier"
+        ):
+            key, name = _sc_call(node, ancestors)
+            found.append(Shape(key, shape_family(lines[node.start_point[0]], name), line, _span(node)))
+    return found
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -1561,6 +1670,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "csharp": ((".cs",), csharp_shapes),
     "kotlin": ((".kt", ".kts"), kotlin_shapes),
     "swift": ((".swift",), swift_shapes),
+    "scala": ((".scala", ".sc"), scala_shapes),
     "scheme": ((".scm", ".ss", ".sld", ".sls", ".sps", ".sch"), scheme_shapes),
 }
 
@@ -1661,6 +1771,7 @@ _HEAD_WORDS = {
     "csharp": frozenset({"using"}),
     "kotlin": frozenset({"import"}),
     "swift": frozenset({"import"}),
+    "scala": frozenset({"import"}),
     "scheme": frozenset({"import", "use-modules", "define-module", "require", *_SCM_LOADS}),
 }
 # words that are a name, not a keyword: they head an import only as the thing called

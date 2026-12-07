@@ -792,6 +792,7 @@ class EngineJobFlow:
     disp_abnormal: str | None = None  # #4891: DISP's abnormal-end disposition, None when not coded
     gdgbias: str | None = None  # #4891: a JOB row's GDGBIAS=, as written
     restart: str | None = None  # #4891: a JOB row's RESTART= step, as written (no checkid)
+    typrun: str | None = None  # #10065: a JOB row's TYPRUN=, upper-cased
     rd: str | None = None  # #4891: an EXEC row's RD=, as written
     # #3710: a runner step (IKJEFT01 / DFSRRC00): the programs it runs and how (comma-joined,
     # in order: RUN PROGRAM / TSO CALL / TSO EXEC / DFSRRC00), and a SYSTSIN read from a member.
@@ -1009,6 +1010,19 @@ _DISP_STATUS = re.compile("NEW|OLD|SHR|MOD")
 _DISP_END = re.compile("KEEP|CATLG|DELETE|PASS|UNCATLG")
 _SYSOUT_CLASS = re.compile("[A-Z0-9*]")
 _RUNNER_PROGRAMS = _TSO_RUNNERS | _IMS_RUNNERS
+
+
+def _output_named(ref: str, step: str, named: set) -> bool:
+    """#10086: whether `OUTPUT=ref` names an OUTPUT statement (`*.NAME`: this step's, else the job's; `*.STEP.NAME`).
+    A reference of another shape (a symbol, a deeper qualification) is not judged here: True."""
+    parts = ref[2:].split(".") if ref.startswith("*.") else []
+    if len(parts) == 1:
+        return (step or None, parts[0]) in named or (None, parts[0]) in named
+    if len(parts) == 2:
+        return (parts[0], parts[1]) in named
+    return True
+
+
 _SYMBOL_NAME = re.compile(r"&([A-Z@#$][A-Z0-9@#$]*)", re.I)  # #4891: a JCL symbol's name
 _NEST_LEVELS = 15  # JCL Reference: procedures nest up to 15 levels
 _COND_ON_STEP = re.compile(r"[0-9][ \t]*,[ \t]*[A-Z]{2}[ \t]*,")  # a COND test that names a step
@@ -5061,6 +5075,8 @@ class GalaxyIR:
             for job_key, job, rows in self._jobs_of(f):
                 if job.gdgbias:  # #4891: presence-keyed, carried on the job's own entry
                     job_key = {**job_key, "gdgbias": job.gdgbias}
+                if job.typrun:  # #10065: presence-keyed; the forge refuses the job by name
+                    job_key = {**job_key, "typrun": job.typrun}
                 if job.restart:  # #4891: presence-keyed; the forge refuses the job by name
                     job_key = {**job_key, "restart": job.restart}
                 steps = []
@@ -5316,10 +5332,11 @@ class GalaxyIR:
                     out_.setdefault(current, []).append(r)
             return out_
 
-        out = []
+        out: list[dict] = []
         for f in sorted(self.files.values(), key=lambda x: x.file_path):
             job_file = f.file_path
             for job_key, job, rows in self._jobs_of(f):  # noqa: B007 -- row() reads job_key
+                first = len(out)
                 mine = by_step(rows, None)
                 for st in (r for r in rows if r.kind == "STEP" and not r.in_proc):
                     if st.proc:
@@ -5353,6 +5370,14 @@ class GalaxyIR:
                         continue
                     out += [row(f, job.name, st.step_name, None, st.step_ordinal, r)
                             for r in mine.get(id(st), []) if r.kind != "DD_DISP"]  # fmt: skip
+                # #10086: OUTPUT=*.NAME (this step's OUTPUT statement, else the job's) / *.STEP.NAME must name one
+                named = {((r.step_name or "").upper() or None, (r.name or "").upper())
+                         for r in rows if r.kind == "OUTPUT" and r.name and not r.in_proc}  # fmt: skip
+                for d in out[first:]:
+                    if d.get("kind") == "SYSOUT" and d.get("proc_step") is None and d.get("output_refs"):
+                        none = [x for x in d["output_refs"] if not _output_named(x, (d["step"] or "").upper(), named)]
+                        if none:
+                            d["output_unresolved"] = none
         return out
 
     # #5154: the programs a JCL assembler step runs, and the procs that wrap it (their SYSIN is a job-level
@@ -7653,9 +7678,13 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
         # #3451: JCL job flow. A pre-#3451 database has none.
         if _has_table(cur, "job_flow_data"):
             normal_col = "disp_normal" if _has_column(cur, "job_flow_data", "disp_normal") else "NULL"  # #3622
-            end_cols = (  # #4891
-                "disp_abnormal, gdgbias" if _has_column(cur, "job_flow_data", "disp_abnormal") else "NULL, NULL"
-            ) + (", restart, rd" if _has_column(cur, "job_flow_data", "restart") else ", NULL, NULL")
+            end_cols = (
+                (  # #4891
+                    "disp_abnormal, gdgbias" if _has_column(cur, "job_flow_data", "disp_abnormal") else "NULL, NULL"
+                )
+                + (", restart, rd" if _has_column(cur, "job_flow_data", "restart") else ", NULL, NULL")
+                + (", typrun" if _has_column(cur, "job_flow_data", "typrun") else ", NULL")
+            )
             runner_cols = (  # #3710
                 "runs, runs_via, systsin_member" if _has_column(cur, "job_flow_data", "runs") else "NULL, NULL, NULL"
             )
@@ -7715,6 +7744,7 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
                             gdgbias=row[30],
                             restart=row[31],
                             rd=row[32],
+                            typrun=row[33],
                         )
                     )
         # #3455: file definitions. A pre-#3455 database has neither table.

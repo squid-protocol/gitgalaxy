@@ -4806,12 +4806,14 @@ def _depth_zero(body: str) -> str:
 # The javascript/typescript func_start rules exclude these names because a
 # statement has the same text; only the enclosing brace tells them apart, and no
 # statement sits directly in a class body. Anything unclear is not a method.
+# #10124: typescript also writes them as bodyless signatures (`if(a): void;`) in a
+# class, interface or type literal; the slicer shapes those `signature`.
 _TS_JS_KEYWORD_METHOD = re.compile(
     r"(?:^|(?<=[{};,]))[ \t]*"
     r"(?:@[A-Za-z_$][\w$.]*(?:\([^()\n]{0,200}\))?[ \t]+){0,5}"
-    r"(?:(?:static|async|get|set|public|private|protected|override)[ \t]+){0,5}(?:\*[ \t]*)?"
+    r"(?:(?:static|async|get|set|public|private|protected|override|abstract)[ \t]+){0,5}(?:\*[ \t]*)?"
     r"(if|for|while|switch|catch|return|throw|new|typeof|function|with|await|yield|void|class|interface|enum|type)"
-    r"(?=[ \t]*[(<])",
+    r"(?=[ \t]*(?:\?[ \t]*)?[(<])",
     re.MULTILINE,
 )
 _TS_JS_CLASS_WORD = re.compile(r"(?<![.\w$])class(?=[ \t\r\n]*[{<]|[ \t\r\n]+[A-Za-z_$])")
@@ -4825,12 +4827,22 @@ _TS_JS_LITERAL_OPENER = re.compile(r"(?:[=(,\[?]|\b(?:return|default|yield|await
 _TS_JS_CASE_LABEL = re.compile(r"[ \t\r\n]*(?:case\b|default[ \t]*:)")
 _TS_JS_HEADER_RESUME = re.compile(r"[ \t\r\n]*(?:[)>,]|implements\b|extends\b)")
 _JS_METHOD_BODY = re.compile(r"\s{0,100}\{")
+_TS_INTERFACE_WORD = re.compile(r"(?<![.\w$])interface(?=[ \t\r\n]+[A-Za-z_$])")
+_TS_RETURN_COLON = re.compile(r"\s{0,100}:")
+_TS_CLOSED_THEN_SEMI = re.compile(r"\}\s{0,100};")
+_TS_SIGNATURE_BOUND = 1000  # characters of a signature's return type
+_TS_TYPE_OPENERS = tuple(":|&<")  # before a `{`: a type literal, beside the expression openers
+# before a candidate signature: it continues an expression (`c ?\n void(0) : y;`), so it is not a member
+_TS_EXPRESSION_BEFORE = frozenset("?:=&|+-*/%^!~<([.")
 
 
-def _ts_js_method_params(safe: str, pos: int, typed: bool) -> str | None:
-    """The parameter text when `safe[pos:]` is `<generics>(params) [: type] {`, else None."""
-    if typed and (generics := _TS_JS_GENERICS.match(safe, pos)):
-        pos = generics.end()
+def _ts_js_params_span(safe: str, pos: int, typed: bool) -> tuple[int, int] | None:
+    """Where the `(` and `)` of `[?]<generics>(params)` at `safe[pos:]` are, else None."""
+    if typed:
+        while pos < len(safe) and safe[pos] in " \t?":
+            pos += 1
+        if generics := _TS_JS_GENERICS.match(safe, pos):
+            pos = generics.end()
     while pos < len(safe) and safe[pos] in " \t":
         pos += 1
     if not safe.startswith("(", pos):
@@ -4842,21 +4854,53 @@ def _ts_js_method_params(safe: str, pos: int, typed: bool) -> str | None:
         elif safe[i] == ")":
             depth -= 1
             if not depth:
-                body = _TS_JS_RETURN_TYPE if typed else _JS_METHOD_BODY
-                return safe[pos + 1 : i] if body.match(safe, i + 1) else None
+                return pos, i
     return None
 
 
+def _ts_is_signature(safe: str, closer: int) -> bool:
+    """Whether the `)` at `closer` is followed by `: type;` with no body (#10124).
+
+    A function type written bare (`(): () => void;`) is refused: the slicer reads its `=>` as a body.
+    """
+    colon = _TS_RETURN_COLON.match(safe, closer + 1)
+    if not colon:
+        return False
+    depth = 0
+    last = ":"  # the last character that is not a space
+    for i in range(colon.end(), min(len(safe), colon.end() + _TS_SIGNATURE_BOUND)):
+        ch = safe[i]
+        if ch == "{" and not depth and last not in "&|:?=":
+            return False  # a body
+        if ch == ">" and safe[i - 1] == "=":
+            if not depth:
+                return False
+        elif ch in "{([<":
+            depth += 1
+        elif ch in "})]>":
+            if not depth:  # the enclosing literal closes: `{ if(a): void };`
+                return _TS_CLOSED_THEN_SEMI.match(safe, i) is not None
+            depth -= 1
+        elif ch == ";" and not depth:
+            return True
+        if ch not in " \t\r\n":
+            last = ch
+    return False
+
+
 def _ts_js_keyword_methods(safe: str, lang_id: str) -> list[tuple[re.Match[str], str]]:
-    """(match, parameter text) for each keyword-named method directly in a class body or an object literal.
+    """(match, parameter text) for each keyword-named method directly in a class body or an object literal,
+    and for each typescript signature of one in a class, interface or type literal.
 
     `safe` is the brace-safe stream. One pass over its braces, shared by all
     candidates, so the cost stays linear.
     """
+    typed = lang_id == "typescript"
     found: list[tuple[re.Match[str], str]] = []
     braces = re.finditer(r"[{};]", safe)
     brace = next(braces, None)
-    # per open block: [is a class body, where its header began, is an object literal, paren cursor, paren depth]
+    # per open block: [is a class body, where its header began, is an object literal, paren cursor, paren depth,
+    # may hold signatures]
     open_blocks: list[list] = []
     statement_start = 0
     resume_from: int | None = None  # header start of the block just closed, while a header may continue
@@ -4868,16 +4912,20 @@ def _ts_js_keyword_methods(safe: str, lang_id: str) -> list[tuple[re.Match[str],
                     header_start = resume_from
                 header_start = max(header_start, brace.start() - _TS_JS_HEADER_BOUND)
                 is_class = _TS_JS_CLASS_WORD.search(safe, header_start, brace.start()) is not None
-                is_literal = False
+                is_literal = holds_signatures = False
                 if not is_class:
                     head = safe[max(statement_start, brace.start() - 200) : brace.start()]
-                    if _TS_JS_LITERAL_OPENER.search(head) and not (
-                        head.rstrip().endswith(":") and _TS_JS_CASE_LABEL.match(head)
-                    ):
+                    case_label = head.rstrip().endswith(":") and _TS_JS_CASE_LABEL.match(head)
+                    if _TS_JS_LITERAL_OPENER.search(head) and not case_label:
                         is_literal = True
                     elif head.rstrip().endswith(":") and open_blocks and open_blocks[-1][2]:
                         is_literal = True  # a property value inside a literal, not a label
-                open_blocks.append([is_class, header_start, is_literal, brace.end(), 0])
+                    holds_signatures = typed and (
+                        is_literal
+                        or (head.rstrip().endswith(_TS_TYPE_OPENERS) and not case_label)
+                        or _TS_INTERFACE_WORD.search(safe, header_start, brace.start()) is not None
+                    )
+                open_blocks.append([is_class, header_start, is_literal, brace.end(), 0, holds_signatures])
                 resume_from = None
             elif brace.group() == "}" and open_blocks:
                 resume_from = open_blocks.pop()[1]
@@ -4888,23 +4936,33 @@ def _ts_js_keyword_methods(safe: str, lang_id: str) -> list[tuple[re.Match[str],
         if not open_blocks:
             continue
         top = open_blocks[-1]
-        if top[0]:
-            pass
-        elif top[2]:
+        is_class, is_literal, holds_signatures = top[0], top[2], top[5]
+        if not (is_class or is_literal or holds_signatures):
+            continue
+        span = _ts_js_params_span(safe, match.end(1), typed)
+        if span is None:
+            continue
+        opener, closer = span
+        at = match.start()
+        while at and safe[at - 1] in " \t\r\n":
+            at -= 1
+        before = safe[at - 1] if at else ""
+        if typed and (is_class or holds_signatures) and _ts_is_signature(safe, closer):
+            # `new(...)` in an interface or type literal is a construct signature: it names no method
+            if before in _TS_EXPRESSION_BEFORE or (match.group(1) == "new" and not is_class):
+                continue
+        elif not (is_class or is_literal) or not (_TS_JS_RETURN_TYPE if typed else _JS_METHOD_BODY).match(
+            safe, closer + 1
+        ):
+            continue
+        elif is_literal:
             # an object literal's own member: only at parenthesis depth zero, straight after `{` or `,`
             text = safe[top[3] : match.start()]
             top[4] += text.count("(") + text.count("[") - text.count(")") - text.count("]")
             top[3] = match.start()
-            at = match.start()
-            while at and safe[at - 1] in " \t\r\n":
-                at -= 1
-            if top[4] or not at or safe[at - 1] not in "{,":
+            if top[4] or not before or before not in "{,":
                 continue
-        else:
-            continue
-        params = _ts_js_method_params(safe, match.end(1), lang_id == "typescript")
-        if params is not None:
-            found.append((match, params))
+        found.append((match, safe[opener + 1 : closer]))
     return found
 
 

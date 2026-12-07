@@ -115,9 +115,60 @@ def test_a_statement_or_quoted_text_is_not_a_unit(lang, code):
     assert not {f["name"] for f in functions} & set(KEYWORDS)
 
 
-@pytest.mark.parametrize("lang", LANGS)
-def test_a_signature_without_a_body_is_not_added(lang):
-    assert _ts_js_keyword_methods("declare class A {\n  if(a: number): void;\n}\n", lang) == []
+def test_javascript_has_no_signatures():
+    assert _ts_js_keyword_methods("class A {\n  if(a): void;\n}\n", "javascript") == []
+
+
+# #10124: bodyless signatures; `{k}` is the name, each source declares one signature of it with two parameters
+SIGNATURES = [
+    "interface I {{\n  {k}(a: number, b: string): void;\n}}\n",
+    "export interface I<T = {{}}> extends J<T> {{\n  x: number;\n  {k}(a: T, b: T): T;\n}}\n",
+    "interface I {{\n  {k}?(a: number, b: string): void;\n}}\n",
+    "interface I {{\n  {k}<T>(a: T, b: T): Promise<T>;\n}}\n",
+    "interface I {{\n  {k}(a: number, b: string): {{ c: number }};\n}}\n",
+    "type T = {{\n  {k}(a: number, b: string): void;\n}};\n",
+    "type T = A & {{\n  {k}(a: number, b: string): void;\n}};\n",
+    "let h: {{ {k}(a: number, b: string): void }};\n",
+    "abstract class A {{\n  abstract {k}(a: number, b: string): void;\n}}\n",
+    "declare class A {{\n  {k}(a: number, b: string): void;\n}}\n",
+]
+
+
+@pytest.mark.parametrize("source", SIGNATURES)
+def test_a_keyword_named_signature_is_a_signature_unit(source):
+    for keyword in KEYWORDS:
+        code = source.format(k=keyword)
+        if keyword == "new" and "class A" not in code:
+            continue  # a construct signature, below
+        functions, _ = _scan("typescript", code)
+        assert _names("typescript", code) == [keyword], code
+        assert (functions[0]["def_shape"], functions[0]["args_count"]) == ("signature", 2), code
+
+
+@pytest.mark.parametrize("keyword", KEYWORDS)
+def test_an_overload_signature_sits_beside_its_implementation(keyword):
+    code = f"class A {{\n  {keyword}(a: string): void;\n  {keyword}(a: any) {{}}\n}}\n"
+    functions, _ = _scan("typescript", code)
+    assert _names("typescript", code) == [keyword, keyword]
+    assert functions[0]["def_shape"] == "signature" and functions[1]["def_shape"] != "signature"
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "interface I {\n  new(a: number): I;\n}\n",
+        "type T = {\n  new<U>(a: U): { b: U };\n};\n",
+        "function f(c) {\n  x = c ?\n    void(0) : other;\n}\n",
+        "function f(c) {\n  const o = {\n    a: c ?\n      typeof(c) : 1,\n  };\n}\n",
+        "class A {\n  x = flag ?\n    void(0) : 1;\n}\n",
+        "function f(c) { outer: {\n  x = c ?\n  await(c) : 2;\n} }\n",
+        "function f(a) {\n  typeof(a);\n  void(0);\n  return(a);\n}\n",
+        "interface I {\n  if(a: number): void\n}\n",
+        "// interface I { if(a): void; }\nconst s = 'type T = { for(a): void; };';\n",
+    ],
+)
+def test_text_that_is_not_a_signature_adds_no_unit(code):
+    assert not {f["name"] for f in _scan("typescript", code)[0]} & {"if", "for", "new", "typeof", "void", "await"}
 
 
 @pytest.mark.parametrize(
@@ -127,6 +178,8 @@ def test_a_signature_without_a_body_is_not_added(lang):
         "if (x) {\n}\n",
         "class A { if((((( \n",
         "class A {\n  if<<<<<<<<<<\n",
+        "interface I {\n  if(a): void\n",
+        "class A {\n  if(a): <<<<<<<<\n",
     ],
 )
 def test_the_scan_is_linear(unit):

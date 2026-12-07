@@ -1,5 +1,5 @@
 {
- "commit": "02654fafa",
+ "commit": "2affab9b1",
  "components": {
   "capabilities": {
    "groups": [
@@ -1085,7 +1085,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-07T03:34:40Z",
+  "as_of": "2026-12-07T03:37:58Z",
   "core": {
    "closed": 271,
    "open": 11,

@@ -309,7 +309,7 @@ DEFINITION: dict[str, Any] = {
         "io": re.compile(
             r"(?<![^ \t\n\r(\[])(open-input-file|open-output-file|read|read-char|write|display|newline|call-with-input-file|call-with-output-file|load|format)(?![^ \t)\]\n\r])"
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Module exports defining the public surface.
         "api": re.compile(r"^[ \t]*\([ \t]*(?:export|define-public)(?![^ \t)\]\n\r])", re.M),
         # #2823: the plural form of #2774's `_visibility_export`. Naming a
@@ -494,7 +494,7 @@ DEFINITION: dict[str, Any] = {
         "cleanup": re.compile(
             r"(?<=[(\[])[ \t]*(close-input-port|close-output-port|close-port)(?![^ \t)\]\n\r])"
         ),  # #2888 C3: head position only; `(call-port-handler close-port ...)` passes the name
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # Module-internal definitions.
         "encapsulation": re.compile(r"^[ \t]*\([ \t]*define-private(?![^ \t)\]\n\r])", re.M),
         # 48. listeners (Event Listeners / Observers)

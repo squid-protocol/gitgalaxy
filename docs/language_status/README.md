@@ -130,6 +130,7 @@ in `gitgalaxy/standards/language_standards/languages/<lang>.py`, and the test co
 | **[cobol](cobol.md)** | production | positional_anchored | **written** |
 | **[cpp](cpp.md)** | production | standard_block | **written** |
 | **[crystal](crystal.md)** | production | line_exclusive | **written** (#5623) |
+| **[csd](csd.md)** | production | positional_anchored | **written** (#10245) |
 | **[csharp](csharp.md)** | production | standard_block | **written** |
 | **[css](css.md)** | production | standard_block | **written** |
 | dart | production | standard_block | not written |

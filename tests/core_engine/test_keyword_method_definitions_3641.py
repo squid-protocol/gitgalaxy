@@ -196,3 +196,44 @@ def test_a_typescript_class_header_with_braces_in_generics_owns_its_methods():
     code = "class A<T extends { x: number }> extends B<{ y: T }> {\n  go(a: T) {\n    return a;\n  }\n}\nfunction free() {}\n"
     parents = {f["name"]: f.get("parent_class_name") for f in _scan("typescript", code)[0]}
     assert parents["go"] == "A" and parents["free"] is None
+
+
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize(
+    "code",
+    [
+        "const o = {\n  if(a) { return run(a); },\n  go(b) { return b; }\n};\n",
+        "const o = { go(b) { return b; }, catch(e) {} };\n",
+        "function f() {\n  return {\n    switch(a) { return 1; }\n  };\n}\n",
+        "foo({\n  a: 1,\n  while(x) { run(x); }\n});\n",
+        "const o = { a: { if(a) { return 1; } } };\n",
+    ],
+)
+def test_an_object_literal_keyword_method_is_a_unit(lang, code):
+    names = _names(lang, code)
+    assert any(n in names for n in ("if", "catch", "switch", "while")), names
+
+
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize(
+    "code",
+    [
+        "const o = { a: foo(1, function(x) { run(x); }) };\n",
+        "switch (k) {\n  case 1: {\n    if (a) { run(a); }\n    break;\n  }\n}\n",
+        "function f() {\n  if (a) {\n    for (b) { run(); }\n  }\n}\n",
+        "function f() { outer: {\n if (a) { run(); }\n } }\n",
+        "const o = { a: [1, function(x) { run(x); }] };\n",
+    ],
+)
+def test_a_statement_or_nested_expression_is_not_a_literal_member(lang, code):
+    names = _names(lang, code)
+    assert not set(names) & {"if", "for", "function", "while"}, names
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_an_object_literal_member_reads_its_own_args_and_calls(lang):
+    code = "const o = {\n  if(a, b) {\n    return run(a);\n  }\n};\n"
+    functions, _ = _scan(lang, code)
+    assert _names(lang, code) == ["if"]
+    assert functions[0]["args_count"] == 2
+    assert functions[0]["calls_out_to"] == ["run"]

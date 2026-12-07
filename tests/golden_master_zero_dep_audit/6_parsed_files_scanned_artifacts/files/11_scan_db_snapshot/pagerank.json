@@ -38770,13 +38770,13 @@
         "valueForHTTPHeaderField@321": 2.7e-05
       },
       "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": {
-        "AFErrorOrUnderlyingErrorHasCodeInDomain@53": 2.5e-05,
-        "AFErrorWithUnderlyingError@38": 5.3e-05,
-        "AFImageWithDataAtScale@559": 1.7e-05,
-        "AFInflatedImageFromResponseWithDataAtScale@568": 9e-06,
+        "AFErrorOrUnderlyingErrorHasCodeInDomain@53": 2.3e-05,
+        "AFErrorWithUnderlyingError@38": 5.1e-05,
+        "AFImageWithDataAtScale@559": 2.1e-05,
+        "AFInflatedImageFromResponseWithDataAtScale@568": 1.1e-05,
         "AFJSONObjectByRemovingKeysWithNullValues@63": 1.2e-05,
         "af_safeImageWithData@537": 9e-06,
-        "af_safeImageWithData@544": 2.4e-05,
+        "af_safeImageWithData@544": 2.7e-05,
         "compoundSerializerWithResponseSerializers@771": 9e-06,
         "copyWithZone@197": 9e-06,
         "copyWithZone@299": 9e-06,
@@ -38794,7 +38794,7 @@
         "init@319": 9e-06,
         "init@364": 9e-06,
         "init@451": 9e-06,
-        "init@664": 0.000112,
+        "init@664": 0.000116,
         "init@96": 9e-06,
         "initWithCoder@178": 9e-06,
         "initWithCoder@278": 9e-06,
@@ -38822,7 +38822,7 @@
         "supportsSecureCoding@495": 9e-06,
         "supportsSecureCoding@715": 9e-06,
         "supportsSecureCoding@805": 9e-06,
-        "validateResponse@110": 3.3e-05
+        "validateResponse@110": 3.1e-05
       },
       "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": {
         "URLSession@1034": 9e-06,

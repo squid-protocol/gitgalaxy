@@ -4806,7 +4806,7 @@ def _depth_zero(body: str) -> str:
 # statement has the same text; only the enclosing brace tells them apart, and no
 # statement sits directly in a class body. Anything unclear is not a method.
 _TS_JS_KEYWORD_METHOD = re.compile(
-    r"(?:^|(?<=[{};]))[ \t]*"
+    r"(?:^|(?<=[{};,]))[ \t]*"
     r"(?:@[A-Za-z_$][\w$.]*(?:\([^()\n]{0,200}\))?[ \t]+){0,5}"
     r"(?:(?:static|async|get|set|public|private|protected|override)[ \t]+){0,5}(?:\*[ \t]*)?"
     r"(if|for|while|switch|catch|return|throw|new|typeof|function|with|await|yield|void|class|interface|enum|type)"
@@ -4819,6 +4819,9 @@ _TS_JS_PARAMS_BOUND = 4000  # characters of a parameter list
 _TS_JS_GENERICS = re.compile(r"[ \t]*<(?:[^<>(){};]|<[^<>(){};]{0,100}>){0,200}>")
 _TS_JS_RETURN_TYPE = re.compile(r"\s{0,100}(?::(?:[^{};=]|=>){0,200})?\{")
 # the text after a `}` that still belongs to the header it closed inside (`extends mix({a: 1}) {`)
+# #10124: what precedes a `{` that opens an object literal (an expression), not a block
+_TS_JS_LITERAL_OPENER = re.compile(r"(?:[=(,\[?]|\b(?:return|default|yield|await))[ \t\r\n]*$")
+_TS_JS_CASE_LABEL = re.compile(r"[ \t\r\n]*(?:case\b|default[ \t]*:)")
 _TS_JS_HEADER_RESUME = re.compile(r"[ \t\r\n]*(?:[)>,]|implements\b|extends\b)")
 _JS_METHOD_BODY = re.compile(r"\s{0,100}\{")
 
@@ -4844,17 +4847,16 @@ def _ts_js_method_params(safe: str, pos: int, typed: bool) -> str | None:
 
 
 def _ts_js_keyword_methods(safe: str, lang_id: str) -> list[tuple[re.Match[str], str]]:
-    """(match, parameter text) for each keyword-named method directly in a class body.
+    """(match, parameter text) for each keyword-named method directly in a class body or an object literal.
 
     `safe` is the brace-safe stream. One pass over its braces, shared by all
     candidates, so the cost stays linear.
     """
-    if not _TS_JS_CLASS_WORD.search(safe):
-        return []
     found: list[tuple[re.Match[str], str]] = []
     braces = re.finditer(r"[{};]", safe)
     brace = next(braces, None)
-    open_blocks: list[tuple[bool, int]] = []  # (is a class body, where its header began)
+    # per open block: [is a class body, where its header began, is an object literal, paren cursor, paren depth]
+    open_blocks: list[list] = []
     statement_start = 0
     resume_from: int | None = None  # header start of the block just closed, while a header may continue
     for match in _TS_JS_KEYWORD_METHOD.finditer(safe):
@@ -4865,7 +4867,16 @@ def _ts_js_keyword_methods(safe: str, lang_id: str) -> list[tuple[re.Match[str],
                     header_start = resume_from
                 header_start = max(header_start, brace.start() - _TS_JS_HEADER_BOUND)
                 is_class = _TS_JS_CLASS_WORD.search(safe, header_start, brace.start()) is not None
-                open_blocks.append((is_class, header_start))
+                is_literal = False
+                if not is_class:
+                    head = safe[max(statement_start, brace.start() - 200) : brace.start()]
+                    if _TS_JS_LITERAL_OPENER.search(head) and not (
+                        head.rstrip().endswith(":") and _TS_JS_CASE_LABEL.match(head)
+                    ):
+                        is_literal = True
+                    elif head.rstrip().endswith(":") and open_blocks and open_blocks[-1][2]:
+                        is_literal = True  # a property value inside a literal, not a label
+                open_blocks.append([is_class, header_start, is_literal, brace.end(), 0])
                 resume_from = None
             elif brace.group() == "}" and open_blocks:
                 resume_from = open_blocks.pop()[1]
@@ -4873,10 +4884,26 @@ def _ts_js_keyword_methods(safe: str, lang_id: str) -> list[tuple[re.Match[str],
                 resume_from = None
             statement_start = brace.end()
             brace = next(braces, None)
-        if open_blocks and open_blocks[-1][0]:
-            params = _ts_js_method_params(safe, match.end(1), lang_id == "typescript")
-            if params is not None:
-                found.append((match, params))
+        if not open_blocks:
+            continue
+        top = open_blocks[-1]
+        if top[0]:
+            pass
+        elif top[2]:
+            # an object literal's own member: only at parenthesis depth zero, straight after `{` or `,`
+            text = safe[top[3] : match.start()]
+            top[4] += text.count("(") + text.count("[") - text.count(")") - text.count("]")
+            top[3] = match.start()
+            at = match.start()
+            while at and safe[at - 1] in " \t\r\n":
+                at -= 1
+            if top[4] or not at or safe[at - 1] not in "{,":
+                continue
+        else:
+            continue
+        params = _ts_js_method_params(safe, match.end(1), lang_id == "typescript")
+        if params is not None:
+            found.append((match, params))
     return found
 
 
@@ -8033,7 +8060,7 @@ class StructuralExtractor:
                         # #3641: the same keyword-named methods the slicer adds, so
                         # the count and the function list agree (#2753).
                         class_methods = rule_name == "func_start" and seg_lang in ("javascript", "typescript")
-                        if class_methods and _TS_JS_CLASS_WORD.search(seg_code):
+                        if class_methods and _TS_JS_KEYWORD_METHOD.search(seg_code):
                             safe_seg = self._build_brace_safe_stream(seg_code, seg_lang)
                             matches = _ts_js_merge_matches(matches, _ts_js_keyword_methods(safe_seg, seg_lang))
                         hit_indices = [m.start() for m in matches]

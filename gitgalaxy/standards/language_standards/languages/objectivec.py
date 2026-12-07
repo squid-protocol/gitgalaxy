@@ -48,6 +48,41 @@ _NON_CALL_WORDS = re.compile(
     r"|const|volatile|static|register)\s+){0,4}__typeof(?:__)?(?=\s*\()"
 )
 
+_DICT_RECEIVER_RE = re.compile(r"\[[ \t\r\n]*@\{")
+_DICT_RECEIVER_SPAN = 6000  # a dictionary literal longer than this keeps its old reading
+
+
+def _rewrite_objc_literal_receivers(text: str) -> str:
+    """#10128: a message sent to a dictionary literal, `[@{ k: v } mutableCopy]`, has a `}` where a receiver's closer
+    belongs, so `calls_out` read no selector. The literal's outer braces become the brackets of an array literal
+    (same length; its contents, and any send inside them, are untouched), which `calls_out` already reads as a
+    receiver. Only a `{` that follows `[@` is touched: a `}` before `default:` or `else` stays a brace."""
+    if "@{" not in text and "@ {" not in text:
+        return text
+    chars = None
+    for m in _DICT_RECEIVER_RE.finditer(text):
+        open_at = m.end() - 1
+        depth = 0
+        end = min(len(text), open_at + _DICT_RECEIVER_SPAN)
+        for i in range(open_at, end):
+            ch = text[i]
+            if ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    # a send needs a selector after the closer: `} word` then `]` or `:`
+                    if _SEND_AFTER_LITERAL_RE.match(text, i + 1):
+                        if chars is None:
+                            chars = list(text)
+                        chars[open_at] = "["
+                        chars[i] = "]"
+                    break
+    return "".join(chars) if chars is not None else text
+
+
+_SEND_AFTER_LITERAL_RE = re.compile(r"[ \t\r\n]+[" + ID_START + r"][" + ID_CONTINUE + r"]*[ \t\r\n]*[\]:]")
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Objective-C 2.0 (ARC) & Modern Runtime",
@@ -123,7 +158,9 @@ DEFINITION: dict[str, Any] = {
             r"|(?:\[\s*(?:\([^()\[\]]{0,80}\)\s*)?"
             r"([" + ID_START + r"][" + ID_CONTINUE + r"]*"
             r"(?:\s*(?:\.|->)\s*[" + ID_START + r"][" + ID_CONTINUE + r"]*){0,8})"
-            r"\s+|\]\s+|\)\s+(?=[" + ID_START + r"][" + ID_CONTINUE + r"]*\s*\]))"
+            r"\s+|\]\s+|\)\s+(?=[" + ID_START + r"][" + ID_CONTINUE + r"]*\s*\])"
+            # #10128: a boxed literal receiver: a shielded `@"str"` (`""`), `@YES` / `@NO`, `@12` / `@1.5`
+            r"|\[\s*(?:\"\"|@(?:YES|NO|true|false)\b|@-?[0-9][0-9A-Za-z_.]*)\s+)"
             r"([" + ID_START + r"][" + ID_CONTINUE + r"]*)(?=\s*[\]:])"
             # Group 4: a keyword send to a call receiver (`[f(x) a:1]`). It consumes only the `[` (the lookahead
             # reads the call's balanced one-level argument list), so `f(` is still recorded as a C call.
@@ -134,6 +171,7 @@ DEFINITION: dict[str, Any] = {
             + r"]*\s*\((?:[^()\[\]]|\((?:[^()\[\]]|\([^()\[\]]*\))*\)){0,120}\)"
             r"\s+([" + ID_START + r"][" + ID_CONTINUE + r"]*)\s*:)"
         ),
+        "_calls_out_rewrite": _rewrite_objc_literal_receivers,  # #10128: `[@{...} sel]`
         "_calls_out_masked_blocks": _NON_CALL_WORDS,  # #10128: block types, later selector keywords, annotations
         "_calls_out_ignore": frozenset({"self", "throw"}),  # #3645: `throw` is a keyword here
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---

@@ -21,7 +21,11 @@ _EXTERNAL_NAMES = frozenset(
 )
 # System-header shapes (`<limits.h>` `UINT_MAX`, Qt `Q_WS_X11`, SDL/GL feature macros, `FOO_VERSION`): a header outside the
 # scan defines them, and the repo reads them only in conditionals, so "no definition seen" decides nothing.
-_SYSTEM_NAME_RE = re.compile(r"^(?:Q_|SDL_|GL_)|(?:_MAX|_MIN|_BITS?|_VERSION)$")
+# #10128: Apple's `TargetConditionals.h` defines the `TARGET_OS_*` / `TARGET_CPU_*` / `TARGET_RT_*` family and
+# `TARGET_IPHONE_SIMULATOR`; the repo only tests them, so an AFNetworking `#if TARGET_OS_IOS` branch is live.
+_SYSTEM_NAME_RE = re.compile(
+    r"^(?:Q_|SDL_|GL_)|(?:_MAX|_MIN|_BITS?|_VERSION)$|^TARGET_(?:OS|CPU|RT|ABI)_[A-Z0-9_]+$|^TARGET_IPHONE_SIMULATOR$"
+)
 _DEFINE_RE = re.compile(r"^[ \t]*#[ \t]*(?:define|undef)[ \t]+([A-Za-z_]\w*)", re.M)
 _COND_RE = re.compile(r"^[ \t]*#[ \t]*(?:if|ifdef|ifndef|elif|elifdef|elifndef)\b([^\n]*)", re.M)
 # A directive other than `#define` (whose body is code) and a whole-line `//` comment: not code.

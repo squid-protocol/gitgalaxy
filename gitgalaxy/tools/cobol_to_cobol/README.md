@@ -2,7 +2,9 @@
 
 # Mainframe Fact Extraction & Structural Slicing (`cobol_to_cobol`)
 
-### Extract verified record layouts, CICS resource graphs, dead-code boundaries, and JCL topologies before touching a line of Java.
+[GitGalaxy](../../../README.md) / [gitgalaxy](../../README.md) / [tools](../README.md) / **cobol_to_cobol**
+
+This folder holds the tools that stage a COBOL estate and extract its record layouts, CICS resources, dead code, and JCL facts.
 
 `cobol_to_cobol` is the fact-extraction and pre-migration stage of GitGalaxy's mainframe pipeline.
 Before [`cobol-to-java`](../cobol_to_java/README.md) generates a Spring Boot project or translates
@@ -10,7 +12,7 @@ a program, the tools in this directory stage the estate (`cobol-refractor --scan
 engine's structural graph (`GalaxyIR`) with copybook-expanded record layouts, map CICS transaction
 and resource boundaries, identify unreachable paragraphs, and emit clean PostgreSQL schemas and
 least-privilege JCLs. Where a fact cannot be verified from source, it is recorded as an explicit
-gap—never guessed.
+gap and never guessed.
 
 <table>
 <tr>
@@ -20,7 +22,7 @@ gap—never guessed.
 <td align="center" width="190"><h2>live</h2></td>
 </tr>
 <tr>
-<td align="center" valign="top"><sub><strong>mainframe fact channels</strong><br />calls, CICS, UOW, DB2/IMS/MQ, layouts, JCL, BMS<br /><em><a href="#the-fact-channels-and-galaxyir">fact channels</a> · cross-checked in CI</em></sub></td>
+<td align="center" valign="top"><sub><strong>mainframe fact channels</strong><br />calls, CICS, UOW, Db2/IMS/MQ, layouts, JCL, BMS<br /><em><a href="#the-fact-channels-and-galaxyir">fact channels</a> · cross-checked in CI</em></sub></td>
 <td align="center" valign="top"><sub><strong>unexplained differential deltas</strong><br />on keyed corpora (<code>cbsa</code>, <code>zopeneditor</code>)<br /><em><a href="#accuracy-and-differential-verification">differential gate</a> · vs answer keys</em></sub></td>
 <td align="center" valign="top"><sub><strong>CICS macro table families parsed</strong><br /><code>DFHSIT</code>, <code>PCT</code>, <code>PPT</code>, <code>FCT</code>, <code>DCT</code>, <code>TST</code> and six more<br /><em><a href="#cics-transaction-and-resource-extraction">resource reader</a> · + CSD</em></sub></td>
 <td align="center" valign="top"><sub><strong>programs staged per burned estate</strong><br />counted on the <a href="https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/progress.md">progress page</a>, feeding <code>cobol-to-java</code> &amp; <code>det</code><br /><em><a href="../cobol_to_java/README.md">translator</a> · burned estates</em></sub></td>
@@ -102,8 +104,8 @@ verified skeleton ([`skeleton_export.py`](skeleton_export.py)) across seven main
 
 1. **Program & call graph:** `PROGRAM-ID`, static and dynamic `CALL` targets, `USING` parameter modes (`BY REFERENCE`, `BY CONTENT`, `BY VALUE`), CICS `LINK` and `XCTL` edges, and `RETURN TRANSID` next-transaction routing.
 2. **Record layouts & copybooks:** `01`–`49`, `66` (`RENAMES`), `77`, and `88` condition items; `PIC` clauses, `USAGE` (`BINARY`/`COMP`, `COMP-3`, `COMP-1`/`COMP-2`, `POINTER`), `REDEFINES`, `OCCURS [DEPENDING ON]`, `SIGN LEADING/TRAILING SEPARATE`, and `SYNCHRONIZED` slack bytes.
-3. **CICS transactions & resources (`cics_transaction_reader.py`):** CSD (`DEFINE TRANSACTION`, `PROGRAM`, `FILE`, `MAPSET`, `TDQUEUE`, `TSMODEL`) and assembler macro tables (`DFHSIT`, `PCT`, `PPT`, `FCT`, `DCT`, `TST`, `SRT`, `JCT`, `TCT`, `MCT`, `PLT` and DB2's `DSNCRCT`, read by [`core/cics_macro_tables.py`](../../core/cics_macro_tables.py)), matched against each program's `EXEC CICS` operations.
-4. **BMS screen maps:** `.bms` `DFHMSD` / `DFHMDI` / `DFHMDF` macros parsed into field coordinates, lengths, attributes (`ASKIP`, `UNPROT`, `NUM`, `BRT`, `DRK`, `IC`, `FSET`), extended colours, and generated symbolic map layouts (`I`/`O`/`L`/`F`/`A` subfields).
+3. **CICS transactions & resources (`cics_transaction_reader.py`):** CSD (`DEFINE TRANSACTION`, `PROGRAM`, `FILE`, `MAPSET`, `TDQUEUE`, `TSMODEL`) and assembler macro tables (`DFHSIT`, `PCT`, `PPT`, `FCT`, `DCT`, `TST`, `SRT`, `JCT`, `TCT`, `MCT`, `PLT` and Db2's `DSNCRCT`, read by [`core/cics_macro_tables.py`](../../core/cics_macro_tables.py)), matched against each program's `EXEC CICS` operations.
+4. **BMS screen maps:** `.bms` `DFHMSD` / `DFHMDI` / `DFHMDF` macros parsed into field coordinates, lengths, attributes (`ASKIP`, `UNPROT`, `NUM`, `BRT`, `DRK`, `IC`, `FSET`), extended colors, and generated symbolic map layouts (`I`/`O`/`L`/`F`/`A` subfields).
 5. **Units of work & recovery:** `SYNCPOINT`, `SYNCPOINT ROLLBACK`, `HANDLE ABEND`, and transactional write sets across VSAM, Db2, TS/TD queues, and MQ.
 6. **Data stores (VSAM, Db2, IMS DL/I, IBM MQ):** `SELECT ... ASSIGN` to JCL `DD` dataset bindings, `EXEC SQL` tables/cursors/host variables, `CALL 'CBLTDLI'` / `EXEC DLI` PCBs, and `MQOPEN`/`MQGET`/`MQPUT`/`MQCLOSE` queue operations.
 7. **Completeness & provenance (`completeness_report.py`):** Every extracted fact carries its source file and line number; missing copybooks, unresolved dynamic calls, and unmapped options are itemized explicitly.
@@ -124,7 +126,7 @@ legacy assembler macro tables. [`cics_transaction_reader.py`](cics_transaction_r
   - `DFHPCT` & `DFHPPT`: transaction-to-program and program processing table entries.
   - `DFHFCT`: file control table entries (dataset bindings, key lengths, service requests).
   - `DFHDCT`: destination control table entries (intrapartition and extrapartition transient data queues, including `TYPE=SDSCI` data sets).
-  - `DFHTST`, `DFHSRT`, `DFHJCT`, `DFHTCT`, `DFHMCT`, `DFHPLT` and DB2's `DSNCRCT` (`#6918`): temporary storage, system recovery, journals, terminals, monitoring, program lists and the DB2 resource control table.
+  - `DFHTST`, `DFHSRT`, `DFHJCT`, `DFHTCT`, `DFHMCT`, `DFHPLT` and Db2's `DSNCRCT` (`#6918`): temporary storage, system recovery, journals, terminals, monitoring, program lists and the Db2 resource control table.
   - Every operand is read with its IBM manual citation; what the manuals do not define, and installed CEDA / CEMT state, is refused by name rather than guessed.
 
 ---
@@ -159,7 +161,7 @@ Running `cobol-refractor <estate> --scan` writes a `<estate>_gitgalaxy_clean_<ti
 
 | Path | Contents |
 |---|---|
-| `skeleton.json` / `04_ir_state_dumps/` | The verified `GalaxyIR` skeleton consumed by `cobol-to-java` (programs, layouts, CICS commands, BMS maps, JCL steps, DB2 tables, macro tables) |
+| `skeleton.json` / `04_ir_state_dumps/` | The verified `GalaxyIR` skeleton consumed by `cobol-to-java` (programs, layouts, CICS commands, BMS maps, JCL steps, Db2 tables, macro tables) |
 | `01_zero_trust_jcls/` | Generated least-privilege JCL job definitions scoped to the files each program actually reads or writes |
 | `02_cloud_schemas/` | PostgreSQL `.sql` and `.json` schema definitions derived from `FD` and `WORKING-STORAGE` record layouts |
 | `03_audit_reports/` | Dead-code reduction counts, JCL audit diffs, and system-limits reports |
@@ -172,7 +174,7 @@ Running `cobol-refractor <estate> --scan` writes a `<estate>_gitgalaxy_clean_<ti
 
 ## Accuracy and differential verification
 
-Every extractor in this directory is tested against both synthetic edge-case fixtures and pinned real mainframe corpora ([`tests/cobol_mainframe/readme.md`](../../../tests/cobol_mainframe/readme.md)):
+Every extractor in this directory is tested against both synthetic edge-case fixtures and pinned real mainframe corpora ([`tests/cobol_mainframe/README.md`](../../../tests/cobol_mainframe/README.md)):
 
 - **Hand-curated answer keys (`tests/cobol_mainframe/answer_key/`):** Independent ground-truth inventories for `zopeneditor-sample` and `cics-banking-sample-application-cbsa` (`July2024Refresh`).
 - **Differential gate (`tests/tools/refraction_differential.py`):** Compares every field extracted by the `cobol_to_cobol` forges against the main GitGalaxy engine DB and adjudicates discrepancies against the answer keys. Both keyed corpora maintain **0 unexplained deltas** in CI (`test_refraction_differential.py`).
@@ -189,7 +191,7 @@ Every extractor in this directory is tested against both synthetic edge-case fix
 - **Static extraction sees only what is in the corpus.** If a copybook, BMS mapset, CSD file, or JCL member is missing from the directory handed to `cobol-refractor`, the dependent layout or dataset binding cannot be resolved and is recorded as a missing input in the worklist.
 - **Dynamic `CALL variable` targets** cannot be resolved statically unless the variable's literal values are visible in `WORKING-STORAGE` or `MOVE` statements; runtime dynamic call resolution is handled downstream by [`det/dyncall.py`](../cobol_to_java/det/dyncall.py).
 - **Columns 73–80 sequence area:** Fixed-format COBOL files carry sequence numbers or change tags in columns 73–80; the extractors strip columns 1–6 and 73–80 on fixed-format files (see `#3244` for historical forge edge cases recorded in `refraction_differential_baseline.json`).
-- **Extraction is not proof.** Extracting a clean schema or call graph does not prove that a translated Java program behaves identically to the COBOL; runtime equivalence proof is the job of [`cobol-to-java`](../cobol_to_java/README.md) and [`tests/tools/equivalence.py`](../../../tests/tools/equivalence.py).
+- **Extraction is not an equivalence check.** A clean schema or call graph says nothing about whether a translated Java program behaves like the COBOL. That check is the job of [`cobol-to-java`](../cobol_to_java/README.md) and [`tests/tools/equivalence.py`](../../../tests/tools/equivalence.py).
 
 ---
 
@@ -197,8 +199,7 @@ Every extractor in this directory is tested against both synthetic edge-case fix
 
 | Resource | What it contains |
 |---|---|
-| [CICS to Java (`cobol_to_java/README.md`)](../cobol_to_java/README.md) | The downstream Spring Boot generator, `det` translator, CICS command spec, and equivalence proof harness |
+| [CICS to Java (`cobol_to_java/README.md`)](../cobol_to_java/README.md) | The downstream Spring Boot generator, `det` translator, CICS command spec, and equivalence harness |
 | [Offline readiness scanner (`readiness/README.md`)](../readiness/README.md) | `gitgalaxy assess`, CICS era tagging (`era_tags.py`), and zero-leakage schema validation |
 | [Mainframe fact channels (`cics_mainframe_facts.md`)](../../../docs/language_status/cics_mainframe_facts.md) | Verification tiers and completeness scores for each mainframe fact channel |
-| [Mainframe test suite (`tests/cobol_mainframe/readme.md`)](../../../tests/cobol_mainframe/readme.md) | The 5,070-test verification suite covering extraction, translation, and equivalence |
-| [Root GitGalaxy README](../../../README.md) | Overview of the polyglot scanner and the CICS-to-Java pipeline |
+| [Mainframe test suite (`tests/cobol_mainframe/README.md`)](../../../tests/cobol_mainframe/README.md) | The mainframe test suite covering extraction, translation, and equivalence |

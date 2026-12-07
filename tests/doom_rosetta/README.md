@@ -1,5 +1,7 @@
 # DOOM-rosetta (#5619)
 
+[GitGalaxy](../../README.md) / [tests](../README.md) / **doom_rosetta**
+
 A zero-drift check of the engine over 44 real, licensed DOOM ports in 25-odd languages: the Golden Crucible's twin for
 code nobody wrote for us. Each port is cloned at a pinned SHA, scanned, and its **measurements** are diffed against
 `tests/golden_doom_rosetta/<port>.json.gz`. The harness that scores a port (the checks, the oracles) is

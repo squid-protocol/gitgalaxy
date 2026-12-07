@@ -2,14 +2,14 @@
 
 # Offline Readiness Scanner (`gitgalaxy assess`)
 
-### Measure how much of a CICS and COBOL estate translates today—offline, read-only, and with zero customer source text in the report.
+[GitGalaxy](../../../README.md) / [gitgalaxy](../../README.md) / [tools](../README.md) / **readiness**
 
-`gitgalaxy/tools/readiness/` powers `gitgalaxy assess`: the front-door assessment command a customer
-runs on their own machine before any migration work begins. It installs a process-wide network
-socket guard before touching the disk, reads the estate in read-only mode using a temporary working
-directory outside the estate, inventories every program's COBOL, CICS, SQL, and copybook features,
-tags each program by its CICS era from concrete source tells, and validates the output against a
-strict allowlist schema that rejects any leaked source text or unredacted identifier.
+This folder holds `gitgalaxy assess`, the offline, read-only scanner that reports how much of a CICS and COBOL estate translates today.
+
+`gitgalaxy assess` runs on the customer's own machine. It installs a process-wide network guard before it
+reads the estate, and it works in a temporary directory outside the estate.
+It inventories every program's COBOL, CICS, SQL, and copybook features and tags each program by its CICS era.
+It validates the report against an allowlist schema that rejects source text and unredacted identifiers.
 
 <table>
 <tr>
@@ -22,7 +22,7 @@ strict allowlist schema that rejects any leaked source text or unredacted identi
 <td align="center" valign="top"><sub><strong>network &amp; source text exfiltration</strong><br />socket guard + allowlist schema projection<br /><em><a href="#privacy-and-the-zero-leakage-contract">offline guard</a> · exit 3 on schema violation</em></sub></td>
 <td align="center" valign="top"><sub><strong>CICS &amp; COBOL eras classified</strong><br />Era 0 macro level through Era 4 Enterprise COBOL<br /><em><a href="#cics-era-tagging-era_tagspy">era model</a> · detects mixed-era code</em></sub></td>
 <td align="center" valign="top"><sub><strong>source &amp; copybook tells tracked</strong><br />each backed by an IBM manual or release citation<br /><em><a href="#cics-era-tagging-era_tagspy">the 25 tells</a> · copy-expanded pass</em></sub></td>
-<td align="center" valign="top"><sub><strong>local, air-gapped execution</strong><br />no Docker, no Db2 container, no JDK required<br /><em><a href="#quickstart">quickstart</a> · uses the Python det parser</em></sub></td>
+<td align="center" valign="top"><sub><strong>local execution, network refused</strong><br />no Docker, no Db2 container, no JDK required<br /><em><a href="#quickstart">quickstart</a> · uses the Python det parser</em></sub></td>
 </tr>
 </table>
 
@@ -55,7 +55,7 @@ gitgalaxy assess /path/to/estate --redact --redact-key-file my.key --out readine
 python -m gitgalaxy.tools.readiness.era_tags /path/to/estate/cbl/*.cbl
 ```
 
-`gitgalaxy assess` needs no Docker daemon, no Db2 instance, and no Java toolchain—it parses COBOL
+`gitgalaxy assess` needs no Docker daemon, no Db2 instance, and no Java toolchain. It parses COBOL
 and `EXEC CICS` directly in Python (`pip install "gitgalaxy[translator]"`).
 
 ---
@@ -66,7 +66,7 @@ and `EXEC CICS` directly in Python (`pip install "gitgalaxy[translator]"`).
 
 | You ask | `gitgalaxy assess` gives you |
 |---|---|
-| *Can we run this on an air-gapped or restricted machine?* | [`offline.py`](offline.py) monkey-patches `socket.socket` and blocks outbound network calls before the estate directory is opened. |
+| *Can we run this on an air-gapped or restricted machine?* | [`offline.py`](offline.py) installs a socket guard before the estate is read. A network call to anything but a local `AF_UNIX` socket raises `OfflineViolation`. |
 | *Will it write `.sqlite` or temp files into our source tree?* | Never. All intermediate scan databases and generated BMS copybooks live in a temporary directory outside the estate and are deleted on exit; passing `--out` inside the estate directory is rejected with exit code `2`. |
 | *Could a parser error or refusal message accidentally include a line of our COBOL source or a customer literal?* | No. [`schema.py`](schema.py) projects the raw inventory through a closed vocabulary allowlist (COBOL verbs, [`gitgalaxy/standards/cics`](../../standards/cics/README.md) command/option names, SQL clauses, and compiler options) and validates the result before writing a single byte to disk. |
 | *What if even our 8-character program and copybook names are confidential?* | `--redact` hashes every member and copybook name with a 32-byte key (`--redact-key-file` for repeatable labels across runs, or a fresh random key per run for unlinkable labels). |
@@ -78,11 +78,9 @@ and `EXEC CICS` directly in Python (`pip install "gitgalaxy[translator]"`).
 
 ## Privacy and the zero-leakage contract
 
-Enterprise mainframe source contains proprietary data names, account formats, and internal system
-identifiers. `gitgalaxy assess` enforces four independent barriers so the resulting JSON report can
-be reviewed by security teams and shared safely:
+`gitgalaxy assess` applies four checks before it writes the JSON report.
 
-1. **Pre-read network lock ([`offline.py`](offline.py)):** `offline.install()` replaces socket creation and network connection hooks before any file in the estate is read.
+1. **Pre-read network lock ([`offline.py`](offline.py)):** `offline.install()` replaces the socket connect, send, and name-lookup entry points before any file in the estate is read. The root README lists what each command guarantees under [Privacy and deployment](../../../README.md#privacy-and-deployment).
 2. **Read-only estate boundary ([`assess.py`](assess.py)):** Verifies that neither `TMPDIR` nor `--out` resolves inside the estate directory.
 3. **Closed-vocabulary projection ([`schema.py`](schema.py)):** `schema.project()` strips all source lines, variable names, paragraph names, literals, and file paths, retaining only structural counts and vocabulary tokens known to the engine and the [CICS command spec](../../standards/cics/README.md).
 4. **Pre-write schema & leak gate ([`schema.py`](schema.py)):** `schema.validate()` checks the projected report against the JSON schema and vocabulary rules. If any check fails, nothing is written and `gitgalaxy assess` exits with code `3`.
@@ -93,12 +91,11 @@ be reviewed by security teams and shared safely:
 
 ## CICS era tagging (`era_tags.py`)
 
-Mainframe dates in file headers lie; constructs in the code do not. [`era_tags.py`](era_tags.py)
-determines a program's era from **25 syntactic tells** across six scopes (`asm`, `raw`, `code`, `bll`,
-`cics`, and `cbl` option cards), checking both the program text and the copybooks its `COPY`
+[`era_tags.py`](era_tags.py) reads a program's era from its constructs, never from dates in file headers. It uses **25 syntactic tells** across six scopes (`asm`, `raw`, `code`, `bll`,
+`cics`, and `cbl` option cards) and checks both the program text and the copybooks its `COPY`
 statements resolve:
 
-| Era | Label | Tells (`TELLS` in `era_tags.py`) | Period-Bound vs. Floor |
+| Era | Label | Tells (`TELLS` in `era_tags.py`) | Period-bound or floor |
 |---|---|---|---|
 | **0** | **CICS macro level** | `dfh-macro-call` (`DFHxx TYPE=`), `csa-tca-dsect` (`DFHCSADS` / `DFHTCADS`) | **Period-bound** (support dropped in CICS/ESA 3.2, 1991) |
 | **1** | **Command level, OS/VS COBOL** | `bll-cells`, `bll-cell-list` (a FILLER-led fullword list a `SET()` names), `service-reload`, `handle-condition` (`HANDLE CONDITION/AID/ABEND`), `dli` (`CBLTDLI` / `EXEC DLI`), `langlvl-1` | **Period-bound** |
@@ -108,7 +105,7 @@ statements resolve:
 
 - **`era`**: the highest era reached by any tell in the program or its resolved copybooks.
 - **`earliest`**: the oldest period-bound tell (`PERIOD_BOUND`).
-- **`mixed`**: `True` when `earliest < era`—identifying layered legacy code (for example, an Era 1 `HANDLE CONDITION` program modified in Era 2 with `RESP` and `EXEC SQL`, or in Era 4 with `EXEC CICS WEB`).
+- **`mixed`**: `True` when `earliest < era`, which marks layered legacy code (for example, an Era 1 `HANDLE CONDITION` program modified in Era 2 with `RESP` and `EXEC SQL`, or in Era 4 with `EXEC CICS WEB`).
 - **`program_era` & `via_copybook`**: recorded whenever a copybook raises a program's era above what its own source text shows.
 - **`copybook_skipped`**: the reason code on a tag whose copybook pass was refused or cut short (#5195); a tell in a copybook may be missing from that tag.
 
@@ -121,7 +118,7 @@ statements resolve:
 | Module | Role |
 |---|---|
 | [`assess.py`](assess.py) | CLI entry point (`gitgalaxy assess`), argument validation, read-only directory checks, and exit codes (`0` ok, `2` usage, `3` schema violation) |
-| [`offline.py`](offline.py) | Process-wide socket guard and `guarded_scan` wrapper |
+| [`offline.py`](offline.py) | The process-wide socket guard (`install`, `OfflineViolation`), the `guarded_scan` wrapper, and the `--offline` / `GITGALAXY_OFFLINE=1` opt-in for a direct `galaxyscope` scan (#8624) |
 | [`inventory.py`](inventory.py) | Scans the estate, generates temporary BMS copybooks, runs the `det` parser and CICS census over every member, and collects per-program features and refusals |
 | [`listings.py`](listings.py) | `listing_reason`: tells a compile listing or `.expanded/` copy from a program (shared with the CICS census); the inventory lists those under `excluded_listings` |
 | [`dryrun.py`](dryrun.py) | The translate-only dry run (skipped with `--no-translate`): each program through the det translator against a synthetic stub, keeping only whole / holes / refused, statement counts and a closed gap class. A lower bound, not a proof level |
@@ -135,7 +132,7 @@ statements resolve:
 
 ## Limits
 
-- **Readiness is static inventory, not runtime proof.** `gitgalaxy assess` tells you which programs translate whole (`L1`) and which rules block the rest (`L0`); reaching `L2–L4` requires running the equivalence harness ([`cobol-to-java`](../cobol_to_java/README.md)) against test scenarios.
+- **Readiness is a static inventory.** `gitgalaxy assess` tells you which programs translate whole (`L1`) and which rules block the rest (`L0`); reaching `L2–L4` requires running the equivalence harness ([`cobol-to-java`](../cobol_to_java/README.md)) against test scenarios.
 - **`--jcl` reads only what the JCL states:** `gitgalaxy assess --jcl` takes the compile `PARM`s from your JCL (#5710); where compile steps disagree it keeps only the options all of them agree on and names the rest on standard error. It cannot be combined with `--options FILE` (`estate_options.json`, #4704); see [`docs/assess.md`](../../../docs/assess.md).
 - **Assembler is era-tagged, not translated, here:** `gitgalaxy assess` tags assembler members by era (`eras.assembler`) but does not run the HLASM lowering, so a command-level CICS assembler program inside the lowering's subset is not counted as translating whole. The det survey ([`tests/tools/det_survey.py`](../../../tests/tools/det_survey.py)) does lower it (#5859), so the two can differ on such a program.
 - **Non-burned estates report counts only in committed fixtures:** To keep unburned estates blind for first-contact trials, [`tests/tools/era_distribution.py`](../../../tests/tools/era_distribution.py) commits only aggregate era and tell counts (`tests/fixtures/era_distribution/summary.json`), never per-program rows.

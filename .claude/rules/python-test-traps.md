@@ -30,7 +30,7 @@ paths:
 * **X-Ray reads only a file's first 8 KB:** splitting a family into a small new module can pull a long literal (IBM's
   channel-name charset) into that window and trip it (#5289).
 * **ruff S608 flags `x + """..."""`** when the string holds SQL-like words; build it with `+=` statements (#5289).
-* **`fact_channels.py` must not import the recorder or rehydrator** (import cycle): restore selects get
+* **`core/fact_channels/` must not import the recorder or rehydrator** (import cycle): restore selects get
   `has_table` / `has_column` injected (#5410).
 * **`test_java_matrix_gate.py` needs `tests/tools` on `PYTHONPATH`** when run alone (#5382). Raising the Python
   floor drops the old CI matrix legs in the same PR (#5370).

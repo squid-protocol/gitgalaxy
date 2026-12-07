@@ -1032,7 +1032,7 @@ class RecordKeeper:
         # `COPY X IN LIB` of one member can reach different files). NULL otherwise.
         _ensure_columns(cursor, "edge_data", ["copy_libraries TEXT"])
 
-        # #3200: one row per mainframe invocation site; schema and its comments: fact_channels.py.
+        # #3200: one row per mainframe invocation site; schema and its comments: core/fact_channels/call_site.py.
         # Every fact channel's table, in registry order (#3383): a new channel is one CHANNELS entry, no line here.
         for channel in CHANNELS:
             create_channel_table(cursor, channel.name, _ensure_columns)
@@ -2532,8 +2532,7 @@ class RecordKeeper:
         if call_sites:
             _insert_resolved_channel(cursor, CALL_SITE_CHANNEL, call_sites, path_to_file_id, repo_name, commit_hash)
 
-        # #3383: the registered per-file fact channels (dataset, record, sql_table, csd_resource,
-        # screen_field, cics_resource) -- declared in gitgalaxy/core/fact_channels.py.
+        # #3383: the registered per-file fact channels -- declared in gitgalaxy/core/fact_channels/.
         for channel in CHANNELS:
             if channel.resolved:
                 continue

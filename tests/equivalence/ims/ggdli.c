@@ -656,9 +656,9 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
             if ((s[i].par && (i > 0 || is)) || (s[i].first && (i > 0 || !gu)) || (s[i].last && i > 0) || s[i].path || (s[i].enq && (i > 0 || is)) || ((s[i].up || s[i].vee) && (i > 0 || is)) || s[i].norepl) /* #4893: L, P, Q, U and V on the C SSA of a get are accepted, F too on a GU */
                 refuse("the command code C beside another SSA with a command code");
     for (int i = 0; i < k; i++) {
-        /* #4893: L beside C on the C SSA of a get is accepted (lower SSAs may follow): every key is unique, so the last twin that satisfies it is the only one */
-        if (s[i].cat && (!(gu || gn || is_gnp || is) || i != 0 || (s[i].last && is)))
-            refuse("the command code C other than on the first SSA of a GU, GN, GNP or ISRT, with L only on a get");
+        /* #4893: L beside C on the C SSA of a get or ISRT is accepted (lower SSAs may follow): every key is unique, so the last twin that satisfies it is the only one */
+        if (s[i].cat && (!(gu || gn || is_gnp || is) || i != 0))
+            refuse("the command code C other than on the first SSA of a GU, GN, GNP or ISRT");
         if (s[i].cat && is && k == 1) refuse("the command code C on an ISRT's object segment"); /* IBM: unqualified */
         if (s[i].path && fn[0] != 'G' && !is) { /* D on an ISRT is the path insert (#5233) */
             char what[40];

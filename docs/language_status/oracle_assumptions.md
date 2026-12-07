@@ -7141,7 +7141,7 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     per-code IBM trace is in I5): `L` anywhere but the last SSA of the call, `L` on a root SSA of a GN / GNP, a qualified
     `L` on a root SSA or on an ISRT, and `L` beside `U` or `V` (until #10239 lands); a GNP after a
     GE / GB whose `P` level was satisfied; `C` on any SSA but the first, a second `C`, `C` with `L` or any other
-    command code in the call (but L, P, Q, U or V on its own SSA of a get, F on a GU, D on the C SSA of a get), and `C` on an ISRT's object segment. IBM's Table 57
+    command code in the call (but L, P, Q, U or V on its own SSA of a get, F on a GU or an ISRT's C, D on the C SSA of a get), and `C` on an ISRT's object segment. IBM's Table 57
     allows `P` on every get and ISRT, `L` on every get, and `C` on every get and on ISRT ("You can use the C command
     code for all Get calls and for the ISRT call"). Accepted since #4893's command-code PRs (both runtimes, fixtures
     `DLICMD` and the `test_det_dli.py` step lists, in I5): `L` on the last SSA of a GU / GN / GNP (unqualified or
@@ -7610,8 +7610,9 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
       higher level that contains a qualified SSA". The text read does not say whether C counts as qualified; both runtimes
       take it so (it names every level's key), so the call answers as without U / V, also with no established position.
       F is none on a GU (it starts from the first twin), so `*CF(` on a GU answers as without it; F on a GN / GNP stays
-      refused as F alone is. Still refused: U / V on a lower SSA after C, U / V / F on an ISRT's C. The proof is
-      `test_det_dli.py` (`CUVF_STEPS`), expected output written from that text before either runtime ran it.
+      refused as F alone is. F on an ISRT's C is accepted too (APIs Table 57 allows F on ISRT and C on ISRT; the C SSA names the parent by its whole
+      key path, so it is unique and F changes nothing). Still refused: U / V on a lower SSA after C, U / V on an ISRT's C. The proof is
+      `test_det_dli.py` (`CUVF_STEPS`, `CF_ISRT_STEPS`), expected output written from that text before either runtime ran it.
     - ASSUMPTION, D on a lone C SSA of a get (#4893; APIs, "D command code": "The D command code has no effect on the IMS
       retrieval logic"; D on the last SSA adds nothing): `EMP *CD(key)` answers as `EMP *C(key)`, only the segment the key
       names coming back, also on a GHU / GHN (the hold is that one segment). The text read does not say what D on a

@@ -191,7 +191,7 @@ DEFINITION: dict[str, Any] = {
             + r"[ \t\r\n]{0,20}\((?:[^()]|\([^()]{0,200}\)){0,2000}\)",
             re.I,
         ),
-        # structural_boundaries: the vocabulary tally of query and block structure.
+        # structural_boundaries (Structural Keywords): the vocabulary tally of query and block structure.
         # A single JOIN token covers every join phrase (LEFT OUTER JOIN carries it).
         # Access modifiers and immutability words are excluded per Rule 6/#2772.
         "structural_boundaries": re.compile(

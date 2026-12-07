@@ -757,3 +757,37 @@ by default for python and the 18 brace languages, so run A of the A/B would alre
 therefore runs its engine inside `unmasked_engine()`, which empties `string_evidence.STRING_MASKED_LANGS` while the extractors are
 built, and A - B keeps its meaning (what masking removes) on any checkout. The Python oracle re-score (section 5) shells out to
 galaxyscope and cannot be flipped that way: reproduce it on a checkout before #9628 (commit `79f2727d29`).
+
+## Status of the comment-stream and structural families on the masked engine (#9640, measured 2026-12-07)
+
+The tables above are the pre-#9628 engine. Since then the comment-stream and structural families were masked (#9641 `dead_code` /
+`planned_debt` / `fragile_debt`, #9646 `structural_boundaries`, #9659 14 more languages, #9675 `ownership` / `spec_exposure`, and the
+prism literal shields #10263 to #10370 for the shell-like, Lua, nix and Dockerfile languages). The same A/B, with the CURRENT engine
+for both runs (A = file as written, B = tree-sitter strings blanked; the hits blanking would still remove), on the pinned
+language-crucible v1.9.0:
+
+| language | family | before (in strings / hits) | now (in strings / hits) |
+|---|---|---:|---:|
+| python | dead_code | 33 / 45 | 0 / 12 |
+| python | planned_debt | 17 / 67 | 9 / 59 |
+| python | fragile_debt | 19 / 41 | 5 / 27 |
+| python | structural_boundaries | 1709 / 14103 | 5 / 12399 |
+| python | ownership | n/a | 5 / 7 |
+| javascript | fragile_debt | 23 / 32 | 0 / 5 |
+| javascript | planned_debt | 0 / 118 | 0 / 118 |
+| javascript | structural_boundaries | 18 / 2681 | 0 / 2625 |
+| cpp | fragile_debt | 11 / 38 | 0 / 27 |
+| cpp | planned_debt | 2 / 26 | 0 / 24 |
+| cpp | structural_boundaries | 146 / 4651 | 0 / 4477 |
+
+What is left in Python (a few dozen hits of 12.4k) is the comment surface by design: a docstring is a string to tree-sitter, but the
+prism routes it to the comment stream, so a `TODO` or `XXX` in a docstring still counts (`doc` is exempt for the same reason). A hand
+probe agrees: `"TODO HACK"` in a string, a triple-quoted value and an f-string count 0; the same words in a docstring or a `#` comment
+count 1. Not every residual file was read line by line (a few `# XXX` lines in `twisted/http.py` and `fastapi` show up as residual and
+were not traced).
+
+Open, owner decision (not changed here): `unreferenced_by_name` is not masked. Blanking strings moves Python 1821 to 1983 (+162),
+because a name used only inside a string (a `getattr` name, a dict key) stops being a reference. Masking it is a policy choice, not a
+parser fix.
+
+To reproduce: build the extractor outside `unmasked_engine()` in `family_string_mask_diff.py` (`measure_text` uses it for A).

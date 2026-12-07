@@ -1,5 +1,5 @@
 {
- "commit": "8d55e574c",
+ "commit": "891298351",
  "components": {
   "capabilities": {
    "groups": [
@@ -480,6 +480,18 @@
        4890
       ],
       "jobs": 19,
+      "latest_translate": {
+       "date": "2026-12-07",
+       "detail": "development data, not the first-time number. BDLDRPT, BDLDDB2 and BDLDCKP all translate whole. Not like for like with the first run: that was a stub-only run with no generated Db2 repository (BDLDDB2's EXEC SQL was its hole), this one builds the estate first; BDLDCKP (the I-O-CONTROL RERUN program) is no longer refused. Translate only (det_survey.py --no-compile): nothing run or proven",
+       "engine": "f33d19a11",
+       "holes": 0,
+       "key": "v0.11.0",
+       "programs": 3,
+       "refused": 0,
+       "statements": 34,
+       "translated": 34,
+       "whole": 3
+      },
       "name": "Batch Badlands",
       "next": [],
       "pass": 26,
@@ -517,6 +529,18 @@
        4894
       ],
       "jobs": 6,
+      "latest_translate": {
+       "date": "2026-12-07",
+       "detail": "development data, not the first-time number. whole: AIXAESD, AIXAESU, AIXAKS2, AIXAKS3, AIXAMOD, AIXAUXF, AIXAUXR. The 9 with holes are the CICS READ RBA / READ RRN, the alternate-key START and the RELATIVE-file verbs of the first run, plus the programs added since. Translate only (det_survey.py --no-compile): nothing run or proven",
+       "engine": "f33d19a11",
+       "holes": 9,
+       "key": "v0.11.0",
+       "programs": 16,
+       "refused": 0,
+       "statements": 318,
+       "translated": 286,
+       "whole": 7
+      },
       "name": "Alternate Index Archipelago",
       "next": [],
       "pass": 22,
@@ -554,6 +578,18 @@
        4892
       ],
       "jobs": 2,
+      "latest_translate": {
+       "date": "2026-12-07",
+       "detail": "development data, not the first-time number. No program whole: every one still has its batch MQI calls as holes (MQCONN, MQOPEN and the rest outside CICS: a connection of its own, register W6, not modelled). Translate only (det_survey.py --no-compile): nothing run or proven",
+       "engine": "f33d19a11",
+       "holes": 21,
+       "key": "v0.11.0",
+       "programs": 21,
+       "refused": 0,
+       "statements": 501,
+       "translated": 384,
+       "whole": 0
+      },
       "name": "Warlords of the Message Seas",
       "next": [
        "MQSTAT (no IBM page read confirms it on z/OS)"
@@ -598,6 +634,7 @@
        4893
       ],
       "jobs": 0,
+      "latest_translate": null,
       "name": "The Hierarchy Keep",
       "next": [
        "EXEC DLI",
@@ -1085,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-07T21:45:27Z",
+  "as_of": "2026-12-07T21:59:23Z",
   "core": {
    "closed": 271,
    "open": 11,

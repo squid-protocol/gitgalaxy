@@ -569,6 +569,10 @@ def test_only_the_named_class_s_own_new_blocks_its_path(head, a_new):
     assert (("main", "a.rb:initialize") in _main("  Alpha::Widget.new\n", a=alpha, b=beta)) is not a_new
 
 
+def test_a_lone_class_in_a_compactly_written_namespace_is_reached_by_its_path():
+    assert _main("  Alpha::Widget.new\n", a=_compact("Alpha::Widget")) == {("main", "a.rb:initialize")}
+
+
 def test_only_nested_classes_carry_a_path():
     code = "module Alpha\n  class ::Top\n  end\n  class Inner::Leaf\n  end\n  class << self\n  end\nend\n"
     (parsed,) = _parse({"a.rb": code})

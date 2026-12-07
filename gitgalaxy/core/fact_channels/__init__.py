@@ -79,8 +79,8 @@ CHANNELS: tuple[FactChannel, ...] = (
 
 CHANNELS_BY_NAME: dict[str, FactChannel] = {c.name: c for c in CHANNELS}
 
-CALL_SITE_CHANNEL = CHANNELS_BY_NAME["call_site"]
-TRANSACTION_CHANNEL = CHANNELS_BY_NAME["transaction"]
+CALL_SITE_CHANNEL = call_site.CHANNEL
+TRANSACTION_CHANNEL = transaction.CHANNEL
 
 AUDIT_SECTIONS: tuple[AuditSection, ...] = tuple(c.audit_section for c in CHANNELS if c.audit_section is not None)
 

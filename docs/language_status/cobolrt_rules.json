@@ -4080,6 +4080,7 @@
     "isCode",
     "checkCodes",
     "hasUV",
+    "hasPath",
     "descendL"
    ],
    "ibm": {

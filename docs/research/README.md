@@ -1,11 +1,15 @@
 ---
-description: "| Document | What it is |"
+description: "Studies, registrations and the third-party material policy."
 ---
 # Research notes
 
+[GitGalaxy](../../README.md) / [docs](../README.md) / **research**
+
+This folder holds studies, registrations and the third-party material policy.
+
 | Document | What it is |
 |---|---|
-| [cobol-java-translation-observational-study.md](cobol-java-translation-observational-study.md) | The umbrella study: translators, strategies, behaviour, variance and validation practice, seen through one harness and one scanner |
+| [cobol-java-translation-observational-study.md](cobol-java-translation-observational-study.md) | The umbrella study: translators, strategies, behavior, variance and validation practice, seen through one harness and one scanner |
 | [lgacdb01-four-way.md](lgacdb01-four-way.md) | Case study: GenApp LGACDB01 (original COBOL, IBM's refactored COBOL, IBM's Java, our det port) |
 | [devin-carddemo-survey.md](devin-carddemo-survey.md) | Survey of 67 Devin workshop branches porting CardDemo ([inventory](devin-carddemo-inventory.json)) |
 | [devin-carddemo-harness.md](devin-carddemo-harness.md) | Devin's eval arms run through our equivalence harness |
@@ -17,4 +21,5 @@ description: "| Document | What it is |"
 | [outcome_label_pilot.md](outcome_label_pilot.md) | Pilot: do strictness and dynamism predict later fix commits? (#2720) |
 | [fix-ripple-preregistration.md](fix-ripple-preregistration.md) | Pre-registered hypotheses for the fix-history vs call-graph study; rerun with `tests/tools/fix_ripple_study.py` ([manifest](fix_ripple_manifest.json), #8958) |
 | [eagle-eye-replication-2026-11-29.md](eagle-eye-replication-2026-11-29.md) | Do the fix-ripple, Python keyword and curl keywords-over-time findings survive the Eagle Eye engine changes? (#8863) |
+
 - [Third-party material policy](third-party-material-policy.md): how we use other parties' code, papers and artifacts.

@@ -128,6 +128,8 @@ def _hs_join_continuations(text: str) -> str:
 
 
 _HS_ID = "[" + ID_CONTINUE + "']*"
+# #10128: the `$` may end its line (`unlines $`, the argument below), and a string argument may be followed by another
+# (`T.replace "a" "b" s`).
 _HS_ARG_START = (
     "(?=[ \t]+(?:["
     + ID_START
@@ -135,8 +137,8 @@ _HS_ARG_START = (
     + ID_START
     + "])|@(?=[(\\['\"]|["
     + ID_START
-    + '])|\\$!?[ \t]|"[^"\\n]*"[ \t]+\\$[ \t]|"[^"\\n]*"[ \t]*(?m:$)|"[^"\\n]*"[ \t]*[)\\],]'
-    + '|"[^"\\n]*"[ \t]+(?:[$%&*+./<=>?^|-]|['
+    + '])|\\$!?(?:[ \t]|\r?(?m:$))|"[^"\\n]*"[ \t]+\\$[ \t]|"[^"\\n]*"[ \t]*(?m:$)|"[^"\\n]*"[ \t]*[)\\],]'
+    + '|"[^"\\n]*"[ \t]+(?:[$%&*+./<=>?^|"-]|['
     + ID_START
     + "0-9(\\[])))(?![ \t]+(?:then|else|of|in|where|deriving|as|hiding|qualified)\\b)"
 )
@@ -304,7 +306,12 @@ def _hs_calls_out_pre_shield(text: str) -> str:
 
 _JUXTAPOSITION = (
     r"|(?:(?m:^)[ \t]*(?!(?:[^\n={}]|\{[^{}\n]*\}){0,200}" + _HS_DEF_EQ + ")|"
-    r"(?:\$!|<\$!>|[$%&*+./<=>?^|-]{1,4}|(?<![:!#$%&*+./<=>?^|@\\~-]):(?![:!#$%&*+./<=>?^|@\\~-])|(?<!\\)\(|[\[,;{]|\b(?:then|else|in|do|if|case|when|unless)(?!["
+    # #10128: the dot of a qualified name (`map T.singleton xs`) is no composition; its head follows what precedes `T`
+    r"(?:\$!|<\$!>|[$%&*+./<=>?^|-]{1,4}(?!(?<=["
+    + ID_CONTINUE
+    + r"']\.)["
+    + ID_START
+    + r"])|(?<![:!#$%&*+./<=>?^|@\\~-]):(?![:!#$%&*+./<=>?^|@\\~-])|(?<!\\)\(|[\[,;{]|\b(?:then|else|in|do|if|case|when|unless)(?!["
     + ID_CONTINUE
     + "]))[ \t]*)"
     r"(?=(?:[" + CAPITAL + "]" + _HS_ID + r"\.){0,4}"

@@ -210,6 +210,18 @@
    "reason": "PF1 key mapping in runTask is never reached as PF1 is never pressed in any test scenario."
   },
   {
+   "id": "04d27280dd",
+   "op": "DEL",
+   "line": 943,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "the tail's caBack.run() runs only when the task has not ended, and every Goback follows a RETURN or a successful XCTL (each ends the task) or the never-entered PERFORM tail: the guard is always false, the deleted call is never seen (caback-after-end)",
+   "tried": [
+    "caback-after-end"
+   ]
+  },
+  {
    "id": "0af35e6ed8",
    "op": "DEL",
    "line": 956,

@@ -1,7 +1,9 @@
 # COBOL / CICS referee panel (#4377)
 
+[GitGalaxy](../../../README.md) / [tests](../../README.md) / **tools/referees**
+
 Independent open-source COBOL parsers ("referees") scored against the engine and against the
-hand-verified answer keys, per fact channel. Test / validation tooling only: nothing here is
+LLM-verified answer keys, per fact channel. Test / validation tooling only: nothing here is
 imported by `gitgalaxy/`, and no referee's code is vendored. Every referee is installed outside
 the repository and invoked as an external, unmodified tool.
 
@@ -68,7 +70,7 @@ extent ends where its first paragraph starts and trailing blank / comment lines 
 `--mode cli`, LSP mode parses more members. In our runs of the Che4z 2.5.1 `analysis` CLI (OpenJDK 17, Linux,
 2026-10-04/05, the five keyed CICS corpora listed in #4377), the CLI exited 1 with no output on the programs we
 tried that contain a `CALL` statement (22 of the 44 CardDemo programs, plus a 5-line reproduction), its `--ast`
-writer ran out of stack or memory on 2 large CICS programs, and its serialised OCCURS clause carried no DEPENDING
+writer ran out of stack or memory on 2 large CICS programs, and its serialized OCCURS clause carried no DEPENDING
 ON. We did not test other Che4z versions or other CLI options; these are observations from that setup, not a
 general statement about Che4z. A member that gets no diagnostics
 within 120 s (e.g. a pathological estate-crucible program) is a `fail`.

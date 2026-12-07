@@ -1660,3 +1660,14 @@ expect = ["app.ts:main -> helpers.ts:run"]
 [case.files]
 "app.ts" = "import { run, Chain } from './helpers';\nexport function main(c: Chain, x: any) {\n  c.if(x);\n  return run(x);\n}\n"
 "helpers.ts" = "export type Chain = {\n  if(a: any): any;\n};\nexport function run(a: any) {\n  return a;\n}\n"
+
+[[case]]
+id = "CALL-TS-120"
+kind = "call"
+title = "braced class header with text after the inner brace keeps its if method"
+shape = "call:attribute+name-argument"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:Chain", "app.ts:main -> helpers.ts:if"]
+[case.files]
+"app.ts" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  return c.if(x);\n}\n"
+"helpers.ts" = "export class Chain extends Base<{ a: 1 } | null> {\n  if(a) {\n    return a;\n  }\n}\n"

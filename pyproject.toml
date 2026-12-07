@@ -8,7 +8,7 @@ dynamic = ["version"]
 authors = [
   { name="Joe Esquibel" },
 ]
-description = "Evidence-backed COBOL-to-Java translation for mainframe estates (CICS, Db2, JCL), reported as per-program evidence levels, built on an offline, LLM-free structural code scanner with SARIF and SBOM output."
+description = "Structural code scanner for whole repositories: reads mixed-language code down to the function with no build, offline and dependency-free, with an AI architecture brief, SQLite knowledge graph, SARIF and SBOM output. Also the engine behind a CICS/COBOL-to-Java translator that reports per-program evidence levels."
 readme = "README.md"
 requires-python = ">=3.11"
 

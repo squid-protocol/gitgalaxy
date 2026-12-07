@@ -1955,7 +1955,6 @@
       ],
       "haskell/pandoc/Shared.hs": [
         "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs",
-        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs",
         "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs",
         "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs",
         "fcall:haskell/xmonad_core/src_XMonad_Core.hs",
@@ -1983,6 +1982,7 @@
       ],
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs": [
         "fcall:haskell/xmonad_core/src_XMonad_Core.hs",
+        "fcall:haskell/xmonad_core/src_XMonad_Operations.hs",
         "import:haskell/pandoc/Options.hs",
         "import:haskell/pandoc/Shared.hs"
       ],

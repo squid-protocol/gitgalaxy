@@ -135,6 +135,16 @@ def test_a_psb_the_model_does_not_model_is_refused_by_name(text, why):
         ei.psb(text, "P.psb", {"X": db, "G": ei.dbd(GSAM_DBD, "G.dbd")})
 
 
+@pytest.mark.parametrize("procopt", ["G", "GO", "GS", "GSP", "L", "A", "GOT"])
+def test_a_reading_gsam_pcb_is_refused_for_want_of_its_rsa_10046(procopt):
+    """#10046: a GSAM retrieval would put a record search argument in the mask's key feedback area; IBM states no byte
+    layout for it, so no PROCOPT but LS (load mode) reaches the model."""
+    db = ei.dbd(DBD_HEAD + SEGM + KEY + "         SEGM    NAME=C,PARENT=R,BYTES=4\n" + KEY, "X.dbd")
+    text = f"G        PCB     TYPE=GSAM,DBDNAME=G,PROCOPT={procopt}\n" + GEN
+    with pytest.raises(ei.Unsupported, match="reading a GSAM file is not"):
+        ei.psb(text, "P.psb", {"X": db, "G": ei.dbd(GSAM_DBD, "G.dbd")})
+
+
 def test_a_gsam_database_and_its_load_mode_pcb_become_a_gsam_line_and_a_record_comparison():
     """#5233: a GSAM DBD is its RECORD length; its LS PCB a `GSAM` line (no DBD / seed lines); its .out is records."""
     g = ei.dbd(GSAM_DBD, "G.dbd")

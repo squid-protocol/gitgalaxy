@@ -1003,17 +1003,35 @@ def test_command_code_p_on_the_c_ssa_before_lower_levels_answers_the_same_on_bot
     assert cobol_db == java_db
 
 
+# #4893: command code P on the C SSA of a GNP / GHNP, alone or before lower-level SSAs, calls appended to DLICMD (so after
+# Q82). IBM IMS 15.4 Application Programming APIs, Table 57 marks P and C for GNP / GHNP; "P command code" (p. 208): the GNP
+# is processed "with the parentage that was already set by preceding calls", then IMS "resets parentage with the parentage
+# you specified using P"; the C SSA is the path down to the EMP, so parentage becomes that EMP. Written from that text
+# before either runtime ran it: the skills of E001 follow the call, and a GNP without P would answer GE after the skill.
+GNP_CP_STEPS = [
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "C-CE1P S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "C-CE1P", "IOA", "SHOW1", "[  ] E001NEWNM"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "C-CX9P S-SKL", "IOA", "SHOW1", "[GE]"),  # no such EMP
+]
+GNP_CP_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(GNP_CP_STEPS, 83)]
+
+
 @E2E
-def test_p_on_a_c_ssa_before_lower_levels_of_a_gnp_is_refused_by_both_runtimes(tmp_path):
-    edit = _cp_lower(
-        [("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA")] + [("GNP", "C-CE1P S-SKL", "IOA", "SHOW1", "x")]
-    )
-    why = "the command code C beside another SSA with a command code"
-    with pytest.raises(AssertionError, match=why):
-        _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
-    with pytest.raises(subprocess.CalledProcessError) as e:
-        _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
-    assert why in e.value.stderr.decode("utf-8")
+def test_command_code_p_on_the_c_ssa_of_a_gnp_answers_the_same_on_both_runtimes(tmp_path):
+    edit = _cp_lower(GNP_CP_STEPS)
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + GNP_CP_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + GNP_CP_EXPECTED
+    assert cobol_db == java_db
 
 
 # #4893: command code C after unqualified D SSAs on a GNP / GHNP, calls appended to DLICMD (so after Q82). IBM IMS 15.4
@@ -1263,9 +1281,8 @@ def test_command_code_c_alone_on_a_gnp_answers_the_same_on_both_runtimes(tmp_pat
             ("CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-CE2 C-EL",),
             "the command code C beside another SSA with a command code",
         ),
-        (("CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-CE2P",), "the command code C on a GNP beside another command code"),
     ],
-    ids=["object-at-parent-level", "lower-ssa-with-code", "with-p"],
+    ids=["object-at-parent-level", "lower-ssa-with-code"],
 )
 def test_an_unmodelled_c_on_a_gnp_is_refused_by_both_runtimes(tmp_path, then, why):
     edit = _gnp_c(then=then)

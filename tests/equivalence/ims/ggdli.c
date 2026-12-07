@@ -653,13 +653,13 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
     int is_gnp = !strncmp(fn, "GNP ", 4) || !strncmp(fn, "GHNP", 4);
     if (k > 1 && s[0].cat)
         for (int i = 0; i < k; i++)
-            if ((s[i].par && (i > 0 || is_gnp || is)) || s[i].first || (s[i].last && i > 0) || s[i].path || s[i].enq || s[i].up || s[i].vee || s[i].norepl) /* #4893: L on the C SSA itself is accepted */
+            if ((s[i].par && (i > 0 || is)) || s[i].first || (s[i].last && i > 0) || s[i].path || s[i].enq || s[i].up || s[i].vee || s[i].norepl) /* #4893: L on the C SSA itself is accepted */
                 refuse("the command code C beside another SSA with a command code");
     for (int i = 0; i < k; i++) {
         /* #4893: L beside C on the C SSA of a get is accepted (lower SSAs may follow): every key is unique, so the last twin that satisfies it is the only one */
         if (s[i].cat && (!(gu || gn || is_gnp || is) || i != 0 || (s[i].last && is)))
             refuse("the command code C other than on the first SSA of a GU, GN, GNP or ISRT, with L only on a get");
-        if (s[i].cat && is_gnp && (s[i].par || s[i].enq))
+        if (s[i].cat && is_gnp && s[i].enq)
             refuse("the command code C on a GNP beside another command code"); /* #4893: lower SSAs may follow, no other code */
         if (s[i].cat && is && k == 1) refuse("the command code C on an ISRT's object segment"); /* IBM: unqualified */
         if (s[i].path && fn[0] != 'G' && !is) { /* D on an ISRT is the path insert (#5233) */

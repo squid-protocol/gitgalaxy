@@ -2364,8 +2364,16 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
     its field is not modelled: both engines stop, RETURN-CODE 16, writing nothing more, because the IBM text for what
     DFSORT writes then is not in hand. Refused by name: ZD / BI / FI summary fields, `FIELDS=NONE` with FORMAT, SUM on
     a MERGE or COPY, SUM without EQUALS, a ZD / PD key, a field outside the record or overlapping a key or another
-    summary field, a second SUM. INREC, OUTFIL and ICETOOL stay separate later slices.
-  - Refused by name: INREC / OUTFIL / RECORD / ALTSEQ and every other statement, the other formats (FI,
+    summary field, a second SUM. OUTFIL and ICETOOL stay separate later slices.
+  - **INREC FIELDS= (or BUILD=) (#4890).** On a SORT or COPY: the same items as OUTREC (input fields CH / BI, nX / nZ
+    fills, C'..' / X'..' constants, `o:` positions at the next free byte), applied to each record INCLUDE / OMIT kept,
+    BEFORE the sort: the sort keys, SUM FIELDS and OUTREC then name positions of the INREC record, whose length is the
+    items' (so the step's SORTOUT length, and the ICE043A check, follow it). **IBM.** SC23-6878 processing order
+    (INCLUDE / OMIT, INREC, SORT, SUM, OUTREC); expected bytes of the hand cases written from it first, then equal in
+    GnuCOBOL and the port (`test_dfsort_inrec_4890.py`: reorder, fills, INCLUDE before INREC, INREC + OUTREC, INREC +
+    SUM, a carried ZD key, COPY). Refused by name: INREC on a MERGE, a format conversion, IFTHEN / OVERLAY / PARSE /
+    FIND, a second INREC, a field (of INREC, or of OUTREC / keys / SUM against the INREC record) outside its record.
+  - Refused by name: OUTFIL / RECORD / ALTSEQ and every other statement, the other formats (FI,
     AQ, AC ...), OPTION operands other than EQUALS / NOEQUALS, SORT operands such as SKIPREC, a statement label, a
     field outside the record, a ZD / PD key over 18 digits, and comparisons DFSORT pads or converts across formats.
   - **IEBGENER / ICEGENER (#4268).** `dfsort.iebgener()` models a step whose SYSIN is DUMMY or empty as a plain record copy,

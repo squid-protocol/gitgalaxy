@@ -1,18 +1,17 @@
 {
  "format": "det-sweep-coverage/2",
- "scenarios": 5,
+ "scenarios": 6,
  "paragraphs": {
-  "covered": 8,
+  "covered": 9,
   "live": 12
  },
  "branches": {
-  "covered": 10,
+  "covered": 11,
   "total": 24
  },
  "uncovered": {
   "paragraphs": [
    "GET-DATA:158",
-   "PUT-DATA:226",
    "PUT-RESPONSE-ROOT-DATA:284",
    "WRITE-TSQ:361"
   ],
@@ -21,7 +20,6 @@
    "94:false",
    "114:true",
    "142:WHEN@143",
-   "142:WHEN@145",
    "213:true",
    "213:false",
    "256:true",
@@ -32,27 +30,26 @@
    "307:true",
    "324:false",
    "paragraph:GET-DATA",
-   "paragraph:PUT-DATA",
    "paragraph:PUT-RESPONSE-ROOT-DATA",
    "paragraph:WRITE-TSQ"
   ]
  },
  "inputs": {
-  "case": "21c76b22368dc88205b5d584d99670d0936da46d1bc76f1385899d0d583b6b16",
+  "case": "2901d9a74c03ef70fe93dca1dcaeb355aaa9e4f5272c4c3e3cc6c1a9aca0f504",
   "corpus": "f2ed5a9edac533aa068979a2ec46baf645bd4a289de5814884b6619364942134",
-  "harness": "092ab3f5cf3a44c3b06a9fd849b3c548b96bd41b838ca860e1842552e1c5f4b3",
-  "oracle": "caf3573d1fa57b3f2fb9d4be16159edef9c51bae2c0d12ba83d008ac2391cf48",
+  "harness": "a4061fde6ece2d9fd0036f52b405bbba30b10d3a8258565c0935610ad3188bfc",
+  "oracle": "5daaf629f1477f33df62561fab1b5a1a6e46efc25e77072093d5389f3b3e0a09",
   "components": {
    "harness": {
-    "harness:cics": "82195f237c9b22b1260ee8dfa9ecfd280119106d5025bdd900763fe34b80d21d",
-    "harness:core": "89130b1e6bceee67b48414558e25eadd502bfd21d3d94c1a3fa2f379ba8dcd4f"
+    "harness:cics": "df83e59f23d9db5e6c2a629426b884dd59d56db4b79835cee8ffa5984d7ffbde",
+    "harness:core": "10f260350d74bbe5161b643a15343061c21800f57b1bcade32b71ae71f6ae678"
    },
    "oracle": {
-    "oracle:cics-stub": "819f199408db1a7444eb3b08a674bc7d9a7fd69a832627a05086f71f6946fab3",
+    "oracle:cics-stub": "c285a28195d430a065adcc2819616cfb3414b754eb0212ffb032620777133380",
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
-    "oracle:le": "670c92cc59b722e108b688267be1fd89ecda9b7be62bb485da2ad4839b4f7011"
+    "oracle:le": "46468dd6f770792423212cec6fc5680aaaed969607d92ce1c0ec773ab1aa5394"
    }
   }
  },
- "measured_at": "aa1e651102fd7ed303f0e8e68afce65e1f475b2d"
+ "measured_at": "f188ded814b6ef4b8acb6138449500bb050a36de"
 }

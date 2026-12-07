@@ -1185,6 +1185,40 @@ def test_command_code_d_on_a_lone_c_ssa_answers_the_same_on_both_runtimes(tmp_pa
     assert cobol_db == java_db
 
 
+# #4893: command code N beside D on a lone C SSA of a get-hold (`EMP     *CDN(key)`), calls appended to DLICMD (so after Q82). IBM
+# IMS 15.4 Application Programming APIs, "N command code": N "designates segments that you do not intend to replace" and is
+# used with D on a get-hold, so that a REPL leaves those segments of the path alone; the lone C SSA is the one (last) segment,
+# so the REPL has nothing to replace and the answer is the one of the same call without N (ASSUMPTION in I5: the text read does
+# not say what N on a concatenated-key SSA does beyond that segment). Written from that text before either runtime ran it.
+CDN_STEPS = [
+    ("GHU", "C-CDN", "IOA", "SHOW1", "[  ] E001NEWNM"),
+    ("REPL", "", "IOA", "SHOW1", "[  ] E001NEWNM"),  # the one held segment is coded N: nothing is replaced
+    ("GHU", "C-CDNX", "IOA", "SHOW1", "[GE]"),
+]
+CDN_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CDN_STEPS, 83)]
+
+
+@E2E
+def test_command_code_n_beside_d_on_a_lone_c_ssa_answers_the_same_on_both_runtimes(tmp_path):
+    cpath = _cpath(CDN_STEPS)
+    item = """       01  C-CDN.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CDN'.
+           05 FILLER             PIC X(10) VALUE '(D100E001)'.
+       01  C-CDNX.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CDN'.
+           05 FILLER             PIC X(10) VALUE '(D100E999)'.
+"""
+
+    def edit(s: str) -> str:
+        return cpath(_swap("       LINKAGE SECTION.", item + "       LINKAGE SECTION.")(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CDN_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CDN_EXPECTED
+    assert cobol_db == java_db
+
+
 # #4893: D on the C SSA with a lower SSA after it stays refused by name on both runtimes (the C segment would be a path
 # segment above the lower one: not modelled).
 @E2E

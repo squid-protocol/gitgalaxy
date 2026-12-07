@@ -1009,6 +1009,19 @@ _DISP_STATUS = re.compile("NEW|OLD|SHR|MOD")
 _DISP_END = re.compile("KEEP|CATLG|DELETE|PASS|UNCATLG")
 _SYSOUT_CLASS = re.compile("[A-Z0-9*]")
 _RUNNER_PROGRAMS = _TSO_RUNNERS | _IMS_RUNNERS
+
+
+def _output_named(ref: str, step: str, named: set) -> bool:
+    """#10086: whether `OUTPUT=ref` names an OUTPUT statement (`*.NAME`: this step's, else the job's; `*.STEP.NAME`).
+    A reference of another shape (a symbol, a deeper qualification) is not judged here: True."""
+    parts = ref[2:].split(".") if ref.startswith("*.") else []
+    if len(parts) == 1:
+        return (step or None, parts[0]) in named or (None, parts[0]) in named
+    if len(parts) == 2:
+        return (parts[0], parts[1]) in named
+    return True
+
+
 _SYMBOL_NAME = re.compile(r"&([A-Z@#$][A-Z0-9@#$]*)", re.I)  # #4891: a JCL symbol's name
 _NEST_LEVELS = 15  # JCL Reference: procedures nest up to 15 levels
 _COND_ON_STEP = re.compile(r"[0-9][ \t]*,[ \t]*[A-Z]{2}[ \t]*,")  # a COND test that names a step
@@ -5316,10 +5329,11 @@ class GalaxyIR:
                     out_.setdefault(current, []).append(r)
             return out_
 
-        out = []
+        out: list[dict] = []
         for f in sorted(self.files.values(), key=lambda x: x.file_path):
             job_file = f.file_path
             for job_key, job, rows in self._jobs_of(f):  # noqa: B007 -- row() reads job_key
+                first = len(out)
                 mine = by_step(rows, None)
                 for st in (r for r in rows if r.kind == "STEP" and not r.in_proc):
                     if st.proc:
@@ -5353,6 +5367,14 @@ class GalaxyIR:
                         continue
                     out += [row(f, job.name, st.step_name, None, st.step_ordinal, r)
                             for r in mine.get(id(st), []) if r.kind != "DD_DISP"]  # fmt: skip
+                # #10086: OUTPUT=*.NAME (this step's OUTPUT statement, else the job's) / *.STEP.NAME must name one
+                named = {((r.step_name or "").upper() or None, (r.name or "").upper())
+                         for r in rows if r.kind == "OUTPUT" and r.name and not r.in_proc}  # fmt: skip
+                for d in out[first:]:
+                    if d.get("kind") == "SYSOUT" and d.get("proc_step") is None and d.get("output_refs"):
+                        none = [x for x in d["output_refs"] if not _output_named(x, (d["step"] or "").upper(), named)]
+                        if none:
+                            d["output_unresolved"] = none
         return out
 
     # #5154: the programs a JCL assembler step runs, and the procs that wrap it (their SYSIN is a job-level

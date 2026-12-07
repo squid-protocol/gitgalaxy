@@ -1120,6 +1120,12 @@ class BatchForge:
             if kind == "DUMMY":
                 out.append(f"Dd.dummy({_jstr(name)})")
                 continue
+            if kind == "SYSOUT" and d.get("output_unresolved"):  # #10086: a JCL error in IBM; refused by name
+                why = (
+                    f"a SYSOUT DD whose OUTPUT={','.join(d['output_unresolved'])} names no OUTPUT statement of the job"
+                )
+                out.append(f"Dd.unbindable({_jstr(name)}, {_jstr(why)})")
+                continue
             if kind == "SYSOUT":
                 refs = ",".join(d.get("output_refs") or []) or None
                 out.append(f"Dd.spool({_jstr(name)}, {_jstr(d.get('sysout'))}, {_jstr(refs)})")

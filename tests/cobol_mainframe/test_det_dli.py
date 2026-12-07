@@ -1219,14 +1219,58 @@ def test_command_code_n_beside_d_on_a_lone_c_ssa_answers_the_same_on_both_runtim
     assert cobol_db == java_db
 
 
-# #4893: D on the C SSA with a lower SSA after it stays refused by name on both runtimes (the C segment would be a path
-# segment above the lower one: not modelled).
+# #4893: command code D on the C SSA of a get with SSAs for lower levels after it (`EMP *CD(key)` then SKILL), calls appended to
+# DLICMD (so after Q82). IBM IMS 15.4 Application Programming APIs, "D command code": the segment of each D-coded SSA is
+# placed in the I/O area, one after the other, followed by the last segment retrieved; "C command code": the concatenated key
+# is "the equivalent of giving all the SSA in the path to the segment qualified on their keys", so D on it codes the C
+# segment's own level (the EMP), and the area holds the EMP then the SKILL (SHOWP: bytes 1-4 and 21-24). Table 57 marks C and D
+# for every get. Written from that text before either runtime ran it.
+CD_LOWER_STEPS = [
+    ("GU", "C-CE1D S-SKL", "IOP", "SHOWP", "[  ] E001/S1CO/"),
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GN", "C-CE1D S-SKL", "IOP", "SHOWP", "[  ] E001/S1CO/"),
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GHN", "C-CE1D S-SKL", "IOP", "SHOWP", "[  ] E001/S1CO/"),
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "C-CE1D S-SKL", "IOP", "SHOWP", "[  ] E001/S1CO/"),  # parentage is the DEPT the GU set
+    ("GU", "C-CE1D C-SQ2", "IOP", "SHOWP", "[  ] E001/S2JA/"),  # a qualified lower SSA after the D-coded C SSA
+    ("GU", "C-CX9D S-SKL", "IOP", "SHOWP", "[GE]     /    /"),  # the key names no EMP
+]
+CD_LOWER_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CD_LOWER_STEPS, 83)]
+
+
 @E2E
-def test_command_code_d_on_the_c_ssa_before_a_lower_ssa_is_refused_by_name_on_both_runtimes(tmp_path):
-    cpath = _cpath([("GU", "C-CDE S-SKL", "IOA", "SHOW1", "[  ] S1COBOL")])
+def test_command_code_d_on_the_c_ssa_before_a_lower_ssa_answers_the_same_on_both_runtimes(tmp_path):
+    cpath = _cpath(CD_LOWER_STEPS)
+    item = """       01  C-CE1D.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CD('.
+           05 FILLER             PIC X(9) VALUE 'D100E001)'.
+       01  C-CX9D.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CD('.
+           05 FILLER             PIC X(9) VALUE 'D100E999)'.
+"""
 
     def edit(s: str) -> str:
-        return cpath(s)
+        return cpath(_swap("       LINKAGE SECTION.", item + "       LINKAGE SECTION.")(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CD_LOWER_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CD_LOWER_EXPECTED
+    assert cobol_db == java_db
+
+
+# #4893: D on a lower SSA after the C SSA (`EMP *C(key)` then `SKILL *D`) stays refused by name on both runtimes, and so does
+# the C SSA's D on an ISRT.
+@E2E
+def test_command_code_d_on_a_lower_ssa_after_c_is_refused_by_name_on_both_runtimes(tmp_path):
+    cpath = _cpath([("GU", "C-CE1 S-SKLD", "IOA", "SHOW1", "[  ] S1COBOL")])
+    item = """       01  S-SKLD.
+           05 FILLER             PIC X(11) VALUE 'SKILL   *D '.
+"""
+
+    def edit(s: str) -> str:
+        return cpath(_swap("       LINKAGE SECTION.", item + "       LINKAGE SECTION.")(s))
 
     why = "the command code C beside another SSA with a command code"
     with pytest.raises(AssertionError, match=re.escape(why)):

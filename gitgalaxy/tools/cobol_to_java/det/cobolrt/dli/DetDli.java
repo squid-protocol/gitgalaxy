@@ -1037,6 +1037,7 @@ public final class DetDli {
         }
         out[0].cat = s[0].cat; // a GNP reads the levels at and above its parent from position (#4893)
         out[depth - 1].par = s[0].par;
+        out[depth - 1].path = s[0].path; // #4893: D on the C SSA codes the C segment's own level
         out[depth - 1].first = s[0].first;
         return out;
     }
@@ -1098,7 +1099,7 @@ public final class DetDli {
         if (s.length > 1 && s[0].cat != null) {
             for (Ssa x : s) {
                 // #4893: L, and on a get P, Q, U and V, on the C SSA itself are accepted (a unique key: expandCat drops L; P sets parentage at the C segment; Q changes nothing modelled; U / V are ignored on a qualified SSA, expandCat builds fresh SSAs), F too on a GU and an ISRT (it starts from the first twin, and the key is unique); on a lower SSA they stay refused
-                if (x.par && (x != s[0] || isrt) || x.first && (x != s[0] || !(gu || isrt)) || x.last && x != s[0] || x.path || x.enq && (x != s[0] || isrt) || (x.up || x.vee) && (x != s[0] || isrt) || x.noRepl) {
+                if (x.par && (x != s[0] || isrt) || x.first && (x != s[0] || !(gu || isrt)) || x.last && x != s[0] || x.path && (x != s[0] || isrt) || x.enq && (x != s[0] || isrt) || (x.up || x.vee) && (x != s[0] || isrt) || x.noRepl) {
                     throw refuse("the command code C beside another SSA with a command code");
                 }
             }
@@ -1114,7 +1115,7 @@ public final class DetDli {
             if (s[i].path && fn.charAt(0) != 'G' && !isrt) { // #5233: D on an ISRT is the path insert
                 throw refuse("the command code D on a " + fn.trim());
             }
-            if (s[i].path && s[i].cat != null && (s.length > 1 || isrt)) { // #4893: D on a lone C SSA of a get is D on the last segment, which adds nothing
+            if (s[i].path && s[i].cat != null && isrt) { // #4893: D on the C SSA of a get is D on the C segment's level (nothing extra when it is the last SSA)
                 throw refuse("the command code D beside C");
             }
             if (s[i].noRepl && (fn.charAt(0) != 'G' || fn.charAt(1) != 'H' || !s[i].path)) {

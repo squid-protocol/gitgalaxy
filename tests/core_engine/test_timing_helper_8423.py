@@ -1,7 +1,10 @@
 """The shared CPU-clock helper (#8423): fastest-of-N, retry only after an over-limit run, one stated ReDoS limit."""
 
+import gc
 import sys
 from pathlib import Path
+
+import pytest
 
 _TESTS = str(Path(__file__).resolve().parents[1])
 if _TESTS not in sys.path:
@@ -47,6 +50,26 @@ def test_a_run_slow_every_time_stays_over_the_limit():
     clock, state = _clock([3.0, 2.0, 4.0])
     assert cpu_best_of(lambda: None, REDOS_LIMIT_S, clock=clock) == 2.0
     assert state["i"] == 3
+
+
+@pytest.mark.parametrize("helper", [best_cpu_seconds, cpu_best_of])
+@pytest.mark.parametrize("enabled", [True, False])
+def test_the_collector_is_off_while_timing_and_restored_even_when_the_work_raises(helper, enabled):
+    seen = []
+
+    def work():
+        seen.append(gc.isenabled())
+        raise ValueError("boom")
+
+    was_enabled = gc.isenabled()
+    try:
+        gc.enable() if enabled else gc.disable()
+        with pytest.raises(ValueError):
+            helper(work)
+        assert seen == [False]
+        assert gc.isenabled() is enabled
+    finally:
+        gc.enable() if was_enabled else gc.disable()
 
 
 def test_the_redos_harnesses_take_their_default_limit_from_the_helper():

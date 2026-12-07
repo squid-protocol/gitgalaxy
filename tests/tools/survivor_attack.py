@@ -146,6 +146,7 @@ def port_fact(text: str, mutant: dict[str, Any]) -> dict[str, str] | None:
         return_area_cut,
         eib_resp_unread,
         eib_calen_unread,
+        caback_noop,
         refusal_text,
         exception_ctor,
     ):
@@ -1164,7 +1165,8 @@ def eib_calen_unread(
     is guarded by `linkArea() != null`, so no edit in the class can throw or change a branch outside `calen`."""
     before, after = mutant.get("before") or "", mutant.get("after") or ""
     kinds = [m for m in (_CALEN_CHAIN.match(before), _CALEN_INIT.match(before), _CALEN_IF.match(before)) if m]
-    if not kinds:
+    link = _CALEN_LINK.match(before) and after.strip().startswith("/*")  # the guarded link-area fallback, deleted
+    if not kinds and not link:
         return None
     state = _eib_unread(text)
     if state is None:
@@ -1175,6 +1177,8 @@ def eib_calen_unread(
     for ln in text.splitlines():
         if _word("calen", ln) and not any(p.match(ln) for p in _CALEN_USES):
             return None
+    if link:
+        return {"result": "eib-calen-unread", "fact": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted link-area fallback (guarded by linkArea() != null, which only reads the length) is never seen"}  # fmt: skip
     first = kinds[0]
     if after.strip().startswith("/*") and _CALEN_CHAIN.match(before):
         return {"result": "eib-calen-unread", "fact": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen"}  # fmt: skip
@@ -1184,6 +1188,28 @@ def eib_calen_unread(
     if re.sub(r"\d+", "N", before) != re.sub(r"\d+", "N", after):
         return None
     return {"result": "eib-calen-unread", "fact": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen"}  # fmt: skip
+
+
+# ---- caBack never assigned past its no-op (#9630) ----
+_CABACK_DECL = re.compile(r"^\s*private Runnable caBack = \(\) -> \{ \};\s*$")
+_CABACK_ASSIGN = re.compile(r"\bcaBack\s*=(?!=)")
+_CABACK_NOOP = re.compile(r"^\s*caBack = \(\) -> \{ \};\s*$")
+_CABACK_RUN = re.compile(r"^\s*caBack\.run\(\);\s*$")
+
+
+def caback_noop(text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]) -> dict[str, str] | None:
+    """`caBack.run();` deleted in a port whose `caBack` (the copy-the-COMMAREA-back hook of a program with a COMMAREA)
+    is declared `() -> { }` and only ever assigned that same no-op (a program with no LINKAGE COMMAREA): the call does
+    nothing, so deleting it shows nothing. Any other assignment of `caBack`, in any form, and the fact is withheld."""
+    if not _CABACK_RUN.match(mutant.get("before") or "") or not (mutant.get("after") or "").strip().startswith("/*"):
+        return None
+    lines = text.splitlines()
+    if sum(1 for ln in lines if _CABACK_DECL.match(ln)) != 1:
+        return None
+    for ln in lines:
+        if _CABACK_ASSIGN.search(ln) and not _CABACK_DECL.match(ln) and not _CABACK_NOOP.match(ln):
+            return None
+    return {"result": "caback-noop", "fact": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen"}  # fmt: skip
 
 
 # ---- the likeliest wrong verdicts -------------------------------------------------------------------------------

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -108,3 +109,17 @@ def test_an_unreproduced_answer_is_a_mismatch_and_typrun_is_not_acted_on():
     assert s1._flow_of("m.jcl", "J", rows, {}, "why")[0] == "unacted"  # TYPRUN comes before a refusal
     plain = job_flow.jcl_job_flow("//J JOB (A)\n//A EXEC PGM=X\n")
     assert s1._flow_of("m.jcl", "J", plain, {}, "IF nested too deep")[0] == "refused"
+
+
+def test_fixture_payload_and_load_roundtrip(estate, tmp_path):
+    _, res = estate
+    payload = s1.fixture_payload([res])
+    assert payload["format"] == s1.FORMAT
+    row = payload["estates"]["synthetic"]
+    assert row["counts"] == res.counts()
+    assert row["census_jobs"] == ["CONDJOB", "ONE", "RUNJOB", "TWO", "UTILJOB"]
+    assert row["wired_jobs"] == ["CONDJOB", "ONE", "RUNJOB", "TWO"]
+    out = tmp_path / "s1.json"
+    out.write_text(json.dumps(payload), encoding="utf-8")
+    assert s1.load(out) == payload["estates"]
+    assert s1.load(tmp_path / "missing.json") == {}

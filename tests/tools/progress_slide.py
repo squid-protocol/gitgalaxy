@@ -548,8 +548,14 @@ def render(prog: dict[str, Any]) -> str:
                 names=[lv for lv, _ in S_STATES],
                 min_w=22,
             )
-            line = f"S2 chain-proven: {sy['levels']['S2']} of {sy['jobs']} jobs"
-            if sy.get("job_cases") and not sy["levels"]["S2"]:
+            s1_n = sy["levels"].get("S1")
+            s2_n = sy["levels"].get("S2") or 0
+            if s1_n is not None:
+                wired_total = len(sy.get("wired_jobs") or []) or (s1_n + s2_n)
+                line = f"S1 wired: {wired_total} · S2 chain-proven: {s2_n} of {sy['jobs']} jobs"
+            else:
+                line = f"S2 chain-proven: {s2_n} of {sy['jobs']} jobs"
+            if sy.get("job_cases") and not s2_n:
                 n = len(sy["job_cases"])
                 line += f" · {n} job case{'s' * (n != 1)} written, not yet run in CI"
             s.text(r_x, y + 12, line, cls="t3", size=12)

@@ -487,7 +487,7 @@ def test_job_cases_name_their_corpus_and_jcl_job():
     assert all(names == sorted(set(names)) for names in jobs.values())
 
 
-def test_the_s_ladder_counts_jobs_at_s0_and_only_recorded_chain_proofs_at_s2():
+def test_the_s_ladder_counts_jobs_at_s0_s1_and_s2_without_double_counting():
     sy = pr.system_ladder(10, ["TRANREPT"])
     assert sy["levels"] == {"S0": 10, "S1": None, "S2": 0, "S3": None, "S4": None}  # a written job case moves nothing
     assert sy["measured"] == ["S0", "S2"] and sy["job_cases"] == ["TRANREPT"]
@@ -499,6 +499,12 @@ def test_the_s_ladder_counts_jobs_at_s0_and_only_recorded_chain_proofs_at_s2():
         "S3": None,
         "S4": None,
     }
+    # S1 + S2: a job proven at S2 is not also counted at S1; counts sum to total jobs
+    sy_both = pr.system_ladder(10, ["A", "B"], proven=["A", "B"], wired=["A", "C", "D"])
+    assert sy_both["measured"] == ["S0", "S1", "S2"]
+    assert sy_both["levels"] == {"S0": 6, "S1": 2, "S2": 2, "S3": None, "S4": None}
+    assert sy_both["wired_jobs"] == ["A", "C", "D"]
+    assert sy_both["chain_proven"] == ["A", "B"]
 
 
 def test_without_a_recorded_size_the_jobs_are_not_measured_never_zero():

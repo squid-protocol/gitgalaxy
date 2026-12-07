@@ -76,7 +76,7 @@ gitgalaxy/
     ├── compliance/                 # SBOM generators
     ├── network_auditing/           # API boundary mappers (Shadow API hunting)
     ├── supply_chain_security/      # Quarantines, vault sentinels, and binary X-Rays
-    └── terabyte_log_scanning/      # High-velocity PII leak and mainframe SMF telemetry hunters
+    └── log_scanning/               # Streaming PII leak and mainframe SMF log scanners
 
 ```
 

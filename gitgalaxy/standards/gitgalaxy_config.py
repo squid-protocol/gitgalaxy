@@ -121,7 +121,7 @@ XRAY_BYPASS_PATHS = [
     # #5274: CicsTask's containers family, split out of the transaction forge: IBM's channel-name character set
     # (NAME_CHARS) is a dense Java literal that now falls in the first 8 KB X-Ray reads; the emitted Java is fixed
     "gitgalaxy/tools/cobol_to_java/cics_task_containers.py",
-    "gitgalaxy/tools/terabyte_log_scanning/pii_leak_hunter.py",
+    "gitgalaxy/tools/log_scanning/pii_leak_hunter.py",
     "gitgalaxy/tools/supply_chain_security/binary_anomaly_detector.py",
     "gitgalaxy/tools/supply_chain_security/import_policy_gate.py",
     "site/css/styles.css",

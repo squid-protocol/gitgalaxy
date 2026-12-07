@@ -1,18 +1,18 @@
 ---
-description: "> **File Reference:** [gitgalaxy/tools/terabyte_log_scanning/terabyte_log_scanner.py](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/to..."
+description: "> **File Reference:** [gitgalaxy/tools/log_scanning/log_scanner.py](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/log_scanni..."
 ---
-# Terabyte Log Scanner (High-Volume Telemetry & Dead Code Validator)
+# Log Scanner (Streaming Telemetry & Dead Code Validator)
 
-> **File Reference:** [gitgalaxy/tools/terabyte_log_scanning/terabyte_log_scanner.py](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/terabyte_log_scanning/terabyte_log_scanner.py)
+> **File Reference:** [gitgalaxy/tools/log_scanning/log_scanner.py](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/log_scanning/log_scanner.py)
 
 ## Engineering Summary
-Static code analysis often flags legacy code as "dead" or unused, but removing it without runtime verification can cause catastrophic production outages. Validating execution requires scanning massive server or mainframe logs to find module invocation signatures. To accomplish this, a high-speed log processor streams multi-terabyte files in binary mode, matching dynamic telemetry against statically generated program lists to confirm execution state. This subsystem is the GitGalaxy Terabyte Log Scanner.
+Static code analysis often flags legacy code as "dead" or unused, but removing it without runtime verification can cause production outages. Validating execution requires scanning large server or mainframe logs to find module invocation signatures. To accomplish this, the log scanner streams files line by line in binary mode in bounded memory, matching dynamic telemetry against statically generated program lists to check execution state. This subsystem is the GitGalaxy Log Scanner (`log-scanner`; deprecated alias: `terabyte-log-scanner`).
 
 ## Purpose
-To provide single-pass log processing that cross-references static code analysis hypotheses against live execution logs, enabling security teams to confidently identify and decommission dead code.
+To provide single-pass log processing that cross-references static code analysis hypotheses against live execution logs, helping teams check whether suspected dead code actually executes.
 
 ## Problem Being Solved
-Scanning multi-terabyte logs with standard string-processing tools creates memory exhaustion and extreme CPU overhead. Security and ops teams need a way to prove that a piece of suspected dead code (which is a liability) has completely zero execution hits in production over an extended timeframe, without waiting days for a query to finish.
+Loading large log files into memory with standard string-processing tools causes high memory overhead. Security and ops teams need a way to check whether a piece of suspected dead code has zero execution hits in production logs over a timeframe without loading the entire file into RAM.
 
 ## Design
 ### Dual Target Discovery
@@ -35,7 +35,7 @@ Inputs received are raw server/mainframe log files and GitGalaxy IR state files 
 
 ```mermaid
 graph LR
-    A[Terabyte Log File] --> C[Binary Stream Reader]
+    A[Log File] --> C[Binary Stream Reader]
     B[ir_state.json] --> C
     C --> D{Byte-Level Match?}
     D -- No --> E[Discard]
@@ -53,7 +53,7 @@ graph LR
 * Assumes timestamps follow standard ISO or syslog formats; bespoke time structures may fail parsing.
 
 ## Performance Notes
-The scanner operates at bare-metal disk read speeds by avoiding UTF-8 decoding on non-matching lines, allowing it to process terabytes of data on standard developer hardware without large memory footprints.
+The scanner streams input one line at a time in binary mode and avoids UTF-8 decoding on non-matching lines, keeping memory usage bounded regardless of file size. Throughput depends on disk I/O, line length, and pattern count; no terabyte-scale benchmark has been recorded.
 
 ## Future Work
 * **Current Behavior:** Outputs static JSON counters and terminal histograms.

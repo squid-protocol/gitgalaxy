@@ -1,12 +1,12 @@
 ---
-description: "> **File Reference:** [gitgalaxy/tools/terabyte_log_scanning/pii_leak_hunter.py](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/t..."
+description: "> **File Reference:** [gitgalaxy/tools/log_scanning/pii_leak_hunter.py](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/log_sca..."
 ---
 # PII Leak Hunter (Log Privacy & Incident Responder)
 
-> **File Reference:** [gitgalaxy/tools/terabyte_log_scanning/pii_leak_hunter.py](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/terabyte_log_scanning/pii_leak_hunter.py)
+> **File Reference:** [gitgalaxy/tools/log_scanning/pii_leak_hunter.py](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/log_scanning/pii_leak_hunter.py)
 
 ## Engineering Summary
-Server logs and database dumps often inadvertently capture Personally Identifiable Information (PII) such as credit cards, national identifiers (US SSN, IBAN, UK NINO, Indian Aadhaar, Brazilian CPF, Dutch BSN), and API keys. Scanning terabyte-scale log files for these leaks using standard text parsers causes immense memory overhead and CPU starvation due to string decoding. To solve this, a high-throughput stream processor evaluates raw binary data against byte-level regular expressions, decoding strings only upon a positive match. It sanitizes sensitive data and provides chronological histograms of exposure events. This subsystem is the GitGalaxy PII Leak Hunter.
+Server logs and database dumps often inadvertently capture Personally Identifiable Information (PII) such as credit cards, national identifiers (US SSN, IBAN, UK NINO, Indian Aadhaar, Brazilian CPF, Dutch BSN), and API keys. Scanning large log files for these leaks using standard text parsers causes high memory overhead due to full-file string decoding. To solve this, a high-throughput stream processor evaluates raw binary data against byte-level regular expressions, decoding strings only upon a positive match. It sanitizes sensitive data and provides chronological histograms of exposure events. This subsystem is the GitGalaxy PII Leak Hunter.
 
 ## Purpose
 To provide high-throughput, single-pass log analysis that detects exposed PII, masks sensitive values, and outputs sanitized evidence logs for compliance auditing.

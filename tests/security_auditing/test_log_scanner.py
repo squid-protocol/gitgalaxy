@@ -5,7 +5,7 @@ from unittest.mock import patch
 import pytest
 
 # IMPORTANT: Adjust this path to match exactly where your file is located
-import gitgalaxy.tools.terabyte_log_scanning.terabyte_log_scanner as scanner_module
+import gitgalaxy.tools.log_scanning.log_scanner as scanner_module
 
 
 # ==============================================================================
@@ -38,7 +38,7 @@ def test_scanner_json_ingestion_and_extraction(tmp_path):
 
     # 2. Execute the Engine
     test_args = [
-        "terabyte_log_scanner.py",
+        "log_scanner.py",
         str(target_log),
         "--input_state",
         str(state_file),
@@ -92,7 +92,7 @@ def test_scanner_invalid_json_schema(tmp_path):
     dummy_log.write_text("empty", encoding="utf-8")
 
     test_args = [
-        "terabyte_log_scanner.py",
+        "log_scanner.py",
         str(dummy_log),
         "--input_state",
         str(bad_state_file),
@@ -124,7 +124,7 @@ def test_scanner_manual_keyword_override(tmp_path):
     )
 
     # Use -k ERROR to hunt for errors
-    test_args = ["terabyte_log_scanner.py", str(target_log), "-k", "ERROR"]
+    test_args = ["log_scanner.py", str(target_log), "-k", "ERROR"]
 
     with patch.object(sys, "argv", test_args):
         scanner_module.main()
@@ -142,7 +142,7 @@ def test_scanner_manual_keyword_override(tmp_path):
 # ==============================================================================
 def test_missing_target_argument(capsys):
     """Ensures the CLI gracefully exits when no target is provided."""
-    with patch.object(sys, "argv", ["terabyte_log_scanner.py"]):
+    with patch.object(sys, "argv", ["log_scanner.py"]):
         with pytest.raises(SystemExit) as exc_info:
             scanner_module.main()
         # argparse default exit code for missing arguments is 2
@@ -158,7 +158,7 @@ def test_missing_target_argument(capsys):
 def test_invalid_target_path(tmp_path, capsys):
     """Ensures the tool exits cleanly when provided a non-existent file."""
     invalid_path = tmp_path / "does_not_exist.log"
-    test_args = ["terabyte_log_scanner.py", str(invalid_path), "-k", "TEST"]
+    test_args = ["log_scanner.py", str(invalid_path), "-k", "TEST"]
 
     with patch.object(sys, "argv", test_args):
         with pytest.raises(SystemExit) as exc_info:
@@ -182,7 +182,7 @@ def test_missing_state_file(tmp_path, capsys):
 
     missing_state = work_dir / "missing.json"
 
-    test_args = ["terabyte_log_scanner.py", str(dummy_log), "--input_state", str(missing_state)]
+    test_args = ["log_scanner.py", str(dummy_log), "--input_state", str(missing_state)]
 
     with patch.object(sys, "argv", test_args):
         with pytest.raises(SystemExit) as exc_info:
@@ -209,7 +209,7 @@ def test_empty_known_programs(tmp_path, capsys):
     dummy_log.write_text("empty", encoding="utf-8")
 
     test_args = [
-        "terabyte_log_scanner.py",
+        "log_scanner.py",
         str(dummy_log),
         "--input_state",
         str(state_file),
@@ -237,7 +237,7 @@ def test_custom_output_directory(tmp_path):
     target_log.write_text("2026-05-11T10:00 [DEBUG] ERROR 500\n", encoding="utf-8")
 
     custom_out = tmp_path / "analysis_results"
-    test_args = ["terabyte_log_scanner.py", str(target_log), "-k", "ERROR", "--out", str(custom_out)]
+    test_args = ["log_scanner.py", str(target_log), "-k", "ERROR", "--out", str(custom_out)]
 
     with patch.object(sys, "argv", test_args):
         scanner_module.main()
@@ -250,3 +250,19 @@ def test_custom_output_directory(tmp_path):
     assert results_file.exists(), "Results log not found in custom output directory."
     assert sidecar_file.exists(), "Telemetry JSON not found in custom output directory."
     assert "ERROR 500" in results_file.read_text(encoding="utf-8")
+
+
+def test_deprecated_alias_prints_warning_and_runs(tmp_path, capsys):
+    """Verifies that terabyte-log-scanner's deprecated entry point warns on stderr and still runs."""
+    target_log = tmp_path / "app.log"
+    target_log.write_text("2026-05-11T10:00 [INFO] PGM1 ok\n", encoding="utf-8")
+    out_dir = tmp_path / "out"
+    test_args = ["terabyte-log-scanner", str(target_log), "-k", "PGM1", "--out", str(out_dir)]
+
+    with patch.object(sys, "argv", test_args):
+        scanner_module.main_deprecated()
+
+    captured = capsys.readouterr()
+    assert "deprecated" in captured.err.lower()
+    assert "log-scanner" in captured.err
+    assert (out_dir / "app_results.txt").exists()

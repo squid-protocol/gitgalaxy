@@ -1,10 +1,10 @@
 # Log scanning and PII leak detection
 
-[GitGalaxy](../../../README.md) / [gitgalaxy](../../README.md) / [tools](../README.md) / **terabyte_log_scanning**
+[GitGalaxy](../../../README.md) / [gitgalaxy](../../README.md) / [tools](../README.md) / **log_scanning**
 
 This folder holds two standalone streaming scanners for large log files: a keyword search and a PII detector.
 
-`terabyte_log_scanner.py` searches for keywords and prints time-series histograms. `pii_leak_hunter.py`
+`log_scanner.py` (CLI: `log-scanner`; deprecated alias: `terabyte-log-scanner`) searches for keywords and prints time-series histograms. `pii_leak_hunter.py`
 finds and masks exposed PII. Neither uses the GitGalaxy scanning engine. A production log or a database
 dump can run to tens or hundreds of gigabytes, too large to load into memory or index for a single search.
 
@@ -16,12 +16,12 @@ a line that matches nothing costs one regex check and no UTF-8 decode. A line is
 after something in it matches. Both tools take a timestamp from each matching line (ISO-style or
 syslog-style `Mon DD HH`) and bucket hits by hour into an ASCII histogram printed in the terminal.
 
-## `terabyte_log_scanner.py`: keyword search across a log
+## `log_scanner.py`: keyword search across a log
 
 Streams a log file looking for one or more keywords and reports the hours in which each one appeared.
 
 ```bash
-python terabyte_log_scanner.py /path/to/app.log -k PGM_BILLING PGM_SHIPPING
+python log_scanner.py /path/to/app.log -k PGM_BILLING PGM_SHIPPING
 ```
 
 `--input_state ir_state.json` reads the keywords from the `analysis.known_programs` array of a

@@ -88,6 +88,7 @@ plugins:
         '02-08-the-detector.md': 'wiki/02-08-the-detector.md'
         'LLM-reports/fp-ts_llm_report.md': 'wiki/LLM-reports/fp-ts_llm_report.md'
         'LLM-reports/CICS-Cobol_llm_report.md': 'wiki/LLM-reports/CICS-Cobol_llm_report.md'
+        '04-07-terabyte-log-scanner.md': '04-07-log-scanner.md'
   - search
 
 extra_javascript:
@@ -103,7 +104,7 @@ nav:
       - 'Generate Verified SBOMs': "cookbook/generate-zero-trust-sbom.md"
       - 'Block LLM Agent RCE': "cookbook/prevent-agentic-rce.md"
       - 'Sandbox Autonomous Agents': "cookbook/sandbox-autonomous-agents.md"
-      - 'Hunt PII Leaks in Terabyte Logs': "cookbook/hunt-pii-leaks.md"
+      - 'Hunt PII Leaks in Large Logs': "cookbook/hunt-pii-leaks.md"
       - 'Prove Dead Code via Log Scanning': "cookbook/prove-dead-code-logs.md"
       - 'Hunt Shadow APIs (API Drift)': "cookbook/hunt-shadow-apis.md"
       - 'Block Secrets in CI/CD': "cookbook/deploy-vault-sentinel.md"
@@ -397,7 +398,7 @@ nav:
         - 'Vault Sentinel': "04-04-vault-sentinel.md"
         - 'Binary Anomaly Detector': "04-05-binary-anomaly-detector.md"
         - 'PII Leak Hunter': "04-06-pii-leak-hunter.md"
-        - 'Terabyte Log Scanner': "04-07-terabyte-log-scanner.md"
+        - 'Log Scanner': "04-07-log-scanner.md"
     - '5. Legacy Modernization':
         - 'Legacy Refraction Controller': "05-01-legacy-refraction-controller.md"
         - 'Spring Boot Scaffolding': "05-02-spring-boot-scaffolding.md"

@@ -1,0 +1,248 @@
+# The Scala graph shape catalog (#3641 step 4). Format and statuses: tests/graph_shapes/README.md.
+# Run: python tests/tools/graph_shapes.py scala
+# An id is permanent: never renumber or reuse one. Every fixture is our own code.
+
+[[case]]
+id = "IMP-SCA-001"
+kind = "import"
+title = "import of a class"
+shape = "import:import"
+status = "supported"
+expect = ["app/Main.scala -> util/Helper.scala"]
+[case.files]
+"app/Main.scala" = "package app\nimport util.Helper\nclass Main { def go() = new Helper() }\n"
+"util/Helper.scala" = "package util\n\nclass Helper {\n  def inst(): Int = 2\n}\n\nobject Helper {\n  def run(): Int = 1\n}\n\nobject Tools {\n  def topRun(): Int = 3\n}\n"
+
+[[case]]
+id = "IMP-SCA-002"
+kind = "import"
+title = "import of an object member"
+shape = "import:import"
+status = "supported"
+expect = ["app/Main.scala -> util/Helper.scala"]
+[case.files]
+"app/Main.scala" = "package app\nimport util.Tools.topRun\nclass Main { def go() = topRun() }\n"
+"util/Helper.scala" = "package util\n\nclass Helper {\n  def inst(): Int = 2\n}\n\nobject Helper {\n  def run(): Int = 1\n}\n\nobject Tools {\n  def topRun(): Int = 3\n}\n"
+
+[[case]]
+id = "IMP-SCA-003"
+kind = "import"
+title = "wildcard import of a package (no edge, contract C7)"
+shape = "import:import+wildcard"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.scala" = "package app\nimport util._\nclass Main { def go() = new Helper() }\n"
+"util/Helper.scala" = "package util\n\nclass Helper {\n  def inst(): Int = 2\n}\n\nobject Helper {\n  def run(): Int = 1\n}\n\nobject Tools {\n  def topRun(): Int = 3\n}\n"
+
+[[case]]
+id = "IMP-SCA-004"
+kind = "import"
+title = "import with a rename in a selector group"
+shape = "import:import+rename+selectors"
+status = "supported"
+expect = ["app/Main.scala -> util/Helper.scala"]
+[case.files]
+"app/Main.scala" = "package app\nimport util.{Helper => H}\nclass Main { def go() = new H() }\n"
+"util/Helper.scala" = "package util\n\nclass Helper {\n  def inst(): Int = 2\n}\n\nobject Helper {\n  def run(): Int = 1\n}\n\nobject Tools {\n  def topRun(): Int = 3\n}\n"
+
+[[case]]
+id = "IMP-SCA-005"
+kind = "import"
+title = "import of two names in a selector group"
+shape = "import:import+selectors"
+status = "supported"
+expect = ["app/Main.scala -> util/Helper.scala"]
+[case.files]
+"app/Main.scala" = "package app\nimport util.{Helper, Tools}\nclass Main { def go() = new Helper() }\n"
+"util/Helper.scala" = "package util\n\nclass Helper {\n  def inst(): Int = 2\n}\n\nobject Helper {\n  def run(): Int = 1\n}\n\nobject Tools {\n  def topRun(): Int = 3\n}\n"
+
+[[case]]
+id = "IMP-SCA-006"
+kind = "import"
+title = "import with an `as` rename (Scala 3)"
+shape = "import:import+rename"
+status = "supported"
+expect = ["app/Main.scala -> util/Helper.scala"]
+[case.files]
+"app/Main.scala" = "package app\nimport util.Helper as H\nclass Main { def go() = new H() }\n"
+"util/Helper.scala" = "package util\n\nclass Helper {\n  def inst(): Int = 2\n}\n\nobject Helper {\n  def run(): Int = 1\n}\n\nobject Tools {\n  def topRun(): Int = 3\n}\n"
+
+[[case]]
+id = "IMP-SCA-007"
+kind = "import"
+title = "an import in a string"
+decoy = "string"
+status = "gap"
+issue = 10127
+expect = []
+observed = ["app/Main.scala -> util/Helper.scala"]
+[case.files]
+"app/Main.scala" = "package app\nclass Main { val s = \"import util.Helper\" }\n"
+"util/Helper.scala" = "package util\n\nclass Helper {\n  def inst(): Int = 2\n}\n\nobject Helper {\n  def run(): Int = 1\n}\n\nobject Tools {\n  def topRun(): Int = 3\n}\n"
+
+[[case]]
+id = "IMP-SCA-008"
+kind = "import"
+title = "an import in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.scala" = "package app\n// import util.Helper\nclass Main {}\n"
+"util/Helper.scala" = "package util\n\nclass Helper {\n  def inst(): Int = 2\n}\n\nobject Helper {\n  def run(): Int = 1\n}\n\nobject Tools {\n  def topRun(): Int = 3\n}\n"
+
+[[case]]
+id = "IMP-SCA-009"
+kind = "import"
+title = "identifiers that start with import"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.scala" = "package app\nclass Main { val importCount = 1\n val import_it = 2 }\n"
+"util/Helper.scala" = "package util\n\nclass Helper {\n  def inst(): Int = 2\n}\n\nobject Helper {\n  def run(): Int = 1\n}\n\nobject Tools {\n  def topRun(): Int = 3\n}\n"
+
+[[case]]
+id = "CALL-SCA-001"
+kind = "call"
+title = "unqualified call of a method in the same class"
+shape = "call:name+in-method"
+status = "supported"
+expect = ["Main.scala:go -> Main.scala:helper"]
+[case.files]
+"Main.scala" = "class Main {\n  def helper(): Unit = {}\n  def go(): Unit = { helper() }\n}\n"
+
+[[case]]
+id = "CALL-SCA-002"
+kind = "call"
+title = "call through this"
+shape = "call:this+in-method"
+status = "supported"
+expect = ["Main.scala:go -> Main.scala:helper"]
+[case.files]
+"Main.scala" = "class Main {\n  def helper(): Unit = {}\n  def go(): Unit = { this.helper() }\n}\n"
+
+[[case]]
+id = "CALL-SCA-003"
+kind = "call"
+title = "call through super"
+shape = "call:super+in-method"
+status = "gap"
+issue = 10127
+expect = ["Main.scala:go -> Main.scala:helper"]
+observed = []
+[case.files]
+"Main.scala" = "class Base {\n  def helper(): Unit = {}\n}\nclass Main extends Base {\n  def go(): Unit = { super.helper() }\n}\n"
+
+[[case]]
+id = "CALL-SCA-004"
+kind = "call"
+title = "call through a companion object"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["Main.scala:go -> Main.scala:run"]
+[case.files]
+"Main.scala" = "class Main {\n  def go(): Int = { Main.run() }\n}\nobject Main {\n  def run(): Int = 1\n}\n"
+
+[[case]]
+id = "CALL-SCA-005"
+kind = "call"
+title = "constructor call with new"
+shape = "call:new+in-method"
+status = "supported"
+expect = ["Main.scala:go -> Main.scala:Helper"]
+[case.files]
+"Main.scala" = "class Helper { def inst(): Int = 2 }\nclass Main {\n  def go(): Unit = { new Helper() }\n}\n"
+
+[[case]]
+id = "CALL-SCA-006"
+kind = "call"
+title = "call with a trailing block"
+shape = "call:name+in-method+trailing-block"
+status = "supported"
+expect = ["Main.scala:go -> Main.scala:helper"]
+[case.files]
+"Main.scala" = "class Main {\n  def helper(f: => Int): Int = f\n  def go(): Int = { helper { 1 } }\n}\n"
+
+[[case]]
+id = "CALL-SCA-007"
+kind = "call"
+title = "call with type arguments"
+shape = "call:name+in-method+type-args"
+status = "supported"
+expect = ["Main.scala:go -> Main.scala:helper"]
+[case.files]
+"Main.scala" = "class Main {\n  def helper[T](x: T): T = x\n  def go(): Int = { helper[Int](1) }\n}\n"
+
+[[case]]
+id = "CALL-SCA-008"
+kind = "call"
+title = "infix call of a method"
+shape = "call:infix+in-method"
+status = "gap"
+issue = 10127
+expect = ["Main.scala:go -> Main.scala:plus"]
+observed = []
+[case.files]
+"Main.scala" = "class Main {\n  def plus(x: Int): Int = x\n  def go(): Int = { this plus 1 }\n}\n"
+
+[[case]]
+id = "CALL-SCA-009"
+kind = "call"
+title = "call with arguments over several lines"
+shape = "call:name+in-method+multiline"
+status = "supported"
+expect = ["Main.scala:go -> Main.scala:helper"]
+[case.files]
+"Main.scala" = "class Main {\n  def helper(a: Int, b: Int): Int = a\n  def go(): Int = {\n    helper(\n      1, 2)\n  }\n}\n"
+
+[[case]]
+id = "CALL-SCA-010"
+kind = "call"
+title = "call of a method on the result of a call"
+shape = "call:chained+in-method"
+status = "supported"
+expect = ["Main.scala:go -> Main.scala:helper", "Main.scala:go -> Main.scala:other"]
+[case.files]
+"Main.scala" = "class Main {\n  def helper(): Main = this\n  def other(): Int = 1\n  def go(): Int = { helper().other() }\n}\n"
+
+[[case]]
+id = "CALL-SCA-011"
+kind = "call"
+title = "call in a lambda"
+shape = "call:name+in-lambda"
+status = "supported"
+expect = ["Main.scala:go -> Main.scala:helper"]
+[case.files]
+"Main.scala" = "class Main {\n  def helper(x: Int): Int = x\n  def go(): Unit = { List(1).foreach(x => helper(x)) }\n}\n"
+
+[[case]]
+id = "CALL-SCA-012"
+kind = "call"
+title = "a call in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"Main.scala" = "class Main {\n  def helper(): Unit = {}\n  val s = \"helper()\"\n}\n"
+
+[[case]]
+id = "CALL-SCA-013"
+kind = "call"
+title = "a call in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"Main.scala" = "class Main {\n  def helper(): Unit = {}\n  // helper()\n}\n"
+
+[[case]]
+id = "CALL-SCA-014"
+kind = "call"
+title = "a name that only starts like a call"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"Main.scala" = "class Main {\n  def helper(): Unit = {}\n  val helperCount = 1\n  val helper_it = 2\n}\n"

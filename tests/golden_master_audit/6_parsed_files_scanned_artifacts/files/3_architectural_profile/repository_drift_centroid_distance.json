@@ -3137,7 +3137,7 @@
     },
     "nix/bun": {
       "nix/bun/LICENSE.md": 0.0,
-      "nix/bun/flake.nix": 2.092,
+      "nix/bun/flake.nix": 2.093,
       "nix/bun/shell.nix": 2.021
     },
     "nix/ghostty": {

@@ -1202,9 +1202,7 @@ def test_a_rerun_clause_survives_the_fact_channel_round_trip():
     cur.execute("CREATE TABLE file_control_data (rerun TEXT)")  # a baseline from before #7065 has no such column
     cur.execute("DROP TABLE file_control_data")
     cur.execute("CREATE TABLE file_control_data (id INTEGER)")
-    from gitgalaxy.core import fact_channels as fc
-
-    old = fc._file_control_select(cur, lambda c, t: True, lambda c, t, col: False)
+    old = ch.select_sql(cur, lambda c, t: True, lambda c, t, col: False)
     assert "NULL AS rerun" in old
 
 

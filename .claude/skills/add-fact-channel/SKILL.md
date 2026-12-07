@@ -38,18 +38,19 @@ count, you're in the wrong skill — use `add-signal`.**
    `extract_boundary()`. Read the PRISM code stream; emit a flat, source-ordered dict list (tree →
    `ordinal`/`parent_ordinal`, rebuilt by the reader).
 3. `galaxyscope.py` boundary block: read the key with a default, add to `data_payload`.
-4. `core/fact_channels.py` (#3383): ONE `FactChannel` entry in `CHANNELS` carries the schema (`ddl`
-   `CREATE TABLE … file_id … ON DELETE CASCADE`, `extra_columns` heals, `indexes`), the insert
-   (`columns` + `to_row`) and the restore (`restore_select` + `to_payload`; mandatory, or incremental
-   scans drop unchanged files' facts). `record_keeper.py` needs no line (table creation, insert and
-   restore all iterate the registry). A channel with a custom
-   insert/restore (call_site, transaction, sql_statement) is still hand-wired there.
+4. `core/fact_channels/<name>.py` + one line in `core/fact_channels/__init__.py` (`CHANNELS`, #3383):
+   ONE `FactChannel` module carries the schema (`ddl` `CREATE TABLE … file_id … ON DELETE CASCADE`,
+   `extra_columns` heals, `indexes`), the insert (`columns` + `to_row`), the restore (`restore_select` +
+   `to_payload`; mandatory, or incremental scans drop unchanged files' facts), and the report renderers
+   (`audit_section`, `llm_line`, optional `llm_summary`). `record_keeper.py`, `state_rehydrator.py`,
+   `audit_recorder.py`, and `llm_recorder.py` all iterate the registry and need no edits.
 5. (merged into 4.)
 6. `galaxy_ir.py`: `Engine<Fact>` dataclass, `EngineFile.<facts>` field, `_has_table`-gated read,
    and **update the SCOPE comment**.
-6b. Report rows: one `AuditSection` in `audit_recorder.AUDIT_SECTIONS` and one `FactLine` in
-   `llm_recorder.FACT_LINES` (+ a `FactSummary` for a repo-wide bullet). `test_fact_channels.py` fails a
-   per-file `payload_key` with neither (or without a listed reason).
+6b. Report sections: declared as `audit_section=AuditSection(...)` and `llm_line=FactLine(...)` (+ optional
+   `llm_summary=FactSummary(...)`) right on the channel's `FactChannel` in `core/fact_channels/<name>.py`
+   (derived into `audit_recorder.AUDIT_SECTIONS` and `llm_recorder.FACT_LINES` / `FACT_SUMMARIES`).
+   `test_fact_channels.py` fails a per-file `payload_key` with neither (or without a listed reason).
 7. `refraction_differential.py`: a `SetChannel` entry (set-difference channel; `compare`/`summarize`/`flatten`/
    `_key_verdict` iterate `SET_CHANNELS`, never edit them) and `differential="<language>"` on the registry entry; a real forge-vs-engine compared datum with a real cause (never
    `stated_absence` once the DB carries it); re-bless the baseline, `unexplained` must not rise.

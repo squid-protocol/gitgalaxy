@@ -48,6 +48,14 @@ def _calls(body: str) -> list[str]:
         # keyword-named selectors are calls
         ("id c = [self class]; [[x class] foo];", ["class", "foo"]),
         ("[x import]; [x include]; [x require];", ["import", "include", "require"]),
+        # the selector `self` is a send; the receiver `self` and the pointer itself are not calls
+        ("if (self == [Thing self]) { go(); }", ["self", "go"]),
+        ("[x self]; [[a b] self]; [(Foo *)y self];", ["self", "b"]),
+        ("[self class]; [self.view foo]; id s = self; SEL k = @selector(self);", ["class", "foo"]),
+        # no space between a nested receiver's `]` and the next selector (`[[HT window]setTitle:"x"]`)
+        ('[[HT window]setTitle:"Connecting"]; [[[a b]c]d:1];', ["window", "setTitle", "b", "c", "d"]),
+        # an array subscript before an identifier is no send
+        ("x = a[i]; y = b[1] ? c : d; z[0] = go();", ["go"]),
         # availability annotations and the type operator
         ("[x go] API_AVAILABLE(ios(10.0), macosx(10.12));", ["go"]),
         ("NS_AVAILABLE_IOS(9_0); go();", ["go"]),

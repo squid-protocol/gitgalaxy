@@ -443,6 +443,9 @@ class BatchForge:
         if not why and bias != "JOB" and any(d.get("generation") for st in steps for d in st.dds):
             why = (f"the JOB statement codes GDGBIAS={bias}, and the generated job resolves a relative generation "
                    "number once per job (GDGBIAS=JOB) only")  # fmt: skip
+        if not why and (typrun := str(j.get("typrun") or "")) and typrun != "RUN":  # #10065
+            why = (f"the JOB statement codes TYPRUN={typrun}, and the generated job always runs its steps "
+                   "(SCAN checks the JCL and runs nothing; HOLD and JCLHOLD delay the job)")  # fmt: skip
         if not why and j.get("restart"):  # #4891: the generated job always starts at the first step
             why = (f"the JOB statement codes RESTART={j['restart']}, and the generated job runs from its first step "
                    "(a restart is answered by jcl_restart, not forged)")  # fmt: skip
@@ -698,9 +701,7 @@ class BatchForge:
             return f"is a DFSORT MERGE the model lowers, but {'/'.join(again)} is a concatenation (not modelled)"
         if not any(d.get("dd") == "SORTOUT" and d.get("dsn") for d in st.dds):
             return f"is a DFSORT {ctl.verb} the model lowers, but SORTOUT is not a dataset"
-        reclen = self._sort_reclen(
-            unit, st, ["SORTIN"] if st.concat or names == ["SORTIN"] else names, bool(ctl.outrec)
-        )
+        reclen = self._sort_reclen(unit, st, ["SORTIN"] if st.concat or names == ["SORTIN"] else names, ctl.rebuilt)
         if isinstance(reclen, str):
             return f"is a DFSORT {ctl.verb} the model lowers, but {reclen}"
         try:
@@ -716,9 +717,9 @@ class BatchForge:
         """#8886: DFSORT ends a step with ICE043A (reason 9, SC23-6879) when its SORTOUT states fixed records (RECFM F*) of an
         LRECL larger than the length OUTREC builds: it never pads (register F4). The words of the stop, or "" when the DD
         states no such LRECL (then nothing is claimed)."""
-        if not ctl.outrec:
+        if not ctl.rebuilt:
             return ""
-        built = sum(dfsort._out_len(x) for x in ctl.outrec)
+        built = ctl.built_len(0)
         for d in st.dds:
             fixed = d.get("dd") == "SORTOUT" and d.get("lrecl") and str(d.get("recfm") or "").upper().startswith("F")
             if fixed and built < int(d["lrecl"]):
@@ -1121,6 +1122,12 @@ class BatchForge:
             kind = d.get("kind")  # #4891: a DD that names no dataset
             if kind == "DUMMY":
                 out.append(f"Dd.dummy({_jstr(name)})")
+                continue
+            if kind == "SYSOUT" and d.get("output_unresolved"):  # #10086: a JCL error in IBM; refused by name
+                why = (
+                    f"a SYSOUT DD whose OUTPUT={','.join(d['output_unresolved'])} names no OUTPUT statement of the job"
+                )
+                out.append(f"Dd.unbindable({_jstr(name)}, {_jstr(why)})")
                 continue
             if kind == "SYSOUT":
                 refs = ",".join(d.get("output_refs") or []) or None
@@ -1811,6 +1818,7 @@ public class DatasetResolver {
     private final ThreadLocal<Long> job = new ThreadLocal<>();
     private final ThreadLocal<Map<Path, Integer>> newest = ThreadLocal.withInitial(HashMap::new);
     private final Map<Long, Set<String>> held = new ConcurrentHashMap<>();  // job execution -> temporaries it has
+    private final Map<Long, Map<String, Integer>> spools = new ConcurrentHashMap<>();  // job -> DD name -> SYSOUT allocations
     private final ThreadLocal<Set<String>> modCreated = ThreadLocal.withInitial(HashSet::new);  // by this step
 
     private final ThreadLocal<List<Dd>> running = new ThreadLocal<>();  // the DDs of the step running a program
@@ -1880,6 +1888,11 @@ public class DatasetResolver {
     /** #4891: the datasets of a concatenated DD in the order coded, null for any other path (the reader of what
      *  `concatenation` writes). It is read only. */
     public static List<Path> parts(String dd, String mode, Path p) {
+        if (p != null && p.getFileName() != null && p.getFileName().toString().startsWith("SYSOUT." + dd + ".")
+                && (mode.equals("INPUT") || mode.equals("I-O"))) {
+            throw new UnsupportedOperationException("OPEN " + mode + " of " + dd + ", a SYSOUT DD: IBM refuses a read "
+                    + "of a spool, so what the job's own file holds is no claim (#10086)");
+        }
         Path list = p == null ? null : p.resolve(".concatenation");
         if (list == null || !Files.isRegularFile(list)) {
             return null;
@@ -1943,13 +1956,16 @@ public class DatasetResolver {
         return Integer.parseInt(dd.generation().replace("+", ""));
     }
 
-    /** SYSOUT: the spool, a file of the job's own per DD name (`SYSOUT.<dd>` beside the DUMMY files), emptied when
-     *  its step allocates the DD (#10086). Output only: IBM refuses an OPEN INPUT of a SYSOUT DD, which is not
-     *  modelled, so what a reader would see here is no claim. */
+    /** SYSOUT: the spool, a file of the job's own per step that allocates the DD name (`SYSOUT.<dd>.<n>` beside the
+     *  DUMMY files, n counting the steps), so an earlier step's output is still there after a later step's DD of the
+     *  same name, as IBM's separate SYSOUT data sets are (#10086). Output only: `parts` refuses an OPEN INPUT / I-O
+     *  of it by name (IBM refuses that OPEN), so what a reader would see here is no claim. */
     private Path spool(Dd dd) {
         try {
-            Path dir = Files.createDirectories(temporaries(job.get() == null ? 0L : job.get()));
-            Path file = dir.resolve("SYSOUT." + dd.name());
+            long id = job.get() == null ? 0L : job.get();
+            Path dir = Files.createDirectories(temporaries(id));
+            int n = Math.max(1, spools.getOrDefault(id, Map.of()).getOrDefault(dd.name(), 0));
+            Path file = dir.resolve("SYSOUT." + dd.name() + "." + n);
             if (!Files.exists(file)) {
                 Files.write(file, new byte[0]);
             }
@@ -1976,8 +1992,11 @@ public class DatasetResolver {
     public void allocate(List<Dd> dds) {
         modCreated.get().clear();
         createdHere.get().clear();
+        Set<String> spooled = new HashSet<>();
         for (Dd dd : dds) {
-            if ("SYSOUT".equals(dd.kind())) {  // a step's spool starts empty
+            if ("SYSOUT".equals(dd.kind()) && spooled.add(dd.name())) {  // a step's spool is a new, empty data set
+                spools.computeIfAbsent(job.get() == null ? 0L : job.get(), k -> new ConcurrentHashMap<>())
+                        .merge(dd.name(), 1, Integer::sum);
                 delete(spool(dd));
             }
         }
@@ -2186,6 +2205,7 @@ public class DatasetResolver {
     /** The job execution is over: every temporary it still holds is deleted. */
     public void endJob(long jobId) {
         held.remove(jobId);
+        spools.remove(jobId);
         Map<Path, String> mine = made.remove(jobId);
         if (mine != null) {
             rollIn(mine);

@@ -9680,7 +9680,6 @@
           "__builtin_memcpy"
         ],
         "CallSystem@366": [
-          "__attribute__",
           "IsXnu",
           "SystemCall"
         ],
@@ -9695,7 +9694,6 @@
           "SearchPath"
         ],
         "Exit@376": [
-          "__attribute__",
           "IsLinux",
           "IsAarch64",
           "CallSystem",
@@ -9739,7 +9737,6 @@
           "Print"
         ],
         "Pexit@580": [
-          "__attribute__",
           "Perror",
           "Exit"
         ],
@@ -9769,12 +9766,10 @@
           "AccessCommand"
         ],
         "ShowUsage@932": [
-          "__attribute__",
           "Print",
           "Exit"
         ],
         "Spawn@633": [
-          "__attribute__",
           "Pexit",
           "MAX",
           "MIN",
@@ -12733,8 +12728,6 @@
         "_Py_EnterRecursiveCallUnchecked@52": [
           "_Py_get_machine_stack_pointer",
           "Py_FatalError",
-          "__attribute__",
-          "__visibility__",
           "assert",
           "snprintf",
           "_PyErr_Format",
@@ -12768,8 +12761,6 @@
           "_Py_get_machine_stack_pointer",
           "_Py_InitializeRecursionLimits",
           "Py_FatalError",
-          "__attribute__",
-          "__visibility__",
           "assert",
           "snprintf",
           "_PyErr_Format",
@@ -13700,7 +13691,6 @@
           "_Py_FREELIST_SIZE"
         ],
         "_PyDict_DelItemIf@3003": [
-          "int",
           "assert",
           "PyDict_Check",
           "Py_BEGIN_CRITICAL_SECTION",
@@ -14319,7 +14309,6 @@
           "_PyDict_CheckConsistency"
         ],
         "delitemif_lock_held@2961": [
-          "int",
           "_PyAnyDict_CAST",
           "assert",
           "can_modify_dict",
@@ -15056,7 +15045,6 @@
           "Py_DECREF"
         ],
         "do_lookup@1052": [
-          "int",
           "_DK_ENTRIES",
           "DK_MASK",
           "dictkeys_get_index",
@@ -22953,9 +22941,7 @@
           "ATB_ANY_TO_FREE",
           "gc_dump_alloc_table"
         ],
-        "gc_get_ptr@744": [
-          "__attribute__"
-        ],
+        "gc_get_ptr@744": [],
         "gc_get_ptr_area@397": [
           "MP_STATE_MEM",
           "NEXT_AREA"
@@ -24177,12 +24163,10 @@
           "exit"
         ],
         "merge@1959": [
-          "int",
           "NEXT"
         ],
         "minimum_size_type@4341": [],
         "msort@2011": [
-          "int",
           "NEXT",
           "merge"
         ],
@@ -48508,9 +48492,7 @@
           "CB_PROTOTYPE_P",
           "cb_ref"
         ],
-        "list_cache_sort@418": [
-          "int"
-        ],
+        "list_cache_sort@418": [],
         "literal_value@9922": [
           "CB_TREE_CLASS",
           "cb_get_int",
@@ -51448,7 +51430,6 @@
         "cob_get_long_ascii_sign@2419": [],
         "cob_get_long_ebcdic_sign@2457": [],
         "cob_gmp_free@200": [
-          "void",
           "mp_get_memory_functions",
           "freefunc",
           "strlen",
@@ -104122,7 +104103,6 @@
           "toResultValue",
           "lbsToTokens",
           "ifromJSON",
-          "ISuccess",
           "lbsSpace",
           "Just"
         ],
@@ -104131,7 +104111,6 @@
           "toResultValue",
           "bsToTokens",
           "ifromJSON",
-          "ISuccess",
           "bsSpace",
           "Just"
         ],
@@ -104140,7 +104119,6 @@
           "toResultValue",
           "textToTokens",
           "ifromJSON",
-          "ISuccess",
           "textSpace",
           "Just"
         ],
@@ -104149,7 +104127,6 @@
           "toResultValue",
           "lbsToTokens",
           "ifromJSON",
-          "ISuccess",
           "lbsSpace",
           "Right",
           "Left",
@@ -104160,7 +104137,6 @@
           "toResultValue",
           "bsToTokens",
           "ifromJSON",
-          "ISuccess",
           "bsSpace",
           "Right",
           "Left",
@@ -104171,7 +104147,6 @@
           "toResultValue",
           "textToTokens",
           "ifromJSON",
-          "ISuccess",
           "textSpace",
           "Right",
           "Left",
@@ -104182,7 +104157,6 @@
           "toResultValue",
           "lbsToTokens",
           "ifromJSON",
-          "ISuccess",
           "lbsSpace",
           "pure",
           "throwM",
@@ -104194,7 +104168,6 @@
           "toResultValue",
           "bsToTokens",
           "ifromJSON",
-          "ISuccess",
           "bsSpace",
           "pure",
           "throwM",
@@ -104206,7 +104179,6 @@
           "toResultValue",
           "textToTokens",
           "ifromJSON",
-          "ISuccess",
           "textSpace",
           "pure",
           "throwM",
@@ -104314,7 +104286,6 @@
           "checkValue"
         ],
         "isUntaggedValueETI@233": [
-          "String",
           "length"
         ],
         "modifyFailureProp@131": [
@@ -104359,9 +104330,6 @@
         ],
         "roundTripNoEnc@92": [
           "toJSON",
-          "ISuccess",
-          "i",
-          "IError",
           "failure",
           "formatError"
         ],
@@ -104470,7 +104438,6 @@
           "optOutputFile",
           "optFilters",
           "optInputFiles",
-          "Just",
           "not",
           "optIgnoreArgs",
           "optFrom",
@@ -104491,7 +104458,6 @@
           "optSandbox",
           "runPure",
           "getReader",
-          "Right",
           "makeSandboxed",
           "optToOutputSettings",
           "outputFormat",
@@ -104499,6 +104465,7 @@
           "outputWriterOptions",
           "takeExtension",
           "optTo",
+          "Just",
           "isJust",
           "writerTemplate",
           "when",
@@ -104543,7 +104510,6 @@
           "optExtractMedia",
           "createPngFallbacks",
           "writerDpi",
-          "ByteStringWriter",
           "f",
           "outputPdfProgram",
           "makePDF",
@@ -104576,7 +104542,6 @@
           "runIO",
           "convertWithOpts'",
           "throwIO",
-          "Right",
           "optLogFile",
           "writeFile",
           "encodeLogMessages",
@@ -104587,7 +104552,6 @@
           "createDirectoryIfMissing",
           "writerFn",
           "writeFnBinary",
-          "ZipOutput",
           "null",
           "takeExtension",
           "createDirectory",
@@ -104855,8 +104819,8 @@
           "last",
           "reverse",
           "toList",
-          "Para",
           "null",
+          "Para",
           "concatMap",
           "fromList",
           "Plain",
@@ -104866,7 +104830,6 @@
         "compactifyDL@424": [
           "reverse",
           "map",
-          "Para",
           "not",
           "any",
           "fromList",
@@ -105132,8 +105095,8 @@
         ],
         "stripFirstAndLast@210": [
           "uncons",
-          "Just",
-          "unsnoc"
+          "unsnoc",
+          "Just"
         ],
         "stripTrailingNewlines@174": [
           "dropWhileEnd"
@@ -105311,7 +105274,6 @@
           "writerTableOfContents"
         ],
         "addMedia@112": [
-          "Image",
           "not",
           "isURI",
           "normalise",
@@ -105471,7 +105433,6 @@
           "isTightList",
           "listItemsToDocBook",
           "deflistItemsToDocBook",
-          "RawBlock",
           "toLegacyTable",
           "isEmpty",
           "vcat",
@@ -105486,8 +105447,6 @@
           "query",
           "figureDiv",
           "blocksToInlines",
-          "Plain",
-          "Image",
           "pure",
           "imageToDocBook",
           "mconcat"
@@ -105556,7 +105515,6 @@
           "null",
           "selfClosingTag",
           "idName",
-          "Math",
           "isMathML",
           "writerHTMLMathMethod",
           "convertMath",
@@ -105568,10 +105526,8 @@
           "const",
           "everywhere",
           "mkT",
-          "RawInline",
           "report",
           "InlineNotRendered",
-          "Link",
           "stripPrefix",
           "escapeURI",
           "char",
@@ -105679,7 +105635,6 @@
           "inlineListToDokuWiki",
           "replicate",
           "linesToPara",
-          "RawBlock",
           "Format",
           "isEnabled",
           "report",
@@ -105742,7 +105697,6 @@
           "inlineListToDokuWiki",
           "return",
           "escapeString",
-          "RawInline",
           "Format",
           "isEnabled",
           "report",
@@ -105752,19 +105706,15 @@
           "escapeURI",
           "isURI",
           "uncons",
-          "Just",
-          "alt",
           "imageDims",
           "local",
           "blockListToDokuWiki"
         ],
         "isPlainOrPara@300": [],
         "isSimpleList@292": [
-          "all",
-          "OrderedList"
+          "all"
         ],
         "isSimpleListItem@283": [
-          "CodeBlock",
           "isPlainOrPara",
           "all"
         ],
@@ -105830,7 +105780,6 @@
       },
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs": {
         "addAttachment@93": [
-          "Image",
           "not",
           "isURI",
           "fetchItem",
@@ -105839,7 +105788,8 @@
           "insert",
           "MimeBundle",
           "BinaryData",
-          "return"
+          "return",
+          "Image"
         ],
         "blockToOutput@212": [
           "return",
@@ -105863,7 +105813,6 @@
         ],
         "extractCells@105": [
           "return",
-          "Div",
           "pairsToJSONMeta",
           "runStateT",
           "walkM",
@@ -105877,18 +105826,16 @@
           "null",
           "Just",
           "MimeAttachments",
-          "CodeBlock",
           "mapM",
           "lookup",
           "Code",
           "consolidateAdjacentRawBlocks",
-          "RawBlock",
-          "Format",
           "toLower",
           "JSONMeta",
           "insert",
           "String",
-          "break"
+          "break",
+          "Div"
         ],
         "extractData@236": [
           "foldM",
@@ -105937,11 +105884,7 @@
         ],
         "pandocToNotebook@59": [
           "lookupMeta",
-          "Just",
-          "MetaMap",
           "Meta",
-          "MetaInlines",
-          "Str",
           "safeRead",
           "metaToContext'",
           "deleteMeta",
@@ -105981,8 +105924,7 @@
           "return"
         ],
         "dropTilde@285": [
-          "uncons",
-          "Just"
+          "uncons"
         ],
         "escapeSpecialChars@246": [
           "plainText",
@@ -106250,16 +106192,12 @@
           "return"
         ],
         "inMultiColumn@358": [
-          "ColSpan",
-          "x",
           "multicolumnDescriptor",
           "braces",
           "literal",
           "tshow"
         ],
         "inMultiRow@376": [
-          "RowSpan",
-          "x",
           "literal",
           "tshow",
           "braces"
@@ -106523,7 +106461,6 @@
         ],
         "fixOrEscapeStr@492": [
           "uncons",
-          "Just",
           "null",
           "isSpace",
           "head",
@@ -106600,8 +106537,6 @@
           "urlEscapeBrackets",
           "Image",
           "dimension",
-          "Just",
-          "Percent",
           "tshow",
           "round",
           "length",
@@ -106735,7 +106670,6 @@
         "startsWithMarker@355": [
           "uncons",
           "dropWhile",
-          "Just",
           "null",
           "isSpace",
           "head",
@@ -106788,7 +106722,6 @@
           "mapM",
           "nest",
           "literal",
-          "RawBlock",
           "isRawFormat",
           "report",
           "BlockNotRendered",
@@ -106841,8 +106774,6 @@
           "gets",
           "blockListToOrg",
           "taskListItemToOrg",
-          "Plain",
-          "Para",
           "chomp",
           "return",
           "hang",
@@ -106864,14 +106795,12 @@
         ],
         "divToOrg@405": [
           "divBlockType",
-          "Div",
           "isAdmonition",
           "blockListToOrg",
           "return",
           "attrHtml",
           "literal",
           "chomp",
-          "Drawer",
           "vcat",
           "map",
           "text",
@@ -106918,7 +106847,6 @@
           "replaceSpecialStrings",
           "escapeString",
           "modify",
-          "RawInline",
           "elem",
           "isPrefixOf",
           "isRawFormat",
@@ -106968,8 +106896,6 @@
           "gets",
           "blockListToOrg",
           "taskListItemToOrg",
-          "Plain",
-          "Para",
           "chomp",
           "maybe",
           "literal",
@@ -106982,7 +106908,6 @@
         ],
         "orgPath@593": [
           "uncons",
-          "Just",
           "isUrl",
           "isFilePath"
         ],
@@ -107028,7 +106953,6 @@
           "concatMap"
         ],
         "shouldFix@476": [
-          "Str",
           "unsnoc",
           "all"
         ],
@@ -107036,7 +106960,6 @@
           "break"
         ],
         "tagName@173": [
-          "Span",
           "lookup"
         ],
         "taskListItemToOrg@333": [
@@ -107080,11 +107003,9 @@
           "hFlush"
         ],
         "catchX@195": [
-          "ask",
           "io",
           "runX",
           "fromException",
-          "Just",
           "throw",
           "hPrint",
           "put",
@@ -107413,7 +107334,6 @@
           "grabModeAsync"
         ],
         "handle@284": [
-          "KeyEvent",
           "withDisplay",
           "io",
           "keycodeToKeysym",
@@ -107438,10 +107358,8 @@
           "gets",
           "fromMaybe",
           "update",
-          "Just",
           "refreshKeyboardMapping",
           "ev_request",
-          "ButtonEvent",
           "d",
           "fromIntegral",
           "isRoot",
@@ -107452,7 +107370,6 @@
           "unless",
           "ctf",
           "allowEvents",
-          "CrossingEvent",
           "ev_mode",
           "queryPointer",
           "ev_window",
@@ -107481,7 +107398,6 @@
           "none",
           "sendEvent",
           "sync",
-          "PropertyEvent",
           "getAtom",
           "restart"
         ],
@@ -107560,7 +107476,6 @@
           "getWindowAttributes",
           "internAtom",
           "getWindowProperty32",
-          "Just",
           "return",
           "not",
           "wa_override_redirect",
@@ -107753,7 +107668,6 @@
         ],
         "initColor@639": [
           "handle",
-          "SomeException",
           "return",
           "allocNamedColor",
           "defaultColormap",
@@ -107818,7 +107732,6 @@
           "getWMNormalHints",
           "try",
           "getWindowAttributes",
-          "Left",
           "return",
           "fromIntegral",
           "wa_border_width",
@@ -108077,8 +107990,6 @@
           "setWindowBorder"
         ],
         "setLayout@540": [
-          "StackSet",
-          "Screen",
           "gets",
           "handleMessage",
           "layout",
@@ -108105,11 +108016,11 @@
           "withWindowAttributes",
           "fromIntegral",
           "wa_border_width",
-          "least",
           "io",
           "moveResizeWindow",
           "rect_x",
           "rect_y",
+          "least",
           "rect_width",
           "rect_height"
         ],
@@ -131031,7 +130942,6 @@
           "URLWithString",
           "absoluteString",
           "setValue",
-          "forHTTPHeaderField",
           "dispatch_async",
           "dispatch_get_main_queue",
           "failure",
@@ -131053,7 +130963,6 @@
           "URLWithString",
           "absoluteString",
           "setValue",
-          "forHTTPHeaderField",
           "dispatch_async",
           "dispatch_get_main_queue",
           "failure",
@@ -131182,8 +131091,6 @@
         ],
         "startMonitoring@207": [
           "stopMonitoring",
-          "__weak",
-          "__strong",
           "networkReachabilityStatusBlock",
           "SCNetworkReachabilitySetCallback",
           "SCNetworkReachabilityScheduleWithRunLoop",
@@ -131527,6 +131434,12 @@
           "componentsJoinedByString",
           "mainBundle",
           "infoDictionary",
+          "currentDevice",
+          "model",
+          "systemVersion",
+          "mainScreen",
+          "scale",
+          "screenScale",
           "processInfo",
           "operatingSystemVersionString",
           "canBeConvertedToEncoding",
@@ -131619,7 +131532,6 @@
           "AFMultipartFormInitialBoundary",
           "AFMultipartFormEncapsulationBoundary",
           "readData",
-          "maxLength",
           "stringForHeaders",
           "dataUsingEncoding",
           "streamStatus",
@@ -131634,7 +131546,6 @@
           "MIN",
           "hasBytesAvailable",
           "nextObject",
-          "maxLength",
           "sleepForTimeInterval"
         ],
         "readData@1030": [],
@@ -131874,7 +131785,6 @@
           "class",
           "arrayWithCapacity",
           "count",
-          "in",
           "isEqual",
           "null",
           "addObject",
@@ -131922,7 +131832,11 @@
           "encodeObject",
           "NSStringFromSelector"
         ],
-        "encodeWithCoder@739": [],
+        "encodeWithCoder@739": [
+          "encodeObject",
+          "NSStringFromSelector",
+          "encodeBool"
+        ],
         "encodeWithCoder@821": [
           "encodeObject",
           "NSStringFromSelector"
@@ -131944,7 +131858,11 @@
         ],
         "init@664": [
           "alloc",
-          "initWithObjects"
+          "initWithObjects",
+          "mainScreen",
+          "scale",
+          "currentDevice",
+          "screenScale"
         ],
         "init@96": [
           "indexSetWithIndexesInRange",
@@ -131975,7 +131893,14 @@
           "NSStringFromSelector",
           "unsignedIntegerValue"
         ],
-        "initWithCoder@719": [],
+        "initWithCoder@719": [
+          "decodeObjectOfClass",
+          "class",
+          "NSStringFromSelector",
+          "doubleValue",
+          "floatValue",
+          "decodeBoolForKey"
+        ],
         "initWithCoder@809": [
           "setWithArray",
           "class",
@@ -132016,6 +131941,8 @@
         "responseObjectForResponse@685": [
           "validateResponse",
           "AFErrorOrUnderlyingErrorHasCodeInDomain",
+          "AFInflatedImageFromResponseWithDataAtScale",
+          "AFImageWithDataAtScale",
           "alloc",
           "initWithData",
           "initWithSize",
@@ -132072,6 +131999,7 @@
           "URL",
           "stringWithFormat",
           "NSLocalizedStringFromTable",
+          "mutableCopy",
           "AFErrorWithUnderlyingError",
           "errorWithDomain",
           "containsIndex",
@@ -132309,7 +132237,6 @@
           "data",
           "alloc",
           "initWithParent",
-          "__weak",
           "cancel",
           "suspend",
           "respondsToSelector",
@@ -132360,6 +132287,7 @@
           "NSLocalizedStringWithDefaultValue",
           "componentsSeparatedByString",
           "localizedStringWithFormat",
+          "mutableCopy",
           "errorWithDomain"
         ],
         "session@532": [
@@ -132582,9 +132510,7 @@
           "imageforRequest",
           "success",
           "UUID",
-          "__weak",
           "dataTaskWithRequest",
-          "__strong",
           "safelyGetMergedTask",
           "isEqual",
           "safelyRemoveMergedTaskWithURLIdentifier",
@@ -132836,11 +132762,10 @@
           "success",
           "setBackgroundImage",
           "af_setBackgroundImageDownloadReceipt",
-          "__weak",
           "UUID",
           "downloadImageForURLRequest",
-          "__strong",
           "af_backgroundImageDownloadReceiptForState",
+          "isEqual",
           "failure"
         ],
         "setImageForState@115": [],
@@ -132857,11 +132782,10 @@
           "success",
           "setImage",
           "af_setImageDownloadReceipt",
-          "__weak",
           "UUID",
           "downloadImageForURLRequest",
-          "__strong",
           "af_imageDownloadReceiptForState",
+          "isEqual",
           "failure"
         ],
         "setSharedImageDownloader@109": [
@@ -132907,10 +132831,8 @@
           "imageforRequest",
           "success",
           "clearActiveDownloadInformation",
-          "__weak",
           "UUID",
           "downloadImageForURLRequest",
-          "__strong",
           "isEqual"
         ],
         "setSharedImageDownloader@54": [
@@ -133007,8 +132929,6 @@
         "loadRequest@107": [
           "NSParameterAssert",
           "cancel",
-          "__weak",
-          "__strong",
           "dataTaskWithRequest",
           "failure",
           "success",
@@ -133020,7 +132940,6 @@
           "resume"
         ],
         "loadRequest@84": [
-          "_Nonnull",
           "CFStringConvertIANACharSetNameToEncoding",
           "CFStringConvertEncodingToNSStringEncoding",
           "alloc",
@@ -133074,7 +132993,9 @@
           "glDeleteFramebuffersOES",
           "glDeleteRenderbuffersOES"
         ],
-        "initializeDisplayLayer@53": [],
+        "initializeDisplayLayer@53": [
+          "NSLog"
+        ],
         "initializeDisplayLayer@85": [
           "dictionaryWithObjectsAndKeys",
           "numberWithBool",
@@ -133197,6 +133118,7 @@
         ],
         "currentModelPath@139": [],
         "initialize@89": [
+          "self",
           "pathForResource"
         ],
         "invokeAdd@175": [
@@ -134126,6 +134048,7 @@
           "newAnchor",
           "setupWindow",
           "window",
+          "setTitle",
           "setEditable",
           "HTTP_Get",
           "NXOpenFile",
@@ -197790,7 +197713,6 @@
           "scheme_signal_error"
         ],
         "scheme_dynamic_wind@9660": [
-          "void",
           "ASSERT_SUSPEND_BREAK_ZERO",
           "pre",
           "MALLOC_ONE_RT",

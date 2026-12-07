@@ -154,7 +154,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(io\.open|io\.read|io\.lines|io\.input|io\.output|io\.popen|io\.tmpfile|os\.getenv)\b"
             r"|(?<!io\.stdout)(?<!io\.stderr):(?:read|write|lines|seek)\s*[(\"'{]"
         ),
-        # 10. api: Public Surface Area. Functions NOT marked local or explicit module returns.
+        # 10. api (Public / Exported Surface). Functions NOT marked local or explicit module returns.
         # BUG FIX #2657: The 'return M' module-export idiom is anchored to column 0 (^return)
         # to avoid false positives on indented function-body returns, which spiked risk_api_exposure.
         # BUG FIX #2730 (api contract): `[^_]` accepted ANY non-underscore

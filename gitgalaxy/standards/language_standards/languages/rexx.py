@@ -173,7 +173,7 @@ DEFINITION: dict[str, Any] = {
             + r"(?![ \t]*\()([^\n;]{0,200})",
             re.I | re.M,
         ),
-        # structural_boundaries: the vocabulary tally of REXX's block
+        # structural_boundaries (Structural Keywords): the vocabulary tally of REXX's block
         # structure -- RETURN, PROCEDURE, END, NOP -- plus CALL (a call is not
         # a decision, #2764's family; CALL ON / OFF is the handler form and
         # safety's / safety_bypasses' alone).

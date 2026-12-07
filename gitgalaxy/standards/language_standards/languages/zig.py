@@ -142,7 +142,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # 9. io: I/O & Network Boundaries. Standard library IO, Network, and Filesystem interactions.
         "io": re.compile(r"\b(std\.fs|std\.net|std\.io(?!\.getStdOut)|std\.ChildProcess|std\.posix|std\.os)\b"),
-        # 10. api: Public Surface Area. Exposed boundaries via 'pub' and 'export' (C ABI).
+        # 10. api (Public / Exported Surface). Exposed boundaries via 'pub' and 'export' (C ABI).
         "api": re.compile(r"\b(pub|export)\b"),
         # 11. flux: State Mutation. State mutation (var) and pointer dereference assignments (.* =).
         "state_mutation": re.compile(

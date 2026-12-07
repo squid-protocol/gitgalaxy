@@ -116,6 +116,7 @@ DEFINITION: dict[str, Any] = {
     "local_import_prefixes": ("./", "../"),
     # #10123: a captured constant (`include Util::Helpers`) names util/helpers.rb, when that file declares it.
     "imports_name_modules_by_constant": True,
+    "calls_out_receiver_types": True,  # #10123: `g = Foo.new; g.hello`
     # #10123: a `require` / `include` inside literal text is no import. Read from the raw source: the comment
     # strip can cut a `#` inside a literal and leave it unclosed
     "imports_skip_literal_text": "ruby",
@@ -236,7 +237,7 @@ DEFINITION: dict[str, Any] = {
             r"|\.(?:read|write|readlines|binread|binwrite|open|mkpath|rmtree|readpartial)\b"
             r"|(?<![\w.:@$])(?<!def )(?:open|gets|readlines|readline)\b(?=\(|[ \t]+[\w\"'])"
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Implicit public defaults (undercased defs) + explicit module functions.
         # BUG FIX #2730 (api contract): a top-level `def` in Ruby becomes a
         # PRIVATE method on Object, so the declaration alone publishes
@@ -518,7 +519,7 @@ DEFINITION: dict[str, Any] = {
         "immutability_locks": re.compile(r"\b(freeze|frozen_string_literal|immutable)\b"),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(r"\b(close|GC\.start|dispose|shutdown|cleanup)\b\s*\("),
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # Visibility modifiers in Ruby.
         "encapsulation": re.compile(r"\b(private|protected)\b"),
         # 48. listeners (Event Listeners / Observers)

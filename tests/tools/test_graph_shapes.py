@@ -468,6 +468,183 @@ def test_kotlin_keys_cover_imports_and_every_call_head():
     assert not any(name in key for key in keys for name in ("Foo", "run", "importCount"))
 
 
+def test_swift_keys_cover_imports_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b"import Foundation\nimport struct Mod.Thing\n@testable import Foo\nclass K: Base {\n  init(y: Int) { super.init(y); self.init() }\n"
+        b"  func m() {\n    f()\n    a.b()\n    a?.b()\n    a.b().c()\n    self.d()\n    super.e()\n    Foo(1)\n    run { 1 }\n"
+        b"    run(\n      1)\n    g<Int>()\n    a!.b()\n  }\n}\n"
+    )
+    keys = [s.key for s in miner.swift_shapes(source)]
+    assert sorted(keys) == sorted(
+        [
+            "call:chained+in-method",
+            "call:generic+in-method",
+            "call:name+in-method",
+            "call:name+in-method",
+            "call:name+in-method+multiline",
+            "call:name+in-method+trailing-closure",
+            "call:other+in-method",
+            "call:self+in-init",
+            "call:self+in-method",
+            "call:selector+in-method",
+            "call:selector+in-method",
+            "call:selector+in-method+nullsafe",
+            "call:super+in-init",
+            "call:super+in-method",
+            "import:import",
+            "import:import+attribute",
+            "import:import+kind",
+        ]
+    )
+    assert not any(name in key for key in keys for name in ("Foo", "run", "importCount"))
+
+
+def test_scala_keys_cover_imports_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b"import a.B\nimport a._\nimport a.{B, C => D}\nimport a.given\nimport a.B as E\n"
+        b"class K extends Base {\n  def m(): Unit = {\n    f()\n    a.b()\n    this.d()\n    super.e()\n    new G(1)\n"
+        b"    g[Int](1)\n    a plus 1\n    run { 1 }\n    run(\n      1)\n    a.b().c()\n    xs.map(x => foo(x))\n  }\n}\n"
+    )
+    keys = [s.key for s in miner.scala_shapes(source)]
+    assert sorted(keys) == sorted(
+        [
+            "call:chained+in-method",
+            "call:infix+in-method",
+            "call:name+in-lambda",
+            "call:name+in-method",
+            "call:name+in-method+multiline",
+            "call:name+in-method+trailing-block",
+            "call:name+in-method+type-args",
+            "call:new+in-method",
+            "call:selector+in-method",
+            "call:selector+in-method",
+            "call:selector+in-method",
+            "call:super+in-method",
+            "call:this+in-method",
+            "import:import",
+            "import:import+given",
+            "import:import+rename",
+            "import:import+rename+selectors",
+            "import:import+wildcard",
+        ]
+    )
+    assert not any(name in key for key in keys for name in ("Foo", "run", "importCount"))
+
+
+def test_lua_keys_cover_loads_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b'local a = require("a.b")\nlocal c = require "c"\ndofile("x.lua")\nloadfile("y.lua")\nrequire(name)\n'
+        b'local function m(self)\n  f()\n  a.b()\n  a:b()\n  self:d()\n  a.b():c()\n  f{1}\n  f"s"\n  f(\n    1)\n'
+        b"  xs.map(function() foo() end)\n  ;(g or h)()\nend\n"
+    )
+    keys = [s.key for s in miner.lua_shapes(source)]
+    assert sorted(keys) == sorted(
+        [
+            "call:chained+in-function",
+            "call:method+in-function",
+            "call:name",
+            "call:name+in-closure",
+            "call:name+in-function",
+            "call:name+in-function+multiline",
+            "call:name+in-function+string-arg",
+            "call:name+in-function+table-arg",
+            "call:other+in-function",
+            "call:selector+in-function",
+            "call:selector+in-function",
+            "call:selector+in-function",
+            "call:self+in-function",
+            "import:dofile",
+            "import:loadfile",
+            "import:require+bare",
+            "import:require+dotted",
+        ]
+    )
+    assert not any(name in key for key in keys for name in ("foo", "x.lua", "xs"))
+
+
+def test_dart_keys_cover_directives_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b"import 'a.dart' as a show X;\nimport 'package:p/x.dart' deferred as d;\nimport 'dart:io';\n"
+        b"import 'a.dart' if (dart.library.io) 'b.dart';\nexport 'e.dart' hide Z;\npart 'c.dart';\n"
+        b"part of 'd.dart';\npart of lib;\n"
+        b"class P extends Q {\n  void f() {\n    g();\n    a.b();\n    a?.b();\n    a..b();\n    this.g();\n"
+        b"    super.g();\n    new G(1);\n    new G.named(1);\n    const H(1);\n    g<int>(1);\n    a.b().c();\n"
+        b"    g(\n      1);\n    xs.map((e) => foo(e));\n  }\n}\n"
+    )
+    keys = [s.key for s in miner.dart_shapes(source)]
+    assert sorted(keys) == sorted(
+        [
+            "call:cascade+in-function",
+            "call:chained+in-function",
+            "call:const+in-function",
+            "call:name+generic+in-function",
+            "call:name+in-closure",
+            "call:name+in-function",
+            "call:name+in-function+multiline",
+            "call:new+in-function",
+            "call:new+in-function+named",
+            "call:selector+in-function",
+            "call:selector+in-function",
+            "call:selector+in-function",
+            "call:selector+in-function+null-aware",
+            "call:super+in-function",
+            "call:this+in-function",
+            "import:export+combinator",
+            "import:import+as+combinator",
+            "import:import+as+deferred+package",
+            "import:import+conditional",
+            "import:import+sdk",
+            "import:part",
+            "import:part-of",
+        ]
+    )
+    assert not any(name in key for key in keys for name in ("foo", "a.dart", "xs", "G."))
+
+
+def test_zig_keys_cover_loads_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b'const std = @import("std");\nconst z = @import("zls");\nconst v = @import("p.zon").v;\n'
+        b'pub usingnamespace @import("u.zig");\nconst c = @cImport({\n    @cInclude("x.h");\n});\n'
+        b'const n = @import(name);\ntest "t" {\n    _ = @import("t.zig");\n}\n'
+        b"fn f(self: *S) void {\n    g();\n    a.b();\n    self.g();\n    a.b().c();\n    .init();\n"
+        b'    @import("m.zig").run();\n    p.*.run();\n    o.?.run();\n    xs[0].run();\n    @intCast(1);\n'
+        b"    @call(.auto, g, .{});\n    async g();\n    g(\n        1,\n    );\n    (a).b();\n}\n"
+    )
+    keys = [s.key for s in miner.zig_shapes(source)]
+    assert sorted(keys) == sorted(
+        [
+            "call:at-call+in-function",
+            "call:builtin+in-function",
+            "call:chained+in-function",
+            "call:dot-literal+in-function",
+            "call:import-member+in-function",
+            "call:name+async+in-function",
+            "call:name+in-function",
+            "call:name+in-function+multiline",
+            "call:other+in-function",
+            "call:selector+deref+in-function",
+            "call:selector+in-function",
+            "call:selector+in-function+index",
+            "call:selector+in-function+optional",
+            "call:selector+in-function",
+            "call:self+in-function",
+            "import:cinclude",
+            "import:import+in-function+member",
+            "import:import+in-test",
+            "import:import+member+zon",
+            "import:import+module",
+            "import:import+sdk",
+            "import:import+usingnamespace",
+        ]
+    )
+    assert not any(name in key for key in keys for name in ("zls", "x.h", "xs", "intCast"))
+
+
 def test_ruby_keys_cover_loads_receivers_and_bare_words():
     pytest.importorskip("tree_sitter_language_pack")
     source = (
@@ -532,6 +709,26 @@ CALL_FIXTURES = {
     "rust": b"fn f() {\n    g();\n    a::b();\n    a.b();\n    a.b().c();\n    self.g();\n    run(\n      1);\n}\n",
     "kotlin": (
         b"class P {\n  fun f() {\n    g()\n    a.b()\n    a?.b()\n    a.b().c()\n    this.g()\n    G(1)\n    run(\n      1)\n  }\n}\n"
+    ),
+    "swift": (
+        b"class P {\n  func f() {\n    g()\n    a.b()\n    a?.b()\n    a.b().c()\n    self.g()\n    G(1)\n    run { 1 }\n"
+        b"    run(\n      1)\n  }\n}\n"
+    ),
+    "scala": (
+        b"class P {\n  def f(): Unit = {\n    g()\n    a.b()\n    a.b().c()\n    this.g()\n    super.g()\n    new G(1)\n"
+        b"    g[Int](1)\n    a plus 1\n    run { 1 }\n    run(\n      1)\n  }\n}\n"
+    ),
+    "lua": (
+        b'local function f()\n  g()\n  a.b()\n  a:b()\n  self:g()\n  a.b():c()\n  g{1}\n  g"s"\n  g(\n    1)\nend\n'
+        b"xs.map(function() g() end)\n"
+    ),
+    "dart": (
+        b"class P {\n  void f() {\n    g();\n    a.b();\n    a?.b();\n    a..b();\n    this.g();\n    super.g();\n"
+        b"    new G(1);\n    const H(1);\n    g(\n      1);\n    a.b().c();\n    xs.map((e) => g(e));\n  }\n}\n"
+    ),
+    "zig": (
+        b"fn f(self: *S) void {\n    g();\n    a.b();\n    self.g();\n    a.b().c();\n    .init();\n"
+        b"    @intCast(1);\n    @call(.auto, g, .{});\n    g(\n        1,\n    );\n}\n"
     ),
     "csharp": (
         b"class P {\n  void f() {\n    g();\n    a.b();\n    a?.b();\n    a.b().c();\n    this.g();\n    base.g();\n"
@@ -636,6 +833,26 @@ HEAD_FIXTURES = {
         b"extern crate e;\n"
     ),
     "kotlin": b"import a.B\nimport a.b.C\nimport a.*\nimport a.b.*\nimport a.C as D\nimport a.b.E as F\nimport a.G\nimport a.b.H\nimport a.I.*\nimport a.b.J.*\nclass P\n",
+    "swift": (
+        b"import A\nimport a.b\n@testable import B\n@_exported import C\nimport struct A.S\nimport class a.C\nimport func A.f\n"
+        b"import enum a.b.E\nimport protocol A.P\nclass P {}\n"
+    ),
+    "scala": b"import a.B\nimport a.b.C\nimport a._\nimport a.b.{D, E => F}\nimport a.G as H\nimport a.given\nimport a.b.D\nimport a.b.Q.R\nimport a.b._\nclass P\n",
+    "lua": (
+        b'local a = require("a.b")\nlocal c = require "c"\nlocal d = require("d")\ndofile("e.lua")\ndofile "f.lua"\n'
+        b'local g = loadfile("g.lua")\nloadfile("h.lua")\nlocal i = require("i.j")\nrequire "k"\n'
+    ),
+    "dart": (
+        b"import 'a.dart';\nimport 'package:p/b.dart' as b;\nimport 'dart:io';\nimport 'c.dart' show X;\n"
+        b"import 'd.dart' deferred as d;\nimport 'e.dart' if (dart.library.io) 'f.dart';\nexport 'g.dart';\n"
+        b"export 'h.dart' hide Z;\npart 'i.dart';\nclass P {}\n"
+    ),
+    "zig": (
+        b'const a = @import("a.zig");\nconst b = @import("b/c.zig").D;\nconst std = @import("std");\n'
+        b'const m = @import("mod");\nconst z = @import("p.zon");\npub usingnamespace @import("u.zig");\n'
+        b'const c = @cImport({\n    @cInclude("x.h");\n    @cInclude("y.h");\n});\n'
+        b'fn f() void {\n    _ = @import("f.zig");\n}\ntest "t" {\n    _ = @import("t.zig");\n}\n'
+    ),
     "csharp": b"using A.B;\nusing a.b.C;\nusing static A.C;\nusing static a.b.C;\nusing D = A.E;\nusing G = a.b.H;\nglobal using F;\nglobal using static A.C;\nclass P {}\n",
     "php": (
         b"<?php\nnamespace N;\nuse a\\B;\nuse a\\B as C;\nuse a\\{D, E as F};\nuse function a\\f;\nuse const a\\K;\n"
@@ -706,6 +923,26 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
         ("javascript", b"x = import.meta.url;\n", "import/meta_property", "`import.meta` loads no module"),
         ("javascript", b"require.resolve('a');\n", "require/member_expression", "`require` is named, not called"),
         ("typescript", b"import A = B.C;\n", "import/import_alias", "a namespace alias loads no module"),
+        ("dart", b"var part = 1;\n", "part/initialized_identifier", "`part` is a name here, not a directive"),
+        (
+            "dart",
+            b"@override\nvoid f() {}\n",
+            "@/annotation",
+            "an annotation is metadata: it loads no module and is no call",
+        ),
+        (
+            "zig",
+            b"const m = @import(name);\n",
+            "@import/BUILTINIDENTIFIER",
+            "the argument is not one string literal: no module is named",
+        ),
+        ("lua", b"local x = require\n", "require/expression_list", "`require` is named, not called"),
+        (
+            "lua",
+            b"require(name)\n",
+            "require/function_call",
+            "the argument is not one string literal: no module is named",
+        ),
         ("ruby", b"def include(a)\nend\n", "include/method", "a method definition"),
         ("ruby", b"YAML.load(a)\n", "load/call", "a method with a receiver, not a load or mixin"),
         ("ruby", b"include Module.new\n", "include/call", "the mixin's argument is not a constant"),
@@ -780,6 +1017,15 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
         ("c", b'// #include <a.h>\n/* #include "b.h" */\nconst char *s = "#include <c.h>";\n'),
         ("cpp", b'// #include <a.h>\n/* #include "b.h" */\nconst char *s = "#include <c.h>";\n'),
         ("rust", b'// use a::B;\nfn f() { let s = "use a::B; mod m;"; let use_it = 1; let mod_count = 2; }\n'),
+        ("scala", b"// import a.B\nclass P { val importCount = 1; val import_it = 2 }\n"),
+        ("lua", b"-- require('a.b')\nlocal requireCount = 1\nlocal require_it = 2\nlocal s = \"require('a')\"\n"),
+        ("dart", b"// import 'a.dart';\nString s = \"import 'a.dart';\";\nint importCount = 1;\n"),
+        (
+            "zig",
+            b'// @import("a.zig")\nconst s = "@import(\\"a.zig\\")";\nconst t =\n    \\\\@import("a.zig")\n;\n'
+            b"const importCount = @intCast(1);\n",
+        ),
+        ("swift", b'// import A\nlet s = "import A"\nlet importCount = 1\nlet import_it = 2\n'),
         ("java", b'// import a.B;\nclass P { String s = "import a.B;"; int importCount; }\n'),
         ("go", b'package p\n// import "a"\nvar x = "import \\"b\\""\nvar y = `import "c"`\nvar importPath = 1\n'),
     ],

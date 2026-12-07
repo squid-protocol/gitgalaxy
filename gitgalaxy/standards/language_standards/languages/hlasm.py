@@ -366,7 +366,7 @@ DEFINITION: dict[str, Any] = {
             r"(?:[.&]?" + _NAME + r")?[ \t]+" + _NAME + r"[ \t]+(&[^\n]{0,300})",
             re.M | re.I,
         ),
-        # structural_boundaries: the instruction-mnemonic tally of a language
+        # structural_boundaries (Structural Keywords): the instruction-mnemonic tally of a language
         # whose structure IS its instruction stream (the contract's "an
         # instruction mnemonic in a language with no other structure") -- the
         # load/store/move/compare/arithmetic core, the UNCONDITIONAL transfers

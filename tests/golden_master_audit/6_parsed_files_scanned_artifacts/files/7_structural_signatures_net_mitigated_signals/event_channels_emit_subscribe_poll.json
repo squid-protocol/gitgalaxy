@@ -5112,6 +5112,6 @@
   "path": [
     "6. Parsed Files (Scanned Artifacts)",
     "7. Structural Signatures (Net Mitigated Signals)",
-    "Event Emitters"
+    "Event Channels (emit/subscribe/poll)"
   ]
 }

@@ -213,7 +213,7 @@ DEFINITION: dict[str, Any] = {
             r"(?<=[-\w])[ \t]*:[^;{}@%<>]{0,200}?\burl\s*\((?!\s*['\"]?\s*(?:data:|#))",
             re.I,
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Design Tokens and global properties exposed for script/component consumption.
         "api": re.compile(r":root\b|@property\b|--[a-zA-Z0-9_-]+\s*:|::part\s*\([^)]*\)", re.I),
         # 11. flux (State Mutation)
@@ -355,7 +355,7 @@ DEFINITION: dict[str, Any] = {
         # stylesheet is performing active memory management. Must remain `None`.
         # =====================================================================
         "cleanup": None,
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # Scoping and part boundaries.
         # #2766: contract-level absence. @scope/::part/::slotted are DOM/style
         # isolation boundaries, not markers excluding a NAME from a public surface;

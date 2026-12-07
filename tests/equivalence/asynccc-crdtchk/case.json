@@ -63,6 +63,19 @@
      "resp2": 4
     }
    ]
+  },
+  {
+   "name": "delay-total-account-0001",
+   "commarea": null,
+   "channel": {
+    "name": "MYCHANNEL",
+    "containers": {
+     "INPUTCONTAINER": {
+      "text": "0001"
+     }
+    }
+   },
+   "why": "a normal run: the task's total DELAY time (the fixed 5-second DELAY) is compared, which separates a DELAY amount of 5 from 6 seconds"
   }
  ]
 }

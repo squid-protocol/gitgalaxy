@@ -172,7 +172,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # 1. branch (Control Flow / Branching)
         # Control flow jumps. Includes modern coroutine jumps (co_yield, co_await).
-        # EXCLUDES exceptions (bailout_hits).
+        # EXCLUDES exceptions (Error Exits).
         "branch": re.compile(r"\b(if|else|switch|case|default|for|while|do|break|continue|co_yield|co_await)\b|\?"),
         "short_circuit": re.compile(r"&&|\|\|"),
         # 2. args (Calls & Signatures With Arguments)
@@ -226,7 +226,7 @@ DEFINITION: dict[str, Any] = {
             + r"]*_t)\b[^)]*\))|\[[^\]]*\]\s*(\([^)]*\))"
         ),
         # 3. structural_boundaries (Structural Keywords)
-        # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and const (freeze_hits).
+        # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and const (Immutability).
         "structural_boundaries": re.compile(
             r"\b(namespace|using|class|struct|enum|union|template|typename|concept|requires|auto|return|void|inline|virtual|explicit|friend|module|export|import|typedef|goto)\b"
         ),
@@ -553,7 +553,7 @@ DEFINITION: dict[str, Any] = {
             # #9335 a capitalised class's static open (`FileAccess::open(`, `DirAccess::open(`): a file or directory handle.
             r"|\b[A-Z]\w{2,40}::open[ \t]{0,4}\("
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Code exposed to the world. Explicit visibility and module exports.
         # BUG FIX (Rule 9): `public:`, `__declspec(dllexport)`, and
         # `__attribute__((visibility("default")))` all end in non-word
@@ -862,7 +862,7 @@ DEFINITION: dict[str, Any] = {
         "immutability_locks": re.compile(r"\b(const|constexpr|consteval|constinit|final|readonly|Immutable)\b"),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(r"\b(delete|free|close|fclose|dispose|shutdown|std::destroy|reset)\b\s*\("),
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # BUG FIX (Rule 9): all three alternatives end in `:` (non-word)
         # and the group had NO word-ending sibling at all -- the
         # trailing `\b` could never fire against the realistic form

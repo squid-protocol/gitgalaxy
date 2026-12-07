@@ -20944,18 +20944,18 @@
         "parse_content_disposition@133": 1
       },
       "crystal/crystal_stdlib_http/formdata_builder.cr": {
-        "content_type@38": 0,
+        "content_type@38": 1,
         "fail@125": 2,
         "field@48": 0,
         "file@56": 1,
-        "finish@77": 0,
+        "finish@77": 2,
         "generate_content_disposition@89": 1,
         "initialize@26": 2
       },
       "crystal/crystal_stdlib_http/formdata_parser.cr": {
-        "has_next?@41": 1,
+        "has_next?@41": 2,
         "initialize@4": 0,
-        "next@30": 0
+        "next@30": 1
       },
       "crystal/crystal_stdlib_http/formdata_part.cr": {
         "initialize@13": 0
@@ -38772,8 +38772,8 @@
       "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": {
         "AFErrorOrUnderlyingErrorHasCodeInDomain@53": 5,
         "AFErrorWithUnderlyingError@38": 5,
-        "AFImageWithDataAtScale@559": 1,
-        "AFInflatedImageFromResponseWithDataAtScale@568": 0,
+        "AFImageWithDataAtScale@559": 2,
+        "AFInflatedImageFromResponseWithDataAtScale@568": 1,
         "AFJSONObjectByRemovingKeysWithNullValues@63": 1,
         "af_safeImageWithData@537": 0,
         "af_safeImageWithData@544": 1,
@@ -52475,7 +52475,7 @@
         "formulae_by_full_name@113": 2,
         "formulae_by_name@136": 1,
         "inherited@18": 0,
-        "initialize@332": 0,
+        "initialize@332": 2,
         "install!@360": 0,
         "install!@42": 0,
         "install_change_state!@395": 1,
@@ -64197,7 +64197,7 @@
         "histogram_desc_item@933": 0,
         "histogram_desc_map@919": 0,
         "histogram_series_value@898": 0,
-        "int@1086": 13,
+        "int@1086": 7,
         "label_match_list@722": 0,
         "label_matcher@736": 0,
         "label_matchers@699": 0,

@@ -3223,6 +3223,15 @@ def resolve_calls(
             # knows. A name the function binds itself with no known class ("")
             # hides the module's type for it rather than inheriting it.
             receiver_types = {**module_types, **(func.get("calls_out_receiver_types") or {})}
+            if lang in _NEW_MESSAGE_LANGS:
+                # #10123: the detector records the constructor chain a local is bound to; it is that class only
+                # where `Const.new` is (the same guards: core names, a library namespace, an own `new`)
+                receiver_types = {
+                    q: c
+                    if q.startswith("@") or not c
+                    else _constructed_class(index, group, str(c), lang, func.get("parent_class_name")) or ""
+                    for q, c in receiver_types.items()
+                }
             local_heads = frozenset(
                 k[len("@local:") :] for k in func.get("calls_out_receiver_types") or {} if k.startswith("@local:")
             )

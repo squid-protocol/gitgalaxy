@@ -229,6 +229,13 @@ def test_own_class_and_root_scoped_construction(method, lang, ext):
     assert ("copy", f"node.{ext}:initialize") in _edges({f"node.{ext}": code}, lang)
 
 
+@pytest.mark.parametrize("call", ["new", "new(1)", "self.new", "x = new"])
+def test_singleton_class_body_constructs_the_enclosing_class(call):
+    """`class << self` is Ruby only (Crystal writes `def self.x`)."""
+    code = _NODE.format(body=f"  class << self\n    def copy\n      {call}\n    end\n  end\n")
+    assert ("copy", "node.rb:initialize") in _edges({"node.rb": code})
+
+
 def test_own_class_construction_without_initialize_is_the_class():
     code = _PLAIN_NODE.format(body="  def self.copy\n    new\n  end\n")
     assert _edges({"node.rb": code}) == {("copy", "node.rb:Node")}
@@ -248,6 +255,8 @@ def test_root_scoped_namespace_reaches_initialize():
         "  def copy\n    self.new\n  end\n",
         "  def copy\n    # self.class.new\n    'self.class.new'\n  end\n",
         "  def self.copy\n    # new\n    'new'\n  end\n",
+        "  def self.copy\n    self.class.new\n  end\n",  # `self.class` of a class is Class
+        "  class << self\n    def copy\n      self.class.new\n    end\n  end\n",
         "  def self.copy\n    :new\n  end\n",
         "  def self.copy\n    {new: 1}\n  end\n",
         "  def copy\n    ::Other.new\n  end\n",
@@ -262,3 +271,114 @@ def test_own_class_with_its_own_new_keeps_the_call():
     own = "class Maker\n  def self.new(a = nil)\n    a\n  end\n\n  def self.build\n    new\n  end\n\n  def dup\n    self.class.new\n  end\nend\n"
     edges = _edges({"maker.rb": own})
     assert {e for e in edges if e[0] in ("build", "dup")} == {("build", "maker.rb:new"), ("dup", "maker.rb:new")}
+
+
+# #10123: receiver typing, `g = Foo.new; g.hello`
+HELLO = {("main", "greeter.rb:hello")}
+CTOR_AND_HELLO = {("main", "greeter.rb:initialize"), ("main", "greeter.rb:hello")}
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "  g = Greeter.new\n  g.hello\n",
+        "  g = Greeter.new(1)\n  g.hello\n",
+        "  g = ::Greeter.new\n  g.hello\n",
+        "  g = Greeter.new 1\n  g.hello\n",
+        "  g = Greeter.new { 1 }\n  g.hello\n",
+        "  g = Greeter.new do\n    1\n  end\n  g.hello\n",
+        "  g = Greeter.new\n  g.hello\n  g.hello\n",
+        "  g = Greeter.new\n  xs.each do |x|\n    g.hello\n  end\n",
+        "  g = Greeter.new\n  g.hello()\n",
+        "  g = Greeter.new\n  g&.hello\n",
+        "  g = Greeter.new\n  g = Greeter.new(2)\n  g.hello\n",
+    ],
+)
+def test_local_bound_to_a_construction_resolves_its_message(body):
+    assert _main(body, greeter=GREETER) == CTOR_AND_HELLO
+
+
+def test_scoped_and_inherited_and_mixed_in_methods_resolve_through_the_local():
+    client = "module Api\n  class Client\n    def initialize\n    end\n\n    def ping\n      1\n    end\n  end\nend\n"
+    assert _main("  c = Api::Client.new\n  c.ping\n", client=client) == {
+        ("main", "client.rb:initialize"),
+        ("main", "client.rb:ping"),
+    }
+    child = "class Child < Greeter\nend\n"
+    edges = _main("  c = Child.new\n  c.hello\n", greeter=GREETER, child=child)
+    assert ("main", "greeter.rb:hello") in edges
+    mixed = "module Hi\n  def hello\n    1\n  end\nend\n\nclass Host\n  include Hi\nend\n"
+    assert ("main", "mixed.rb:hello") in _main("  h = Host.new\n  h.hello\n", mixed=mixed)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "  g = Greeter.new\n  g = xs\n  g.hello\n",  # rebound to something else
+        "  g = Greeter.new\n  g = Plain.new\n  g.hello\n",  # two classes
+        "  g = Greeter.new\n  g ||= klass\n  g.hello\n",
+        "  g, h = Greeter.new, 1\n  g.hello\n",
+        "  xs.each do |g|\n    g.hello\n  end\n",  # a block parameter
+        "  g = Greeter.new\n  xs.each do |g|\n    g.hello\n  end\n",
+        "  g = Greeter.new.run\n  g.hello\n",  # the value is what `run` returns
+        "  g = Greeter.new(1).run\n  g.hello\n",
+        "  g = Greeter.new || xs\n  g.hello\n",
+        "  g = klass.new\n  g.hello\n",  # not a repository class
+        "  g = Hash.new\n  g.hello\n",  # a core class
+        "  g = Net::Greeter.new\n  g.hello\n",  # a namespace the repository does not declare
+        "  g = Greeter\n  g.hello\n",
+        "  for g in xs\n    g.hello\n  end\n",
+        "  begin\n    xs\n  rescue => g\n    g.hello\n  end\n",
+    ],
+)
+def test_local_without_one_known_class_draws_no_message_edge(body):
+    assert ("main", "greeter.rb:hello") not in _main(body, greeter=GREETER, plain=PLAIN)
+
+
+def test_parameter_named_like_the_local_hides_the_construction():
+    # `hello` is also defined in another file, so no unique-name fallback lands the call
+    other = "class Other\n  def hello\n    2\n  end\nend\n"
+    files = {"app.rb": "def main(g = Greeter.new)\n  g.hello\nend\n", "greeter.rb": GREETER, "other.rb": other}
+    assert ("main", "greeter.rb:hello") not in _edges(files)
+
+
+def test_typed_local_picks_its_class_among_same_named_methods():
+    other = "class Other\n  def hello\n    2\n  end\nend\n"
+    got = _main("  g = Greeter.new\n  g.hello\n", greeter=GREETER, other=other)
+    assert ("main", "greeter.rb:hello") in got and ("main", "other.rb:hello") not in got
+
+
+OTHER = "class Other\n  def hello\n    2\n  end\nend\n"  # a second `hello`: no unique-name fallback lands the call
+
+
+def test_class_with_its_own_new_is_not_typed_by_the_local():
+    own = "class Maker\n  def self.new(a = nil)\n    a\n  end\n\n  def hello\n    1\n  end\nend\n"
+    assert ("main", "maker.rb:hello") not in _main("  g = Maker.new\n  g.hello\n", maker=own, other=OTHER)
+
+
+def test_message_with_no_local_is_unchanged():
+    assert ("main", "greeter.rb:hello") not in _main("  g.hello\n", greeter=GREETER, other=OTHER)
+
+
+def test_crystal_local_bound_to_a_construction():
+    files = {
+        "app.cr": "def main(xs)\n  g = Greeter.new\n  g.hello\nend\n",
+        "greeter.cr": GREETER,
+        "other.cr": OTHER,
+    }
+    assert ("main", "greeter.cr:hello") in _edges(files, "crystal")
+    files["app.cr"] = "def main(xs)\n  g : Greeter = Greeter.new\n  g.hello\nend\n"
+    assert ("main", "greeter.cr:hello") in _edges(files, "crystal")
+    files["app.cr"] = "def main(g)\n  g.hello\nend\n"
+    assert ("main", "greeter.cr:hello") not in _edges(files, "crystal")
+
+
+@pytest.mark.parametrize("lang, ext", [("ruby", "rb"), ("crystal", "cr")])
+def test_top_level_local_does_not_type_a_defs_receiver(lang, ext):
+    # a `def` cannot see a top-level local, so only the top-level call is typed
+    app = "g = Greeter.new\ndef f\n  g.hello\nend\ng.hello\n"
+    greeter = "class Greeter\n  def hello\n  end\nend\n"
+    other = "class Other\n  def hello\n  end\nend\n"
+    edges = _edges({f"app.{ext}": app, f"greeter.{ext}": greeter, f"other.{ext}": other}, lang)
+    assert ("__global_context__", f"greeter.{ext}:hello") in edges
+    assert not {e for e in edges if e[0] == "f"}

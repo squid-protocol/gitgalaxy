@@ -196,6 +196,7 @@
 /pkg	tests/core_engine
 /port	tests/tools/test_l5_speedups.py
 /private.key	tests/security_auditing
+/proc	tests/cobol_mainframe
 /procs	tests/cobol_mainframe
 /production.pem	tests/security_auditing
 /provision.json	tests/tools/equivalence_env.py,tests/tools/test_equivalence_env.py

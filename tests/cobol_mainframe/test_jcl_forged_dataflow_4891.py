@@ -498,11 +498,20 @@ public class ProbeJobConfig {
                 Path p = resolver.path(nul.get(0));
                 Files.writeString(p, "discarded");
                 System.out.println("DUMMY\\t" + Files.size(resolver.path(nul.get(0))));
+                resolver.allocate(nul);
                 Path spool = resolver.path(nul.get(3));
                 Files.writeString(spool, "spooled");
                 System.out.println("SPOOL\\t" + Files.size(resolver.path(nul.get(3))));
                 resolver.allocate(nul);
                 System.out.println("RESPOOL\\t" + Files.size(resolver.path(nul.get(3))));
+                System.out.println("EARLIER\\t" + Files.size(spool));
+                for (String mode : List.of("INPUT", "I-O", "OUTPUT", "EXTEND")) {
+                    try {
+                        System.out.println("SPOOLOPEN\\t" + mode + "\\t" + (DatasetResolver.parts("OUT", mode, spool) == null));
+                    } catch (UnsupportedOperationException e) {
+                        System.out.println("SPOOLOPEN\\t" + mode + "\\trefused");
+                    }
+                }
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
             }
@@ -768,7 +777,11 @@ def test_a_dummy_reads_empty_and_a_sysout_spools_what_is_written(ran):
     rows, _, _ = ran
     assert ["DUMMY", "0"] in rows  # what was written to it is gone at the next open
     assert ["SPOOL", "7"] in rows  # the spool keeps it (#10086) ...
-    assert ["RESPOOL", "0"] in rows  # ... until the next step allocates the DD
+    assert ["RESPOOL", "0"] in rows  # the next step's DD of that name is a new, empty spool ...
+    assert ["EARLIER", "7"] in rows  # ... and the earlier step's spool still holds what it wrote (#10086)
+    # an OPEN INPUT / I-O of a SYSOUT DD is refused by name (IBM refuses it); OUTPUT / EXTEND are not
+    assert [r[2] for r in rows if r[0] == "SPOOLOPEN" and r[1] in ("INPUT", "I-O")] == ["refused", "refused"]
+    assert [r[2] for r in rows if r[0] == "SPOOLOPEN" and r[1] in ("OUTPUT", "EXTEND")] == ["true", "true"]
 
 
 def test_a_temporary_outside_its_life_is_refused_by_name(ran):

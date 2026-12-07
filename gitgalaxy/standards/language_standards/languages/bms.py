@@ -124,7 +124,7 @@ DEFINITION: dict[str, Any] = {
         # globals+state_mutation shape): one macro is both a screen construct
         # and the declaration of the map's parameter surface.
         "args": re.compile(r"^(" + _NAME + r")[ \t]+DFHMDF\b", re.M | re.I),
-        # structural_boundaries: the assembler's own structural vocabulary -- the
+        # structural_boundaries (Structural Keywords): the assembler's own structural vocabulary -- the
         # END statement that closes the source member, the listing directives
         # (TITLE/PRINT/EJECT/SPACE), and the DFHMSD TYPE=FINAL closer (the
         # mapset's closing bracket; a closer is a boundary token, not a second

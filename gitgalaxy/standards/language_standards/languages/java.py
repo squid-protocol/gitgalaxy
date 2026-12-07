@@ -388,7 +388,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bnew[ \t]{1,4}(?:PrintWriter|PrintStream)[ \t]{0,4}\([ \t]{0,4}\""
             r"|\b(?:FileChannel|AsynchronousFileChannel)\.open\("
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # BUG FIX #2730 (api contract): a bare `\bpublic|protected\b` counted the
         # access modifier ANYWHERE in the code stream -- inside a string
         # literal, a `switch` case, a dotted name -- not only where it
@@ -772,7 +772,7 @@ DEFINITION: dict[str, Any] = {
             r"|\.[ \t]*(?:remove|removeAll|removeIf|removeFirst|removeLast|removeFirstOccurrence|clear)[ \t]*\("
             r"|\bFiles\.(?:delete|deleteIfExists)[ \t]*\(|\.[ \t]*delete[ \t]*\([ \t]*\)|\.[ \t]*deleteOnExit[ \t]*\("
         ),  # #2888 C1: `void close(ApplicationContext c) {` declares
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # #2766: `internal` removed -- not a java keyword (matched prose/identifiers).
         # protected counts under the public-surface comparator: a protected member is
         # not public API even though it widens java's package default.

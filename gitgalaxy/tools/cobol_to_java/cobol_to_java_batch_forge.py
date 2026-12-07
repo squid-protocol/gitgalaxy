@@ -1811,6 +1811,7 @@ public class DatasetResolver {
     private final ThreadLocal<Long> job = new ThreadLocal<>();
     private final ThreadLocal<Map<Path, Integer>> newest = ThreadLocal.withInitial(HashMap::new);
     private final Map<Long, Set<String>> held = new ConcurrentHashMap<>();  // job execution -> temporaries it has
+    private final Map<Long, Map<String, Integer>> spools = new ConcurrentHashMap<>();  // job -> DD name -> SYSOUT allocations
     private final ThreadLocal<Set<String>> modCreated = ThreadLocal.withInitial(HashSet::new);  // by this step
 
     private final ThreadLocal<List<Dd>> running = new ThreadLocal<>();  // the DDs of the step running a program
@@ -1943,13 +1944,16 @@ public class DatasetResolver {
         return Integer.parseInt(dd.generation().replace("+", ""));
     }
 
-    /** SYSOUT: the spool, a file of the job's own per DD name (`SYSOUT.<dd>` beside the DUMMY files), emptied when
-     *  its step allocates the DD (#10086). Output only: IBM refuses an OPEN INPUT of a SYSOUT DD, which is not
-     *  modelled, so what a reader would see here is no claim. */
+    /** SYSOUT: the spool, a file of the job's own per step that allocates the DD name (`SYSOUT.<dd>.<n>` beside the
+     *  DUMMY files, n counting the steps), so an earlier step's output is still there after a later step's DD of the
+     *  same name, as IBM's separate SYSOUT data sets are (#10086). Output only: IBM refuses an OPEN INPUT of a
+     *  SYSOUT DD, which is not modelled, so what a reader would see here is no claim. */
     private Path spool(Dd dd) {
         try {
-            Path dir = Files.createDirectories(temporaries(job.get() == null ? 0L : job.get()));
-            Path file = dir.resolve("SYSOUT." + dd.name());
+            long id = job.get() == null ? 0L : job.get();
+            Path dir = Files.createDirectories(temporaries(id));
+            int n = Math.max(1, spools.getOrDefault(id, Map.of()).getOrDefault(dd.name(), 0));
+            Path file = dir.resolve("SYSOUT." + dd.name() + "." + n);
             if (!Files.exists(file)) {
                 Files.write(file, new byte[0]);
             }
@@ -1976,8 +1980,11 @@ public class DatasetResolver {
     public void allocate(List<Dd> dds) {
         modCreated.get().clear();
         createdHere.get().clear();
+        Set<String> spooled = new HashSet<>();
         for (Dd dd : dds) {
-            if ("SYSOUT".equals(dd.kind())) {  // a step's spool starts empty
+            if ("SYSOUT".equals(dd.kind()) && spooled.add(dd.name())) {  // a step's spool is a new, empty data set
+                spools.computeIfAbsent(job.get() == null ? 0L : job.get(), k -> new ConcurrentHashMap<>())
+                        .merge(dd.name(), 1, Integer::sum);
                 delete(spool(dd));
             }
         }
@@ -2186,6 +2193,7 @@ public class DatasetResolver {
     /** The job execution is over: every temporary it still holds is deleted. */
     public void endJob(long jobId) {
         held.remove(jobId);
+        spools.remove(jobId);
         Map<Path, String> mine = made.remove(jobId);
         if (mine != null) {
             rollIn(mine);

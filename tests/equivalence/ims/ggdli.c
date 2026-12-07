@@ -606,14 +606,16 @@ static int has_uv(const Ssa *s, int k) {
 
 /* Command code C after unqualified D SSAs (#4893; IBM IMS 15.4 APIs, "C command code": "To return segments to your program in the
  * path to the segment specified by the concatenated key, you can use unqualified SSA containing the D command code", e.g. PATIENT *D
- * then ILLNESS *C(key)). On a GU / GHU / GN / GHN the leading D SSAs are folded into the C SSA: each names one of the C segment's
+ * then ILLNESS *C(key)). On a GU / GHU / GN / GHN / GNP / GHNP the leading D SSAs are folded into the C SSA: each names one of the C segment's
  * ancestors, in hierarchic order, with no other code and no qualification; expand_cat then marks those levels D. Any other C that
  * is not first stays refused by check_codes. */
 static int fold_path_before_cat(const char *fn, Ssa *s, int k) {
     int c = -1;
     for (int i = 0; i < k && c < 0; i++)
         if (s[i].cat) c = i;
-    if (c <= 0 || !(!strncmp(fn, "GU", 2) || !strncmp(fn, "GHU", 3) || !strncmp(fn, "GN  ", 4) || !strncmp(fn, "GHN ", 4))) return k;
+    if (c <= 0 || !(!strncmp(fn, "GU", 2) || !strncmp(fn, "GHU", 3) || !strncmp(fn, "GN  ", 4) || !strncmp(fn, "GHN ", 4) ||
+          !strncmp(fn, "GNP ", 4) || !strncmp(fn, "GHNP", 4)))
+        return k;
     int anc[MAXSSA], n = 0;
     for (int t = segs[s[c].seg].parent; t >= 0; t = segs[t].parent) {
         if (n == MAXSSA) return k;
@@ -651,7 +653,7 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
     int is_gnp = !strncmp(fn, "GNP ", 4) || !strncmp(fn, "GHNP", 4);
     if (k > 1 && s[0].cat)
         for (int i = 0; i < k; i++)
-            if (s[i].par || s[i].first || (s[i].last && i > 0) || s[i].path || s[i].enq || s[i].up || s[i].vee || s[i].norepl) /* #4893: L on the C SSA itself is accepted */
+            if ((s[i].par && (i > 0 || is_gnp || is)) || s[i].first || (s[i].last && i > 0) || s[i].path || s[i].enq || s[i].up || s[i].vee || s[i].norepl) /* #4893: L on the C SSA itself is accepted */
                 refuse("the command code C beside another SSA with a command code");
     for (int i = 0; i < k; i++) {
         /* #4893: L beside C on the C SSA of a get is accepted (lower SSAs may follow): every key is unique, so the last twin that satisfies it is the only one */

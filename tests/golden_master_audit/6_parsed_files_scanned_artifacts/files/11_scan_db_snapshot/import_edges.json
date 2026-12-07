@@ -269,8 +269,7 @@
         "fcall:c/cpython/ceval.c",
         "fcall:c/cpython/gc.c",
         "fcall:c/cpython/object.c",
-        "fcall:c/cpython/typeobject.c",
-        "fcall:yacc/prometheus_goyacc/promql_parser_generated_parser.y"
+        "fcall:c/cpython/typeobject.c"
       ],
       "c/cpython/frameobject.c": [
         "fcall:c/cpython/dictobject.c",
@@ -1159,9 +1158,6 @@
       ]
     },
     "cobol/gnucobol_internals": {
-      "cobol/gnucobol_internals/codegen.c": [
-        "fcall:yacc/prometheus_goyacc/promql_parser_generated_parser.y"
-      ],
       "cobol/gnucobol_internals/fileio.c": [
         "fcall:assembly/xv6_x86_kernel/initcode.S",
         "fcall:cobol/gnucobol_internals/numeric.c",

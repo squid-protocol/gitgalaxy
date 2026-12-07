@@ -187,7 +187,7 @@
       "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": 12395.87
     },
     "assembly": {
-      "assembly/SOURCES.md": 12730.78
+      "assembly/SOURCES.md": 12730.83
     },
     "assembly/blst_generated_asm": {
       "assembly/blst_generated_asm/add_mod_256-x86_64.s": -6597.69,
@@ -3136,8 +3136,8 @@
       "nix/angular_nix/adev_src_content_tutorials_signals_common_idx_dev.nix": -10981.09
     },
     "nix/bun": {
-      "nix/bun/LICENSE.md": 12230.7,
-      "nix/bun/flake.nix": 12192.03,
+      "nix/bun/LICENSE.md": 12230.72,
+      "nix/bun/flake.nix": 12192.05,
       "nix/bun/shell.nix": 11974.9
     },
     "nix/ghostty": {

@@ -99,7 +99,7 @@ def test_option_equals_and_copy_and_comments():
         (" SORT FIELDS=(1,2,CH,A)\n OUTREC FIELDS=(1,2,7)\n", "a field of 7"),
         (" SORT FIELDS=(1,2,CH,A)\n OUTREC FIELDS=(1,2),OVERLAY=(3:C'A')\n", "OUTREC operands OVERLAY"),
         (" SORT FIELDS=(1,2,CH,A)\n OUTREC FIELDS=(1,2)\n OUTREC FIELDS=(1,2)\n", "a second OUTREC"),
-        (" SORT FIELDS=(1,2,CH,A)\n SUM FIELDS=NONE\n", "the SUM statement"),
+        (" SORT FIELDS=(1,2,CH,A)\n OUTFIL FNAMES=OUT1\n", "the OUTFIL statement"),
         (" SORT FIELDS=(1,4,FI,A)\n", "format FI"),
         (" SORT FIELDS=(1,2,CH,A)\n OPTION VLSHRT\n", "OPTION VLSHRT"),
         (" SORT FIELDS=(1,2,CH,A)\n INCLUDE COND=(1,2,CH,EQ,3,3,CH)\n", "CH 2 bytes against CH 3 bytes"),

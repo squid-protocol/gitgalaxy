@@ -420,6 +420,10 @@ _MORE_MULTILINE_CASES = [
     ("crystal", 's = "a\n# TODO inner\n"\n', "# TODO real\n"),
     ("nim", 's = """\n# TODO inner\n"""\n', "# TODO real\n"),
     ("tcl", 'set s "a\n# TODO inner\n"\n', "# TODO real\n"),
+    # dockerfile: a RUN heredoc (plain, tab-stripping, quoted delimiter)
+    ("dockerfile", "RUN cat <<EOF\n# TODO inner\nEOF\n", "# TODO real\n"),
+    ("dockerfile", "RUN cat <<-EOF\n# TODO inner\nEOF\n", "# TODO real\n"),
+    ("dockerfile", "RUN cat <<'EOF'\n# TODO inner\nEOF\n", "# TODO real\n"),
 ]
 
 
@@ -456,3 +460,18 @@ def test_marker_inside_a_same_line_quote_like_literal_is_not_a_comment(lang, src
 )
 def test_comment_after_a_same_line_quote_like_literal_still_counts(lang, src):
     assert _hits(lang, "planned_debt", src) == 1
+
+
+# nix has no planned_debt rule, so its multi-line-literal cut is pinned on the comment stream itself
+@pytest.mark.parametrize(
+    "src",
+    [
+        "x = ''\n  # TODO inner\n'';\n",
+        "x = ''\n  a ${b}\n  # TODO inner\n'';\n",
+        "x = ''\n  it'''s\n  # TODO inner\n'';\n",
+        'x = "a\n# TODO inner\n";\n',
+    ],
+)
+def test_nix_marker_inside_a_multiline_string_is_not_a_comment(src):
+    assert "TODO inner" not in _PRISM.split_streams(src, "nix")["comment_stream"]
+    assert "TODO real" in _PRISM.split_streams(src + "# TODO real\n", "nix")["comment_stream"]

@@ -42,6 +42,7 @@ def _line(forge: BatchForge) -> str:
         (" SORT FIELDS=(1,4,CH,A)\n", "SORT"),
         (" SORT FIELDS=COPY\n", "COPY"),
         (" MERGE FIELDS=(1,4,CH,A),EQUALS\n", "MERGE"),
+        (" OPTION EQUALS\n SORT FIELDS=(1,4,CH,A)\n SUM FIELDS=NONE\n", "SORT"),  # SUM is modelled (#4890)
     ],
 )
 def test_a_modelled_step_says_why_it_is_not_run(program, sysin, verb):
@@ -60,7 +61,7 @@ def test_symnames_are_read_with_the_sysin():
     [
         (" SORT FIELDS=(1,4,CH,A)\n OUTFIL FNAMES=OUT1\n", "the OUTFIL statement"),
         (" SORT FIELDS=(1,4,FI,A)\n", "FI"),
-        (" SORT FIELDS=(1,4,CH,A)\n SUM FIELDS=NONE\n", "the SUM statement"),
+        (" SORT FIELDS=(1,4,CH,A)\n SUM FIELDS=(5,3,ZD)\n", "SUM FIELDS a ZD field"),
         ("", "no SORT or MERGE statement"),
     ],
 )

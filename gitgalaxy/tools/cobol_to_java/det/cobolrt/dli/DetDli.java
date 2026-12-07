@@ -1043,7 +1043,7 @@ public final class DetDli {
 
     /** Command code C after unqualified D SSAs (#4893; IBM IMS 15.4 APIs, "C command code": "To return segments to your
      *  program in the path to the segment specified by the concatenated key, you can use unqualified SSA containing the D
-     *  command code", e.g. {@code PATIENT *D} then {@code ILLNESS *C(key)}). On a GU / GHU / GN / GHN the leading D SSAs
+     *  command code", e.g. {@code PATIENT *D} then {@code ILLNESS *C(key)}). On a GU / GHU / GN / GHN / GNP / GHNP the leading D SSAs
      *  are folded into the C SSA: each names one of the C segment's ancestors, in hierarchic order, with no other code
      *  and no qualification; expandCat then marks those levels D. Any other C that is not first stays refused. */
     private static Ssa[] foldPathBeforeCat(String fn, Ssa[] s) {
@@ -1054,7 +1054,8 @@ public final class DetDli {
                 break;
             }
         }
-        if (c <= 0 || !(fn.startsWith("GU") || fn.startsWith("GHU") || fn.equals("GN  ") || fn.equals("GHN "))) {
+        if (c <= 0 || !(fn.startsWith("GU") || fn.startsWith("GHU") || fn.equals("GN  ") || fn.equals("GHN ")
+                || fn.equals("GNP ") || fn.equals("GHNP"))) {
             return s;
         }
         List<Integer> anc = new ArrayList<>();
@@ -1096,8 +1097,8 @@ public final class DetDli {
         boolean gnp = fn.equals("GNP ") || fn.equals("GHNP");
         if (s.length > 1 && s[0].cat != null) {
             for (Ssa x : s) {
-                // #4893: L on the C SSA itself is accepted (a unique key: expandCat drops it); on a lower SSA it stays refused
-                if (x.par || x.first || x.last && x != s[0] || x.path || x.enq || x.up || x.vee || x.noRepl) {
+                // #4893: L, and on a GU / GN P, on the C SSA itself are accepted (a unique key: expandCat drops L; P sets parentage at the C segment); on a lower SSA they stay refused
+                if (x.par && (x != s[0] || gnp || isrt) || x.first || x.last && x != s[0] || x.path || x.enq || x.up || x.vee || x.noRepl) {
                     throw refuse("the command code C beside another SSA with a command code");
                 }
             }

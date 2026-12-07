@@ -236,8 +236,8 @@
     },
     "nix": {
       "files": 12,
-      "impact": 190.98,
-      "loc": 549
+      "impact": 191.02,
+      "loc": 551
     },
     "objective-c": {
       "files": 36,

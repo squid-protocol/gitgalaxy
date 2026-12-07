@@ -3136,9 +3136,9 @@
       "nix/angular_nix/adev_src_content_tutorials_signals_common_idx_dev.nix": -6371.92
     },
     "nix/bun": {
-      "nix/bun/LICENSE.md": -1253.61,
+      "nix/bun/LICENSE.md": -1253.63,
       "nix/bun/flake.nix": -929.5,
-      "nix/bun/shell.nix": -692.59
+      "nix/bun/shell.nix": -692.58
     },
     "nix/ghostty": {
       "nix/ghostty/build.zig": -11170.69,

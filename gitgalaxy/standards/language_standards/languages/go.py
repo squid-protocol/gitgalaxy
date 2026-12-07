@@ -209,7 +209,7 @@ DEFINITION: dict[str, Any] = {
             # #8868: network calls the contract names (a connection or request leaves the runtime)
             r"|http\.(?:Get|Post|PostForm|Head|ListenAndServe(?:TLS)?)|net\.(?:Listen|Dial)(?:Timeout|TCP|UDP)?)\b"
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Implicit Public Reality: Capitalized top-level identifiers in Go are public.
         # BUG FIX: `^[ \t]*` allowed arbitrary leading whitespace, so
         # the original (no-prefix) form matched ANY indented line
@@ -686,7 +686,7 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![\w.])(?<!func )(?:close|clear)[ \t]*\("
             r"|\bos\.Remove(?:All)?\b|\bsyscall\.(?:Unlink|Unlinkat|Rmdir)\b"
         ),
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # Unexported identifiers (lowercase) in Go are private/internal.
         # BUG FIX (two layered issues):
         # 1. `^[ \t]*` allowed arbitrary leading whitespace, so this

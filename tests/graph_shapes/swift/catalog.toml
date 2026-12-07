@@ -1,0 +1,258 @@
+# The Swift graph shape catalog (#3641 step 4). Format and statuses: tests/graph_shapes/README.md.
+# Run: python tests/tools/graph_shapes.py swift
+# An id is permanent: never renumber or reuse one. Every fixture is our own code.
+
+[[case]]
+id = "IMP-SW-001"
+kind = "import"
+title = "import of a module (a target has no file, no edge, contract C7)"
+shape = "import:import"
+status = "supported"
+expect = []
+[case.files]
+"Package.swift" = "// swift-tools-version:5.5\nimport PackageDescription\nlet package = Package(name: \"P\", targets: [.target(name: \"Util\"), .executableTarget(name: \"App\", dependencies: [\"Util\"])])\n"
+"Sources/App/main.swift" = "import Util\nclass Main { func go() { _ = Helper() } }\n"
+"Sources/Util/Helper.swift" = "public class Helper {\n    public init() {}\n    public func inst() -> Int { return 2 }\n    public static func run() -> Int { return 1 }\n}\npublic func topRun() -> Int { return 3 }\n"
+
+[[case]]
+id = "IMP-SW-002"
+kind = "import"
+title = "import of one declaration of a module"
+shape = "import:import+kind"
+status = "supported"
+expect = ["Sources/App/main.swift -> Sources/Util/Helper.swift"]
+[case.files]
+"Package.swift" = "// swift-tools-version:5.5\nimport PackageDescription\nlet package = Package(name: \"P\", targets: [.target(name: \"Util\"), .executableTarget(name: \"App\", dependencies: [\"Util\"])])\n"
+"Sources/App/main.swift" = "import func Util.topRun\nclass Main { func go() { _ = topRun() } }\n"
+"Sources/Util/Helper.swift" = "public class Helper {\n    public init() {}\n    public func inst() -> Int { return 2 }\n    public static func run() -> Int { return 1 }\n}\npublic func topRun() -> Int { return 3 }\n"
+
+[[case]]
+id = "IMP-SW-003"
+kind = "import"
+title = "@testable import of a module (no edge, contract C7)"
+shape = "import:import+attribute"
+status = "supported"
+expect = []
+[case.files]
+"Package.swift" = "// swift-tools-version:5.5\nimport PackageDescription\nlet package = Package(name: \"P\", targets: [.target(name: \"Util\"), .executableTarget(name: \"App\", dependencies: [\"Util\"])])\n"
+"Sources/App/main.swift" = "@testable import Util\nclass Main { func go() { _ = Helper() } }\n"
+"Sources/Util/Helper.swift" = "public class Helper {\n    public init() {}\n    public func inst() -> Int { return 2 }\n    public static func run() -> Int { return 1 }\n}\npublic func topRun() -> Int { return 3 }\n"
+
+[[case]]
+id = "IMP-SW-004"
+kind = "import"
+title = "import of a system module (external, no edge)"
+shape = "import:import"
+status = "supported"
+expect = []
+[case.files]
+"Package.swift" = "// swift-tools-version:5.5\nimport PackageDescription\nlet package = Package(name: \"P\", targets: [.target(name: \"Util\"), .executableTarget(name: \"App\", dependencies: [\"Util\"])])\n"
+"Sources/App/main.swift" = "import Foundation\nclass Main { var d: Date? }\n"
+"Sources/Util/Helper.swift" = "public class Helper {\n    public init() {}\n    public func inst() -> Int { return 2 }\n    public static func run() -> Int { return 1 }\n}\npublic func topRun() -> Int { return 3 }\n"
+
+[[case]]
+id = "IMP-SW-005"
+kind = "import"
+title = "an import in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"Package.swift" = "// swift-tools-version:5.5\nimport PackageDescription\nlet package = Package(name: \"P\", targets: [.target(name: \"Util\"), .executableTarget(name: \"App\", dependencies: [\"Util\"])])\n"
+"Sources/App/main.swift" = "class Main { let s = \"import Util\" }\n"
+"Sources/Util/Helper.swift" = "public class Helper {\n    public init() {}\n    public func inst() -> Int { return 2 }\n    public static func run() -> Int { return 1 }\n}\npublic func topRun() -> Int { return 3 }\n"
+
+[[case]]
+id = "IMP-SW-006"
+kind = "import"
+title = "an import in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"Package.swift" = "// swift-tools-version:5.5\nimport PackageDescription\nlet package = Package(name: \"P\", targets: [.target(name: \"Util\"), .executableTarget(name: \"App\", dependencies: [\"Util\"])])\n"
+"Sources/App/main.swift" = "// import Util\nclass Main { let x = 1 }\n"
+"Sources/Util/Helper.swift" = "public class Helper {\n    public init() {}\n    public func inst() -> Int { return 2 }\n    public static func run() -> Int { return 1 }\n}\npublic func topRun() -> Int { return 3 }\n"
+
+[[case]]
+id = "IMP-SW-007"
+kind = "import"
+title = "identifiers that start with import"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"Package.swift" = "// swift-tools-version:5.5\nimport PackageDescription\nlet package = Package(name: \"P\", targets: [.target(name: \"Util\"), .executableTarget(name: \"App\", dependencies: [\"Util\"])])\n"
+"Sources/App/main.swift" = "class Main { let importCount = 1\n let import_it = 2 }\n"
+"Sources/Util/Helper.swift" = "public class Helper {\n    public init() {}\n    public func inst() -> Int { return 2 }\n    public static func run() -> Int { return 1 }\n}\npublic func topRun() -> Int { return 3 }\n"
+
+[[case]]
+id = "CALL-SW-001"
+kind = "call"
+title = "unqualified call of a method in the same class"
+shape = "call:name+in-method"
+status = "supported"
+expect = ["Sources/Main.swift:go -> Sources/Main.swift:helper"]
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func helper() {}\n    func go() { helper() }\n}\n"
+
+[[case]]
+id = "CALL-SW-002"
+kind = "call"
+title = "call through self"
+shape = "call:self+in-method"
+status = "supported"
+expect = ["Sources/Main.swift:go -> Sources/Main.swift:helper"]
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func helper() {}\n    func go() { self.helper() }\n}\n"
+
+[[case]]
+id = "CALL-SW-003"
+kind = "call"
+title = "call through super"
+shape = "call:super+in-method"
+status = "gap"
+issue = 10127
+expect = ["Sources/Main.swift:go -> Sources/Main.swift:helper"]
+observed = []
+[case.files]
+"Sources/Main.swift" = "class Base {\n    func helper() {}\n}\nclass Main: Base {\n    func go() { super.helper() }\n}\n"
+
+[[case]]
+id = "CALL-SW-004"
+kind = "call"
+title = "call of a method through an instance"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["Sources/Main.swift:go -> Sources/Helper.swift:init", "Sources/Main.swift:go -> Sources/Helper.swift:inst"]
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func go() {\n        let h = Helper()\n        h.inst()\n    }\n}\n"
+"Sources/Helper.swift" = "public class Helper {\n    public init() {}\n    public func inst() -> Int { return 2 }\n    public static func run() -> Int { return 1 }\n}\npublic func topRun() -> Int { return 3 }\n"
+
+[[case]]
+id = "CALL-SW-005"
+kind = "call"
+title = "call of a static method through the type"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["Sources/Main.swift:go -> Sources/Helper.swift:run"]
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func go() { Helper.run() }\n}\n"
+"Sources/Helper.swift" = "public class Helper {\n    public init() {}\n    public func inst() -> Int { return 2 }\n    public static func run() -> Int { return 1 }\n}\npublic func topRun() -> Int { return 3 }\n"
+
+[[case]]
+id = "CALL-SW-006"
+kind = "call"
+title = "call of a top-level function"
+shape = "call:name+in-method"
+status = "supported"
+expect = ["Sources/Main.swift:go -> Sources/Helper.swift:topRun"]
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func go() { topRun() }\n}\n"
+"Sources/Helper.swift" = "public class Helper {\n    public init() {}\n    public func inst() -> Int { return 2 }\n    public static func run() -> Int { return 1 }\n}\npublic func topRun() -> Int { return 3 }\n"
+
+[[case]]
+id = "CALL-SW-007"
+kind = "call"
+title = "call of a method with a trailing closure"
+shape = "call:name+in-method+trailing-closure"
+status = "gap"
+issue = 10127
+expect = ["Sources/Main.swift:go -> Sources/Main.swift:helper"]
+observed = []
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func helper(_ f: () -> Void) {}\n    func go() { helper { } }\n}\n"
+
+[[case]]
+id = "CALL-SW-008"
+kind = "call"
+title = "call with arguments over several lines"
+shape = "call:name+in-method+multiline"
+status = "supported"
+expect = ["Sources/Main.swift:go -> Sources/Main.swift:helper"]
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func helper(_ a: Int, _ b: Int) {}\n    func go() { helper(\n        1,\n        2) }\n}\n"
+
+[[case]]
+id = "CALL-SW-009"
+kind = "call"
+title = "call through an optional chain"
+shape = "call:selector+in-method+nullsafe"
+status = "supported"
+expect = ["Sources/Main.swift:go -> Sources/Helper.swift:inst"]
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func go(_ h: Helper?) {\n        h?.inst()\n    }\n}\n"
+"Sources/Helper.swift" = "public class Helper {\n    public init() {}\n    public func inst() -> Int { return 2 }\n    public static func run() -> Int { return 1 }\n}\npublic func topRun() -> Int { return 3 }\n"
+
+[[case]]
+id = "CALL-SW-010"
+kind = "call"
+title = "call chained on a call result"
+shape = "call:chained+in-method"
+status = "supported"
+expect = ["Sources/Main.swift:go -> Sources/Helper.swift:init", "Sources/Main.swift:go -> Sources/Helper.swift:inst"]
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func go() {\n        Helper().inst()\n    }\n}\n"
+"Sources/Helper.swift" = "public class Helper {\n    public init() {}\n    public func inst() -> Int { return 2 }\n    public static func run() -> Int { return 1 }\n}\npublic func topRun() -> Int { return 3 }\n"
+
+[[case]]
+id = "CALL-SW-011"
+kind = "call"
+title = "call in an initializer"
+shape = "call:name+in-init"
+status = "supported"
+expect = ["Sources/Main.swift:init -> Sources/Main.swift:helper"]
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func helper() {}\n    init() { helper() }\n}\n"
+
+[[case]]
+id = "CALL-SW-012"
+kind = "call"
+title = "call of a generic constructor"
+shape = "call:generic+in-method"
+status = "supported"
+expect = ["Sources/Main.swift:go -> Sources/Helper.swift:init"]
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func go() { _ = Helper<Int>() }\n}\n"
+"Sources/Helper.swift" = "public class Helper<T> {\n    public init() {}\n}\n"
+
+[[case]]
+id = "CALL-SW-013"
+kind = "call"
+title = "call through a force-unwrapped receiver"
+shape = "call:other+in-method"
+status = "supported"
+expect = ["Sources/Main.swift:go -> Sources/Helper.swift:inst"]
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func go(_ h: Helper?) {\n        h!.inst()\n    }\n}\n"
+"Sources/Helper.swift" = "public class Helper {\n    public init() {}\n    public func inst() -> Int { return 2 }\n    public static func run() -> Int { return 1 }\n}\npublic func topRun() -> Int { return 3 }\n"
+
+[[case]]
+id = "CALL-SW-014"
+kind = "call"
+title = "a call in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func helper() {}\n    let s = \"helper()\"\n}\n"
+
+[[case]]
+id = "CALL-SW-015"
+kind = "call"
+title = "a call in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func helper() {}\n    // helper()\n    let x = 1\n}\n"
+
+[[case]]
+id = "CALL-SW-016"
+kind = "call"
+title = "a name that only starts like a call"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func helper() {}\n    let helperCount = 1\n    func go() { let x = helperCount }\n}\n"

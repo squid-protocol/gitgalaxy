@@ -532,7 +532,7 @@ DEFINITION: dict[str, Any] = {
             r"|CALL\s+'(?:CBLTDLI|AIBTDLI)'",
             re.I,
         ),
-        # 10. api: Public Surface Area. Exposed linkage points and external entries.
+        # 10. api (Public / Exported Surface). Exposed linkage points and external entries.
         # BUG FIX #2730 (api contract): `CALL`/`INVOKE` are call SITES -- a
         # reference to a name declared elsewhere, not a declaration that
         # publishes one. They also swept up `END-CALL` (`\b` fires after the
@@ -851,7 +851,7 @@ DEFINITION: dict[str, Any] = {
         "cleanup": re.compile(
             r"(?<![\w\'-])(CLOSE|FREE|DELETE)(?![\w-])|\bEXEC\s+CICS\s+(?:ENDBR|SPOOLCLOSE)\b", re.I
         ),  # #2888 C3: \\b fired inside 9000-DALYTRAN-CLOSE and \'CLOSE...\' literals; END-DECLARATIVES is a structural closer (#2869\'s END-* family); DELETE removes a record (#2843)
-        # 47. encapsulation (Encapsulation / Access Modifiers)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # #2766: LOCAL-STORAGE SECTION dropped -- it is per-invocation memory
         # allocation (recursion support), not a name-visibility marker. PRIVATE is
         # OO COBOL's genuine non-public marker.

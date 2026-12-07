@@ -35,6 +35,9 @@ DEFINITION: dict[str, Any] = {
     # #3553: `@import("x.zig")` is a path relative to the importing file, so the network
     # resolver tries dirname(importer)/x.zig before a name search.
     "imports_resolve_from_importer_dir": True,
+    # #10126: receiver types for the call resolver: a receiver written with a `std` type (`var g: std.Io.Group`)
+    # is the standard library's, never a repo function (core/receiver_types.py).
+    "calls_out_receiver_types": True,
     "rules": {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
@@ -139,7 +142,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # 9. io: I/O & Network Boundaries. Standard library IO, Network, and Filesystem interactions.
         "io": re.compile(r"\b(std\.fs|std\.net|std\.io(?!\.getStdOut)|std\.ChildProcess|std\.posix|std\.os)\b"),
-        # 10. api: Public Surface Area. Exposed boundaries via 'pub' and 'export' (C ABI).
+        # 10. api (Public / Exported Surface). Exposed boundaries via 'pub' and 'export' (C ABI).
         "api": re.compile(r"\b(pub|export)\b"),
         # 11. flux: State Mutation. State mutation (var) and pointer dereference assignments (.* =).
         "state_mutation": re.compile(

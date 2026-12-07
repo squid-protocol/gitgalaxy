@@ -136,6 +136,9 @@ DEFINITION: dict[str, Any] = {
     # `.sld` declaration and the `.scm` body it includes share a name, it means the `.sld`.
     "import_target_extensions": [".scm", ".ss", ".rkt", ".sch", ".sld", ".sls", ".sps"],
     "import_preferred_ext": ".sld",
+    # #10126: a library is found by the name it declares (galaxyscope reads the declarations), not by its file path.
+    "imports_may_name_declaration": True,
+    "imports_declaration_is_flat": True,
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         # #5640: the family pattern, minus the formals list of a `(lambda (y) ...)` / `(named-lambda (f y) ...)`,
@@ -306,7 +309,7 @@ DEFINITION: dict[str, Any] = {
         "io": re.compile(
             r"(?<![^ \t\n\r(\[])(open-input-file|open-output-file|read|read-char|write|display|newline|call-with-input-file|call-with-output-file|load|format)(?![^ \t)\]\n\r])"
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Module exports defining the public surface.
         "api": re.compile(r"^[ \t]*\([ \t]*(?:export|define-public)(?![^ \t)\]\n\r])", re.M),
         # #2823: the plural form of #2774's `_visibility_export`. Naming a
@@ -491,7 +494,7 @@ DEFINITION: dict[str, Any] = {
         "cleanup": re.compile(
             r"(?<=[(\[])[ \t]*(close-input-port|close-output-port|close-port)(?![^ \t)\]\n\r])"
         ),  # #2888 C3: head position only; `(call-port-handler close-port ...)` passes the name
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # Module-internal definitions.
         "encapsulation": re.compile(r"^[ \t]*\([ \t]*define-private(?![^ \t)\]\n\r])", re.M),
         # 48. listeners (Event Listeners / Observers)

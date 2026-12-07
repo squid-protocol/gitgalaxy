@@ -62,7 +62,7 @@
     },
     "ada/alire": {
       "ada/alire/LICENSE.txt": 0,
-      "ada/alire/alire-conditional_trees.adb": 3,
+      "ada/alire/alire-conditional_trees.adb": 2,
       "ada/alire/alire-crate_configuration.adb": 1,
       "ada/alire/alire-dependencies-states.ads": 2,
       "ada/alire/alire-directories.adb": 11,
@@ -70,13 +70,13 @@
       "ada/alire/alire-origins.adb": 5,
       "ada/alire/alire-properties-configurations.adb": 4,
       "ada/alire/alire-publish.adb": 0,
-      "ada/alire/alire-releases.adb": 4,
+      "ada/alire/alire-releases.adb": 3,
       "ada/alire/alire-releases.ads": 2,
       "ada/alire/alire-roots-editable.adb": 0,
-      "ada/alire/alire-roots.adb": 3,
+      "ada/alire/alire-roots.adb": 2,
       "ada/alire/alire-roots.ads": 2,
       "ada/alire/alire-solutions-diffs.adb": 3,
-      "ada/alire/alire-solutions.adb": 2,
+      "ada/alire/alire-solutions.adb": 1,
       "ada/alire/alire-solutions.ads": 6,
       "ada/alire/alire-solver.adb": 2,
       "ada/alire/alire-test-runner.adb": 0,
@@ -106,7 +106,7 @@
       "ada/functional/functional-try-to_option.ads": 0,
       "ada/functional/functional-try-to_result.adb": 0,
       "ada/functional/functional-try-to_result.ads": 0,
-      "ada/functional/functional-try.adb": 1,
+      "ada/functional/functional-try.adb": 0,
       "ada/functional/functional-try.ads": 0,
       "ada/functional/functional.ads": 0,
       "ada/functional/functional_tests_config.ads": 0,
@@ -1225,7 +1225,7 @@
       "cpp/godot/node.cpp": 2,
       "cpp/godot/node.h": 3,
       "cpp/godot/object.cpp": 3,
-      "cpp/godot/object.h": 5,
+      "cpp/godot/object.h": 13,
       "cpp/godot/rendering_server_default.cpp": 2,
       "cpp/godot/rendering_server_default.h": 2,
       "cpp/godot/variant.cpp": 6,
@@ -1265,7 +1265,7 @@
       "crystal/crystal_stdlib_http/cookies.cr": 4,
       "crystal/crystal_stdlib_http/formdata.cr": 2,
       "crystal/crystal_stdlib_http/formdata_builder.cr": 1,
-      "crystal/crystal_stdlib_http/formdata_parser.cr": 0,
+      "crystal/crystal_stdlib_http/formdata_parser.cr": 1,
       "crystal/crystal_stdlib_http/formdata_part.cr": 0,
       "crystal/crystal_stdlib_http/headers.cr": 2,
       "crystal/crystal_stdlib_http/log.cr": 1,
@@ -3192,7 +3192,7 @@
       "objective-c/worldwideweb/HText.c": 0,
       "objective-c/worldwideweb/HyperManager.m": 1,
       "objective-c/worldwideweb/HyperText.h": 5,
-      "objective-c/worldwideweb/HyperText.m": 2,
+      "objective-c/worldwideweb/HyperText.m": 1,
       "objective-c/worldwideweb/TcpAccess.m": 0
     },
     "ocaml": {
@@ -4179,7 +4179,7 @@
       "scheme/racket/cpnanopass.ss": 1,
       "scheme/racket/eval.c": 1,
       "scheme/racket/fun.c": 1,
-      "scheme/racket/io.ss": 5,
+      "scheme/racket/io.ss": 4,
       "scheme/racket/schemify.rkt": 0,
       "scheme/racket/thread.rkt": 0
     },
@@ -4980,7 +4980,7 @@
     "yacc/prometheus_goyacc": {
       "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": 0,
       "yacc/prometheus_goyacc/model_textparse_promlex.l": 0,
-      "yacc/prometheus_goyacc/promql_parser_generated_parser.y": 7
+      "yacc/prometheus_goyacc/promql_parser_generated_parser.y": 5
     },
     "yacc/sqlite_lemon": {
       "yacc/sqlite_lemon/LICENSE.md": 0,

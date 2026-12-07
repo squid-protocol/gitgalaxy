@@ -8,7 +8,7 @@ forged, and each answer is set against the generated `List<Dd>` constants and th
 
 A DD that names no dataset is carried too: `Dd.dummy`, `Dd.spool` (class and OUTPUT references as written: `*` and
 `*.NAME` are not resolved here) and a system-named temporary as a `&&SYS..` dataset of its own step and DD. A DUMMY
-reads empty and drops what is written; a SYSOUT DD is refused by name when opened (there is no spool).
+reads empty and drops what is written; a SYSOUT DD is a spool file of the job, emptied when its step allocates it (#10086).
 
 A program step is run on `steps.bind(DDS_..)`: the entries of one DD name are their concatenation, read in the order
 coded by the program's files and by those of a program it CALLs; opened any other way it is refused by name. So is one with a member that names no dataset (in-stream, PATH=), in any
@@ -397,6 +397,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
+import java.util.stream.Collectors;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.Step;
 import org.springframework.batch.core.job.builder.JobBuilder;
@@ -497,11 +498,22 @@ public class ProbeJobConfig {
                 Path p = resolver.path(nul.get(0));
                 Files.writeString(p, "discarded");
                 System.out.println("DUMMY\\t" + Files.size(resolver.path(nul.get(0))));
-                resolver.path(nul.get(3));
+                resolver.allocate(nul);
+                Path spool = resolver.path(nul.get(3));
+                Files.writeString(spool, "spooled");
+                System.out.println("SPOOL\\t" + Files.size(resolver.path(nul.get(3))));
+                resolver.allocate(nul);
+                System.out.println("RESPOOL\\t" + Files.size(resolver.path(nul.get(3))));
+                System.out.println("EARLIER\\t" + Files.size(spool));
+                for (String mode : List.of("INPUT", "I-O", "OUTPUT", "EXTEND")) {
+                    try {
+                        System.out.println("SPOOLOPEN\\t" + mode + "\\t" + (DatasetResolver.parts("OUT", mode, spool) == null));
+                    } catch (UnsupportedOperationException e) {
+                        System.out.println("SPOOLOPEN\\t" + mode + "\\trefused");
+                    }
+                }
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
-            } catch (UnsupportedOperationException e) {
-                System.out.println("SPOOL\\t" + e.getMessage());
             }
             resolver.endJob(0);
             return RepeatStatus.FINISHED;
@@ -580,6 +592,26 @@ public class ProbeJobConfig {
             resolver.endJob(7003);
             return RepeatStatus.FINISHED;
         };
+        Tasklet members = (contribution, chunk) -> {
+            DatasetResolver resolver = new DatasetResolver(System.getProperty("probe.dir"));
+            resolver.enter(7004);
+            try {
+                for (String member : List.of("&&PDSM(ONE)", "&&PDSM(TWO)", "&&PDSMORE(ONE)")) {
+                    Dd d = dd("M", member, member.equals("&&PDSM(TWO)") ? "MOD" : "NEW", "PASS");
+                    resolver.allocate(List.of(d));
+                    Files.writeString(resolver.path(d), "x;");
+                }
+                resolver.endStep(List.of(dd("M", "&&PDSM(TWO)", "OLD", "DELETE")));
+                try (Stream<Path> all = Files.list(Path.of(System.getProperty("probe.dir"), "_TEMP", "J7004"))) {
+                    System.out.println("MEMBERS\t" + all.map(f -> f.getFileName().toString()).sorted()
+                            .collect(Collectors.joining(",")));
+                }
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+            resolver.endJob(7004);
+            return RepeatStatus.FINISHED;
+        };
         Tasklet life = (contribution, chunk) -> {
             DatasetResolver resolver = new DatasetResolver(System.getProperty("probe.dir"));
             resolver.enter(7001);
@@ -632,6 +664,7 @@ public class ProbeJobConfig {
                 .next(step(repo, tx, "after notrun", look("after notrun")))
                 .next(step(repo, tx, "append", append))
                 .next(step(repo, tx, "kept", kept))
+                .next(step(repo, tx, "members", members))
                 .next(step(repo, tx, "life", life))
                 .next(step(repo, tx, "answers", answers()))
                 .build();
@@ -740,11 +773,15 @@ def test_a_dd_the_job_binds_nothing_to_is_refused_by_name(ran):
     assert "it has no such DD, or an in-stream one" in message
 
 
-def test_a_dummy_reads_empty_and_a_sysout_is_refused_by_name(ran):
+def test_a_dummy_reads_empty_and_a_sysout_spools_what_is_written(ran):
     rows, _, _ = ran
     assert ["DUMMY", "0"] in rows  # what was written to it is gone at the next open
-    (message,) = [r[1] for r in rows if r[0] == "SPOOL"]
-    assert message.startswith("OUT is a SYSOUT DD")
+    assert ["SPOOL", "7"] in rows  # the spool keeps it (#10086) ...
+    assert ["RESPOOL", "0"] in rows  # the next step's DD of that name is a new, empty spool ...
+    assert ["EARLIER", "7"] in rows  # ... and the earlier step's spool still holds what it wrote (#10086)
+    # an OPEN INPUT / I-O of a SYSOUT DD is refused by name (IBM refuses it); OUTPUT / EXTEND are not
+    assert [r[2] for r in rows if r[0] == "SPOOLOPEN" and r[1] in ("INPUT", "I-O")] == ["refused", "refused"]
+    assert [r[2] for r in rows if r[0] == "SPOOLOPEN" and r[1] in ("OUTPUT", "EXTEND")] == ["true", "true"]
 
 
 def test_a_temporary_outside_its_life_is_refused_by_name(ran):
@@ -811,3 +848,9 @@ def test_mod_onto_an_existing_member_or_an_input_is_refused_and_writes_nothing(r
 def test_no_answer_job_is_refused_a_temporary(ran):
     rows, _, _ = ran
     assert ["ANSWERS", "allocated"] in rows
+
+
+def test_deleting_a_temporary_partitioned_data_set_deletes_every_member(ran):
+    rows, _, _ = ran
+    (members,) = [r[1] for r in rows if r[0] == "MEMBERS"]
+    assert members == "&&PDSMORE(ONE)"  # &&PDSM's two members go with it; another data set's member stays

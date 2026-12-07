@@ -3267,7 +3267,7 @@
       "perl/spamassassin/Makefile.PL": 10,
       "perl/spamassassin/Message.pm": 10,
       "perl/spamassassin/Parser.pm": 13,
-      "perl/spamassassin/PerMsgStatus.pm": 16,
+      "perl/spamassassin/PerMsgStatus.pm": 17,
       "perl/spamassassin/SpamAssassin.pm": 36
     },
     "php": {

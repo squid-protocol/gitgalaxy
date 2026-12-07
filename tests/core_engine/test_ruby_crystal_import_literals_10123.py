@@ -37,6 +37,30 @@ BOTH = {
     "regex": "x = /{}/\n",
     "backtick": "x = `{}`\n",
     "backtick_multiline": "x = `one\n{}\ntwo`\n",
+    "regex_command_argument": "puts /{}/\n",
+    "regex_command_argument_more": "x.split /{}/i, 2\n",
+    "regex_command_argument_modifier": "match? /{}/ if y\n",
+    "regex_command_argument_comment": "scan /{}/ # why\n",
+    "regex_eq_command_argument": "puts /={}/\n",
+    "regex_eq_command_argument_split": "x.split /={}/i, 2\n",
+    "regex_eq_after_plus": "x = a + /={}/.source\n",
+    "regex_eq_multiline_command": "puts /=a\n{}\n/\n",
+    "regex_after_greater": "x = a > /{}/\n",
+    "regex_after_plus": "x = a + /{}/.source\n",
+    "regex_after_hash_rocket": "x = {{ a => /{}/ }}\n",
+    "regex_after_then": "case a\nwhen 1 then /{}/\nend\n",
+    "regex_after_else": "x = a ? b : c\nif a then b else /{}/ end\n",
+    "regex_multiline": "x = /one\n{}\ntwo/x\n",
+    "regex_multiline_open_line": "x = /\n  {}\n/x\n",
+    "regex_multiline_argument": "foo(/a\n{}\n/)\n",
+    "regex_multiline_in_array": "x = [1, /a\n{}\n/, 2]\n",
+    "regex_multiline_command": "puts /a\n{}\n/\n",
+    "regex_multiline_command_modifier": "match? /a\n{}\n/x if y\n",
+    "regex_multiline_after_plus": "x = a + /a\n{}\n/.source\n",
+    "regex_multiline_after_then": "case a\nwhen 1 then /a\n{}\n/\nend\n",
+    "heredoc_in_string_hole": 'x = "#{{ f(<<-A) }}"\n  {}\n  A\n',
+    "heredoc_in_string_hole_text": 'x = "a #{{ <<-A }} b"\n  {}\n  A\n',
+    "regex_multiline_match": "s =~ /a\n{}\n/\n",
 }
 RUBY_ONLY = {
     "heredoc_tilde": "x = <<~SQL\n  {}\n  SQL\n",
@@ -61,8 +85,15 @@ def _spell(template, load):
         load = load.replace("'", '"')
     elif template.startswith('x = "'):
         load = load.replace('"', "'")
-    elif template.startswith("x = /"):
-        load = load.replace(".rb", "")
+    elif (
+        "/={}" in template
+        or "/=a\n" in template
+        or "/{}" in template
+        or "/a\n" in template
+        or "/one" in template
+        or "/\n" in template
+    ):
+        load = load.replace(".rb", "")  # a `/` would close the regex
     return template.format(load)
 
 
@@ -73,8 +104,21 @@ CASES = [(lang, name) for lang in LANGS for name in BOTH] + [("ruby", name) for 
 def test_a_load_spelled_in_literal_text_is_no_import(lang, name):
     template = {**BOTH, **RUBY_ONLY}[name]
     for load in LOADS[lang]:
-        if name == "regex" and "\n" in load:
-            continue  # a regex over several lines is not read (a gap of the walker)
+        if load.startswith("\n") and name in (
+            "regex_command_argument",
+            "regex_command_argument_more",
+            "regex_command_argument_modifier",
+            "regex_command_argument_comment",
+            "regex_eq_command_argument",
+            "regex_eq_command_argument_split",
+            "regex_eq_after_plus",
+            "regex_after_greater",
+            "regex_after_plus",
+            "regex_after_hash_rocket",
+            "regex_after_then",
+            "regex_after_else",
+        ):
+            continue  # a one-line template with a newline load: a `/` then a newline opens no regex here (sibling gap)
         source = _spell(template, load)
         assert _imports(lang, source) == set(), source
         if name != "end_marker":  # a real load after the literal is still read
@@ -82,6 +126,9 @@ def test_a_load_spelled_in_literal_text_is_no_import(lang, name):
 
 
 REAL = [
+    'x = "#{ a << b }"\nrequire "real"\n',
+    'x = "#{ f(<<-A) }"\nrequire "real"\n',  # no terminator: nothing is blanked
+    'x = "#{ f(<<-A) }"\n  text\n  A\nrequire "real"\n',
     'require "real"\n',
     'x = "require "\nrequire "real"\n',
     'x = <<-A\n  text\n  A\nrequire "real"\n',
@@ -93,9 +140,27 @@ REAL = [
     "# it's a comment\nrequire \"real\"\n# don't\n",
     'require "real" # require "zz"\n',
     'x = "__END__"\nrequire "real"\n',
+    # division, and a `/` that closes nothing, are not regexes
+    'x = a /b\nrequire "real"\ny = c /d\n',
+    'x = @a /2\nrequire "real"\ny = 4 /2\n',
+    'def /(o)\nend\nrequire "real"\ny = c / d\n',
+    'x = [:+, :/]\nrequire "real"\ny = c / d\n',
+    'x = (/never\nrequire "real"\n',
+    'x = foo /2\nrequire "real"\ny = bar /3\n',
+    'x = a + /b\nrequire "real"\ny = c /d\n',
+    # `/=` is op-assign unless a regex really closes
+    'x = 4\nx /= 2\nrequire "real"\ny = c / d\n',
+    'x = 4\nx /=2\nrequire "real"\ny = c / d\n',
+    'def /=(o)\nend\nrequire "real"\ny = c / d\n',
 ]
 RUBY_REAL = [  # crystal reads a `require` only at the start of a line
+    'x = 4\nx /=2; require "real"; y = c/d\n',
     'x = "a # b"; require "real"\n',
+    'x = a /b; require "real"; y = "c/d"\n',
+    'x = a /b; require "real"; y = "c/#{d}"\n',
+    'x = a - /b; require "real"; y = "c/d"\n',
+    'x = a /b\nrequire "real"\ny = "c/d"\n',
+    'x = (a, / b\nrequire "real"\ny = "c/d"\n',
     'x = "require \'zz\'"; require "real"\n',
     'require_relative "real"\n',
     'Kernel.require "real"\n',
@@ -128,6 +193,14 @@ def test_a_comment_draws_nothing():
     assert _imports("ruby", '# require "zz"\nx = 1 # include Zz\n') == set()
 
 
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize("source", ["puts /zz(1) #{kept(2)}/\n", "x = /\n  zz(1) #{kept(2)}\n/x\n"])
+def test_the_call_shield_blanks_the_regex_and_keeps_its_hole(lang, source):
+    view = template_holes.blank_literal_text(source, lang)
+    assert "zz" not in view and "kept(2)" in view
+    assert view.count("\n") == source.count("\n")
+
+
 def test_the_view_keeps_offsets_and_lines():
     source = "# one\nx = 'two' # three\n__END__\nfour\n"
     view, in_literal = template_holes.import_view(source, "ruby")
@@ -154,6 +227,14 @@ def test_the_recorder_does_not_change_the_shield():
         "x = <<-A\n require 'zz'\nA\n",
         "x = %q(require)\ny = <<-NEVER\n",
         "z = /require/\n",
+        "x = /require\n",
+        "x = /#{require\n",
+        "x = /[require\n",
+        "x = (/[ ,/[\n",
+        "puts /require\n",
+        "puts /=require\n",
+        "puts /=a\n",
+        "a > /require ",
     ],
 )
 def test_the_import_scan_is_linear(unit):

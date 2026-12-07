@@ -47,7 +47,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from typing import Any
 
-from gitgalaxy.core.jcl_flow import flow_refusal
+from gitgalaxy.core.jcl_flow import flow_refusal, job_cond_refusal
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_common import TraceLog, java_path, status_text
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_names import java_class_base
 from gitgalaxy.tools.cobol_to_java.det import dfsort, idcams, idcams_model, ims_region, tso
@@ -145,6 +145,26 @@ def _gdg_defines(deck: str) -> list[tuple[str, int, bool, bool]]:
         if name and limit:
             words = set(re.findall(r"[A-Z]+", command))
             out.append((name[1], int(limit[1]), bool(words & {"EMPTY", "EMP"}), bool(words & {"SCRATCH", "SCR"})))
+    return out
+
+
+def _cluster_sizes(deck: str) -> list[tuple[str, int, int]]:
+    """(cluster, average, maximum) of each IDCAMS DEFINE CLUSTER in a control deck that states a literal NAME and one
+    RECORDSIZE(avg max) (#4890). A cluster whose DATA / INDEX parts state a different RECORDSIZE gives one entry per
+    pair, so the caller sees the disagreement. A name that is not literal, or no RECORDSIZE, gives no entry."""
+    text = re.sub(r"/\*.*?\*/", " ", "\n".join(line[:72].rstrip() for line in deck.split("\n")), flags=re.S)
+    commands = re.sub(r"[ \t][-+]\n", " ", text).upper().split("\n")
+    out: list[tuple[str, int, int]] = []
+    for command in commands:
+        if not re.match(r"\s*(?:DEF|DEFINE)\s+(?:CLUSTER|CL)\b", command):
+            continue
+        name = re.search(r"\bNAME\s*\(\s*([A-Z0-9#$@.\-]+)\s*\)", command)
+        if not name:
+            continue
+        out.extend(
+            (name[1], int(m[1]), int(m[2]))
+            for m in re.finditer(r"\b(?:RECORDSIZE|RECSZ)\s*\(\s*(\d+)[\s,]+(\d+)\s*\)", command)
+        )
     return out
 
 
@@ -291,6 +311,11 @@ class BatchForge:
         self.file_dds: dict[tuple, list[dict]] = {}  # #4268: every DD of a job, to find a dataset's stated DCB
         for d in (sections.get("job_dds") or {}).get("facts", []):
             self.file_dds.setdefault(_unit(d), []).append(d)
+        # #4890: the DD rows of the whole estate by dataset name, for a dataset another job of the estate wrote
+        self.estate_dds: dict[str, list[dict]] = {}
+        for d in (sections.get("job_dds") or {}).get("facts", []):
+            if d.get("dsn") and not _symbol_in(d["dsn"]):
+                self.estate_dds.setdefault(d["dsn"], []).append(d)
         self.sysin: dict[tuple[tuple, int, str | None, str], list[str]] = {}
         self.sysin_symbolic: set[tuple[tuple, int, str | None]] = set()  # #4890: a PROC deck holding &SYMBOLS
         for d in (sections.get("job_sysin") or {}).get("facts", []):
@@ -312,6 +337,28 @@ class BatchForge:
         decks = [body for bodies in self.sysin.values() for body in bodies] + list(self.members.values())
         self.gdg_defines = sorted({entry for deck in decks for entry in _gdg_defines(deck)})
         self.gdg_bases |= {entry[0] for entry in self.gdg_defines}
+        # #4890: the RECORDSIZE(avg max) each IDCAMS DEFINE CLUSTER of the estate states, by cluster name
+        self.cluster_sizes: dict[str, set[tuple[int, int]]] = {}
+        for deck in decks:
+            for name, avg, mx in _cluster_sizes(deck):
+                self.cluster_sizes.setdefault(name, set()).add((avg, mx))
+        # #4890: the program each step runs (a procedure call's inner steps by their procedure step) and each program's
+        # FDs, to read a dataset's record length from the FD of the program that opens it
+        self.step_programs: dict[tuple[tuple, int, str | None], str] = {}
+        for j in (sections.get("job_steps") or {}).get("facts", []):
+            for s in j["steps"]:
+                for ps in (s.get("expands_to") or []) if s.get("proc") else [s]:
+                    if ps.get("program"):
+                        at = (_unit(j), s["ordinal"], ps["step"] if s.get("proc") else None)
+                        self.step_programs[at] = str(ps["program"]).upper()
+        self.fd_facts: dict[str, list[dict]] = {
+            key: [
+                f
+                for f in ((sk.get("sections") or {}).get("file_control") or {}).get("facts") or []
+                if f.get("fd_clauses")
+            ]
+            for key, sk in skeletons.items()
+        }
         self.flows = (sections.get("job_dataset_flow") or {}).get("facts", [])
         self.jobs = [self._plan(j, dds) for j in (sections.get("job_steps") or {}).get("facts", [])]
         taken: set[str] = set()
@@ -396,9 +443,26 @@ class BatchForge:
         if not why and bias != "JOB" and any(d.get("generation") for st in steps for d in st.dds):
             why = (f"the JOB statement codes GDGBIAS={bias}, and the generated job resolves a relative generation "
                    "number once per job (GDGBIAS=JOB) only")  # fmt: skip
-        why = why or flow_refusal(
-            (st.jcl, st.cond, [c[1] for c in st.if_chain] or ([st.if_cond] if st.if_cond else []), len(st.if_chain))
-            for st in steps
+        if not why and (typrun := str(j.get("typrun") or "")) and typrun != "RUN":  # #10065
+            why = (f"the JOB statement codes TYPRUN={typrun}, and the generated job always runs its steps "
+                   "(SCAN checks the JCL and runs nothing; HOLD and JCLHOLD delay the job)")  # fmt: skip
+        if not why and j.get("restart"):  # #4891: the generated job always starts at the first step
+            why = (f"the JOB statement codes RESTART={j['restart']}, and the generated job runs from its first step "
+                   "(a restart is answered by jcl_restart, not forged)")  # fmt: skip
+        if not why and (
+            rd := [
+                (x.get("step"), x["rd"]) for s in j["steps"] for x in (s, *(s.get("expands_to") or [])) if x.get("rd")
+            ]
+        ):
+            why = (f"EXEC {rd[0][0]} codes RD={rd[0][1]}, and checkpoint / automatic restart is not modelled "
+                   "(refused by name)")  # fmt: skip
+        why = (
+            why
+            or flow_refusal(
+                (st.jcl, st.cond, [c[1] for c in st.if_chain] or ([st.if_cond] if st.if_cond else []), len(st.if_chain))
+                for st in steps
+            )
+            or job_cond_refusal(j.get("cond"))
         )
         if why:
             for st in steps:
@@ -637,9 +701,7 @@ class BatchForge:
             return f"is a DFSORT MERGE the model lowers, but {'/'.join(again)} is a concatenation (not modelled)"
         if not any(d.get("dd") == "SORTOUT" and d.get("dsn") for d in st.dds):
             return f"is a DFSORT {ctl.verb} the model lowers, but SORTOUT is not a dataset"
-        reclen = self._sort_reclen(
-            unit, st, ["SORTIN"] if st.concat or names == ["SORTIN"] else names, bool(ctl.outrec)
-        )
+        reclen = self._sort_reclen(unit, st, ["SORTIN"] if st.concat or names == ["SORTIN"] else names, ctl.rebuilt)
         if isinstance(reclen, str):
             return f"is a DFSORT {ctl.verb} the model lowers, but {reclen}"
         try:
@@ -655,9 +717,9 @@ class BatchForge:
         """#8886: DFSORT ends a step with ICE043A (reason 9, SC23-6879) when its SORTOUT states fixed records (RECFM F*) of an
         LRECL larger than the length OUTREC builds: it never pads (register F4). The words of the stop, or "" when the DD
         states no such LRECL (then nothing is claimed)."""
-        if not ctl.outrec:
+        if not ctl.rebuilt:
             return ""
-        built = sum(dfsort._out_len(x) for x in ctl.outrec)
+        built = ctl.built_len(0)
         for d in st.dds:
             fixed = d.get("dd") == "SORTOUT" and d.get("lrecl") and str(d.get("recfm") or "").upper().startswith("F")
             if fixed and built < int(d["lrecl"]):
@@ -714,20 +776,43 @@ class BatchForge:
         tier may not overrule the length it stated."""
         own = [d for d in st.dds if d.get("dd") in inputs]
         out = [d for d in st.dds if d.get("dd") == "SORTOUT"]
-        # no name, or one still holding `&name` (#10065), does not say which dataset: two calls may bind two
-        key = {(d["dsn"], d.get("generation")) for d in own if d.get("dsn") and not _symbol_in(d["dsn"])}
-        dsns = {k[0] for k in key}
-        # a row with no generation is a dataset-level DCB fact (a GDG's model DCB, or a base the job case states): it
-        # holds for every generation; a row that names a generation is matched on that generation only
-        elsewhere = [
-            d
-            for d in self.file_dds.get(unit, [])
-            if d not in own
-            and ((d.get("dsn"), d.get("generation")) in key or (d.get("dsn") in dsns and not d.get("generation")))
-        ]
+
+        def same_dataset(mine: list[dict]) -> list[dict]:
+            # no name, or one still holding `&name` (#10065), does not say which dataset: two calls may bind two
+            key = {(d["dsn"], d.get("generation")) for d in mine if d.get("dsn") and not _symbol_in(d["dsn"])}
+            dsns = {k[0] for k in key}
+            # a row with no generation is a dataset-level DCB fact (a GDG's model DCB, or a base the job case states):
+            # it holds for every generation; a row that names a generation is matched on that generation only
+            return [
+                d
+                for d in self.file_dds.get(unit, [])
+                if d not in mine
+                and ((d.get("dsn"), d.get("generation")) in key or (d.get("dsn") in dsns and not d.get("generation")))
+            ]
+
+        elsewhere = same_dataset(own)
+        # #4890: without OUTREC the output has the input's records, so the FD of a program that opens the SORTOUT
+        # dataset states the same length: it joins the FD check, and a length it contradicts refuses
+        out_elsewhere = [] if rebuilt else [d for d in same_dataset(out) if d not in elsewhere]
+        # #4890: and the FD of a program of ANOTHER job that opens the input dataset (a VSAM file's records are as long
+        # as the FDs of the programs that read it say; the DCB tier above needs a DCB the other jobs do not state)
+        fd = self._fd_reclen(unit, elsewhere + out_elsewhere + self._other_jobs_rows(unit, own))
+        if isinstance(fd, str):
+            return fd
+        # #4890: a VSAM cluster the estate's IDCAMS DEFINEs state a fixed RECORDSIZE (avg = max) for: a source of its own,
+        # which must agree with the FD (and, below, the DCB); with no FD it stands in for it
+        cl = self._cluster_reclen(own)
+        if isinstance(cl, str):
+            return cl
+        if cl and fd and fd[0] != cl[0]:
+            return f"{cl[1]} says {cl[0]} bytes, but {fd[1]} says {fd[0]} bytes (not taken)"
+        fd = fd or cl
         tiers = [("the input DD", own), ("the same dataset elsewhere in the job", elsewhere)]
         if not rebuilt:
             tiers.append(("SORTOUT", out))
+        # #4890: last, the DCB other jobs of the estate state for the input datasets (a generation read here was
+        # written by one of them: a GDG's writer is another job); every input dataset must be stated by one
+        tiers.append(("the same dataset in other jobs of the estate", self._other_jobs_dds(unit, own)))
         reasons: list[str] = []
         passed_over: set[int] = set()  # lengths of the tiers not taken for want of a RECFM
         for where, rows in tiers:
@@ -746,8 +831,85 @@ class BatchForge:
                 return f"{where} states RECFM={'/'.join(bad)}, not fixed-length records"
             if passed_over - lrecls:
                 return f"{where} states LRECL={next(iter(lrecls))}, but {'; '.join(reasons)}"
+            if fd and fd[0] not in lrecls:
+                return f"{where} states LRECL={next(iter(lrecls))}, but {fd[1]} says {fd[0]} bytes (not taken)"
             return next(iter(lrecls)), where
+        if fd:  # no tier stated a usable DCB: the FD alone (a stated LRECL it contradicts is a disagreement)
+            if passed_over and fd[0] not in passed_over:
+                stated = "/".join(str(n) for n in sorted(passed_over))
+                return f"{fd[1]} says {fd[0]} bytes, but the DCB states LRECL={stated} (not taken)"
+            return fd
         return "; ".join(reasons) or "the job facts carry no record length (LRECL) to lower it"
+
+    def _other_jobs_dds(self, unit: tuple, own: list[dict]) -> list[dict]:
+        """#4890: the DD rows of OTHER jobs that name the datasets of the DDs `own` (the generation ignored: any
+        generation of a group), or none when any of those datasets has no row there that states an LRECL: a dataset
+        the other jobs leave unstated cannot be guessed from its sibling."""
+        dsns = {d["dsn"] for d in own if d.get("dsn") and not _symbol_in(d["dsn"])}
+        if not dsns or len(dsns) != len({d.get("dsn") for d in own}):
+            return []  # an input with no literal name does not say which dataset it is
+        rows: list[dict] = []
+        for dsn in sorted(dsns):
+            theirs = [d for d in self.estate_dds.get(dsn, []) if _unit(d) != unit]
+            if not any(d.get("lrecl") for d in theirs):
+                return []
+            rows += theirs
+        return rows
+
+    def _cluster_reclen(self, own: list[dict]) -> tuple[int, str] | str | None:
+        """#4890: the fixed record length the IDCAMS DEFINE CLUSTER of the input datasets states, as (length, where), a
+        refusal when the DEFINEs disagree or a concatenated input has no such length, or None when none of the inputs
+        is a cluster with RECORDSIZE(avg = max). IBM, DFSMS Access Method Services for Catalogs, DEFINE CLUSTER
+        RECORDSIZE(average maximum): equal values are fixed-length records. A variable pair (average < maximum) is not a
+        fixed length: refused."""
+        dsns = {d["dsn"] for d in own if d.get("dsn") and not _symbol_in(d["dsn"])}
+        if not dsns or len(dsns) != len({d.get("dsn") for d in own}):
+            return None
+        found: dict[int, str] = {}
+        for dsn in sorted(dsns):
+            sizes = self.cluster_sizes.get(dsn, set())
+            if sizes and (len(sizes) > 1 or any(a != m for a, m in sizes)):
+                return f"the IDCAMS DEFINE CLUSTER of {dsn} states RECORDSIZE {sorted(sizes)}, not one fixed length"
+            if sizes:
+                found[next(iter(sizes))[0]] = (
+                    f"the IDCAMS DEFINE CLUSTER of {dsn} (RECORDSIZE {next(iter(sizes))[0]} {next(iter(sizes))[0]})"
+                )
+        if not found:
+            return None
+        if len(found) > 1 or len(dsns) > sum(1 for d in dsns if self.cluster_sizes.get(d)):
+            return "the input datasets do not all state one RECORDSIZE in an IDCAMS DEFINE CLUSTER"
+        return next(iter(found)), next(iter(found.values()))
+
+    def _other_jobs_rows(self, unit: tuple, own: list[dict]) -> list[dict]:
+        """#4890: the DD rows of OTHER jobs that name a literal dataset of the DDs `own` (any generation)."""
+        dsns = {d["dsn"] for d in own if d.get("dsn") and not _symbol_in(d["dsn"])}
+        return [d for dsn in sorted(dsns) for d in self.estate_dds.get(dsn, []) if _unit(d) != unit]
+
+    def _fd_reclen(self, unit: tuple, rows: list[dict]) -> tuple[int, str] | str | None:
+        """#4890: the fixed record length the FD of a program states for a dataset it opens, as (length, where), the
+        reason it is not a fixed length, or None when no FD states one. A DD row of another step names the dataset;
+        the step's program (when the estate holds it) has a SELECT whose ASSIGN is that DD (IBM Enterprise COBOL
+        Language Reference, ASSIGN clause: `[class-]S-ddname`) and an FD with `RECORD CONTAINS n CHARACTERS` and
+        no RECORDING MODE V / U / S: fixed records of n bytes. A varying or ranged clause is variable-length
+        records, refused; two FDs of the dataset that state different lengths disagree, refused."""
+        found: dict[int, str] = {}
+        for d in rows:
+            prog = self.step_programs.get((_unit(d) if "file" in d else unit, d.get("ordinal", -1), d.get("proc_step")))
+            key = self.programs.get(prog or "")
+            for f in self.fd_facts.get(key or "", []):
+                assign = re.sub(r"^(?:[A-Z]{2}-)?(?:AS|S)-", "", str(f.get("assign") or "").upper())
+                if not assign or assign != str(d.get("dd") or "").upper():
+                    continue
+                c, where = f["fd_clauses"], f"the FD of {prog} ({f.get('select_name')})"
+                mode = c.get("recording_mode")
+                lo, hi = c.get("record_contains") or (None, None)
+                if c.get("varying") or mode in ("V", "U", "S") or (lo is not None and lo != hi):
+                    return f"{where} states variable-length records"
+                if lo is not None:
+                    found.setdefault(lo, where)
+        if len(found) > 1:
+            return "the FDs of the dataset state different record lengths (" + ", ".join(map(str, sorted(found))) + ")"
+        return next(iter(found.items())) if found else None
 
     def _through_runner(self, st: Step, runs: list[dict], unit: tuple = ("", None), ordinal: int = 0) -> None:
         """#3710: a runner step runs the program its SYSTSIN / PARM names -- the estate program
@@ -960,6 +1122,12 @@ class BatchForge:
             kind = d.get("kind")  # #4891: a DD that names no dataset
             if kind == "DUMMY":
                 out.append(f"Dd.dummy({_jstr(name)})")
+                continue
+            if kind == "SYSOUT" and d.get("output_unresolved"):  # #10086: a JCL error in IBM; refused by name
+                why = (
+                    f"a SYSOUT DD whose OUTPUT={','.join(d['output_unresolved'])} names no OUTPUT statement of the job"
+                )
+                out.append(f"Dd.unbindable({_jstr(name)}, {_jstr(why)})")
                 continue
             if kind == "SYSOUT":
                 refs = ",".join(d.get("output_refs") or []) or None
@@ -1650,6 +1818,7 @@ public class DatasetResolver {
     private final ThreadLocal<Long> job = new ThreadLocal<>();
     private final ThreadLocal<Map<Path, Integer>> newest = ThreadLocal.withInitial(HashMap::new);
     private final Map<Long, Set<String>> held = new ConcurrentHashMap<>();  // job execution -> temporaries it has
+    private final Map<Long, Map<String, Integer>> spools = new ConcurrentHashMap<>();  // job -> DD name -> SYSOUT allocations
     private final ThreadLocal<Set<String>> modCreated = ThreadLocal.withInitial(HashSet::new);  // by this step
 
     private final ThreadLocal<List<Dd>> running = new ThreadLocal<>();  // the DDs of the step running a program
@@ -1719,6 +1888,11 @@ public class DatasetResolver {
     /** #4891: the datasets of a concatenated DD in the order coded, null for any other path (the reader of what
      *  `concatenation` writes). It is read only. */
     public static List<Path> parts(String dd, String mode, Path p) {
+        if (p != null && p.getFileName() != null && p.getFileName().toString().startsWith("SYSOUT." + dd + ".")
+                && (mode.equals("INPUT") || mode.equals("I-O"))) {
+            throw new UnsupportedOperationException("OPEN " + mode + " of " + dd + ", a SYSOUT DD: IBM refuses a read "
+                    + "of a spool, so what the job's own file holds is no claim (#10086)");
+        }
         Path list = p == null ? null : p.resolve(".concatenation");
         if (list == null || !Files.isRegularFile(list)) {
             return null;
@@ -1749,8 +1923,7 @@ public class DatasetResolver {
             return empty(dd);
         }
         if ("SYSOUT".equals(dd.kind())) {
-            throw new UnsupportedOperationException(dd.name() + " is a SYSOUT DD: the generated job has no spool "
-                    + "to write it to (#4891)");
+            return spool(dd);
         }
         if (dd.dsn() == null) {
             return null;
@@ -1783,6 +1956,25 @@ public class DatasetResolver {
         return Integer.parseInt(dd.generation().replace("+", ""));
     }
 
+    /** SYSOUT: the spool, a file of the job's own per step that allocates the DD name (`SYSOUT.<dd>.<n>` beside the
+     *  DUMMY files, n counting the steps), so an earlier step's output is still there after a later step's DD of the
+     *  same name, as IBM's separate SYSOUT data sets are (#10086). Output only: `parts` refuses an OPEN INPUT / I-O
+     *  of it by name (IBM refuses that OPEN), so what a reader would see here is no claim. */
+    private Path spool(Dd dd) {
+        try {
+            long id = job.get() == null ? 0L : job.get();
+            Path dir = Files.createDirectories(temporaries(id));
+            int n = Math.max(1, spools.getOrDefault(id, Map.of()).getOrDefault(dd.name(), 0));
+            Path file = dir.resolve("SYSOUT." + dd.name() + "." + n);
+            if (!Files.exists(file)) {
+                Files.write(file, new byte[0]);
+            }
+            return file;
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     /** DUMMY: a read finds end of file and a write is discarded. A file of the job's own, emptied each time the DD
      *  is resolved (never the null device: a copy that replaces its output would replace the device). */
     private Path empty(Dd dd) {
@@ -1800,6 +1992,14 @@ public class DatasetResolver {
     public void allocate(List<Dd> dds) {
         modCreated.get().clear();
         createdHere.get().clear();
+        Set<String> spooled = new HashSet<>();
+        for (Dd dd : dds) {
+            if ("SYSOUT".equals(dd.kind()) && spooled.add(dd.name())) {  // a step's spool is a new, empty data set
+                spools.computeIfAbsent(job.get() == null ? 0L : job.get(), k -> new ConcurrentHashMap<>())
+                        .merge(dd.name(), 1, Integer::sum);
+                delete(spool(dd));
+            }
+        }
         if (job.get() == null) {
             return;
         }
@@ -1977,7 +2177,7 @@ public class DatasetResolver {
             String end = dd.endAfter(abended);
             if (temporary(dd) && ("DELETE".equals(end) || end == null
                     && ("NEW".equals(dd.status()) || modCreated.get().contains(base(dd))))) {
-                delete(path(dd));
+                deleteTemporary(dd);
                 if (job.get() != null) {
                     held.getOrDefault(job.get(), new HashSet<>()).remove(base(dd));
                 }
@@ -1985,9 +2185,27 @@ public class DatasetResolver {
         }
     }
 
+    /** A temporary ends as the whole data set: a partitioned one's members are separate files here, and deleting it
+     *  by one member's name deletes every member (and the data set's own file), never another data set's (#10086). */
+    private void deleteTemporary(Dd dd) {
+        Path p = path(dd);
+        delete(p);
+        Path dir = p.getParent();
+        String prefix = base(dd) + "(";
+        if (dir == null || !Files.isDirectory(dir)) {
+            return;
+        }
+        try (Stream<Path> all = Files.list(dir)) {
+            all.filter(f -> f.getFileName().toString().startsWith(prefix)).forEach(DatasetResolver::delete);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     /** The job execution is over: every temporary it still holds is deleted. */
     public void endJob(long jobId) {
         held.remove(jobId);
+        spools.remove(jobId);
         Map<Path, String> mine = made.remove(jobId);
         if (mine != null) {
             rollIn(mine);
@@ -2509,7 +2727,9 @@ public class JclSteps {
                     .filter(d -> d.name().equals(inDd)  // UNBINDABLE stays in: path() refuses it by name
                             && (d.dsn() != null || "DUMMY".equals(d.kind()) || "UNBINDABLE".equals(d.kind())))
                     .map(datasets::path).toList();
-            Dd target = dds.stream().filter(d -> d.name().equals(outDd) && d.dsn() != null).findFirst()
+            Dd target = dds.stream()
+                    .filter(d -> d.name().equals(outDd) && (d.dsn() != null || "SYSOUT".equals(d.kind())))
+                    .findFirst()
                     .orElse(null);
             Path out = target == null ? null : datasets.path(target);
             if (in.isEmpty() || out == null) {

@@ -1,19 +1,19 @@
 {
   "ada": {
-    "engine_edges": 1498,
+    "engine_edges": 1723,
     "families": {
-      "fn:several-files-no-path-pick/bare-name": 55,
-      "fn:several-files-no-path-pick/no-token": 350
+      "fn:several-files-no-path-pick/bare-name": 52,
+      "fn:several-files-no-path-pick/no-token": 128
     },
     "files": 1027,
-    "fn": 405,
+    "fn": 180,
     "fp": 0,
-    "hub_overlap_at_10": 0.7,
+    "hub_overlap_at_10": 0.8,
     "hub_repos": 1,
-    "hub_spearman": 0.09,
+    "hub_spearman": 0.16,
     "imports": 1903,
     "precision_pct": 100.0,
-    "recall_pct": 78.7,
+    "recall_pct": 90.5,
     "repos": "AdaCore/Ada_Drivers_Library"
   },
   "c": {
@@ -234,18 +234,17 @@
     "repos": "koalaman/shellcheck"
   },
   "hcl": {
-    "engine_edges": 0,
-    "families": {
-      "fn:truth-names-several-files/no-token": 30
-    },
+    "engine_edges": 91,
+    "families": {},
     "files": 89,
-    "fn": 30,
+    "fn": 0,
     "fp": 0,
-    "hub_overlap_at_10": 0.0,
+    "hub_overlap_at_10": 1.0,
     "hub_repos": 1,
+    "hub_spearman": 1.0,
     "imports": 30,
-    "precision_pct": null,
-    "recall_pct": 0.0,
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
     "repos": "terraform-aws-modules/terraform-aws-eks"
   },
   "html": {
@@ -379,20 +378,19 @@
     "repos": "status-im/nim-chronos"
   },
   "objective-c": {
-    "engine_edges": 2756,
+    "engine_edges": 2763,
     "families": {
-      "fn:truth-names-several-files/dotted-module": 4,
-      "fn:truth-names-several-files/path-with-dirs": 6
+      "fn:truth-names-several-files/path-with-dirs": 3
     },
     "files": 1105,
-    "fn": 10,
+    "fn": 3,
     "fp": 0,
     "hub_overlap_at_10": 1.0,
     "hub_repos": 2,
     "hub_spearman": 0.994,
     "imports": 2767,
     "precision_pct": 100.0,
-    "recall_pct": 99.6,
+    "recall_pct": 99.9,
     "repos": "SDWebImage/SDWebImage, TextureGroup/Texture"
   },
   "ocaml": {
@@ -476,19 +474,16 @@
     "repos": "encode/httpx, fastapi/fastapi, pallets/flask"
   },
   "r": {
-    "engine_edges": 0,
-    "families": {
-      "fn:capture-missed/no-token": 2,
-      "fn:truth-names-several-files/no-token": 13
-    },
+    "engine_edges": 1223,
+    "families": {},
     "files": 265,
-    "fn": 15,
+    "fn": 0,
     "fp": 0,
     "hub_overlap_at_10": 1.0,
     "hub_repos": 1,
     "imports": 15,
-    "precision_pct": null,
-    "recall_pct": 0.0,
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
     "repos": "r-lib/testthat"
   },
   "ruby": {
@@ -508,20 +503,17 @@
     "repos": "rack/rack"
   },
   "rust": {
-    "engine_edges": 419,
-    "families": {
-      "fn:capture-missed/no-token": 6,
-      "fp:target-not-imported/no-token": 2
-    },
+    "engine_edges": 423,
+    "families": {},
     "files": 173,
-    "fn": 6,
-    "fp": 2,
-    "hub_overlap_at_10": 0.9,
+    "fn": 0,
+    "fp": 0,
+    "hub_overlap_at_10": 0.95,
     "hub_repos": 2,
-    "hub_spearman": 0.65,
+    "hub_spearman": 0.939,
     "imports": 814,
-    "precision_pct": 99.5,
-    "recall_pct": 99.3,
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
     "repos": "BurntSushi/ripgrep, serde-rs/json"
   },
   "scala": {
@@ -541,24 +533,21 @@
     "repos": "circe/circe"
   },
   "scheme": {
-    "engine_edges": 1816,
-    "families": {
-      "fn:token-unresolved/path-with-dirs": 1,
-      "fn:truth-names-several-files/path-with-dirs": 2
-    },
+    "engine_edges": 1819,
+    "families": {},
     "files": 662,
-    "fn": 3,
+    "fn": 0,
     "fp": 0,
     "hub_overlap_at_10": 1.0,
     "hub_repos": 1,
     "hub_spearman": 1.0,
     "imports": 1825,
     "precision_pct": 100.0,
-    "recall_pct": 99.8,
+    "recall_pct": 100.0,
     "repos": "ashinn/chibi-scheme"
   },
   "shell": {
-    "engine_edges": 100,
+    "engine_edges": 116,
     "families": {},
     "files": 940,
     "fn": 0,
@@ -566,7 +555,7 @@
     "hub_overlap_at_10": 1.0,
     "hub_repos": 4,
     "hub_spearman": 1.0,
-    "imports": 100,
+    "imports": 116,
     "precision_pct": 100.0,
     "recall_pct": 100.0,
     "repos": "Bash-it/bash-it, bats-core/bats-core, ohmybash/oh-my-bash, tfutils/tfenv"
@@ -637,20 +626,18 @@
     "repos": "tcltk/tcllib"
   },
   "typescript": {
-    "engine_edges": 963,
+    "engine_edges": 959,
     "families": {
-      "fn:capture-missed/no-token": 2,
-      "fp:target-not-imported/no-token": 1,
-      "fp:truth-sees-no-import-in-file/no-token": 3
+      "fn:capture-missed/no-token": 2
     },
     "files": 514,
     "fn": 2,
-    "fp": 4,
+    "fp": 0,
     "hub_overlap_at_10": 1.0,
     "hub_repos": 1,
     "hub_spearman": 1.0,
     "imports": 1011,
-    "precision_pct": 99.6,
+    "precision_pct": 100.0,
     "recall_pct": 99.8,
     "repos": "colinhacks/zod"
   },

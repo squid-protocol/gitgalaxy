@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from gitgalaxy.core.network_risk_sensor import NetworkRiskSensor
-from gitgalaxy.core.scheme_imports import scheme_import_tokens
+from gitgalaxy.core.scheme_imports import scheme_declared_libraries, scheme_import_tokens
 from gitgalaxy.galaxyscope import extract_raw_imports
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
@@ -105,3 +105,73 @@ def test_tokens_resolve_to_the_declaring_file() -> None:
     files[paths.index("tests/run.scm")]["raw_imports"] = tokens
     edges = set(NetworkRiskSensor().resolve_import_edges(files))
     assert {edge[1] for edge in edges} == {"lib/chibi/test.sld", "lib/chibi/ast.sld", "tests/helper.scm"}
+
+
+@pytest.mark.parametrize(
+    ("code", "names"),
+    [
+        ("(define-library (chibi test) (export a) (import (scheme base)))", {"chibi/test"}),
+        ("(library (rnrs base (6)) (export a) (import (rnrs)))", {"rnrs/base"}),
+        ("(define-module (my mod) #:use-module (ice-9 match))", {"my/mod"}),
+        ("(define-library (a)\n (cond-expand ((library (srfi 151)) (import (b)))))", {"a"}),
+        ("(cond-expand ((library (srfi 151)) (import (b))))", set()),
+        ("; (define-library (no comment))\n#;(define-library (no datum) x)", set()),
+        ("'(define-library (no quoted) x)", set()),
+        ('(display "(define-library (no string) x)")', set()),
+        ("(define-library)", set()),
+        ("(define-library (a b)", {"a/b"}),
+    ],
+)
+def test_declared_libraries(code: str, names: set[str]) -> None:
+    assert scheme_declared_libraries(code) == names
+
+
+@pytest.mark.parametrize("unit", ["(", "(define-library (a ", "#|", '"'])
+def test_declaration_reading_is_linear(unit: str) -> None:
+    collecting = gc.isenabled()
+    gc.disable()
+    try:
+        assert_scales_linearly(lambda count: scheme_declared_libraries(unit * count), 30_000, 120_000)
+    finally:
+        if collecting:
+            gc.enable()
+
+
+def _edges(files: dict[str, tuple[list[str], list[str]]]) -> set[tuple[str, str]]:
+    rows = [
+        {
+            "path": p,
+            "lang_id": "scheme",
+            "raw_imports": imports,
+            "declared_names": declared,
+            "functions": [],
+            "classes": [],
+        }
+        for p, (imports, declared) in files.items()
+    ]
+    return {(e[0], e[1]) for e in NetworkRiskSensor().resolve_import_edges(rows)}
+
+
+def test_a_library_is_the_file_declaring_it_not_the_file_named_for_it() -> None:
+    edges = _edges(
+        {
+            "app/main.scm": (["chibi/test", "chibi/gone"], []),
+            "lib/x/weird.sld": ([], ["chibi/test"]),
+            "chibi/test.scm": ([], []),
+        }
+    )
+    assert edges == {("app/main.scm", "lib/x/weird.sld")}
+
+
+def test_a_library_declared_in_two_files_draws_no_edge_without_a_nearer_one() -> None:
+    edges = _edges({"app/main.scm": (["a/b"], []), "x/one.sld": ([], ["a/b"]), "y/two.sld": ([], ["a/b"])})
+    assert edges == set()
+
+
+def test_a_file_declaring_its_own_import_name_draws_no_self_edge() -> None:
+    assert _edges({"lib/a.sld": (["a/b"], ["a/b"])}) == set()
+
+
+def test_undeclared_path_named_modules_still_resolve_by_path() -> None:
+    edges = _edges({"app/main.rkt": (["util/strings"], []), "util/strings.rkt": ([], [])})
+    assert edges == {("app/main.rkt", "util/strings.rkt")}

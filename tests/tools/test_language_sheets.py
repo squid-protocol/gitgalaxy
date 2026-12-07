@@ -635,3 +635,42 @@ def test_the_committed_agc_baseline_reaches_the_sheet():
     _langs, stats = ls.load_all()
     for stat in ("functions", "calls"):
         assert stats[stat]["agc_assembly"].method == "llm-read"
+
+
+def test_llm_read_keys_fill_the_answer_key_column_at_the_llm_tier(tmp_path):
+    base = _llm_baseline(tmp_path)
+    b = json.loads((base / "llm_read_baseline_agc_assembly.json").read_text(encoding="utf-8"))
+    b["transfers"] = {"claude": {"truth": 40, "matched": 38}}
+    b["files_read"] = {"all": 5, "both_models": 1}
+    (base / "llm_read_baseline_agc_assembly.json").write_text(json.dumps(b), encoding="utf-8")
+    ak = ls.llm_read_answer_key_stats(base)["agc_assembly"]
+    assert ak.method == "llm-read"
+    assert ak.n == 540  # 100 routines + 400 call sites + 40 jump sites
+    assert dict(ak.metrics) == {
+        "recall": 99.1
+    }  # 98 + 399 + 38 = 535 of 540; no precision: calls record no reported count
+    assert ak.extra["tiers"] == {"llm_verified": 540}
+    assert ak.extra["weakest"] == "llm_verified"
+    assert [r["field"] for r in ak.extra["fields"]] == ["routines", "call sites", "jump sites"]
+    text = ls.cell_text("answer_key", ak)
+    assert "0% of 540 facts cross-verified, weakest tier llm_verified" in text
+    rows = dict(ls._answer_key_rows(ak))
+    assert rows["Overlap"].startswith("1 of 5 files read by both models; not counted cross-verified")
+    assert "call sites: 399 of 400 matched" in [v for k, v in ls._answer_key_rows(ak) if v.startswith("call")][0]
+
+
+def test_llm_read_answer_key_never_replaces_a_hand_built_key(monkeypatch):
+    hand = ls.Stat(metrics=[("recall", 90.0)], method="answer-key")
+    fake = ls.Stat(metrics=[("recall", 100.0)], method="llm-read")
+    monkeypatch.setattr(ls, "llm_read_answer_key_stats", lambda: {"agc_assembly": fake})
+    monkeypatch.setitem(ls.LOADERS, "answer_key", lambda: {"agc_assembly": hand})
+    _langs, stats = ls.load_all()
+    assert stats["answer_key"]["agc_assembly"] is hand
+
+
+def test_the_committed_agc_baseline_reaches_the_answer_key_column():
+    _langs, stats = ls.load_all()
+    ak = stats["answer_key"]["agc_assembly"]
+    assert ak.method == "llm-read"
+    assert ak.extra["weakest"] == "llm_verified"
+    assert ak.source == "tests/llm_read_baseline_agc_assembly.json"

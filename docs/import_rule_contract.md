@@ -133,10 +133,11 @@ package" scoring.
 dependency, never at the cost of false edges). In R and HCL a package or module *is* its folder, so every
 file in that folder is a correct import target: a Terraform `source = "../.."` and an R `library(pkg)` of a
 package held in the repository depend on those files, and there is no one package file to point at. No other
-language gets this exception. The graph comparison scores both that way. The engine today draws no edge
-where such an import names several files, which is a recall miss. It also draws none where the package
-holds one R file (a package's own test runner calling `library()`): the name is captured but not resolved
-to the folder. The #3799 ledger records this under its `r/import/capture-missed` shape, judged a recall miss.
+language gets this exception. The graph comparison scores both that way. The engine draws that edge (#10126): an HCL module `source` of `./m`, `../m`, `.` or `..` is one edge to each `.tf`
+file directly in the folder, and an R `library(pkg)` (or `require`, `requireNamespace`, `loadNamespace`) of a package
+whose `DESCRIPTION` is in the repo is one edge to each `R/*.R` file of it (`core/r_packages.py`), the importer
+excluded. A package name several `DESCRIPTION` files declare resolves to the one holding the importer, else to none.
+A registry address, a git URL or a package outside the repo draws no edge, and no name search runs for either.
 
 **C8 · A build variant resolves to the importer's own variant** (#3641, decided by Joe
 2026-09-25). When the same file exists in parallel source trees for different builds
@@ -153,6 +154,11 @@ pick one candidate:
 - Sibling modules (`service_a/` vs `service_b/`) are not variants and stay ambiguous (#261).
 - An importer in a shared tree (`src/main/scala/`) compiles against every variant, so no single
   copy is its own and it draws no edge.
+- C-family includes (`include_names_file_literally`): when the token's path context picks none of several
+  same-named headers (a bare `"Utilities.h"`, or a framework prefix no directory has, `<AsyncDisplayKit/X.h>`),
+  the header in the importer's own tree is the one its include path reaches (the #6266 rule, #10128). It needs a
+  shared directory and no tie; a header only a sibling module holds (`<SDWebImage/X.h>` for a file under
+  `SDWebImageMapKit/`) stays unmatched.
 
 **C9 · A file glob is an edge to each file it names** (#10123). Crystal's `require "./d/*"` is every
 `.cr` file directly in `d`, and `require "./d/**"` every one in the tree under it; the compiler itself

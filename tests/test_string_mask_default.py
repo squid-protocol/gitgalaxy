@@ -347,3 +347,131 @@ def test_a_python_dunder_author_assignment_still_counts_as_ownership():
 def test_a_perl_pod_author_block_still_counts_as_ownership_but_a_string_does_not():
     assert _hits("perl", "ownership", "print 1;\n\n=head1 AUTHOR\n\nCopyright 2003, Phil\n\n=cut\n") >= 1
     assert _hits("perl", "ownership", 'my $x = "Author: Bob";\n') == 0
+
+
+# --- #9640: a line that starts inside a multi-line literal is data, not a comment ---------------------
+
+
+@pytest.mark.parametrize(
+    "lang, src",
+    [
+        ("shell", "cat <<EOF\n# TODO inner\nEOF\n"),
+        ("shell", 'x="a\n# TODO inner\nb"\n'),
+        ("perl", 'my $x = "a\n# TODO inner\n";\n'),
+        ("perl", 'print <<"E";\n# TODO x\nE\n'),
+        ("ruby", "x = <<~E\n  # TODO x\nE\n"),
+        ("elixir", 'x = """\n# TODO x\n"""\n'),
+        ("elixir", 'x = "a\n# TODO inner\n"\n'),
+    ],
+)
+def test_marker_inside_a_multiline_literal_is_not_a_comment(lang, src):
+    assert _hits(lang, "planned_debt", src) == 0
+
+
+@pytest.mark.parametrize(
+    "lang, src",
+    [
+        ("shell", 'x="a\nb" # TODO real\n'),
+        ("shell", "cat <<EOF\nbody\nEOF\n# TODO real\n"),
+        ("perl", 'my $x = "a\nb"; # TODO real\n'),
+        ("ruby", "x = <<~E\n  body\nE\n# TODO real\n"),
+        ("elixir", 'x = """\nbody\n"""\n# TODO real\n'),
+    ],
+)
+def test_comment_after_a_multiline_literal_still_counts(lang, src):
+    assert _hits(lang, "planned_debt", src) == 1
+
+
+def test_heredoc_body_with_interpolation_and_a_quote_does_not_carry_into_the_next_function():
+    # An unquoted heredoc body classes `${x}` spans as code, so a body line is not a clean literal
+    # prefix. A stray `"` on such a line must not open a quote carry that swallows what follows.
+    src = (
+        'f() {\n x=$(\n cat <<- EOI\n ${a}\n echo "${U}:1" >> /f # TODO in data\n EOI\n )\n}\ng() { :; }\n# TODO real\n'
+    )
+    ref = _PRISM.split_streams(src, "shell")
+    assert "g() { :; }" in ref["code_stream"]
+    assert "TODO real" in ref["comment_stream"]
+    assert "TODO in data" not in ref["comment_stream"]
+
+
+def test_shell_heredoc_body_apostrophes_do_not_hide_the_terminator_from_the_detector():
+    from gitgalaxy.core.detector import StructuralExtractor, _blank_shell_heredoc_bodies
+    from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+
+    src = "m_head() {\n\ted -s - <<'CMDS'\n'am$\n'ad\nCMDS\n\tcat x\n}\nm_body() { :; }\n"
+    blanked = _blank_shell_heredoc_bodies(src)
+    assert len(blanked) == len(src) and blanked.count("\n") == src.count("\n")
+    assert "'am$" not in blanked and "CMDS" in blanked
+    # an opener inside a string, and a heredoc that never terminates, change nothing
+    assert _blank_shell_heredoc_bodies('echo "<<EOF"\nx\n') == 'echo "<<EOF"\nx\n'
+    assert _blank_shell_heredoc_bodies("cat <<EOF\nx\n") == "cat <<EOF\nx\n"
+    shielded = StructuralExtractor("shell", LANGUAGE_DEFINITIONS)._apply_literal_shield(src, "shell")
+    assert shielded.count("\n") == src.count("\n")
+
+
+# --- #9640: the multi-line-literal comment cut, for the languages #10263 did not enable ---------------------
+_MORE_MULTILINE_CASES = [
+    ("julia", 's = """\n# TODO inner\n"""\n', "# TODO real\n"),
+    ("julia", 's = "a\n# TODO inner\n"\n', "# TODO real\n"),
+    ("r", 's <- "a\n# TODO inner\n"\n', "# TODO real\n"),
+    ("r", 's <- r"(\n# TODO inner\n)"\n', "# TODO real\n"),
+    ("erlang", 'S = "a\n% TODO inner\n".\n', "% TODO real\n"),
+    ("hcl", "a = <<EOF\n# TODO inner\nEOF\n", "# TODO real\n"),
+    ("crystal", 's = "a\n# TODO inner\n"\n', "# TODO real\n"),
+    ("nim", 's = """\n# TODO inner\n"""\n', "# TODO real\n"),
+    ("tcl", 'set s "a\n# TODO inner\n"\n', "# TODO real\n"),
+    # dockerfile: a RUN heredoc (plain, tab-stripping, quoted delimiter)
+    ("dockerfile", "RUN cat <<EOF\n# TODO inner\nEOF\n", "# TODO real\n"),
+    ("dockerfile", "RUN cat <<-EOF\n# TODO inner\nEOF\n", "# TODO real\n"),
+    ("dockerfile", "RUN cat <<'EOF'\n# TODO inner\nEOF\n", "# TODO real\n"),
+]
+
+
+@pytest.mark.parametrize("lang, src, real", _MORE_MULTILINE_CASES)
+def test_marker_inside_a_multiline_literal_is_not_a_comment_more_languages(lang, src, real):
+    assert _hits(lang, "planned_debt", src) == 0
+
+
+@pytest.mark.parametrize("lang, src, real", _MORE_MULTILINE_CASES)
+def test_comment_after_a_multiline_literal_still_counts_more_languages(lang, src, real):
+    assert _hits(lang, "planned_debt", src + real) == 1
+
+
+@pytest.mark.parametrize(
+    "lang, src",
+    [
+        ("ruby", "x = %w[a # TODO b]\n"),
+        ("ruby", "x = %q(a # TODO b)\n"),
+        ("elixir", "x = ~s(a # TODO b)\n"),
+        ("elixir", "x = ~w(a # TODO b)\n"),
+    ],
+)
+def test_marker_inside_a_same_line_quote_like_literal_is_not_a_comment(lang, src):
+    assert _hits(lang, "planned_debt", src) == 0
+
+
+@pytest.mark.parametrize(
+    "lang, src",
+    [
+        ("ruby", "x = %w[a b] # TODO real\n"),
+        ("ruby", "x = %q(a # b) # TODO real\n"),
+        ("elixir", "x = ~s(a # b) # TODO real\n"),
+    ],
+)
+def test_comment_after_a_same_line_quote_like_literal_still_counts(lang, src):
+    assert _hits(lang, "planned_debt", src) == 1
+
+
+# nix has no planned_debt rule, so its multi-line-literal cut is pinned on the comment stream itself
+@pytest.mark.parametrize(
+    "src",
+    [
+        "x = ''\n  # TODO inner\n'';\n",
+        "x = ''\n  a ${b}\n  # TODO inner\n'';\n",
+        "x = ''\n  it'''s\n  # TODO inner\n'';\n",
+        'x = "a\n# TODO inner\n";\n',
+    ],
+)
+def test_nix_marker_inside_a_multiline_string_is_not_a_comment(src):
+    assert "TODO inner" not in _PRISM.split_streams(src, "nix")["comment_stream"]
+    assert "TODO real" in _PRISM.split_streams(src + "# TODO real\n", "nix")["comment_stream"]

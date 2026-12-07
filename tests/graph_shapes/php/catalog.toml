@@ -1,0 +1,362 @@
+# The PHP graph shape catalog (#3641 step 4). Format and statuses: tests/graph_shapes/README.md.
+# Run: python tests/tools/graph_shapes.py php
+# An id is permanent: never renumber or reuse one. Every fixture is our own code.
+
+[[case]]
+id = "IMP-PHP-001"
+kind = "import"
+title = "use of a class"
+shape = "import:use"
+status = "supported"
+expect = ["app/Main.php -> src/Util/Helper.php"]
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\nuse Util\\Helper;\n\nclass Main {}\n"
+"src/Util/Helper.php" = "<?php\nnamespace Util;\n\nclass Helper {\n    public static function run() { return 1; }\n    public function inst() { return 2; }\n}\n"
+
+[[case]]
+id = "IMP-PHP-002"
+kind = "import"
+title = "use with an alias"
+shape = "import:use+alias"
+status = "supported"
+expect = ["app/Main.php -> src/Util/Helper.php"]
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\nuse Util\\Helper as H;\n\nclass Main {}\n"
+"src/Util/Helper.php" = "<?php\nnamespace Util;\n\nclass Helper {\n    public static function run() { return 1; }\n    public function inst() { return 2; }\n}\n"
+
+[[case]]
+id = "IMP-PHP-003"
+kind = "import"
+title = "group use"
+shape = "import:use+group"
+status = "supported"
+expect = ["app/Main.php -> src/Util/Helper.php"]
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\nuse Util\\{Helper, Other};\n\nclass Main {}\n"
+"src/Util/Helper.php" = "<?php\nnamespace Util;\n\nclass Helper {\n    public static function run() { return 1; }\n    public function inst() { return 2; }\n}\n"
+
+[[case]]
+id = "IMP-PHP-004"
+kind = "import"
+title = "use function"
+shape = "import:use+function"
+status = "gap"
+issue = 10127
+expect = ["app/Main.php -> src/Util/funcs.php"]
+observed = []
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\nuse function Util\\helper;\n\nclass Main {}\n"
+"src/Util/funcs.php" = "<?php\nnamespace Util;\n\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-005"
+kind = "import"
+title = "use of a class, then a second use on the line"
+shape = "import:use+multiple"
+status = "supported"
+expect = ["app/Main.php -> src/Util/Helper.php"]
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\nuse Util\\Helper, Util\\Other;\n\nclass Main {}\n"
+"src/Util/Helper.php" = "<?php\nnamespace Util;\n\nclass Helper {\n    public static function run() { return 1; }\n    public function inst() { return 2; }\n}\n"
+
+[[case]]
+id = "IMP-PHP-006"
+kind = "import"
+title = "require_once of __DIR__ . a relative path"
+shape = "import:require-once+concat"
+status = "gap"
+issue = 10127
+expect = ["app/Main.php -> app/part.php"]
+observed = []
+[case.files]
+"app/Main.php" = "<?php\nrequire_once __DIR__ . '/part.php';\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-007"
+kind = "import"
+title = "include of a relative string"
+shape = "import:include"
+status = "supported"
+expect = ["app/Main.php -> app/part.php"]
+[case.files]
+"app/Main.php" = "<?php\ninclude 'part.php';\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-008"
+kind = "import"
+title = "require of a relative string"
+shape = "import:require"
+status = "supported"
+expect = ["app/Main.php -> app/part.php"]
+[case.files]
+"app/Main.php" = "<?php\nrequire 'part.php';\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-009"
+kind = "import"
+title = "include_once of a relative string"
+shape = "import:include-once"
+status = "supported"
+expect = ["app/Main.php -> app/part.php"]
+[case.files]
+"app/Main.php" = "<?php\ninclude_once 'part.php';\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-010"
+kind = "import"
+title = "require_once of a variable"
+shape = "import:require-once+dynamic"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.php" = "<?php\n$p = 'part.php';\nrequire_once $p;\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-011"
+kind = "import"
+title = "trait use in a class body"
+shape = "import:trait"
+status = "supported"
+expect = ["app/Main.php -> src/Util/Greets.php"]
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\nuse Util\\Greets;\n\nclass Main {\n    use Greets;\n}\n"
+"src/Util/Greets.php" = "<?php\nnamespace Util;\n\ntrait Greets {\n    public function greet() { return 1; }\n}\n"
+
+[[case]]
+id = "IMP-PHP-012"
+kind = "import"
+title = "use of a class in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\n$s = 'use Util\\Helper;';\n"
+"src/Util/Helper.php" = "<?php\nnamespace Util;\n\nclass Helper {\n    public static function run() { return 1; }\n    public function inst() { return 2; }\n}\n"
+
+[[case]]
+id = "IMP-PHP-013"
+kind = "import"
+title = "use of a class in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\n// use Util\\Helper;\n/* require_once 'part.php'; */\n"
+"src/Util/Helper.php" = "<?php\nnamespace Util;\n\nclass Helper {\n    public static function run() { return 1; }\n    public function inst() { return 2; }\n}\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-014"
+kind = "import"
+title = "a variable named like a keyword"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\n$use_it = 1;\n$require = 2;\n"
+"src/Util/Helper.php" = "<?php\nnamespace Util;\n\nclass Helper {\n    public static function run() { return 1; }\n    public function inst() { return 2; }\n}\n"
+
+[[case]]
+id = "IMP-PHP-015"
+kind = "import"
+title = "a closure's use clause"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\n$x = 1;\n$f = function () use ($x) { return $x; };\n"
+"src/Util/Helper.php" = "<?php\nnamespace Util;\n\nclass Helper {\n    public static function run() { return 1; }\n    public function inst() { return 2; }\n}\n"
+
+[[case]]
+id = "CALL-PHP-001"
+kind = "call"
+title = "static call on an imported class"
+shape = "call:scoped+in-method"
+status = "supported"
+expect = ["app/Main.php:go -> src/Util/Helper.php:run"]
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\nuse Util\\Helper;\n\nclass Main {\n    public function go() {\n        Helper::run();\n    }\n}\n"
+"src/Util/Helper.php" = "<?php\nnamespace Util;\n\nclass Helper {\n    public static function run() { return 1; }\n    public function inst() { return 2; }\n}\n"
+
+[[case]]
+id = "CALL-PHP-002"
+kind = "call"
+title = "new on an imported class"
+shape = "call:new+in-method"
+status = "supported"
+expect = ["app/Main.php:go -> src/Util/Helper.php:Helper"]
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\nuse Util\\Helper;\n\nclass Main {\n    public function go() {\n        $h = new Helper();\n    }\n}\n"
+"src/Util/Helper.php" = "<?php\nnamespace Util;\n\nclass Helper {\n    public static function run() { return 1; }\n    public function inst() { return 2; }\n}\n"
+
+[[case]]
+id = "CALL-PHP-003"
+kind = "call"
+title = "instance call on a variable"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["app/Main.php:go -> src/Util/Helper.php:Helper", "app/Main.php:go -> src/Util/Helper.php:inst"]
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\nuse Util\\Helper;\n\nclass Main {\n    public function go() {\n        $h = new Helper();\n        $h->inst();\n    }\n}\n"
+"src/Util/Helper.php" = "<?php\nnamespace Util;\n\nclass Helper {\n    public static function run() { return 1; }\n    public function inst() { return 2; }\n}\n"
+
+[[case]]
+id = "CALL-PHP-004"
+kind = "call"
+title = "call on $this"
+shape = "call:this+in-method"
+status = "supported"
+expect = ["app/Main.php:go -> app/Main.php:other"]
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\nuse Util\\Helper;\n\nclass Main {\n    public function go() {\n        $this->other();\n    }\n    public function other() { return 1; }\n}\n"
+
+[[case]]
+id = "CALL-PHP-005"
+kind = "call"
+title = "self:: call"
+shape = "call:self+in-method"
+status = "supported"
+expect = ["app/Main.php:go -> app/Main.php:other"]
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\nuse Util\\Helper;\n\nclass Main {\n    public function go() {\n        self::other();\n    }\n    public static function other() { return 1; }\n}\n"
+
+[[case]]
+id = "CALL-PHP-006"
+kind = "call"
+title = "parent:: call"
+shape = "call:parent+in-method"
+status = "supported"
+expect = ["app/Main.php:go -> app/Base.php:go"]
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\nuse Util\\Base;\n\nclass Main extends Base {\n    public function go() {\n        parent::go();\n    }\n}\n"
+"app/Base.php" = "<?php\nnamespace Util;\n\nclass Base {\n    public function go() { return 1; }\n}\n"
+
+[[case]]
+id = "CALL-PHP-007"
+kind = "call"
+title = "nullsafe call"
+shape = "call:selector+in-method+nullsafe"
+status = "supported"
+expect = ["app/Main.php:go -> src/Util/Helper.php:Helper", "app/Main.php:go -> src/Util/Helper.php:inst"]
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\nuse Util\\Helper;\n\nclass Main {\n    public function go() {\n        $h = new Helper();\n        $h?->inst();\n    }\n}\n"
+"src/Util/Helper.php" = "<?php\nnamespace Util;\n\nclass Helper {\n    public static function run() { return 1; }\n    public function inst() { return 2; }\n}\n"
+
+[[case]]
+id = "CALL-PHP-008"
+kind = "call"
+title = "chained call"
+shape = "call:chained+in-method"
+status = "supported"
+expect = ["app/Main.php:go -> src/Util/Helper.php:Helper", "app/Main.php:go -> src/Util/Helper.php:inst"]
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\nuse Util\\Helper;\n\nclass Main {\n    public function go() {\n        $h = new Helper();\n        $h->inst()->inst();\n    }\n}\n"
+"src/Util/Helper.php" = "<?php\nnamespace Util;\n\nclass Helper {\n    public static function run() { return 1; }\n    public function inst() { return 2; }\n}\n"
+
+[[case]]
+id = "CALL-PHP-009"
+kind = "call"
+title = "imported function call"
+shape = "call:name+in-method"
+status = "supported"
+expect = ["app/Main.php:go -> src/Util/funcs.php:helper"]
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\nuse function Util\\helper;\n\nclass Main {\n    public function go() {\n        helper();\n    }\n}\n"
+"src/Util/funcs.php" = "<?php\nnamespace Util;\n\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "CALL-PHP-010"
+kind = "call"
+title = "fully-qualified function call"
+shape = "call:qualified+in-method"
+status = "supported"
+expect = ["app/Main.php:go -> src/Util/funcs.php:helper"]
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\n\nclass Main {\n    public function go() {\n        \\Util\\helper();\n    }\n}\n"
+"src/Util/funcs.php" = "<?php\nnamespace Util;\n\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "CALL-PHP-011"
+kind = "call"
+title = "call in a closure"
+shape = "call:name+in-closure"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.php" = "<?php\nrequire_once 'part.php';\n$f = function () { helper(); };\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "CALL-PHP-012"
+kind = "call"
+title = "call at module level"
+shape = "call:name"
+status = "gap"
+issue = 10127
+expect = ["app/Main.php:<module> -> app/part.php:helper"]
+observed = []
+[case.files]
+"app/Main.php" = "<?php\nrequire_once 'part.php';\nhelper();\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "CALL-PHP-013"
+kind = "call"
+title = "call with arguments on a later line"
+shape = "call:name+multiline"
+status = "gap"
+issue = 10127
+expect = ["app/Main.php:<module> -> app/part.php:helper"]
+observed = []
+[case.files]
+"app/Main.php" = "<?php\nrequire_once 'part.php';\nhelper(\n    1\n);\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "CALL-PHP-014"
+kind = "call"
+title = "call through a variable function"
+shape = "call:other"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.php" = "<?php\nrequire_once 'part.php';\n$f = 'helper';\n$f();\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "CALL-PHP-015"
+kind = "call"
+title = "call in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.php" = "<?php\nrequire_once 'part.php';\n$s = 'helper()';\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "CALL-PHP-016"
+kind = "call"
+title = "call in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.php" = "<?php\nrequire_once 'part.php';\n// helper();\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "CALL-PHP-017"
+kind = "call"
+title = "a variable named like the function"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.php" = "<?php\nrequire_once 'part.php';\n$helper = 1;\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"

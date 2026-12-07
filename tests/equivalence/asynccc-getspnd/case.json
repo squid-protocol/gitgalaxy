@@ -29,6 +29,18 @@
      "resp2": 4
     }
    ]
+  },
+  {
+   "name": "delay-expired-total",
+   "commarea": null,
+   "why": "DELAY EXPIRED planned (IBM states no RESP2), no RESP / HANDLE: IBM ignores it by default and the delay is not performed, so the task's total DELAY time is 0 and the RETURN follows; a DELAY run anyway on EXPIRED (RESP2 0 with a nonzero RESP) is told by that total",
+   "faults": [
+    {
+     "cmd": "DELAY",
+     "nth": 1,
+     "resp": "EXPIRED"
+    }
+   ]
   }
  ]
 }

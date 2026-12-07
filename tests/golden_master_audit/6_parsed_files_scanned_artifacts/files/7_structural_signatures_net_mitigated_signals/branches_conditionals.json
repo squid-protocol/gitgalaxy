@@ -3241,12 +3241,12 @@
     "perl/bugzilla": {
       "perl/bugzilla/Auth.pm": 51,
       "perl/bugzilla/Bug.pm": 647,
-      "perl/bugzilla/CGI.pm": 97,
+      "perl/bugzilla/CGI.pm": 98,
       "perl/bugzilla/DB.pm": 254,
       "perl/bugzilla/Requirements.pm": 84
     },
     "perl/exiftool": {
-      "perl/exiftool/ExifTool.pm": 2218,
+      "perl/exiftool/ExifTool.pm": 2230,
       "perl/exiftool/META.json": 0,
       "perl/exiftool/Makefile.PL": 5,
       "perl/exiftool/README": 0,
@@ -3263,8 +3263,8 @@
     "perl/spamassassin": {
       "perl/spamassassin/AsyncLoop.pm": 142,
       "perl/spamassassin/Bayes.pm": 16,
-      "perl/spamassassin/HTML.pm": 250,
-      "perl/spamassassin/Makefile.PL": 89,
+      "perl/spamassassin/HTML.pm": 257,
+      "perl/spamassassin/Makefile.PL": 90,
       "perl/spamassassin/Message.pm": 223,
       "perl/spamassassin/Parser.pm": 315,
       "perl/spamassassin/PerMsgStatus.pm": 585,
@@ -4021,7 +4021,7 @@
       "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 4,
-      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 10,
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 11,
       "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": 0,
@@ -4400,7 +4400,7 @@
       "shell/linux/autoload.sh": 2,
       "shell/linux/boot__install.sh": 4,
       "shell/linux/check-fpatchable-function-entry.sh": 0,
-      "shell/linux/config3270.sh": 1,
+      "shell/linux/config3270.sh": 10,
       "shell/linux/deflate_xip_data.sh": 4,
       "shell/linux/gen_compat_vdso_offsets.sh": 0,
       "shell/linux/gen_vdso32_offsets.sh": 0,

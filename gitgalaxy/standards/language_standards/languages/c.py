@@ -93,7 +93,7 @@ DEFINITION: dict[str, Any] = {
         "_calls_out_file_pass": _mark_variable_calls,
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch (Control Flow / Branching)
-        # Decisions and jumps. EXCLUDES exit/abort (bailout_hits).
+        # Decisions and jumps. EXCLUDES exit/abort (Error Exits).
         "branch": re.compile(r"\b(if|else|switch|case|default|for|while|do)\b|\?"),
         "short_circuit": re.compile(r"&&|\|\|"),
         # 2. args (Calls & Signatures With Arguments)
@@ -154,7 +154,7 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 3. structural_boundaries (Structural Keywords)
-        # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and const (freeze_hits).
+        # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and const (Immutability).
         "structural_boundaries": re.compile(
             r"\b(struct|union|enum|typedef|return|break|continue|void|restrict|auto|bool|true|false|_BitInt|alignas|alignof)\b"
         ),
@@ -271,7 +271,7 @@ DEFINITION: dict[str, Any] = {
             r"|(?:in|out)[bwl]|copy_(?:to|from)_user|__copy_(?:to|from)_user"
             r"|bus_space_(?:read|write)_\w+)\s*\("
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Linker-visible global exports.
         "api": re.compile(
             # =====================================================================
@@ -332,7 +332,7 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 11. flux (State Mutation)
-        # Mutation of state. EXCLUDES const/constexpr (freeze_hits).
+        # Mutation of state. EXCLUDES const/constexpr (Immutability).
         "state_mutation": re.compile(
             # #2765 contract: one hit is a statement that writes a new value into state
             # that already exists. A declaration is not a write, even with an initializer,
@@ -563,7 +563,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(free|fclose|close|munmap|destroy|shutdown|remove)\b\s*\("
             r"|\b(?:kfree|vfree|devm_kfree|kmem_cache_free|mutex_destroy|iounmap)\s*\("
         ),  # #2888/#2843: remove() destroys external state, the sqlite DROP TABLE precedent
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # Physical Reality: Static functions/variables are internal/private to the translation unit.
         "encapsulation": re.compile(r"^[ \t]*static\b", re.M),
         # 48. listeners (Event Listeners / Observers)

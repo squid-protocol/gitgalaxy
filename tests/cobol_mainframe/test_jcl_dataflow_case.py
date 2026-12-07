@@ -254,3 +254,44 @@ def test_a_bypassed_steps_unlisted_concatenation_refuses_nothing():
 def test_a_sysout_dd_repeated_by_steps_that_share_a_name_is_still_answered():
     step = "//A EXEC PGM=X\n//P DD SYSOUT=A\n"
     assert _run(HEAD + step + step, "J", {"A": {"rc": 0}})[0] == {"A.P": {"dd_class": "A"}}
+
+
+PDS = "//O DD DSN=&&LIB(ONE),DISP=(NEW,PASS),UNIT=SYSDA,SPACE=(TRK,(1,1,1))\n"
+
+
+def test_members_of_a_temporary_pds_are_one_temporary_created_passed_and_deleted_whole():
+    # IBM (DSNAME): `&&LIB(ONE)` and `&&LIB(TWO)` are members of one temporary data set `&&LIB`, not two data sets
+    text = HEAD + "//A EXEC PGM=X\n" + PDS
+    text += "//B EXEC PGM=X\n//O DD DSN=&&LIB(TWO),DISP=(OLD,PASS)\n"
+    text += "//C EXEC PGM=X\n//I DD DSN=&&LIB(TWO),DISP=(OLD,DELETE)\n"
+    answers, temps = _run(text, "J", {s: {"rc": 0} for s in "ABC"})
+    assert answers["A.O"] == {"datasets": ["&&LIB(ONE)"]}
+    assert answers["C.I"] == {"datasets": ["&&LIB(TWO)"]}
+    assert temps == {"&&LIB": {"created_by": "A.O", "received_by": ["B.O", "C.I"], "deleted_after": "C"}}
+
+
+def test_a_member_of_a_deleted_temporary_pds_is_refused_and_a_second_new_pds_is_created_twice():
+    gone = HEAD + "//A EXEC PGM=X\n" + PDS + "//B EXEC PGM=X\n//I DD DSN=&&LIB(ONE),DISP=(OLD,DELETE)\n"
+    gone += "//C EXEC PGM=X\n//I DD DSN=&&LIB(TWO),DISP=OLD\n"
+    with pytest.raises(JclDataflowRefused, match="after it was deleted"):
+        _run(gone, "J", {s: {"rc": 0} for s in "ABC"})
+    twice = HEAD + "//A EXEC PGM=X\n" + PDS + "//B EXEC PGM=X\n" + PDS.replace("ONE", "TWO")
+    with pytest.raises(JclDataflowRefused, match="created twice"):
+        _run(twice, "J", {"A": {"rc": 0}, "B": {"rc": 0}})
+
+
+def test_a_whole_temporary_pds_read_names_the_pds_and_receives_it_whole():
+    # IBM (DSNAME): `&&LIB` with no member is the whole temporary partitioned data set the members were created in
+    text = HEAD + "//A EXEC PGM=X\n" + PDS + "//B EXEC PGM=X\n//I DD DSN=&&LIB,DISP=(OLD,DELETE)\n"
+    answers, temps = _run(text, "J", {s: {"rc": 0} for s in "AB"})
+    assert answers["B.I"] == {"datasets": ["&&LIB"]}
+    assert temps == {"&&LIB": {"created_by": "A.O", "received_by": ["B.I"], "deleted_after": "B"}}
+
+
+def test_a_member_written_by_an_abending_step_still_passes_the_temporary_pds_on():
+    # IBM (DISP): for a temporary the abnormal-termination disposition is ignored, the normal PASS applies
+    text = HEAD + "//A EXEC PGM=X\n//O DD DSN=&&LIB(ONE),DISP=(NEW,PASS,DELETE),UNIT=SYSDA,SPACE=(TRK,(1,1,1))\n"
+    text += "//B EXEC PGM=X,COND=EVEN\n//I DD DSN=&&LIB(ONE),DISP=(OLD,DELETE)\n"
+    answers, temps = _run(text, "J", {"A": {"abend": "S0C7"}, "B": {"rc": 0}})
+    assert answers["B.I"] == {"datasets": ["&&LIB(ONE)"]}
+    assert temps["&&LIB"] == {"created_by": "A.O", "received_by": ["B.I"], "deleted_after": "B"}

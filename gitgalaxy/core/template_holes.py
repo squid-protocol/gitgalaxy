@@ -10,7 +10,9 @@ them either). One forward pass: the cost is linear in the text.
 
 #3641 (CALL-JS-019): a JS/TS *tagged* template calls its tag with the strings and then each substitution, so
 `` run`a ${x}` `` is rewritten as the call `run(0,(x))`. A tag is read only when it touches the backtick (a name, or a
-TS `!` / `>` after one): a spaced `` run `x` `` is legal but also what backticks in JSX prose look like, so it is not.
+TS `!` / `>` after one). #10124 (CALL-JS-057): a name spaced from its template (`` run `x` ``, or the template on a
+later line) is also what prose looks like, so it is read only where `_js_is_spaced_tag` shows it to be code, and never
+in a text holding a JSX closer. A tag with no name (`` make()`x` ``, `` tags[0]`x` ``) draws no entry of its own.
 
 #10124 (CALL-JS-030, owner 2026-12-04): a JSX element naming a component (`<Foo .../>`) calls it, so it is rewritten
 as `<Foo();`. A lowercase tag is no call. Only a name the FILE shows to be a component is read (`jsx_component_names`:
@@ -45,7 +47,7 @@ _JS_REGEX_KEYWORDS = frozenset(
 
 
 # #3641: the text before a backtick that may tag it. Only a gate for the walk (a closing backtick matches too).
-_JS_TAG_GATE = re.compile(r"[\w$>!]`")
+_JS_TAG_GATE = re.compile(r"[\w$>!]`|[\w$]\s{1,200}`")
 # A word that may touch a template without tagging it (after a dot the same word is a property, and can be a tag).
 _JS_NOT_TAGS = frozenset(
     {
@@ -95,6 +97,76 @@ def _js_is_tag(text: str, i: int) -> bool:
         return False
     property_name = text[start - 1 : start] == "." and text[start - 2 : start] != ".."
     return property_name or text[start:end] not in _JS_NOT_TAGS
+
+
+# #10124: words that are never a spaced tag (beside `_JS_NOT_TAGS`), the words and characters after which a value
+# may start, and how far back the space around a spaced tag is read
+_JS_NOT_SPACED_TAGS = frozenset(
+    [
+        "abstract",
+        "async",
+        "break",
+        "class",
+        "const",
+        "continue",
+        "debugger",
+        "declare",
+        "function",
+        "interface",
+        "let",
+        "readonly",
+        "static",
+        "unique",
+        "var",
+    ]
+)
+_JS_VALUE_WORDS = frozenset(
+    ["await", "case", "default", "delete", "do", "else", "in", "of", "return", "throw", "typeof", "void", "yield"]
+)
+_JS_VALUE_PRECEDERS = frozenset("([{;,=:?&|")
+_JS_SPACE_WINDOW = 200
+
+
+def _js_back_space(text: str, end: int) -> int:
+    """`end` moved back over the white space before it."""
+    start, stop = end, max(0, end - _JS_SPACE_WINDOW)
+    while start > stop and text[start - 1].isspace():
+        start -= 1
+    return start
+
+
+def _js_back_word(text: str, end: int) -> int:
+    """The start of the word (name or keyword) ending at `end`, which is `end` when none does."""
+    start = end
+    while start > 0 and (text[start - 1].isalnum() or text[start - 1] in "_$"):
+        start -= 1
+    return start
+
+
+def _js_is_spaced_tag(text: str, i: int, comment_end: int) -> bool:
+    """Whether a name spaced from the backtick at `i` tags it: a name or `a.b.name` where a value may start (a new
+    line, an opening bracket, an operator or a keyword such as `return`). Two words in a row are prose, a name before
+    `comment_end` (the end of the last comment) is comment text, and doubt means no edge."""
+    end = _js_back_space(text, i)
+    start = _js_back_word(text, end)
+    if end == i or start == end or start < comment_end or text[start].isdigit():
+        return False
+    word = text[start:end]
+    start -= text[start - 1 : start] == "#"
+    before = _js_back_space(text, start)
+    if text[before - 1 : before] != "." and (word in _JS_NOT_TAGS or word in _JS_NOT_SPACED_TAGS):
+        return False
+    while text[before - 1 : before] == "." and text[before - 2 : before] != "..":
+        owner_end = _js_back_space(text, before - 1 - (text[before - 2 : before - 1] == "?"))
+        start = _js_back_word(text, owner_end)
+        if start == owner_end or start < comment_end:  # `f().run `x``: not read
+            return False
+        before = _js_back_space(text, start)
+    if before == 0 or "\n" in text[before:start]:
+        return True
+    if text[before - 1] in _JS_VALUE_PRECEDERS or text[before - 2 : before] == "=>":
+        return True
+    return text[_js_back_word(text, before) : before] in _JS_VALUE_WORDS
 
 
 def _tag_term(holes: list[str], newlines: int, expose) -> str:
@@ -220,16 +292,17 @@ def expose_js_holes(text: str, components: frozenset[str] = frozenset()) -> str:
         components = frozenset()
     if not components and "${" not in text and not _JS_TAG_GATE.search(text):
         return text
+    spaced = "</" not in text and "/>" not in text  # JSX prose reads like `word `code``
     out: list[str] = []
-    i, n = 0, len(text)
+    i, n, comment_end = 0, len(text), 0
     while i < n:
         ch = text[i]
         if text.startswith("//", i):
             end = text.find("\n", i)
-            end = n if end < 0 else end
+            end = comment_end = n if end < 0 else end
         elif text.startswith("/*", i):
             end = text.find("*/", i + 2)
-            end = n if end < 0 else end + 2
+            end = comment_end = n if end < 0 else end + 2
         elif ch in "'\"":
             end = _js_skip_quoted(text, i)
         elif ch == "/" and not (components and _js_self_close(text, i)) and (rx := _js_regex_end(text, i)) is not None:
@@ -238,7 +311,8 @@ def expose_js_holes(text: str, components: frozenset[str] = frozenset()) -> str:
             holes: list[str] = []
             end, newlines, closed = _js_template(text, i, holes)
             expose = functools.partial(expose_js_holes, components=components)
-            if closed and _js_is_tag(text, i):  # an unclosed one is a lost walk, never a call
+            # an unclosed one is a lost walk, never a call
+            if closed and (_js_is_tag(text, i) or (spaced and _js_is_spaced_tag(text, i, comment_end))):
                 out.append(_tag_term(holes, newlines, expose))
             else:
                 out.append(_holes_term(holes, newlines, expose) if holes else text[i:end])
@@ -717,6 +791,19 @@ _HASH_COMMENT_LANGS = ("ruby", "crystal")
 _TRIPLE_QUOTE_LANGS = ("swift", "kotlin", "scala", "dart", "groovy")
 _SLASH_REGEX_LANGS = ("ruby", "crystal", "groovy")
 _SLASH_REGEX_KEYWORDS = frozenset({"if", "unless", "when", "while", "until", "and", "or", "not", "return", "case"})
+# After one of these and a blank (an operator), or after one of these words, ruby / crystal expect a value, so a `/`
+# opens a regex. On top of `_value_position`, which groovy and the hole walkers share.
+_RB_REGEX_OPERATORS = frozenset("<>+-*^%")
+_RB_REGEX_KEYWORDS = frozenset({"then", "else", "elsif", "in", "do", "begin"})
+# Words before a blank that are values or definitions, never a paren-less command taking an argument.
+_RB_NOT_COMMANDS = frozenset({"alias", "def", "end", "false", "nil", "self", "true", "undef", "__FILE__", "__LINE__"})
+# What may follow a regex's flags. A `/` read as a closer but followed by anything else was division (or a path).
+_RB_REGEX_FOLLOWS_RE = re.compile(
+    r"(?:[ \t]*(?:\r?$|[).,\]};?:{]|&&|\|\||=[=~]|![=~]|(?:if|unless|while|until|then|else|end|do|and|or)\b)|[ \t]+#(?!\{))",
+    re.M,
+)
+# A regex spanning lines is looked for this far only (a bound on the walk).
+_MAX_REGEX_SPAN = 2000
 # `<<~SQL`, `<<-'END'`, `<<EOF` (not the append `a << b`): a ruby/crystal heredoc opener. Its body is left to the
 # literal shield.
 _HEREDOC_OPEN_RE = re.compile(r"""<<(?:[~-]['"`]?|['"`]|(?=[A-Z]))([A-Za-z_]\w{0,60})['"`]?""")
@@ -957,10 +1044,11 @@ def _body_holes(text: str, i: int, end: int) -> list[str]:
     return [text[a:b] for a, b in _hole_spans(text, i, end)]
 
 
-def _slash_regex_end(text: str, i: int) -> int | None:
-    """Index after the closing `/` (and flags) of the regex opening at `i`, or None when it does not close on its
-    line. A `/` in a `[...]` class or in a hole does not close it."""
-    j, stop, in_class = i + 1, _line_end(text, i), False
+def _slash_regex_end(text: str, i: int, stop: int) -> tuple[int | None, int]:
+    """`(index after the closing `/` and flags, index of that `/`)` of the regex opening at `i`, looked for before
+    `stop`. The first is None when it does not close there; the second is then `stop`. A `/` in a `[...]` class or in
+    a hole does not close it."""
+    j, in_class = i + 1, False
     while j < stop:
         ch = text[j]
         if ch == "\\":
@@ -969,7 +1057,7 @@ def _slash_regex_end(text: str, i: int) -> int | None:
         if text.startswith("#{", j):
             close = _hole_close(text, j + 2, "ruby", False, 1)
             if close is None:
-                return None
+                break
             j = close + 1
             continue
         if ch == "[":
@@ -977,36 +1065,101 @@ def _slash_regex_end(text: str, i: int) -> int | None:
         elif ch == "]":
             in_class = False
         elif ch == "/" and not in_class:
-            j += 1
-            while j < len(text) and text[j] in "imsxo":
+            slash, j = j, j + 1
+            while j < len(text) and text[j] in "imxouesn":
                 j += 1
-            return j
+            return j, slash
         j += 1
-    return None
+    return None, stop
+
+
+def _word_before(text: str, i: int) -> tuple[str, int]:
+    """The word (`?` / `!` included) ending before the blanks at `i`, and where it starts."""
+    end = i
+    while end and text[end - 1] in " \t":
+        end -= 1
+    start = end - 1 if end and text[end - 1] in "?!" else end
+    while start and (text[start - 1].isalnum() or text[start - 1] == "_"):
+        start -= 1
+    return text[start:end], start
+
+
+def _after_operator(text: str, i: int) -> bool:
+    """Whether the `/` at `i` follows a binary operator or a keyword that takes a value, with a blank between."""
+    if text[i - 1 : i] not in (" ", "\t"):
+        return False
+    k = i
+    while k and text[k - 1] in " \t":
+        k -= 1
+    return text[k - 1 : k] in _RB_REGEX_OPERATORS or _word_before(text, i)[0] in _RB_REGEX_KEYWORDS
+
+
+def _command_argument(text: str, i: int) -> bool:
+    """Whether the `/` at `i` can open the first argument of a paren-less call (`puts /re/`): a blank before it and
+    a method name before that. Ruby reads this as a regex unless the name is a local variable, which is why the
+    closer is checked too (`_RB_REGEX_FOLLOWS_RE`)."""
+    if text[i - 1 : i] not in (" ", "\t"):
+        return False
+    word, start = _word_before(text, i)
+    if not word or not (word[0].islower() or word[0] == "_") or word in _RB_NOT_COMMANDS:
+        return False
+    if text[start - 1 : start] in ("@", "$", ":"):  # a variable or a symbol
+        return False
+    return _word_before(text, start)[0] != "def"
+
+
+def _command_or_operator(text: str, i: int) -> bool:
+    """Whether the `/` at `i` follows a binary operator, or opens the first argument of a paren-less call."""
+    return _after_operator(text, i) or _command_argument(text, i)
+
+
+def _may_span_lines(text: str, i: int) -> bool:
+    """Whether a regex opening at `i` may span lines: right after `=`, `(`, `,`, `[` or `=~` (spaced or not), or as
+    an unspaced command argument or after an operator / `then` / `else` (#10123). The closer is checked by the caller."""
+    k = i
+    while k and text[k - 1] in " \t":
+        k -= 1
+    if text[k - 1 : k] in ("=", "(", ",", "[", "~"):
+        return True
+    return text[i + 1 : i + 2] not in (" ", "\t", "\r", "\n", "") and (
+        _after_operator(text, i) or _command_argument(text, i)
+    )
 
 
 # (start, end, holes) of a literal; `holes` is None for a comment
+def _heredoc_opener(m: re.Match[str], lang: str) -> bool | None:
+    """Whether the heredoc opener `m` interpolates, or None when it is no opener (an unclosed quote; a Crystal
+    heredoc is `<<-` only)."""
+    opener = m.group(0)
+    quote = next((q for q in "'\"`" if q in opener), "")
+    if (quote and not opener.endswith(quote)) or not (lang == "ruby" or opener.startswith("<<-")):
+        return None
+    return quote != "'"
+
+
 _Record = Callable[[int, int, list[tuple[int, int]] | None], None]
 
 
 def blank_literal_text(text: str, lang: str, record: _Record | None = None) -> str:
     """`text` (a ruby or crystal unit; any other language is returned as is) with its literal text blanked where the
     literal shield reads it as code (#10123): heredoc bodies, `%literals`, `/regex/` and quoted strings that span
-    lines. Each becomes `""` followed by its interpolation holes, which are code; the line count is kept.
+    lines. Each becomes `""` followed by its interpolation holes, which are code; the line count is kept. A regex
+    is also read as a command argument (`puts /re/`) and after an operator or `then` / `else` / `in` / `do`.
 
     A literal that never closes (or a heredoc with no terminator line) is left as it is, so a misread opener
-    (`a <<B`, a stray `/`) cannot blank real code. A command-argument regex (`puts /re/`) reads like division and is
-    left too. Linear: a failed opener is not retried.
+    (`a <<B`, a stray `/`) cannot blank real code. A command-argument regex that spans lines is left. Linear: a failed
+    opener is not retried.
 
     `record` is told every literal and comment the walk recognises (`import_view`); it does not change the result."""
     if lang not in _HASH_COMMENT_LANGS:
         return text
     out: list[str] = []
-    pending: list[tuple[str, bool, int]] = []  # heredocs of this line: (tag, interpolates, index of opener in `out`)
+    # heredocs of this line: (tag, interpolates, index of opener in `out`; None when it is spelled in a string's hole)
+    pending: list[tuple[str, bool, int | None]] = []
     terminators: dict[str, list[tuple[int, int]]] | None = None
     dead_quotes: dict[str, int] = {}
     dead_percent: set[str] = set()
-    dead_regex = 0
+    dead_regex = dead_span = 0
     i, n = 0, len(text)
 
     def blanked(start: int, end: int, holes: list[str]) -> str:
@@ -1036,7 +1189,8 @@ def blank_literal_text(text: str, lang: str, record: _Record | None = None) -> s
                 if record:
                     record(i, start, spans)
                 holes = [text[a:b] for a, b in spans]
-                out[slot] = '""'
+                if slot is not None:
+                    out[slot] = '""'
                 out.extend(f"+({blank_literal_text(h, lang)})" for h in holes)
                 out.append("\n" * (text.count("\n", i, end) - sum(h.count("\n") for h in holes)))
                 i = end
@@ -1045,15 +1199,15 @@ def blank_literal_text(text: str, lang: str, record: _Record | None = None) -> s
                     i += 1
             pending = []
             continue
-        if ch == "<" and (m := _HEREDOC_OPEN_RE.match(text, i)):
-            opener, end = m.group(0), m.end()
-            quote = next((q for q in "'\"`" if q in opener), "")
-            closed = not quote or opener.endswith(quote)
-            if closed and (lang == "ruby" or opener.startswith("<<-")):  # crystal heredocs are `<<-` only
-                pending.append((m.group(1), quote != "'", len(out)))
-                out.append(opener)
-                i = end
-                continue
+        if (
+            ch == "<"
+            and (m := _HEREDOC_OPEN_RE.match(text, i))
+            and (opener_interpolates := _heredoc_opener(m, lang)) is not None
+        ):
+            pending.append((m.group(1), opener_interpolates, len(out)))
+            out.append(m.group(0))
+            i = m.end()
+            continue
         if (
             ch == "%"
             and (m := _PERCENT_OPEN_RE.match(text, i))
@@ -1075,18 +1229,32 @@ def blank_literal_text(text: str, lang: str, record: _Record | None = None) -> s
             out.append(ch)
             i += 1
             continue
-        # not `:/` (the symbol), `}/` or an operator followed by a space
+        # not `:/` (the symbol), `}/` or `/=`
+        # not `:/` (the symbol), `}/`, or `/=` (op-assign) unless `/=x` follows a command or operator with no blank
+        # after the `=` (#10123): `puts /=require "x"/` is a regex, `x /= 2` is not. The closer is checked below.
         if (
             ch == "/"
-            and i >= dead_regex
-            and text[i + 1 : i + 2] not in ("", " ", "=", "\n")
+            and text[i + 1 : i + 2] != ""
             and text[i - 1 : i] not in (":", "}")
-            and _value_position(text, i)
+            and (
+                text[i + 1] != "="
+                or (text[i + 2 : i + 3] not in (" ", "\t", "\r", "\n", "") and _command_or_operator(text, i))
+            )
         ):
-            regex_end = _slash_regex_end(text, i)
-            if regex_end is None:
-                dead_regex = _line_end(text, i)
-            else:
+            regex_end = None
+            if i >= dead_regex and text[i + 1] not in " \r\n":
+                value = _value_position(text, i)
+                if value or _after_operator(text, i) or _command_argument(text, i):
+                    regex_end = _slash_regex_end(text, i, _line_end(text, i))[0]
+                    if regex_end is None:
+                        dead_regex = _line_end(text, i)
+                    elif not value and not _RB_REGEX_FOLLOWS_RE.match(text, regex_end):
+                        regex_end = None
+            if regex_end is None and i >= dead_span and _may_span_lines(text, i):
+                regex_end, slash = _slash_regex_end(text, i, min(n, i + _MAX_REGEX_SPAN))
+                if regex_end is None or not _RB_REGEX_FOLLOWS_RE.match(text, regex_end):
+                    regex_end, dead_span = None, slash  # no other opener before there is tried
+            if regex_end is not None:
                 if record:
                     record(i, regex_end, _hole_spans(text, i + 1, regex_end))
                 out.append(blanked(i, regex_end, _body_holes(text, i + 1, regex_end)))
@@ -1114,7 +1282,19 @@ def blank_literal_text(text: str, lang: str, record: _Record | None = None) -> s
                 if not spans_lines or _closes_a_string(text, end):
                     if record:
                         record(i, end, [] if ch == "'" else _hole_spans(text, i + 1, end - 1))
-                    out.append(blanked(i, end, holes) if spans_lines else text[i:end])
+                    shown = text[i:end]
+                    if not spans_lines and ch != "'":  # `"#{ f(<<~A) }"`: its body follows this line (#10123)
+                        cuts = [
+                            hm
+                            for a, b in _hole_spans(text, i + 1, end - 1)
+                            for hm in _HEREDOC_OPEN_RE.finditer(text, a, b)
+                            if _heredoc_opener(hm, lang) is not None
+                        ]
+                        for hm in cuts:
+                            pending.append((hm.group(1), bool(_heredoc_opener(hm, lang)), None))
+                        for hm in reversed(cuts):  # the opener is dropped: its body is blanked at the next newline
+                            shown = shown[: hm.start() - i] + '""' + shown[hm.end() - i :]
+                    out.append(blanked(i, end, holes) if spans_lines else shown)
                     i = end
                     continue
         out.append(ch)

@@ -16,7 +16,7 @@ FB80 = {"lrecl": 80, "recfm": "FB"}
 
 
 def _forge(dds: list[dict], sysin: str = " SORT FIELDS=(1,4,CH,A)\n", program: str = "SORT", symnames: str = "",
-           other: list[dict] | None = None) -> BatchForge:  # fmt: skip
+           other: list[dict] | None = None, estate: list[dict] | None = None, members: dict[str, str] | None = None) -> BatchForge:  # fmt: skip
     steps = [
         {"step": "PRE", "ordinal": 1, "line": 2, "program": "POSTIT"},
         {"step": "SRT", "ordinal": 2, "line": 4, "program": program},
@@ -24,13 +24,16 @@ def _forge(dds: list[dict], sysin: str = " SORT FIELDS=(1,4,CH,A)\n", program: s
     decks = [("SYSIN", sysin)] + ([("SYMNAMES", symnames)] if symnames else [])
     facts = [{"file": FILE, "ordinal": 2, "proc_step": None, **d} for d in dds]
     facts += [{"file": FILE, "ordinal": 1, "proc_step": None, **d} for d in other or []]
+    facts += [{"file": "jcl/OTHER.jcl", "ordinal": 1, "proc_step": None, **d} for d in estate or []]  # another job
     sections = {
         "job_steps": {"facts": [{"file": FILE, "job": "SRTJOB", "steps": steps}]},
         "job_dds": {"facts": facts},
         "job_sysin": {"facts": [{"file": FILE, "ordinal": 2, "proc_step": None, "dd": k, "body": b} for k, b in decks]},
     }
     skeletons = {"POSTIT": {"program": {"program_ids": ["POSTIT"], "file": "cbl/POSTIT.cbl"}}}
-    return BatchForge(skeletons, {"sections": sections}, "com.gitgalaxy", load_target(None))
+    return BatchForge(
+        skeletons, {"sections": sections, "control_members": members or {}}, "com.gitgalaxy", load_target(None)
+    )
 
 
 def _sort_in(**dcb) -> list[dict]:
@@ -213,3 +216,291 @@ def test_no_stop_is_claimed_unless_sortout_states_a_longer_fixed_lrecl(sortout):
 
 def test_a_sort_without_outrec_is_never_ended_by_it():
     assert _step(_forge(_out(lrecl=20, recfm="FB"))).ice043a == ""
+
+
+# #4890: a SORT whose SORTIN is `DCB=model` and whose own DDs state no LRECL is lowered with the length the job states
+# for the model dataset (the whole path: JCL text -> job-flow DD rows -> the forge); disagreeing sources still refuse.
+def _sort_dds_from_jcl(*models: str) -> list[dict]:
+    from gitgalaxy.core.job_flow import jcl_job_flow
+
+    jcl = "//J JOB 1\n//S0 EXEC PGM=POSTIT\n" + "".join(models)
+    jcl += "//SRT EXEC PGM=SORT\n//SORTIN DD DSN=APP.IN,DISP=SHR,DCB=APP.MODEL\n//SORTOUT DD DSN=APP.OUT,DISP=NEW\n"
+    rows = [r for r in jcl_job_flow(jcl) if r["kind"] == "DD" and r["step_name"] == "SRT"]
+    return [{"dd": r["dd_name"], **{k: r[k] for k in ("dsn", "lrecl", "recfm") if k in r}} for r in rows]
+
+
+def test_a_sort_with_no_stated_lrecl_is_lowered_with_the_length_of_its_dcb_model():
+    dds = _sort_dds_from_jcl("//MODEL DD DSN=APP.MODEL,DISP=NEW,DCB=(LRECL=80,RECFM=FB)\n")
+    assert dds[0] == {"dd": "SORTIN", "dsn": "APP.IN", "lrecl": 80, "recfm": "FB"}
+    st = _step(_forge(dds))
+    assert st.lowered and "80-byte fixed records" in st.lowered_note
+
+
+def test_a_sort_whose_dcb_model_is_stated_two_ways_still_refuses():
+    dds = _sort_dds_from_jcl(
+        "//M1 DD DSN=APP.MODEL,DISP=NEW,DCB=(LRECL=80,RECFM=FB)\n",
+        "//M2 DD DSN=APP.MODEL,DISP=OLD,DCB=(LRECL=100,RECFM=FB)\n",
+    )
+    assert "lrecl" not in dds[0]
+    assert "no record length (LRECL)" in _line(_forge(dds))
+
+
+# #4890: a SORT whose job states no LRECL takes the record length from the FD of the program that writes / reads the
+# same dataset (SELECT ... ASSIGN TO ddname, FD RECORD CONTAINS n); an FD and a DCB that disagree, and an FD that is
+# not fixed-length, refuse.
+def _fd_forge_built(fd: dict, dcb: dict | None = None, assign: str = "UT-S-OUTFILE", sortin: dict | None = None,
+                    members: dict[str, str] | None = None):  # fmt: skip
+    steps = [
+        {"step": "PRE", "ordinal": 1, "line": 2, "program": "WRITER"},
+        {"step": "SRT", "ordinal": 2, "line": 4, "program": "SORT"},
+    ]
+    facts = [
+        {"file": FILE, "ordinal": 2, "proc_step": None, "dd": "SORTIN", "dsn": "APP.IN", **(sortin or {})},
+        {"file": FILE, "ordinal": 2, "proc_step": None, "dd": "SORTOUT", "dsn": "APP.OUT"},
+        {"file": FILE, "ordinal": 1, "proc_step": None, "dd": "OUTFILE", "dsn": "APP.IN", **(dcb or {})},
+    ]
+    sections = {
+        "job_steps": {"facts": [{"file": FILE, "job": "SRTJOB", "steps": steps}]},
+        "job_dds": {"facts": facts},
+        "job_sysin": {
+            "facts": [
+                {"file": FILE, "ordinal": 2, "proc_step": None, "dd": "SYSIN", "body": " SORT FIELDS=(1,4,CH,A)\n"}
+            ]
+        },
+    }
+    writer = {
+        "program": {"program_ids": ["WRITER"], "file": "cbl/WRITER.cbl"},
+        "sections": {"file_control": {"facts": [{"select_name": "OUT-FILE", "assign": assign, "fd_clauses": fd}]}},
+    }
+    forge = BatchForge(
+        {"WRITER": writer}, {"sections": sections, "control_members": members or {}}, "com.gitgalaxy", load_target(None)
+    )
+    return _step(forge)
+
+
+def test_a_sort_with_no_dcb_takes_the_record_length_of_the_fd_of_the_program_that_writes_its_input():
+    st = _fd_forge_built({"record_contains": [80, 80], "recording_mode": "F"})
+    assert st.refused is None and "80-byte" in st.lowered_note and "FD of WRITER (OUT-FILE)" in st.lowered_note
+
+
+def test_an_fd_and_a_dcb_that_agree_are_taken():
+    st = _fd_forge_built({"record_contains": [80, 80]}, dcb=FB80)
+    assert st.refused is None and "80-byte" in st.lowered_note
+
+
+@pytest.mark.parametrize("dcb", [{"lrecl": 100, "recfm": "FB"}, {"lrecl": 100}])
+def test_an_fd_and_a_dcb_that_disagree_refuse(dcb):
+    st = _fd_forge_built({"record_contains": [80, 80]}, dcb=dcb)
+    assert st.lowered is None and "FD of WRITER" in st.refused and "100" in st.refused and "not taken" in st.refused
+
+
+def test_an_fd_that_disagrees_with_the_sort_steps_own_dcb_refuses():
+    st = _fd_forge_built({"record_contains": [80, 80]}, sortin={"lrecl": 100, "recfm": "FB"})
+    assert st.lowered is None and "says 80 bytes" in st.refused
+
+
+@pytest.mark.parametrize(
+    "fd",
+    [
+        {"record_contains": [10, 80]},
+        {"varying": {"from": 1, "to": 80, "depending": "LEN"}},
+        {"record_contains": [80, 80], "recording_mode": "V"},
+    ],
+)
+def test_an_fd_that_is_not_fixed_length_refuses_even_beside_a_fixed_dcb(fd):
+    st = _fd_forge_built(fd, dcb=FB80)
+    assert st.lowered is None and "variable-length records" in st.refused
+
+
+def test_an_fd_of_another_ddname_says_nothing_about_the_dataset():
+    st = _fd_forge_built({"record_contains": [80, 80]}, assign="UT-S-OTHER")
+    assert st.lowered is None and "record length" in st.refused
+
+
+# #4890: without OUTREC the SORTOUT dataset's FD (a program that reads / writes it) states the record length too.
+def _fd_forge_out(fd_in: dict | None, fd_out: dict | None, rebuilt: bool = False):
+    steps = [
+        {"step": "PRE", "ordinal": 1, "line": 2, "program": "WRITER"},
+        {"step": "SRT", "ordinal": 2, "line": 4, "program": "SORT"},
+        {"step": "RPT", "ordinal": 3, "line": 6, "program": "READER"},
+    ]
+    facts = [
+        {"file": FILE, "ordinal": 2, "proc_step": None, "dd": "SORTIN", "dsn": "APP.IN"},
+        {"file": FILE, "ordinal": 2, "proc_step": None, "dd": "SORTOUT", "dsn": "APP.OUT"},
+        {"file": FILE, "ordinal": 1, "proc_step": None, "dd": "OUTFILE", "dsn": "APP.IN"},
+        {"file": FILE, "ordinal": 3, "proc_step": None, "dd": "INFILE", "dsn": "APP.OUT"},
+    ]
+    body = " SORT FIELDS=(1,4,CH,A)\n" + (" OUTREC FIELDS=(1,80)\n" if rebuilt else "")
+    sections = {
+        "job_steps": {"facts": [{"file": FILE, "job": "SRTJOB", "steps": steps}]},
+        "job_dds": {"facts": facts},
+        "job_sysin": {"facts": [{"file": FILE, "ordinal": 2, "proc_step": None, "dd": "SYSIN", "body": body}]},
+    }
+
+    def prog(name: str, assign: str, fd: dict | None) -> dict:
+        found = [{"select_name": "F", "assign": assign, "fd_clauses": fd}] if fd else []
+        return {
+            "program": {"program_ids": [name], "file": f"cbl/{name}.cbl"},
+            "sections": {"file_control": {"facts": found}},
+        }
+
+    progs = {"WRITER": prog("WRITER", "UT-S-OUTFILE", fd_in), "READER": prog("READER", "UT-S-INFILE", fd_out)}
+    return _step(BatchForge(progs, {"sections": sections}, "com.gitgalaxy", load_target(None)))
+
+
+def test_a_sort_takes_its_record_length_from_the_fd_of_the_program_reading_sortout():
+    st = _fd_forge_out(None, {"record_contains": [80, 80]})
+    assert st.refused is None and "80-byte" in st.lowered_note and "FD of READER" in st.lowered_note
+
+
+def test_a_sortout_fd_that_disagrees_with_the_input_fd_refuses():
+    st = _fd_forge_out({"record_contains": [80, 80]}, {"record_contains": [100, 100]})
+    assert st.lowered is None and "different record lengths" in st.refused
+
+
+def test_a_variable_sortout_fd_refuses():
+    st = _fd_forge_out({"record_contains": [80, 80]}, {"record_contains": [10, 80]})
+    assert st.lowered is None and "variable-length records" in st.refused
+
+
+def test_with_outrec_the_sortout_fd_is_not_the_input_length():
+    st = _fd_forge_out({"record_contains": [80, 80]}, {"record_contains": [100, 100]}, rebuilt=True)
+    assert st.refused is None and "80-byte" in st.lowered_note
+
+
+# #4890: a SORT reading a dataset another job of the estate wrote (a GDG's writer is another job: CardDemo COMBTRAN /
+# SORTTEST read TRANSACT.BKUP(0), which TRANBKP writes with LRECL=350,RECFM=FB) takes the DCB those jobs state.
+def _written(dsn: str, generation: str = "+1", **dcb) -> dict:
+    return {"dd": "FILEOUT", "dsn": dsn, "generation": generation, **dcb}
+
+
+def test_a_sort_input_written_by_another_job_takes_the_dcb_that_job_states():
+    st = _step(_forge(_sort_in(generation="0"), estate=[_written("APP.IN", **FB80)]))
+    assert st.refused is None and "80-byte" in st.lowered_note and "other jobs of the estate" in st.lowered_note
+
+
+def test_two_writers_that_state_the_same_dcb_agree():
+    est = [_written("APP.IN", **FB80), _written("APP.IN", "+1", **FB80)]
+    assert _step(_forge(_sort_in(), estate=est)).refused is None
+
+
+@pytest.mark.parametrize(
+    "estate",
+    [
+        [_written("APP.IN", lrecl=80, recfm="FB"), _written("APP.IN", lrecl=100, recfm="FB")],  # writers disagree
+        [_written("APP.IN", lrecl=80)],  # no RECFM
+        [_written("APP.IN", lrecl=80, recfm="VB")],  # variable records
+        [_written("APP.IN")],  # the other job states nothing
+        [_written("APP.OTHER", **FB80)],  # another dataset
+    ],
+)
+def test_a_dcb_the_other_jobs_do_not_state_cleanly_still_refuses(estate):
+    st = _step(_forge(_sort_in(), estate=estate))
+    assert st.lowered is None and st.refused
+
+
+def test_every_concatenated_input_dataset_must_be_stated_by_another_job():
+    dds = [{"dd": "SORTIN", "dsn": "APP.IN"}, {"dd": "SORTIN", "dsn": "APP.IN2"}, {"dd": "SORTOUT", "dsn": "APP.OUT"}]
+    assert _step(_forge(dds, estate=[_written("APP.IN", **FB80)])).lowered is None
+    both = [_written("APP.IN", **FB80), _written("APP.IN2", **FB80)]
+    assert _step(_forge(dds, estate=both)).refused is None
+
+
+def test_this_jobs_own_dcb_comes_before_the_other_jobs():
+    st = _step(_forge(_sort_in(lrecl=80, recfm="FB"), estate=[_written("APP.IN", lrecl=100, recfm="FB")]))
+    assert st.refused is None and "80-byte" in st.lowered_note
+
+
+# #4890: a SORT input no DCB states (CardDemo CREASTMT reads TRANSACT.VSAM.KSDS, which POSTTRAN's CBTRN02C opens through
+# its own FD) takes the length of the FD of a program of ANOTHER job that opens the dataset; disagreement refuses.
+def _fd_other_job(*fds: dict | None, sortin: dict | None = None, rebuilt: bool = False):
+    jobs, dds, progs = (
+        [],
+        [{"file": FILE, "ordinal": 1, "proc_step": None, "dd": "SORTIN", "dsn": "APP.IN", **(sortin or {})}],
+        {},
+    )
+    dds.append({"file": FILE, "ordinal": 1, "proc_step": None, "dd": "SORTOUT", "dsn": "APP.OUT"})
+    jobs.append({"file": FILE, "job": "SRTJOB", "steps": [{"step": "SRT", "ordinal": 1, "line": 2, "program": "SORT"}]})
+    for i, fd in enumerate(fds):
+        f, name = f"jcl/OTHER{i}.jcl", f"READER{i}"
+        jobs.append({"file": f, "job": f"OTH{i}", "steps": [{"step": "S", "ordinal": 1, "line": 2, "program": name}]})
+        dds.append({"file": f, "ordinal": 1, "proc_step": None, "dd": "INFILE", "dsn": "APP.IN"})
+        found = [{"select_name": "F", "assign": "UT-S-INFILE", "fd_clauses": fd}] if fd else []
+        progs[name] = {
+            "program": {"program_ids": [name], "file": f"cbl/{name}.cbl"},
+            "sections": {"file_control": {"facts": found}},
+        }
+    body = " SORT FIELDS=(1,4,CH,A)\n" + (" OUTREC FIELDS=(1,4)\n" if rebuilt else "")
+    sections = {
+        "job_steps": {"facts": jobs},
+        "job_dds": {"facts": dds},
+        "job_sysin": {"facts": [{"file": FILE, "ordinal": 1, "proc_step": None, "dd": "SYSIN", "body": body}]},
+    }
+    forge = BatchForge(progs, {"sections": sections}, "com.gitgalaxy", load_target(None))
+    return next(st for j in forge.jobs if j.job == "SRTJOB" for st in j.steps if st.program == "SORT")
+
+
+def test_a_sort_input_takes_the_length_of_the_fd_of_a_program_of_another_job():
+    st = _fd_other_job({"record_contains": [80, 80]})
+    assert st.refused is None and "80-byte" in st.lowered_note and "FD of READER0" in st.lowered_note
+
+
+def test_a_sort_input_whose_fds_in_other_jobs_disagree_refuses():
+    st = _fd_other_job({"record_contains": [80, 80]}, {"record_contains": [100, 100]})
+    assert st.lowered is None and "different record lengths" in st.refused
+
+
+def test_a_variable_fd_in_another_job_refuses():
+    st = _fd_other_job({"record_contains": [10, 80]})
+    assert st.lowered is None and "variable-length records" in st.refused
+
+
+def test_an_fd_of_another_job_that_disagrees_with_the_sort_steps_own_dcb_refuses():
+    st = _fd_other_job({"record_contains": [80, 80]}, sortin={"lrecl": 100, "recfm": "FB"})
+    assert st.lowered is None and "says 80 bytes" in st.refused
+
+
+def test_another_job_with_no_fd_clause_states_nothing():
+    assert "no record length" in _fd_other_job(None).refused
+
+
+# #4890: a VSAM cluster's records are as long as the RECORDSIZE(avg max) of the IDCAMS DEFINE CLUSTER that creates it when
+# the two are equal (CardDemo TRANBKP DEFINEs TRANSACT.VSAM.KSDS RECORDSIZE(350 350); CREASTMT sorts it).
+def _define(name: str = "APP.IN", size: str = "RECORDSIZE(80 80)", extra: str = "") -> dict[str, str]:
+    return {"DEFJOB": f" DEFINE CLUSTER (NAME({name}) INDEXED KEYS(16 0) {size}) -\n   {extra}\n"}
+
+
+def test_a_sort_input_cluster_takes_the_recordsize_its_define_states():
+    st = _step(_forge(_sort_in(), members=_define()))
+    assert st.refused is None and "80-byte" in st.lowered_note and "DEFINE CLUSTER" in st.lowered_note
+
+
+def test_a_define_with_data_and_index_parts_that_repeat_the_size_agrees():
+    deck = " DEFINE CLUSTER (NAME(APP.IN) RECORDSIZE(80 80)) DATA (NAME(APP.IN.DATA) RECORDSIZE(80 80)) -\n INDEX (NAME(APP.IN.INDEX))\n"
+    assert _step(_forge(_sort_in(), members={"D": deck})).refused is None
+
+
+@pytest.mark.parametrize(
+    ("members", "dds"),
+    [
+        (_define(size="RECORDSIZE(80 200)"), _sort_in()),  # variable-length records
+        (_define("APP.OTHER"), _sort_in()),  # another cluster
+        (_define(size="KEYS(16 0)"), _sort_in()),  # no RECORDSIZE
+        ({"A": _define()["DEFJOB"], "B": _define(size="RECORDSIZE(100 100)")["DEFJOB"]}, _sort_in()),  # two lengths
+        (_define(), [{"dd": "SORTIN", "dsn": "APP.IN"}, {"dd": "SORTIN", "dsn": "APP.IN2"}, {"dd": "SORTOUT"}]),
+    ],
+)
+def test_a_cluster_size_that_is_not_one_fixed_length_still_refuses(members, dds):
+    st = _step(_forge(dds, members=members))
+    assert st.lowered is None and st.refused
+
+
+def test_the_cluster_recordsize_must_agree_with_the_dcb_and_the_fd():
+    assert _step(_forge(_sort_in(**FB80), members=_define("APP.IN", "RECORDSIZE(80 80)"))).refused is None
+    st = _step(_forge(_sort_in(**FB80), members=_define(size="RECORDSIZE(100 100)")))
+    assert st.lowered is None and "not taken" in st.refused
+
+
+def test_the_cluster_recordsize_that_contradicts_an_fd_refuses():
+    st = _fd_forge_built({"record_contains": [80, 80]}, members={"D": _define()["DEFJOB"].replace("80 80", "100 100")})
+    assert st.lowered is None and "not taken" in (st.refused or "")

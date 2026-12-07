@@ -263,13 +263,23 @@ CALLS_OUT_C_STYLE = re.compile(rf"\b([{ID_START}][{ID_CONTINUE}]*)\s*\(")
 # `_calls_out_masked_blocks`, in two places. A block declarator, `void (^done)(int)`,
 # `BOOL (^)(id)`: `(^`, at most four words (nullability, the declared name), one array bound, then `)(`. The words
 # before the type go too (`typedef T (^`), or blanking `T` alone would leave `typedef (`, a new false call. A block
-# literal's return type, `^BOOL(id x) {`: the name touching `^`, a parameter list, then the body. A block passed to
+# literal's return type, `^BOOL(id x) {`: up to six type words, `*` and `<...>` after `^` (`^NSData * _Nonnull(id x) {`),
+# a parameter list, then the body. A block passed to
 # a call (`f(^{`, `f(^(int x){`, `f(^BOOL(id x){`) and an XOR with a call (`x ^ f(y)`) keep their names.
+# A function-pointer declarator is the same shape with `*` (`int (*cmp)(const void *)`, `(int (*)(int))cb`,
+# `typedef void (*cb_t)(int)`): its return type is no callee either. The `(*` needs a space before it, or
+# `pick(*p)(x)` (a call whose result is called) would lose `pick`. A `__attribute__((...))` specifier and an
+# `NS_*SWIFT*(...)` bridging macro are declaration metadata (the `*_AVAILABLE` family is Objective-C's own pattern).
 BLOCK_SYNTAX_TYPE_NAME = re.compile(
-    rf"(?<![{ID_CONTINUE}])(?:[{ID_START}][{ID_CONTINUE}]*\s+){{0,4}}[{ID_START}][{ID_CONTINUE}]*"
-    rf"(?=\s*\(\s*\^(?:\s*[{ID_START}][{ID_CONTINUE}]*(?![{ID_CONTINUE}])){{0,4}}"
+    rf"(?<![{ID_CONTINUE}])(?:[{ID_START}][{ID_CONTINUE}]{{0,80}}\s+){{0,4}}[{ID_START}][{ID_CONTINUE}]{{0,80}}"
+    rf"(?=(?:\s*\(\s*\^|[ \t]+\(\s*\*)(?:\s*[{ID_START}][{ID_CONTINUE}]*(?![{ID_CONTINUE}])){{0,4}}"
     r"(?:\s*\[[^\[\]()\n]{0,40}\])?\s*\)\s*\()"
-    rf"|(?<=\^)[{ID_START}][{ID_CONTINUE}]*(?=\s*\((?:[^(){{}};]|\([^(){{}};]*\)){{0,200}}\)\s*\{{)"
+    rf"|(?<=\^)(?:\s*(?:\*|<(?:[^<>(){{}};]|<[^<>(){{}};]{{0,60}}>){{0,80}}>"
+    rf"|[{ID_START}][{ID_CONTINUE}]{{0,80}}(?![{ID_CONTINUE}]))){{1,6}}"
+    r"(?=\s*\((?:[^(){};]|\([^(){};]*\)){0,200}\)\s*\{)"
+    # a GCC/Clang attribute specifier and an Apple Swift-bridging attribute macro: declaration metadata, not calls
+    rf"|(?<![{ID_CONTINUE}])__attribute__(?:__)?\s*\(\((?:[^()]|\([^()]*\)){{0,200}}\)\)"
+    rf"|(?<![{ID_CONTINUE}])NS_[A-Z0-9_]{{0,40}}SWIFT[A-Z0-9_]{{0,40}}\s*\((?:[^()]|\([^()]*\)){{0,200}}\)"
 )
 
 # #10126: Lua also calls without parentheses when the one argument is a string or a table (`f"s"`, `f 'q'`,
@@ -328,7 +338,9 @@ CALLS_OUT_C_STYLE_GENERIC = re.compile(
 
 # #3641 (CALL-JS-017): JavaScript is CALLS_OUT_C_STYLE plus the optional call `run?.()`. No `\s*` after `?.`: the
 # final one reads it, two in a row are quadratic.
-CALLS_OUT_JAVASCRIPT = re.compile(rf"\b([{ID_START}][{ID_CONTINUE}]*)(?:\s*\?\.)?\s*\(")
+# #10124: `$` is an identifier character in JS/TS (`$(`, `$$(`, `$emit(`, `a$b(`): it starts and continues a callee, and
+# the lookbehind (not `\b`, which does not fire before `$`) anchors it.
+CALLS_OUT_JAVASCRIPT = re.compile(rf"(?<![\w$])([{ID_START}$][{ID_CONTINUE}$]*)(?:\s*\?\.)?\s*\(")
 
 # #4124 (contract C3): the generic-aware pattern for the JVM languages (java, kotlin, groovy).
 # It adds the C1 `@Name(` annotation guard and accepts an empty list, the Java diamond
@@ -348,7 +360,7 @@ CALLS_OUT_C_STYLE_GENERIC_NO_ANNOTATION = re.compile(
 # the list. The outer `\s*` reads the blanks after `>`: a second run beside it would be quadratic.
 _TS_NEGATION_PREFIXES = "await|case|delete|do|else|in|instanceof|new|of|return|throw|typeof|void|yield"
 CALLS_OUT_TYPESCRIPT = re.compile(
-    rf"\b(?!(?<!\.)(?:{_TS_NEGATION_PREFIXES})!)([{ID_START}][{ID_CONTINUE}]*)"
+    rf"(?<![\w$])(?!(?<!\.)(?:{_TS_NEGATION_PREFIXES})!)([{ID_START}$][{ID_CONTINUE}$]*)"  # #10124: `$` is a name character
     r"!?(?:\s*\?\.)?"  # no `\s*` after `?.`: the final one reads it, two in a row are quadratic
     + r"(?:<(?:"
     + _GENERIC_ARG_CHAR
@@ -445,6 +457,8 @@ CALLS_OUT_RUBY = re.compile(
     + r"]*[?!](?![=~:]))"
     r"|^[ \t]*(?!" + _RUBY_KEYWORD + r")(?=[a-z_][" + ID_CONTINUE + r"]*!?[ \t]+"
     r"(?!(?:if|unless|while|until|rescue|and|or|then|do|in)\b)[" + ID_CONTINUE + r":\"'@$\[%])"
+    # #10123: a bare `new` (no parens, no arguments): in a singleton method it constructs the class
+    r"|(?<![@$.:|" + ID_CONTINUE + r"])(?=new(?![" + ID_CONTINUE + r"?!:=]|[ \t]*=(?![=~>])))"
     # #3641: a bare name given only a block
     r"|(?:^|(?<=[;{=(|&]))[ \t]*(?!"
     + _RUBY_KEYWORD

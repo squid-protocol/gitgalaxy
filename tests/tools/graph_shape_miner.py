@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import sys
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Iterator
@@ -579,11 +580,1453 @@ def ruby_shapes(source: bytes) -> list[Shape]:
     return found
 
 
+# ------------------------------------------------------------------------------------------------ go
+
+_GO_FUNCTIONS = {"function_declaration": "in-func", "method_declaration": "in-func", "func_literal": "in-literal"}
+_GO_STATEMENTS = {"go_statement": "in-go", "defer_statement": "in-defer"}
+# the predeclared functions: a call to one is no edge to a definition in the source
+_GO_BUILTINS = frozenset(
+    ("append cap clear close complex copy delete imag len make max min new panic print println real recover").split()
+)
+
+
+def _go_path(spec: Any) -> Any:
+    return spec.child_by_field_name("path")
+
+
+def _go_import(node: Any) -> tuple[str, str]:
+    """(shape key, the first path) of an `import` declaration, single or grouped."""
+    specs = [n for n, _ in _walk(node) if n.type == "import_spec"]
+    features = {"grouped"} if any(c.type == "import_spec_list" for c in node.named_children) else set()
+    for spec in specs:
+        name = spec.child_by_field_name("name")
+        path = _go_path(spec)
+        if name is not None:
+            features.add({"dot": "dot", "blank_identifier": "blank"}.get(name.type, "alias"))
+        if path is not None and path.type == "raw_string_literal":
+            features.add("raw")
+        if path is not None and _text(path).strip('"`') == "C":
+            features.add("cgo")
+    first = _go_path(specs[0]) if specs else None
+    return _key("import", "decl", features), _text(first).strip('"`') if first is not None else ""
+
+
+def _go_callee(function: Any) -> tuple[str, str]:
+    """(head, the called name) of a Go call's callee."""
+    kind = function.type
+    while kind == "parenthesized_expression" and function.named_children:
+        function = function.named_children[0]
+        kind = function.type
+    if kind == "identifier":
+        name = _text(function)
+        return ("builtin" if name in _GO_BUILTINS else "name"), name
+    if kind == "selector_expression":
+        operand = function.child_by_field_name("operand")
+        field = function.child_by_field_name("field")
+        head = (
+            "selector" if operand is not None and operand.type in ("identifier", "selector_expression") else "chained"
+        )
+        return head, _text(field)
+    if kind == "func_literal":
+        return "literal", ""
+    if kind == "index_expression":  # `fns[i](x)`; `F[int](x)` parses as a type conversion, not a call
+        return "indexed", ""
+    return "other", ""
+
+
+def _go_call(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the called name) of a call."""
+    head, name = _go_callee(node.child_by_field_name("function"))
+    features = set()
+    for ancestor in ancestors:  # the nearest function boundary decides in-func / in-literal
+        if ancestor.type in _GO_FUNCTIONS:
+            features = {_GO_FUNCTIONS[ancestor.type]}
+    parent = ancestors[-1] if ancestors else None
+    if parent is not None and parent.type in _GO_STATEMENTS:
+        features.add(_GO_STATEMENTS[parent.type])
+    if node.child_by_field_name("type_arguments") is not None:
+        features.add("type-args")
+    arguments = node.child_by_field_name("arguments")
+    if arguments is not None:
+        if any(a.type == "variadic_argument" for a in arguments.named_children):
+            features.add("spread")
+        if arguments.start_point[0] != arguments.end_point[0]:
+            features.add("multiline")
+    return _key("call", head, features), name
+
+
+def go_shapes(source: bytes) -> list[Shape]:
+    import tree_sitter_language_pack  # lazy: only mining needs it
+
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root = tree_sitter_language_pack.get_parser("go").parse(source).root_node
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type == "import_declaration":
+            key, token = _go_import(node)
+            found.append(Shape(key, import_shape(token), line, anchor=_span(node)))
+        elif node.type == "call_expression":
+            key, name = _go_call(node, ancestors)
+            arguments = node.child_by_field_name("arguments")
+            row = (arguments or node).start_point[0]
+            found.append(Shape(key, shape_family(lines[row], name), line, _span(node)))
+    return found
+
+
+# ------------------------------------------------------------------------------------------------ java
+
+_JAVA_FUNCTIONS = {
+    "method_declaration": "in-method",
+    "constructor_declaration": "in-ctor",
+    "static_initializer": "in-static-init",
+    "lambda_expression": "in-lambda",
+}
+
+
+def _java_import(node: Any) -> tuple[str, str]:
+    """(shape key, the dotted name) of an `import` declaration."""
+    features = set()
+    if any(c.type == "static" for c in node.children):
+        features.add("static")
+    if any(c.type == "asterisk" for c in node.named_children):
+        features.add("wildcard")
+    name = next((c for c in node.named_children if c.type in ("scoped_identifier", "identifier")), None)
+    return _key("import", "decl", features), _text(name)
+
+
+def _java_context(node: Any, ancestors: list[Any]) -> set[str]:
+    features = set()
+    for ancestor in ancestors:  # the nearest function boundary decides; a class body inside it is in-anon-class
+        if ancestor.type in _JAVA_FUNCTIONS:
+            features = {_JAVA_FUNCTIONS[ancestor.type]}
+        elif ancestor.type == "class_body" and ancestor.parent is not None:
+            if ancestor.parent.type == "object_creation_expression":
+                features = {"in-anon-class"}
+        elif ancestor.type == "field_declaration":
+            features = {"in-field-init"}
+    arguments = node.child_by_field_name("arguments")
+    if arguments is not None and arguments.start_point[0] != arguments.end_point[0]:
+        features.add("multiline")
+    return features
+
+
+def _java_call(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the called name) of a method call, `new`, or `this(...)` / `super(...)`."""
+    features = _java_context(node, ancestors)
+    if node.type == "object_creation_expression":
+        kind = node.child_by_field_name("type")
+        if node.child_by_field_name("object") is not None:
+            features.add("qualified")
+        while kind is not None and kind.type in ("generic_type", "scoped_type_identifier"):
+            if kind.type == "generic_type":
+                features.add("type-args")
+            kind = kind.named_children[-1] if kind.type == "scoped_type_identifier" else kind.named_children[0]
+        if any(c.type == "class_body" for c in node.named_children):
+            features.add("anon-body")
+        return _key("call", "new", features), _text(kind)
+    if node.type == "explicit_constructor_invocation":
+        word = _text(node.child_by_field_name("constructor"))
+        return _key("call", f"{word}-ctor", features), word
+    name = _text(node.child_by_field_name("name"))
+    if node.child_by_field_name("type_arguments") is not None:
+        features.add("type-args")
+    receiver = node.child_by_field_name("object")
+    if receiver is None:
+        head = "name"
+    elif receiver.type in ("this", "super"):
+        head = receiver.type
+    elif receiver.type in ("identifier", "field_access"):
+        head = "selector"
+    elif receiver.type == "method_invocation":
+        head = "chained"
+    else:
+        head = "other"
+    return _key("call", head, features), name
+
+
+def java_shapes(source: bytes) -> list[Shape]:
+    import tree_sitter_language_pack  # lazy: only mining needs it
+
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root = tree_sitter_language_pack.get_parser("java").parse(source).root_node
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type == "import_declaration":
+            key, token = _java_import(node)
+            found.append(Shape(key, import_shape(token), line, anchor=_span(node)))
+        elif node.type in ("method_invocation", "object_creation_expression", "explicit_constructor_invocation"):
+            key, name = _java_call(node, ancestors)
+            arguments = node.child_by_field_name("arguments")
+            row = (arguments or node).start_point[0]
+            found.append(Shape(key, shape_family(lines[row], name), line, _span(node)))
+    return found
+
+
+# ------------------------------------------------------------------------------------------------ rust
+
+_RS_FUNCTIONS = {
+    "function_item": "in-fn",
+    "closure_expression": "in-closure",
+    "const_item": "in-const",
+    "static_item": "in-const",
+}
+
+
+def _rs_import(node: Any) -> tuple[str, str]:
+    """(shape key, the path) of a `use` declaration, `mod name;` or `extern crate`."""
+    features = set()
+    if any(c.type == "visibility_modifier" for c in node.children):
+        features.add("pub")
+    if node.type == "mod_item":
+        return _key("import", "mod", features), _text(node.child_by_field_name("name"))
+    if node.type == "extern_crate_declaration":
+        return _key("import", "extern-crate", features), _text(node.child_by_field_name("name"))
+    path = node.child_by_field_name("argument")
+    token = _text(path)
+    for sub, _ in _walk(path):
+        if sub.type == "use_list":
+            features.add("list")
+        elif sub.type == "use_as_clause":
+            features.add("alias")
+        elif sub.type == "use_wildcard":
+            features.add("wildcard")
+    first = re.match(r"\s*(crate|self|super)\b", token)
+    if first:
+        features.add(first.group(1))
+    return _key("import", "use", features), token
+
+
+def _rs_callee(function: Any) -> tuple[Any, str, set[str]]:
+    """(the callee node with a turbofish removed, the called name, features)."""
+    features = set()
+    if function.type == "generic_function":
+        features.add("turbofish")
+        function = function.child_by_field_name("function")
+    if function.type == "identifier":
+        name = _text(function)
+    elif function.type == "scoped_identifier":
+        name = _text(function.child_by_field_name("name"))
+    elif function.type == "field_expression":
+        name = _text(function.child_by_field_name("field"))
+    else:
+        name = ""
+    return function, name, features
+
+
+def _rs_context(ancestors: list[Any]) -> set[str]:
+    features = set()
+    for ancestor in reversed(ancestors):
+        if ancestor.type in _RS_FUNCTIONS:
+            features.add(_RS_FUNCTIONS[ancestor.type])
+            break
+    if ancestors and ancestors[-1].type == "await_expression":
+        features.add("await")
+    return features
+
+
+def _rs_call(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the called name) of a call expression or macro invocation."""
+    features = _rs_context(ancestors)
+    if node.type == "macro_invocation":
+        macro = node.child_by_field_name("macro")
+        if macro.type == "scoped_identifier":
+            features.add("scoped")
+            macro = macro.child_by_field_name("name")
+        return _key("call", "macro", features), _text(macro)
+    callee, name, more = _rs_callee(node.child_by_field_name("function"))
+    features |= more
+    arguments = node.child_by_field_name("arguments")
+    if arguments is not None and arguments.start_point[0] != arguments.end_point[0]:
+        features.add("multiline")
+    if callee.type == "identifier":
+        head = "name"
+    elif callee.type == "scoped_identifier":
+        path = callee.child_by_field_name("path")
+        head = "self-type" if path is not None and _text(path) == "Self" else "scoped"
+    elif callee.type == "field_expression":
+        value = callee.child_by_field_name("value")
+        if value.type == "self":
+            head = "self"
+        elif value.type in ("call_expression", "await_expression", "try_expression", "macro_invocation"):
+            head = "chained"
+        elif value.type in ("identifier", "field_expression", "scoped_identifier"):
+            head = "selector"
+        else:
+            head = "other"
+    else:
+        head = "other"
+    return _key("call", head, features), name
+
+
+def rust_shapes(source: bytes) -> list[Shape]:
+    import tree_sitter_language_pack  # lazy: only mining needs it
+
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root = tree_sitter_language_pack.get_parser("rust").parse(source).root_node
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type == "mod_item" and node.child_by_field_name("body") is not None:
+            continue  # an inline module loads no file
+        if node.type in ("use_declaration", "mod_item", "extern_crate_declaration"):
+            key, token = _rs_import(node)
+            found.append(Shape(key, import_shape(token), line, anchor=_span(node)))
+        elif node.type in ("call_expression", "macro_invocation"):
+            key, name = _rs_call(node, ancestors)
+            arguments = node.child_by_field_name("arguments")
+            row = (arguments or node).start_point[0]
+            found.append(Shape(key, shape_family(lines[row], name), line, _span(node)))
+    return found
+
+
+# ------------------------------------------------------------------------------------------------ php
+
+_PHP_FUNCTIONS = {
+    "function_definition": "in-fn",
+    "method_declaration": "in-method",
+    "anonymous_function": "in-closure",
+    "arrow_function": "in-closure",
+}
+_PHP_INCLUDES = {
+    "include_expression": "include",
+    "include_once_expression": "include-once",
+    "require_expression": "require",
+    "require_once_expression": "require-once",
+}
+_PHP_CALLS = (
+    "function_call_expression",
+    "member_call_expression",
+    "nullsafe_member_call_expression",
+    "scoped_call_expression",
+    "object_creation_expression",
+)
+
+
+def _php_import(node: Any) -> tuple[str, str]:
+    """(shape key, the token) of a namespace `use`, a trait `use`, or an include / require."""
+    features = set()
+    if node.type in _PHP_INCLUDES:
+        argument = node.named_children[-1] if node.named_children else None
+        if argument is not None and argument.type == "binary_expression":
+            features.add("concat")
+        elif argument is not None and argument.type != "string":
+            features.add("dynamic")
+        return _key("import", _PHP_INCLUDES[node.type], features), _text(argument)
+    if node.type == "use_declaration":
+        return _key("import", "trait", features), _text(node.named_children[0] if node.named_children else None)
+    clauses = [sub for sub, _ in _walk(node) if sub.type == "namespace_use_clause"]
+    words = {c.type for clause in clauses for c in clause.children}
+    for sub, _ in _walk(node):
+        if sub.type == "namespace_use_group":
+            features.add("group")
+    features |= words & {"function", "const"}
+    if "as" in words:
+        features.add("alias")
+    if len([c for c in node.children if c.type == "namespace_use_clause"]) > 1:
+        features.add("multiple")
+    return _key("import", "use", features), _text(node)
+
+
+def _php_context(ancestors: list[Any]) -> set[str]:
+    for ancestor in reversed(ancestors):
+        if ancestor.type in _PHP_FUNCTIONS:
+            return {_PHP_FUNCTIONS[ancestor.type]}
+    return set()
+
+
+def _php_name(node: Any) -> str:
+    if node is None:
+        return ""
+    if node.type == "qualified_name":
+        return _text(node.children[-1])
+    return _text(node) if node.type == "name" else ""
+
+
+def _php_call(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the called name) of a call expression or `new`."""
+    features = _php_context(ancestors)
+    arguments = node.child_by_field_name("arguments")
+    if arguments is not None and arguments.start_point[0] != arguments.end_point[0]:
+        features.add("multiline")
+    if node.type == "object_creation_expression":
+        target = next((c for c in node.named_children if c.type != "arguments"), None)
+        if target is not None and target.type == "relative_scope":
+            features.add("relative")
+        elif target is not None and target.type == "qualified_name":
+            features.add("qualified")
+        elif target is not None and target.type not in ("name", "arguments"):
+            features.add("dynamic")
+        return _key("call", "new", features), _php_name(target) or _text(target)
+    if node.type == "function_call_expression":
+        callee = node.child_by_field_name("function")
+        name = _php_name(callee)
+        if callee.type == "name":
+            head = "name"
+        elif callee.type == "qualified_name":
+            head = "qualified"
+        else:
+            head = "other"
+        return _key("call", head, features), name
+    if node.type == "scoped_call_expression":
+        scope = node.child_by_field_name("scope")
+        if scope.type == "relative_scope":
+            head = _text(scope)  # self / parent / static
+        elif scope.type in ("name", "qualified_name"):
+            head = "scoped"
+        else:
+            head = "other"
+        return _key("call", head, features), _php_name(node.child_by_field_name("name"))
+    if node.type == "nullsafe_member_call_expression":
+        features.add("nullsafe")
+    obj = node.child_by_field_name("object")
+    name = _php_name(node.child_by_field_name("name"))
+    if obj.type == "variable_name" and _text(obj) == "$this":
+        head = "this"
+    elif obj.type in _PHP_CALLS:
+        head = "chained"
+    elif obj.type in ("variable_name", "member_access_expression", "scoped_property_access_expression"):
+        head = "selector"
+    else:
+        head = "other"
+    return _key("call", head, features), name
+
+
+def php_shapes(source: bytes) -> list[Shape]:
+    import tree_sitter_language_pack  # lazy: only mining needs it
+
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root = tree_sitter_language_pack.get_parser("php").parse(source).root_node
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type in ("namespace_use_declaration", "use_declaration", *_PHP_INCLUDES):
+            key, token = _php_import(node)
+            found.append(Shape(key, import_shape(token), line, anchor=_span(node)))
+        elif node.type in _PHP_CALLS:
+            key, name = _php_call(node, ancestors)
+            arguments = node.child_by_field_name("arguments")
+            row = (arguments or node).start_point[0]
+            found.append(Shape(key, shape_family(lines[row], name), line, _span(node)))
+    return found
+
+
+# ------------------------------------------------------------------------------------------------ scheme
+# The grammar is generic s-expressions: a `list` node whose first child is a `symbol`. Quoted data and `#;` datums are
+# no code. The shape keys on the head symbol's role, never on its name.
+
+_SCM_LOADS = frozenset({"include", "include-ci", "include-library-declarations", "load"})
+_SCM_IMPORTS = frozenset({"import", "use-modules", "define-module", "require"}) | _SCM_LOADS
+_SCM_WRAPPERS = frozenset({"only", "except", "prefix", "rename", "for", "library"})
+_SCM_DEFINERS = frozenset({"define", "define-values", "define-syntax", "define-integrable"})
+_SCM_LETS = frozenset({"let", "let*", "letrec", "letrec*", "let-values", "let*-values", "do"})
+_SCM_CLAUSED = frozenset({"cond", "case", "guard", "case-lambda", "cond-expand"})
+_SCM_FORMS = (
+    _SCM_IMPORTS
+    | _SCM_DEFINERS
+    | _SCM_LETS
+    | _SCM_CLAUSED
+    | frozenset(
+        {
+            "lambda", "if", "and", "or", "when", "unless", "begin", "set!", "else", "=>", "delay", "delay-force",
+            "make-promise", "parameterize", "define-record-type", "define-library", "library", "export", "syntax-rules",
+            "syntax-case", "quote", "quasiquote", "unquote", "unquote-splicing", "let-syntax", "letrec-syntax",
+            "define-structure", "fluid-let", "named-lambda", "receive", "assert", "include-shared", "module",
+        }
+    )
+)  # fmt: skip
+_SCM_POSITIONAL = _SCM_DEFINERS | _SCM_LETS | _SCM_CLAUSED | frozenset({"lambda", "named-lambda"})
+_SCM_OPAQUE = frozenset({"quote", "quasiquote", "syntax-rules", "define-record-type", "export"})
+_SCM_CONTEXTS = {
+    "define": "in-define",
+    "define-values": "in-define",
+    "lambda": "in-lambda",
+    "named-lambda": "in-lambda",
+}
+
+
+def _scm_head(node: Any) -> str:
+    """The head symbol of a list, or ''."""
+    kids = node.named_children
+    return _text(kids[0]) if kids and kids[0].type == "symbol" else ""
+
+
+def _scm_import(node: Any, head: str) -> tuple[str, str]:
+    """(shape key, the token) of an import, include, load, use-modules, define-module or require form."""
+    features: set[str] = set()
+    args = [c for c in node.named_children[1:] if c.type != "comment"]
+    if head in _SCM_LOADS or head == "require":
+        shape = _key("import", head, set())
+        strings = [a for a in args if a.type == "string"]
+        if head == "require":
+            if any(a.type == "list" for a in args):
+                features.add("nested")
+            if any(a.type == "list" and _scm_head(a) in ("lib", "planet") for a in args):
+                features.add("named-collection")
+        if not strings and head != "require":
+            features.add("dynamic")
+        elif len(strings) > 1:
+            features.add("multiple")
+        elif not strings:
+            features.add("no-string")
+        return _key("import", head, features), _text(strings[0]) if strings else _text(args[0] if args else None)
+    if head == "define-module":
+        marks = [a for a in args if a.type == "keyword" and _text(a) == "#:use-module"]
+        if marks:
+            features.add("use-module")
+        return _key("import", head, features), _text(node)
+    sets = [a for a in args if a.type == "list"]
+    for spec in sets:
+        for sub, _ in _walk(spec):
+            if sub.type == "list" and _scm_head(sub) in _SCM_WRAPPERS:
+                features.add(_scm_head(sub))
+            if sub.type == "keyword":
+                features.add("keyword")
+    if len(sets) > 1:
+        features.add("multiple")
+    return _key("import", head, features), _text(sets[0] if sets else None)
+
+
+def _scm_positions(node: Any, head: str) -> list[Any]:
+    """The lists inside this form that name something instead of calling it: a signature, a binding, a clause."""
+    kids = [c for c in node.named_children[1:] if c.type == "list"]
+    if head in _SCM_DEFINERS:
+        found = kids[:1]
+        while found and found[-1].named_children and found[-1].named_children[0].type == "list":
+            found.append(found[-1].named_children[0])  # a curried define: ((f a) b)
+        return found
+    if head in ("lambda", "named-lambda", "define-library", "library"):
+        return kids[:1]  # a library's name `(a b)` is no call
+    if head in _SCM_LETS:
+        rest = node.named_children[1:]
+        named = bool(rest) and rest[0].type == "symbol"
+        table = next((c for c in rest[1 if named else 0 :] if c.type == "list"), None)
+        return [table, *(b for b in table.named_children if b.type == "list")] if table is not None else []
+    if head in _SCM_CLAUSED:
+        return kids
+    return []
+
+
+def scheme_shapes(source: bytes) -> list[Shape]:
+    import tree_sitter_language_pack  # lazy: only mining needs it
+
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root = tree_sitter_language_pack.get_parser("scheme").parse(source).root_node
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    names: set[tuple[int, int]] = set()  # lists that are not calls
+    opaque: list[tuple[int, int]] = []
+    for node, ancestors in _walk(root):
+        if node.type in ("sexp_comment", "quote", "quasiquote") or node.type != "list":
+            if node.type in ("sexp_comment", "quote", "quasiquote"):
+                opaque.append(_span(node))
+            continue
+        span = _span(node)
+        if any(a <= span[0] and span[1] <= b for a, b in opaque):
+            continue
+        head = _scm_head(node)
+        if head in _SCM_OPAQUE:
+            opaque.append(span)
+            continue
+        names.update(_span(c) for c in _scm_positions(node, head))
+        if span in names:
+            continue
+        if head in _SCM_IMPORTS:
+            key, token = _scm_import(node, head)
+            found.append(Shape(key, import_shape(token.strip('"')), node.start_point[0] + 1, anchor=span))
+            opaque.append(span)  # the import sets and file names inside are no calls
+            continue
+        if head in _SCM_FORMS or not node.named_children:
+            continue
+        features: set[str] = set()
+        for ancestor in reversed(ancestors):
+            if ancestor.type == "list" and _scm_head(ancestor) in _SCM_CONTEXTS:
+                features.add(_SCM_CONTEXTS[_scm_head(ancestor)])
+                break
+        first = node.named_children[0]
+        if node.start_point[0] != node.end_point[0]:
+            features.add("multiline")
+        if first.type == "symbol":
+            key, name = _key("call", "name", features), head
+        elif first.type == "list":
+            key, name = _key("call", "other", features), ""
+        else:
+            continue
+        found.append(
+            Shape(
+                key,
+                shape_family(lines[node.start_point[0]], name) if name else "no-name",
+                node.start_point[0] + 1,
+                span,
+            )
+        )
+    return found
+
+
+# ------------------------------------------------------------------------------------------------ c
+
+
+def _c_import(node: Any) -> tuple[str, str]:
+    """(shape key, the token) of a `#include`: `<sys>`, `"local"` or a macro-computed target."""
+    target = next((c for c in node.named_children if c.type != "comment"), None)
+    if target is None:
+        return _key("import", "include", {"dynamic"}), ""
+    if target.type == "system_lib_string":
+        return _key("import", "include-sys", set()), _text(target)
+    if target.type == "string_literal":
+        return _key("import", "include-local", set()), _text(target)
+    return _key("import", "include", {"dynamic"}), _text(target)
+
+
+def _c_call(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the called name) of a call expression."""
+    features = set()
+    if any(a.type == "function_definition" for a in ancestors):
+        features.add("in-fn")
+    arguments = node.child_by_field_name("arguments")
+    if arguments is not None and arguments.start_point[0] != arguments.end_point[0]:
+        features.add("multiline")
+    callee = node.child_by_field_name("function")
+    if callee.type == "identifier":
+        return _key("call", "name", features), _text(callee)
+    if callee.type == "field_expression":
+        features.add("arrow" if "->" in [c.type for c in callee.children] else "dot")
+        field = callee.child_by_field_name("field")
+        return _key("call", "selector", features), _text(field)
+    if callee.type == "call_expression":
+        return _key("call", "chained", features), ""
+    return _key("call", "other", features), ""  # `(*fp)(3)`, `tbl[i](3)`: a function pointer
+
+
+def _cpp_call(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the called name) of a C++ call expression: the C shapes plus `ns::f()` and `f<T>()`."""
+    features = set()
+    if any(a.type in ("function_definition", "lambda_expression") for a in ancestors):
+        features.add("in-fn")
+    arguments = node.child_by_field_name("arguments")
+    if arguments is not None and arguments.start_point[0] != arguments.end_point[0]:
+        features.add("multiline")
+    callee = node.child_by_field_name("function")
+    if callee.type == "template_function":
+        features.add("template")
+        callee = callee.child_by_field_name("name") or callee
+    if callee.type == "identifier":
+        return _key("call", "name", features), _text(callee)
+    if callee.type == "qualified_identifier":
+        return _key("call", "qualified", features), _text(callee).rsplit("::", 1)[-1]
+    if callee.type == "field_expression":
+        features.add("arrow" if "->" in [c.type for c in callee.children] else "dot")
+        field = callee.child_by_field_name("field")
+        if field is not None and field.type == "template_method":
+            features.add("template")
+            field = field.child_by_field_name("name") or field
+        return _key("call", "selector", features), _text(field)
+    if callee.type == "call_expression":
+        return _key("call", "chained", features), ""
+    return _key("call", "other", features), ""  # `(*fp)(3)`, `tbl[i](3)`, a lambda called in place
+
+
+def c_shapes(source: bytes, grammar: str = "c") -> list[Shape]:
+    import tree_sitter_language_pack  # lazy: only mining needs it
+
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    call_of = _cpp_call if grammar == "cpp" else _c_call
+    root = tree_sitter_language_pack.get_parser(grammar).parse(source).root_node
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type == "preproc_include":
+            key, token = _c_import(node)
+            found.append(Shape(key, import_shape(token), line, anchor=_span(node)))
+        elif node.type == "call_expression":
+            key, name = call_of(node, ancestors)
+            arguments = node.child_by_field_name("arguments")
+            row = (arguments or node).start_point[0]
+            found.append(Shape(key, shape_family(lines[row], name), line, _span(node)))
+    return found
+
+
+def cpp_shapes(source: bytes) -> list[Shape]:
+    return c_shapes(source, "cpp")
+
+
+# ------------------------------------------------------------------------------------------------ csharp
+
+_CS_FUNCTIONS = {
+    "method_declaration": "in-method",
+    "constructor_declaration": "in-ctor",
+    "local_function_statement": "in-local-fn",
+    "lambda_expression": "in-lambda",
+    "anonymous_method_expression": "in-lambda",
+    "accessor_declaration": "in-accessor",
+}
+
+
+def _cs_import(node: Any) -> tuple[str, str]:
+    """(shape key, the token) of a `using` directive."""
+    features = {c.type for c in node.children if c.type in ("static", "global")}
+    if node.child_by_field_name("name") is not None:
+        features.add("alias")
+    alias = node.child_by_field_name("name")
+    target = next((c for c in node.named_children if c != alias), None)
+    return _key("import", "using", features), _text(target)
+
+
+def _cs_name(node: Any) -> str:
+    """The called name of an identifier, a generic name or a qualified name."""
+    if node is None:
+        return ""
+    if node.type == "generic_name":
+        return _text(node.named_children[0])
+    if node.type == "qualified_name":
+        return _cs_name(node.named_children[-1])
+    return _text(node)
+
+
+def _cs_call(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the called name) of an invocation or a `new`."""
+    features = set()
+    for ancestor in reversed(ancestors):
+        if ancestor.type in _CS_FUNCTIONS:
+            features.add(_CS_FUNCTIONS[ancestor.type])
+            break
+    arguments = node.child_by_field_name("arguments")
+    if arguments is not None and arguments.start_point[0] != arguments.end_point[0]:
+        features.add("multiline")
+    if node.type == "object_creation_expression":
+        kind = node.child_by_field_name("type")
+        if kind is not None and kind.type == "qualified_name":
+            features.add("qualified")
+        elif kind is not None and kind.type == "generic_name":
+            features.add("type-args")
+        return _key("call", "new", features), _cs_name(kind)
+    callee = node.child_by_field_name("function")
+    if callee.type == "generic_name":
+        features.add("type-args")
+    if callee.type in ("identifier", "generic_name"):
+        return _key("call", "name", features), _cs_name(callee)
+    if callee.type == "conditional_access_expression":
+        features.add("nullsafe")
+        callee = next((c for c in callee.named_children if c.type == "member_binding_expression"), callee)
+        return _key("call", "selector", features), _cs_name(callee.child_by_field_name("name"))
+    if callee.type != "member_access_expression":
+        return _key("call", "other", features), ""
+    receiver = callee.child_by_field_name("expression")
+    if receiver is None:
+        head = "other"
+    elif receiver.type in ("this", "base"):
+        head = receiver.type
+    elif receiver.type in ("identifier", "member_access_expression", "qualified_name"):
+        head = "selector"
+    elif receiver.type == "invocation_expression":
+        head = "chained"
+    else:
+        head = "other"
+    return _key("call", head, features), _cs_name(callee.child_by_field_name("name"))
+
+
+def csharp_shapes(source: bytes) -> list[Shape]:
+    import tree_sitter_language_pack  # lazy: only mining needs it
+
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root = tree_sitter_language_pack.get_parser("csharp").parse(source).root_node
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type == "using_directive":
+            key, token = _cs_import(node)
+            found.append(Shape(key, import_shape(token), line, anchor=_span(node)))
+        elif node.type in ("invocation_expression", "object_creation_expression"):
+            key, name = _cs_call(node, ancestors)
+            arguments = node.child_by_field_name("arguments")
+            row = (arguments or node).start_point[0]
+            found.append(Shape(key, shape_family(lines[row], name), line, _span(node)))
+    return found
+
+
+# ------------------------------------------------------------------------------------------------ kotlin
+
+_KT_FUNCTIONS = {
+    "function_declaration": "in-method",
+    "secondary_constructor": "in-ctor",
+    "anonymous_initializer": "in-init",
+    "lambda_literal": "in-lambda",
+    "anonymous_function": "in-lambda",
+    "getter": "in-accessor",
+    "setter": "in-accessor",
+}
+
+
+def _kt_import(node: Any) -> tuple[str, str]:
+    """(shape key, the token) of an `import` header."""
+    features = set()
+    if any(c.type == "wildcard_import" for c in node.children):
+        features.add("wildcard")
+    if any(c.type == "import_alias" for c in node.children):
+        features.add("alias")
+    target = next((c for c in node.named_children if c.type == "identifier"), None)
+    token = _text(target)
+    return _key("import", "import", features), token + (".*" if "wildcard" in features else "")
+
+
+def _kt_call(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the called name) of a call expression, a constructor delegation or a supertype call."""
+    features = set()
+    for ancestor in reversed(ancestors):
+        if ancestor.type in _KT_FUNCTIONS:
+            features.add(_KT_FUNCTIONS[ancestor.type])
+            break
+    arguments = next((c for c in node.named_children if c.type in ("call_suffix", "value_arguments")), None)
+    if node.type == "constructor_delegation_call":
+        head, name = node.children[0].type, node.children[0].type
+    elif node.type == "constructor_invocation":
+        kind = node.named_children[0]
+        head, name = "new", _text(kind.named_children[-1] if kind.named_children else kind)
+    else:
+        callee = node.named_children[0]
+        if callee.type == "simple_identifier":
+            head, name = "name", _text(callee)
+        elif callee.type == "navigation_expression":
+            receiver = callee.named_children[0]
+            tail = callee.named_children[-1]
+            name = _text(tail.named_children[-1]) if tail.named_children else ""
+            if any(c.type == "?." for c in tail.children):
+                features.add("nullsafe")
+            if receiver.type == "this_expression":
+                head = "this"
+            elif receiver.type == "super_expression":
+                head = "super"
+            elif receiver.type in ("simple_identifier", "navigation_expression"):
+                head = "selector"
+            elif receiver.type == "call_expression":
+                head = "chained"
+            else:
+                head = "other"
+        else:
+            head, name = "other", ""
+    if arguments is not None:
+        if any(c.type == "type_arguments" for c in arguments.children):
+            features.add("type-args")
+        if any(c.type == "annotated_lambda" for c in arguments.children):
+            features.add("trailing-lambda")
+        values = next((c for c in arguments.children if c.type == "value_arguments"), arguments)
+        if values.start_point[0] != values.end_point[0]:
+            features.add("multiline")
+    return _key("call", head, features), name
+
+
+def kotlin_shapes(source: bytes) -> list[Shape]:
+    import tree_sitter_language_pack  # lazy: only mining needs it
+
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root = tree_sitter_language_pack.get_parser("kotlin").parse(source).root_node
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type == "import_header":
+            key, token = _kt_import(node)
+            found.append(Shape(key, import_shape(token), line, anchor=_span(node)))
+        elif node.type in ("call_expression", "constructor_delegation_call", "constructor_invocation"):
+            key, name = _kt_call(node, ancestors)
+            arguments = next((c for c in node.named_children if c.type in ("call_suffix", "value_arguments")), None)
+            row = (arguments or node).start_point[0]
+            found.append(Shape(key, shape_family(lines[row], name), line, _span(node)))
+    return found
+
+
+# ------------------------------------------------------------------------------------------------ swift
+
+_SW_FUNCTIONS = {
+    "function_declaration": "in-method",
+    "init_declaration": "in-init",
+    "deinit_declaration": "in-init",
+    "lambda_literal": "in-lambda",
+    "computed_property": "in-accessor",
+    "computed_getter": "in-accessor",
+    "computed_setter": "in-accessor",
+}
+
+
+def _sw_import(node: Any) -> tuple[str, str]:
+    """(shape key, the token) of an `import` declaration."""
+    features = set()
+    if any(c.type in ("struct", "class", "enum", "protocol", "func", "var", "let", "typealias") for c in node.children):
+        features.add("kind")
+    if any(c.type == "modifiers" for c in node.children):
+        features.add("attribute")
+    target = next((c for c in node.named_children if c.type == "identifier"), None)
+    return _key("import", "import", features), _text(target)
+
+
+def _sw_call(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the called name) of a call expression or a generic constructor call."""
+    features = set()
+    for ancestor in reversed(ancestors):
+        if ancestor.type in _SW_FUNCTIONS:
+            features.add(_SW_FUNCTIONS[ancestor.type])
+            break
+    suffix = next((c for c in node.named_children if c.type in ("call_suffix", "constructor_suffix")), None)
+    callee = node.named_children[0]
+    if node.type == "constructor_expression":
+        head = "generic"
+        name = _text(callee.named_children[0] if callee.named_children else callee)
+    elif callee.type == "simple_identifier":
+        head, name = "name", _text(callee)
+    elif callee.type == "navigation_expression":
+        receiver = callee.named_children[0]
+        tail = callee.named_children[-1]
+        name = _text(tail.named_children[-1]) if tail.named_children else ""
+        if any(c.type == "?" for c in callee.children):
+            features.add("nullsafe")
+        if receiver.type == "self_expression":
+            head = "self"
+        elif receiver.type == "super_expression":
+            head = "super"
+        elif receiver.type in ("simple_identifier", "navigation_expression"):
+            head = "selector"
+        elif receiver.type == "call_expression":
+            head = "chained"
+        else:
+            head = "other"
+    elif callee.type == "prefix_expression":
+        head, name = "implicit-member", _text(callee.named_children[-1])
+    else:
+        head, name = "other", ""
+    if suffix is not None:
+        if any(c.type == "lambda_literal" for c in suffix.children):
+            features.add("trailing-closure")
+        values = next((c for c in suffix.children if c.type == "value_arguments"), suffix)
+        if values.start_point[0] != values.end_point[0]:
+            features.add("multiline")
+    return _key("call", head, features), name
+
+
+def swift_shapes(source: bytes) -> list[Shape]:
+    import tree_sitter_language_pack  # lazy: only mining needs it
+
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root = tree_sitter_language_pack.get_parser("swift").parse(source).root_node
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type == "import_declaration":
+            key, token = _sw_import(node)
+            found.append(Shape(key, import_shape(token), line, anchor=_span(node)))
+        elif node.type in ("call_expression", "constructor_expression"):
+            key, name = _sw_call(node, ancestors)
+            suffix = next((c for c in node.named_children if c.type in ("call_suffix", "constructor_suffix")), None)
+            row = (suffix or node).start_point[0]
+            found.append(Shape(key, shape_family(lines[row], name), line, _span(node)))
+    return found
+
+
+# ------------------------------------------------------------------------------------------------ scala
+
+_SC_FUNCTIONS = {
+    "function_definition": "in-method",
+    "lambda_expression": "in-lambda",
+    "given_definition": "in-given",
+    "class_definition": "in-body",
+    "object_definition": "in-body",
+    "trait_definition": "in-body",
+}
+
+
+def _sc_import(node: Any) -> tuple[str, str]:
+    """(shape key, the token) of an `import` declaration: the dotted path before any `*`, `given` or `{...}`."""
+    features = set()
+    parts = []
+    for child in node.named_children:
+        if child.type == "identifier":
+            parts.append(_text(child))
+        elif child.type == "namespace_wildcard":
+            features.add("given" if any(c.type == "given" for c in child.children) else "wildcard")
+        elif child.type == "namespace_selectors":
+            features.add("selectors")
+            if any(c.type in ("arrow_renamed_identifier", "as_renamed_identifier") for c in child.named_children):
+                features.add("rename")
+        elif child.type in ("arrow_renamed_identifier", "as_renamed_identifier"):
+            features.add("rename")
+            parts.append(_text(child.named_children[0]))
+    token = ".".join(parts)
+    return _key("import", "import", features), token + (".*" if features & {"wildcard", "given"} else "")
+
+
+def _sc_call(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the called name) of a call, an `new` expression or an infix call."""
+    features = set()
+    for ancestor in reversed(ancestors):
+        if ancestor.type in _SC_FUNCTIONS:
+            features.add(_SC_FUNCTIONS[ancestor.type])
+            break
+    arguments = None
+    if node.type == "instance_expression":
+        kind = next(
+            (c for c in node.named_children if c.type in ("type_identifier", "generic_type", "stable_type_identifier")),
+            None,
+        )
+        head = "new"
+        name = _text(
+            kind.named_children[-1]
+            if kind is not None and kind.type != "type_identifier" and kind.named_children
+            else kind
+        )
+        arguments = next((c for c in node.named_children if c.type == "arguments"), None)
+    elif node.type == "infix_expression":
+        head, name = "infix", _text(node.named_children[1])
+    else:
+        callee = node.named_children[0]
+        arguments = next((c for c in node.named_children[1:] if c.type in ("arguments", "block", "case_block")), None)
+        if callee.type == "generic_function":
+            features.add("type-args")
+            callee = callee.named_children[0]
+        if callee.type == "identifier":
+            head, name = "name", _text(callee)
+        elif callee.type == "field_expression":
+            receiver = callee.named_children[0]
+            name = _text(callee.named_children[-1])
+            if receiver.type == "identifier" and _text(receiver) in ("this", "super"):
+                head = _text(receiver)
+            elif receiver.type in ("identifier", "field_expression"):
+                head = "selector"
+            elif receiver.type == "call_expression":
+                head = "chained"
+            else:
+                head = "other"
+        elif callee.type == "call_expression":
+            head, name = "curried", ""
+        else:
+            head, name = "other", ""
+    if arguments is not None:
+        if arguments.type in ("block", "case_block"):
+            features.add("trailing-block")
+        elif arguments.start_point[0] != arguments.end_point[0]:
+            features.add("multiline")
+    return _key("call", head, features), name
+
+
+def scala_shapes(source: bytes) -> list[Shape]:
+    import tree_sitter_language_pack  # lazy: only mining needs it
+
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root = tree_sitter_language_pack.get_parser("scala").parse(source).root_node
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type == "import_declaration":
+            key, token = _sc_import(node)
+            found.append(Shape(key, import_shape(token), line, anchor=_span(node)))
+        elif node.type in ("call_expression", "instance_expression") or (
+            node.type == "infix_expression"
+            and len(node.named_children) > 1
+            and node.named_children[1].type == "identifier"
+        ):
+            key, name = _sc_call(node, ancestors)
+            found.append(Shape(key, shape_family(lines[node.start_point[0]], name), line, _span(node)))
+    return found
+
+
+# ------------------------------------------------------------------------------------------------ lua
+
+_LUA_LOADS = frozenset({"require", "dofile", "loadfile"})
+_LUA_FUNCTIONS = {"function_declaration": "in-function", "function_definition": "in-closure"}
+
+
+def _lua_load(node: Any) -> tuple[str, str] | None:
+    """(shape key, the module token) of a `require` / `dofile` / `loadfile` call with a string argument, or None."""
+    callee = node.named_children[0]
+    arguments = node.named_children[1] if len(node.named_children) > 1 else None
+    if callee.type != "identifier" or _text(callee) not in _LUA_LOADS or arguments is None:
+        return None
+    given = arguments.named_children
+    if len(given) != 1 or given[0].type != "string":
+        return None
+    content = next((c for c in given[0].named_children if c.type == "string_content"), None)
+    token = _text(content)
+    word = _text(callee)
+    features = set()
+    if not any(c.type == "(" for c in arguments.children):
+        features.add("bare")
+    if word == "require" and "." in token:
+        features.add("dotted")
+    return _key("import", word, features), token
+
+
+def _lua_call(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the called name) of a function call."""
+    features = set()
+    for ancestor in reversed(ancestors):
+        if ancestor.type in _LUA_FUNCTIONS:
+            features.add(_LUA_FUNCTIONS[ancestor.type])
+            break
+    callee = node.named_children[0]
+    arguments = next((c for c in node.named_children[1:] if c.type == "arguments"), None)
+    if callee.type == "identifier":
+        head, name = "name", _text(callee)
+    elif callee.type in ("dot_index_expression", "method_index_expression"):
+        receiver = callee.named_children[0]
+        name = _text(callee.named_children[-1])
+        method = callee.type == "method_index_expression"
+        if receiver.type == "function_call":
+            head = "chained"
+        elif receiver.type == "identifier" and _text(receiver) == "self":
+            head = "self"
+        elif receiver.type in ("identifier", "dot_index_expression"):
+            head = "method" if method else "selector"
+        else:
+            head = "other"
+    else:
+        head, name = "other", ""
+    if arguments is not None:
+        first = arguments.named_children[0] if arguments.named_children else None
+        if (
+            first is not None
+            and first.type == "table_constructor"
+            and not any(c.type == "(" for c in arguments.children)
+        ):
+            features.add("table-arg")
+        elif first is not None and first.type == "string" and not any(c.type == "(" for c in arguments.children):
+            features.add("string-arg")
+        elif arguments.start_point[0] != arguments.end_point[0]:
+            features.add("multiline")
+    return _key("call", head, features), name
+
+
+def lua_shapes(source: bytes) -> list[Shape]:
+    import tree_sitter_language_pack  # lazy: only mining needs it
+
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root = tree_sitter_language_pack.get_parser("lua").parse(source).root_node
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        if node.type != "function_call" or not node.named_children:
+            continue
+        line = node.start_point[0] + 1
+        load = _lua_load(node)
+        if load is not None:  # a load is a call too: the span pairs it with tags.scm, the anchor with its token
+            found.append(Shape(load[0], import_shape(load[1]), line, _span(node), _span(node)))
+            continue
+        key, name = _lua_call(node, ancestors)
+        found.append(Shape(key, shape_family(lines[node.start_point[0]], name), line, _span(node)))
+    return found
+
+
+# ------------------------------------------------------------------------------------------------ dart
+
+_DART_FUNCTIONS = {"function_body": "in-function", "function_expression_body": "in-closure"}
+_DART_MEMBERS = ("unconditional_assignable_selector", "conditional_assignable_selector")
+_DART_DIRECTIVES = frozenset({"import", "export", "part"})
+
+
+def _dart_import(node: Any) -> tuple[str, str] | None:
+    """(shape key, the uri token) of an import, export, part or part of directive that names a uri, or None."""
+    if node.type == "library_import":
+        word = "import"
+    elif node.type == "library_export":
+        word = "export"
+    elif node.type == "part_directive":
+        word = "part"
+    else:
+        word = "part-of"
+    uri = next((n for n, _ in _walk(node) if n.type == "uri"), None)
+    if uri is None:
+        return None
+    token = _text(uri).strip("'\"")
+    features = set()
+    if token.startswith("package:"):
+        features.add("package")
+    elif token.startswith("dart:"):
+        features.add("sdk")
+    spec = next((n for n in node.children if n.type == "import_specification"), node)
+    kinds = {c.type for c in spec.children}
+    if "configuration_uri" in {c.type for n, _ in _walk(spec) for c in n.children}:
+        features.add("conditional")
+    if any(c.type == "deferred" for c in spec.children):
+        features.add("deferred")
+    if word == "import" and "identifier" in kinds:
+        features.add("as")
+    if "combinator" in kinds or any(c.type == "combinator" for c in node.children):
+        features.add("combinator")
+    return _key("import", word, features), token
+
+
+def _dart_member(node: Any) -> tuple[str, bool]:
+    """(the member's name, whether it is `?.`) of an assignable selector, or ("", False) when it is none."""
+    if node.type == "selector" and node.named_children:
+        node = node.named_children[0]
+    if node.type not in _DART_MEMBERS:
+        return "", False
+    name = next((c for c in node.named_children if c.type == "identifier"), None)
+    return (_text(name) if name is not None else ""), node.type == "conditional_assignable_selector"
+
+
+def _dart_receiver(node: Any) -> str:
+    """The head of a member call, from what stands before the member."""
+    if node is None:
+        return "other"
+    if node.type == "selector":
+        inner = node.named_children[0] if node.named_children else None
+        if inner is not None and inner.type == "argument_part":
+            return "chained"
+        return "selector" if inner is not None and inner.type in _DART_MEMBERS else "other"
+    if node.type in ("this", "super"):
+        return node.type
+    return "selector" if node.type == "identifier" else "other"
+
+
+def _dart_context(ancestors: list[Any]) -> set[str]:
+    for ancestor in reversed(ancestors):
+        if ancestor.type in _DART_FUNCTIONS:
+            return {_DART_FUNCTIONS[ancestor.type]}
+    return set()
+
+
+def _dart_call(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the called name) of an `argument_part`: Dart has no call node, the arguments follow the callee."""
+    features = _dart_context(ancestors)
+    if any(c.type == "type_arguments" for c in node.named_children):
+        features.add("generic")
+    arguments = next((c for c in node.named_children if c.type == "arguments"), None)
+    if arguments is not None and arguments.start_point[0] != arguments.end_point[0]:
+        features.add("multiline")
+    parent = ancestors[-1]
+    name = ""
+    if parent.type == "cascade_section":
+        head = "cascade"
+        selector = next((c for c in parent.named_children if c.type == "cascade_selector"), None)
+        name = _text(selector) if selector is not None else ""
+    elif parent.type != "selector" or len(ancestors) < 2:
+        head = "other"
+    else:
+        siblings = ancestors[-2].children
+        at = next(i for i, c in enumerate(siblings) if c == parent)
+        before = siblings[at - 1] if at else None
+        member, null_aware = _dart_member(before) if before is not None else ("", False)
+        if before is not None and before.type == "identifier":
+            head, name = "name", _text(before)
+        elif member:
+            head, name = _dart_receiver(siblings[at - 2] if at > 1 else None), member
+            if null_aware:
+                features.add("null-aware")
+        else:
+            head = "other"
+    return _key("call", head, features), name
+
+
+def _dart_construct(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the class name) of `new G(..)` / `const G(..)`."""
+    features = _dart_context(ancestors)
+    head = "new" if node.type == "new_expression" else "const"
+    if any(c.type == "type_arguments" for c in node.named_children):
+        features.add("generic")
+    names = [c for c in node.named_children if c.type in ("type_identifier", "identifier")]
+    if len(names) > 1:
+        features.add("named")
+    arguments = next((c for c in node.named_children if c.type == "arguments"), None)
+    if arguments is not None and arguments.start_point[0] != arguments.end_point[0]:
+        features.add("multiline")
+    return _key("call", head, features), _text(names[-1] if names else node)
+
+
+def dart_shapes(source: bytes) -> list[Shape]:
+    import tree_sitter_language_pack  # lazy: only mining needs it
+
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root = tree_sitter_language_pack.get_parser("dart").parse(source).root_node
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type in ("library_import", "library_export", "part_directive", "part_of_directive"):
+            load = _dart_import(node)
+            if load is not None:
+                found.append(Shape(load[0], import_shape(load[1]), line, anchor=_span(node)))
+        elif node.type == "argument_part" and ancestors:
+            key, name = _dart_call(node, ancestors)
+            found.append(Shape(key, shape_family(lines[node.start_point[0]], name), line, _span(node)))
+        elif node.type in ("new_expression", "const_object_expression"):
+            key, name = _dart_construct(node, ancestors)
+            found.append(Shape(key, shape_family(lines[node.start_point[0]], name), line, _span(node)))
+    return found
+
+
+# ------------------------------------------------------------------------------------------------ zig
+
+_ZIG_LOADS = frozenset({"@import", "@cInclude"})
+_ZIG_LOAD_WRAPPERS = _ZIG_LOADS | {"@cImport"}  # the import contract owns these: no call shape
+_ZIG_SDK = frozenset({"std", "builtin", "root"})
+_ZIG_SUFFIX_OPS = {".*": "deref", ".?": "optional"}
+
+
+def _zig_context(ancestors: list[Any]) -> set[str]:
+    for depth in range(len(ancestors) - 1, -1, -1):
+        node = ancestors[depth]
+        if node.type == "TestDecl":
+            return {"in-test"}
+        in_body = depth + 1 < len(ancestors) and ancestors[depth + 1].type == "Block"
+        if node.type == "Decl" and in_body and any(c.type == "FnProto" for c in node.children):
+            return {"in-function"}
+    return set()
+
+
+def _zig_literal(arguments: Any) -> str | None:
+    """The one string literal an argument list holds, without its quotes, or None."""
+    if arguments is None or len(arguments.named_children) != 1:
+        return None
+    text = _text(arguments.named_children[0])
+    return text[1:-1] if len(text) > 1 and text.startswith('"') and text.endswith('"') else None
+
+
+def _zig_import(node: Any, ancestors: list[Any]) -> tuple[str, str, Any] | None:
+    """(shape key, the module token, the argument list) of `@import("x")` / `@cInclude("x.h")`, or None."""
+    siblings = ancestors[-1].children
+    at = next(i for i, c in enumerate(siblings) if c == node)
+    arguments = siblings[at + 1] if at + 1 < len(siblings) else None
+    token = _zig_literal(arguments)
+    if token is None or arguments is None:
+        return None
+    features = _zig_context(ancestors)
+    word = _text(node)[1:]
+    if word == "import":
+        if token in _ZIG_SDK:
+            features.add("sdk")
+        elif token.endswith(".zon"):
+            features.add("zon")
+        elif not token.endswith(".zig"):
+            features.add("module")
+        if at + 2 < len(siblings) and siblings[at + 2].type == "FieldOrFnCall":
+            features.add("member")
+        if any(c.type == "usingnamespace" for a in ancestors for c in a.children):
+            features.add("usingnamespace")
+    return _key("import", word.lower(), features), token, arguments
+
+
+def _zig_call(node: Any, ancestors: list[Any]) -> tuple[str, str, Any] | None:
+    """(shape key, the called name, the call's first node) of a `FnCallArguments`: Zig has no call node."""
+    parent = ancestors[-1]
+    features = _zig_context(ancestors)
+    if node.start_point[0] != node.end_point[0]:
+        features.add("multiline")
+    if parent.type == "FieldOrFnCall":
+        suffix, member = ancestors[-2], parent
+    else:
+        suffix, member = parent, node
+    siblings = suffix.children
+    at = next(i for i, c in enumerate(siblings) if c == member)
+    before = [c for c in siblings[:at] if c.type != "async"]
+    if len(before) < len(siblings[:at]):
+        features.add("async")
+    name = ""
+    if member is not node:
+        identifier = next((c for c in member.named_children if c.type == "IDENTIFIER"), None)
+        name = _text(identifier)
+        features |= {_ZIG_SUFFIX_OPS.get(_text(c), "index") for c in before if c.type == "SuffixOp"}
+        calls = [
+            i
+            for i, c in enumerate(before)
+            if c.type == "FnCallArguments" or any(g.type == "FnCallArguments" for g in c.children)
+        ]
+        if calls:
+            loaded = calls == [1] and _text(before[0]) == "@import"
+            head = "import-member" if loaded else "chained"
+        elif not before or before[0].type != "IDENTIFIER":
+            head = "dot-literal" if before and before[0].type == "." else "other"
+        elif len(before) == 1 and _text(before[0]) == "self":
+            head = "self"
+        else:
+            head = "selector"
+    elif before and before[-1].type == "BUILTINIDENTIFIER":
+        name = _text(before[-1])
+        if name in _ZIG_LOAD_WRAPPERS:
+            return None
+        head = "at-call" if name == "@call" else "builtin"
+        if head == "at-call" and len(node.named_children) > 1:
+            name = _text(node.named_children[1]).rsplit(".", 1)[-1]
+        name = name.lstrip("@")
+    elif before and before[-1].type == "IDENTIFIER":
+        name = _text(before[-1])
+        head = "dot-literal" if len(before) > 1 and before[-2].type == "." else "name"
+    else:
+        head = "other"
+    return _key("call", head, features), name, suffix
+
+
+def zig_shapes(source: bytes) -> list[Shape]:
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "zig")
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type == "BUILTINIDENTIFIER" and _text(node) in _ZIG_LOADS:
+            load = _zig_import(node, ancestors)
+            if load is not None:
+                anchor = (node.start_byte, load[2].end_byte)
+                found.append(Shape(load[0], import_shape(load[1]), line, anchor=anchor))
+        elif node.type == "FnCallArguments" and len(ancestors) > 1:
+            call = _zig_call(node, ancestors)
+            if call is not None:
+                span = (call[2].start_byte, node.end_byte)
+                found.append(Shape(call[0], shape_family(lines[node.start_point[0]], call[1]), line, span))
+    return found
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
     "typescript": ((".ts", ".tsx", ".mts", ".cts"), typescript_shapes),
     "ruby": ((".rb", ".rake", ".gemspec", ".ru"), ruby_shapes),
+    "go": ((".go",), go_shapes),
+    "java": ((".java",), java_shapes),
+    "rust": ((".rs",), rust_shapes),
+    "php": ((".php", ".phtml"), php_shapes),
+    "c": ((".c", ".h"), c_shapes),
+    "cpp": ((".cc", ".cpp", ".cxx", ".hpp", ".hh", ".hxx", ".inl", ".ipp", ".tcc"), cpp_shapes),
+    "csharp": ((".cs",), csharp_shapes),
+    "kotlin": ((".kt", ".kts"), kotlin_shapes),
+    "swift": ((".swift",), swift_shapes),
+    "scala": ((".scala", ".sc"), scala_shapes),
+    "lua": ((".lua",), lua_shapes),
+    "dart": ((".dart",), dart_shapes),
+    "zig": ((".zig",), zig_shapes),
+    "scheme": ((".scm", ".ss", ".sld", ".sls", ".sps", ".sch"), scheme_shapes),
 }
 
 
@@ -595,6 +2038,11 @@ TAGS_QUERIES = {
     "javascript": ("javascript",),
     "typescript": ("javascript", "typescript"),
     "ruby": ("ruby",),
+    "go": ("go",),
+    "java": ("java",),
+    "rust": ("rust",),
+    "php": ("php",),
+    "lua": ("lua",),
 }
 _TAGS_CALLS = ("reference.call", "reference.class")  # not reference.type / reference.implementation: no call
 
@@ -641,6 +2089,11 @@ def tags_check(paths: Iterable[Path], lang: str) -> tuple[Counter[str], Counter[
     extract = EXTRACTORS[lang][1]
     seen: Counter[str] = Counter()
     unpaired: Counter[tuple[str, str]] = Counter()
+    if lang not in TAGS_QUERIES:
+        return (
+            seen,
+            unpaired,
+        )  # the grammar ships no call references in tags.scm (Scheme: no tags.scm; C: definitions only)
     for path in paths:
         source = path.read_bytes()
         shapes: dict[tuple[int, int], list[str]] = defaultdict(list)
@@ -665,9 +2118,23 @@ _HEAD_WORDS = {
     "javascript": frozenset({"import", "from", "require"}),
     "typescript": frozenset({"import", "from", "require"}),
     "ruby": _RB_LOADS | _RB_MIXINS,
+    "go": frozenset({"import"}),
+    "java": frozenset({"import"}),
+    "rust": frozenset({"use", "mod", "extern"}),
+    "c": frozenset({"#include"}),
+    "cpp": frozenset({"#include"}),
+    "php": frozenset({"use", "include", "include_once", "require", "require_once"}),
+    "csharp": frozenset({"using"}),
+    "kotlin": frozenset({"import"}),
+    "swift": frozenset({"import"}),
+    "scala": frozenset({"import"}),
+    "lua": _LUA_LOADS,
+    "dart": _DART_DIRECTIVES,
+    "zig": _ZIG_LOADS,
+    "scheme": frozenset({"import", "use-modules", "define-module", "require", *_SCM_LOADS}),
 }
 # words that are a name, not a keyword: they head an import only as the thing called
-_CALLED_WORDS = frozenset({"__import__", "import_module", "require"}) | _RB_LOADS | _RB_MIXINS
+_CALLED_WORDS = frozenset({"__import__", "import_module", "require"}) | _RB_LOADS | _RB_MIXINS | _LUA_LOADS
 
 
 def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
@@ -678,14 +2145,20 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
     for node, ancestors in _walk(root):
         if node.child_count or not ancestors:
             continue
-        if node.is_named and node.type not in ("identifier", "import"):
+        if node.is_named and node.type not in ("identifier", "import", "symbol"):
             continue  # a comment, a string's content, a property name
         word = _text(node) if node.is_named else node.type
-        if word == "@" and lang != "ruby":
+        if lang == "zig":  # the `@` leaf of a builtin: the builtin's name is the head word, never a decorator
+            if word == "@" and _text(ancestors[-1]) in words:
+                found.append((_text(ancestors[-1]), node, ancestors))
+            continue
+        if word == "@" and lang not in ("ruby", "swift"):  # a Swift attribute heads no import: `import` confirms it
             found.append((word, node, ancestors))
             continue
         if word not in words:
             continue
+        if lang == "scheme" and any(a.type in ("quote", "quasiquote", "sexp_comment") for a in ancestors):
+            continue  # quoted data and `#;` datums are no code, like a comment
         parent = ancestors[-1].type
         if word == "from" and parent != "export_statement":
             continue  # an `import ... from` is headed by `import`; `yield from` and `raise from` load nothing
@@ -700,26 +2173,79 @@ def _call_of(node: Any, ancestors: list[Any]) -> Any:
     name, parent = node, ancestors[-1]
     if parent.type == "attribute" and parent.child_by_field_name("attribute") == node:
         name, parent = parent, ancestors[-2]
+    if parent.type == "function_call":  # Lua: the callee is the first child
+        return parent if parent.children and parent.children[0] == node else None
     if parent.type not in ("call", "call_expression"):
         return None
     return parent if name in (parent.child_by_field_name("function"), parent.child_by_field_name("method")) else None
 
 
+def _scheme_reason(word: str, node: Any, ancestors: list[Any]) -> str:
+    """Why a Scheme load word heads no import: it names something, or is an argument."""
+    parent = ancestors[-1]
+    if parent.type != "list" or parent.named_children[0] != node:
+        return f"`{word}` is a name or an argument, not a form head"
+    if len(ancestors) > 1 and ancestors[-2].type == "list" and _scm_head(ancestors[-2]) in _SCM_POSITIONAL:
+        return "a signature or binding names it, it is no form"
+    if any(a.type == "list" and _scm_head(a) in _SCM_OPAQUE for a in ancestors[:-1]):
+        return "it sits inside an export list, a syntax-rules pattern or template, or a record form: data, no call"
+    return "UNSEEN"
+
+
 def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
     """Why an unpaired token heads no import or decorator, or UNSEEN."""
     parent = ancestors[-1]
+    if lang == "zig":
+        siblings = ancestors[-2].children
+        at = next(i for i, c in enumerate(siblings) if c == parent)
+        if _zig_literal(siblings[at + 1] if at + 1 < len(siblings) else None) is None:
+            return "the argument is not one string literal: no module is named"
+        return "UNSEEN"
+    if word == "@" and lang == "dart":
+        return "an annotation is metadata: it loads no module and is no call"
     if word == "@":
         return "UNSEEN" if parent.type == "decorator" else "`@` as an operator"
+    if lang == "dart" and parent.type not in (
+        "library_import",
+        "library_export",
+        "part_directive",
+        "import_specification",
+    ):
+        return f"`{word}` is a name here, not a directive"
     if parent.type == "meta_property":
         return "`import.meta` loads no module"
     if parent.type == "import_alias":
         return "a namespace alias loads no module"
-    if word not in _CALLED_WORDS:
-        return "UNSEEN"
+    if lang == "rust" and parent.type == "token_tree":
+        return "a word inside a macro body is not parsed as code"
+    if lang == "rust" and parent.type == "use_bounds":
+        return "`use<..>` names captured generics, loads no module"
+    if lang == "rust" and word == "mod" and parent.child_by_field_name("body") is not None:
+        return "an inline module loads no file"
+    if lang == "rust" and word == "extern" and parent.type != "extern_crate_declaration":
+        return "`extern` ABI or block loads no crate"
+    if lang in ("c", "cpp") and parent.type == "ERROR":
+        return "the grammar did not parse the directive (a syntax error in the file)"
+    if lang == "php" and parent.type == "ERROR":
+        return "the grammar did not parse the statement (a syntax error in the file)"
+    if lang == "php" and parent.type == "anonymous_function_use_clause":
+        return "a closure's `use (...)` binds variables, loads no file"
+    if lang == "csharp" and parent.type == "ERROR":
+        return "the grammar did not parse the statement (a syntax error in the file)"
+    if lang == "csharp" and parent.type in ("using_statement", "local_declaration_statement"):
+        return "a `using` statement or declaration disposes a resource, loads no file"
+    if lang == "scheme":
+        return _scheme_reason(word, node, ancestors)
+    if lang in ("php", "c", "cpp", "csharp") or word not in _CALLED_WORDS:
+        return "UNSEEN"  # a PHP include is a keyword, never a call
     call = _call_of(node, ancestors)
     if call is None:
         defines = parent.type in ("method", "singleton_method") and parent.child_by_field_name("name") == node
         return "a method definition" if defines else f"`{word}` is named, not called"
+    if lang == "lua":
+        given = next((c for c in call.named_children if c.type == "arguments"), None)
+        if given is None or len(given.named_children) != 1 or given.named_children[0].type != "string":
+            return "the argument is not one string literal: no module is named"
     if lang == "ruby":
         receiver = call.child_by_field_name("receiver")
         if receiver is not None and (word in _RB_MIXINS or _text(receiver) != "Kernel"):
@@ -746,7 +2272,7 @@ def token_check(paths: Iterable[Path], lang: str) -> tuple[Counter[str], Counter
         for word, node, ancestors in head_tokens(source, lang):
             anchors = free["decorator" if word == "@" else "import"]
             # a name that is not called heads nothing: it must not take the anchor of the statement around it
-            heads = word not in _CALLED_WORDS or _call_of(node, ancestors) is not None
+            heads = lang in ("php", "scheme") or word not in _CALLED_WORDS or _call_of(node, ancestors) is not None
             around = [a for a in anchors if heads and a[0][0] <= node.start_byte and node.end_byte <= a[0][1]]
             if around:
                 best = min(around, key=lambda a: a[0][1] - a[0][0])

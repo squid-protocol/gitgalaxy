@@ -1,0 +1,245 @@
+# The C# graph shape catalog (#3641 step 4). Format and statuses: tests/graph_shapes/README.md.
+# Run: python tests/tools/graph_shapes.py csharp
+# An id is permanent: never renumber or reuse one. Every fixture is our own code.
+
+[[case]]
+id = "IMP-CS-001"
+kind = "import"
+title = "using of a type's namespace (no file edge, contract C7)"
+shape = "import:using"
+status = "supported"
+expect = []
+[case.files]
+"App/Main.cs" = "using Util;\nnamespace App\n{\n    public class Main\n    {\n    void Go() { Helper.Run(); }\n    }\n}\n"
+"Util/Helper.cs" = "namespace Util\n{\n    public class Helper\n    {\n        public static int Run() { return 1; }\n        public int Inst() { return 2; }\n    }\n}\n"
+
+[[case]]
+id = "IMP-CS-002"
+kind = "import"
+title = "using static of a class"
+shape = "import:using+static"
+status = "supported"
+expect = ["App/Main.cs -> Util/Helper.cs"]
+[case.files]
+"App/Main.cs" = "using static Util.Helper;\nnamespace App\n{\n    public class Main\n    {\n    void Go() { Run(); }\n    }\n}\n"
+"Util/Helper.cs" = "namespace Util\n{\n    public class Helper\n    {\n        public static int Run() { return 1; }\n        public int Inst() { return 2; }\n    }\n}\n"
+
+[[case]]
+id = "IMP-CS-003"
+kind = "import"
+title = "using alias of a type"
+shape = "import:using+alias"
+status = "supported"
+expect = ["App/Main.cs -> Util/Helper.cs"]
+[case.files]
+"App/Main.cs" = "using H = Util.Helper;\nnamespace App\n{\n    public class Main\n    {\n    void Go() { H.Run(); }\n    }\n}\n"
+"Util/Helper.cs" = "namespace Util\n{\n    public class Helper\n    {\n        public static int Run() { return 1; }\n        public int Inst() { return 2; }\n    }\n}\n"
+
+[[case]]
+id = "IMP-CS-004"
+kind = "import"
+title = "global using of a namespace (no file edge, contract C7)"
+shape = "import:using+global"
+status = "supported"
+expect = []
+[case.files]
+"App/Main.cs" = "global using Util;\nnamespace App\n{\n    public class Main\n    {\n    void Go() { Helper.Run(); }\n    }\n}\n"
+"Util/Helper.cs" = "namespace Util\n{\n    public class Helper\n    {\n        public static int Run() { return 1; }\n        public int Inst() { return 2; }\n    }\n}\n"
+
+[[case]]
+id = "IMP-CS-005"
+kind = "import"
+title = "global using static of a class"
+shape = "import:using+global+static"
+status = "supported"
+expect = ["App/Main.cs -> Util/Helper.cs"]
+[case.files]
+"App/Main.cs" = "global using static Util.Helper;\nnamespace App\n{\n    public class Main\n    {\n    void Go() { Run(); }\n    }\n}\n"
+"Util/Helper.cs" = "namespace Util\n{\n    public class Helper\n    {\n        public static int Run() { return 1; }\n        public int Inst() { return 2; }\n    }\n}\n"
+
+[[case]]
+id = "IMP-CS-006"
+kind = "import"
+title = "an import path in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"App/Main.cs" = "\nnamespace App\n{\n    public class Main\n    {\n    string s = \"using Util.Helper;\";\n    }\n}\n"
+"Util/Helper.cs" = "namespace Util\n{\n    public class Helper\n    {\n        public static int Run() { return 1; }\n        public int Inst() { return 2; }\n    }\n}\n"
+
+[[case]]
+id = "IMP-CS-007"
+kind = "import"
+title = "a using in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"App/Main.cs" = "// using static Util.Helper;\nnamespace App\n{\n    public class Main\n    {\n    int x;\n    }\n}\n"
+"Util/Helper.cs" = "namespace Util\n{\n    public class Helper\n    {\n        public static int Run() { return 1; }\n        public int Inst() { return 2; }\n    }\n}\n"
+
+[[case]]
+id = "IMP-CS-008"
+kind = "import"
+title = "identifiers that start with using"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"App/Main.cs" = "\nnamespace App\n{\n    public class Main\n    {\n    int usingCount = 1;\n    int using_it = 2;\n    }\n}\n"
+"Util/Helper.cs" = "namespace Util\n{\n    public class Helper\n    {\n        public static int Run() { return 1; }\n        public int Inst() { return 2; }\n    }\n}\n"
+
+[[case]]
+id = "CALL-CS-001"
+kind = "call"
+title = "unqualified call of a method in the same class"
+shape = "call:name+in-method"
+status = "supported"
+expect = ["Main.cs:Go -> Main.cs:Helper"]
+[case.files]
+"Main.cs" = "public class Main\n{\n    static void Helper() { }\n    static void Go() { Helper(); }\n}\n"
+
+[[case]]
+id = "CALL-CS-002"
+kind = "call"
+title = "call through the class name"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["Main.cs:Go -> Util/Helper.cs:Run"]
+[case.files]
+"Main.cs" = "public class Main\n{\n    void Go() { Util.Helper.Run(); }\n}\n"
+"Util/Helper.cs" = "namespace Util\n{\n    public class Helper\n    {\n        public static int Run() { return 1; }\n        public int Inst() { return 2; }\n    }\n}\n"
+
+[[case]]
+id = "CALL-CS-003"
+kind = "call"
+title = "call through this"
+shape = "call:this+in-method"
+status = "supported"
+expect = ["Main.cs:Go -> Main.cs:Helper"]
+[case.files]
+"Main.cs" = "public class Main\n{\n    void Helper() { }\n    void Go() { this.Helper(); }\n}\n"
+
+[[case]]
+id = "CALL-CS-004"
+kind = "call"
+title = "call through base"
+shape = "call:base+in-method"
+status = "supported"
+expect = ["Child.cs:Go -> Base.cs:Helper"]
+[case.files]
+"Child.cs" = "public class Child : Base\n{\n    void Go() { base.Helper(); }\n}\n"
+"Base.cs" = "public class Base\n{\n    protected void Helper() { }\n}\n"
+
+[[case]]
+id = "CALL-CS-005"
+kind = "call"
+title = "method called on the result of a call"
+shape = "call:chained+in-method"
+status = "supported"
+expect = ["Main.cs:Go -> Main.cs:Make", "Main.cs:Go -> Main.cs:Run"]
+[case.files]
+"Main.cs" = "public class Main\n{\n    Main Make() { return this; }\n    void Run() { }\n    void Go() { Make().Run(); }\n}\n"
+
+[[case]]
+id = "CALL-CS-006"
+kind = "call"
+title = "new of a class with a constructor"
+shape = "call:new+in-method"
+status = "supported"
+expect = ["Main.cs:Go -> Widget.cs:Widget"]
+[case.files]
+"Main.cs" = "public class Main\n{\n    void Go() { var w = new Widget(1); }\n}\n"
+"Widget.cs" = "public class Widget\n{\n    public Widget(int n) { }\n}\n"
+
+[[case]]
+id = "CALL-CS-007"
+kind = "call"
+title = "new of a qualified type"
+shape = "call:new+in-method+qualified"
+status = "supported"
+expect = ["Main.cs:Go -> Widget.cs:Widget"]
+[case.files]
+"Main.cs" = "public class Main\n{\n    void Go() { var w = new Util.Widget(1); }\n}\n"
+"Widget.cs" = "namespace Util\n{\n    public class Widget\n    {\n        public Widget(int n) { }\n    }\n}\n"
+
+[[case]]
+id = "CALL-CS-008"
+kind = "call"
+title = "null-conditional call"
+shape = "call:selector+in-method+nullsafe"
+status = "supported"
+expect = ["Main.cs:Go -> Main.cs:Run"]
+[case.files]
+"Main.cs" = "public class Main\n{\n    Main next;\n    void Run() { }\n    void Go() { next?.Run(); }\n}\n"
+
+[[case]]
+id = "CALL-CS-009"
+kind = "call"
+title = "call with generic type arguments"
+shape = "call:name+in-method+type-args"
+status = "supported"
+expect = ["Main.cs:Go -> Main.cs:Helper"]
+[case.files]
+"Main.cs" = "public class Main\n{\n    static void Helper<T>() { }\n    static void Go() { Helper<int>(); }\n}\n"
+
+[[case]]
+id = "CALL-CS-010"
+kind = "call"
+title = "call from a constructor"
+shape = "call:name+in-ctor"
+status = "supported"
+expect = ["Main.cs:Main -> Main.cs:Helper"]
+[case.files]
+"Main.cs" = "public class Main\n{\n    static void Helper() { }\n    public Main() { Helper(); }\n}\n"
+
+[[case]]
+id = "CALL-CS-011"
+kind = "call"
+title = "call from a lambda"
+shape = "call:name+in-lambda"
+status = "supported"
+expect = ["Main.cs:Go -> Main.cs:Helper"]
+[case.files]
+"Main.cs" = "using System;\npublic class Main\n{\n    static void Helper() { }\n    static void Go() { Action a = () => Helper(); }\n}\n"
+
+[[case]]
+id = "CALL-CS-012"
+kind = "call"
+title = "call whose arguments span lines"
+shape = "call:name+in-method+multiline"
+status = "supported"
+expect = ["Main.cs:Go -> Main.cs:Helper"]
+[case.files]
+"Main.cs" = "public class Main\n{\n    static void Helper(int a, int b) { }\n    static void Go()\n    {\n        Helper(\n            1,\n            2);\n    }\n}\n"
+
+[[case]]
+id = "CALL-CS-013"
+kind = "call"
+title = "a call in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"Main.cs" = "public class Main\n{\n    static void Helper() { }\n    string s = \"Helper();\";\n}\n"
+
+[[case]]
+id = "CALL-CS-014"
+kind = "call"
+title = "a call in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"Main.cs" = "public class Main\n{\n    static void Helper() { }\n    // Helper();\n    int x;\n}\n"
+
+[[case]]
+id = "CALL-CS-015"
+kind = "call"
+title = "identifiers that contain a method name"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"Main.cs" = "public class Main\n{\n    static void Helper() { }\n    int Helper2 = 1;\n    int helperCount = 2;\n}\n"

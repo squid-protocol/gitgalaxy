@@ -204,7 +204,7 @@ DEFINITION: dict[str, Any] = {
             r"^[ \t]*(?:in|out)[ \t]+[a-z0-9]|\b(?:ins[bdw]|outs[bdw]|syscall|svc|int\s+0x80|sys_read|sys_open)\b",
             re.I | re.M,
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Linker-visible global exports.
         # BUG FIX #2730 (api contract): `EXTERN`/`IMPORT` declare a symbol
         # defined in *another* translation unit -- they make an outside name
@@ -384,7 +384,7 @@ DEFINITION: dict[str, Any] = {
         # 46. cleanup (Resource Cleanup / Teardown)
         # Assembly relies on manual memory management via standard instructions, lacking dedicated cleanup APIs. [cite: 785]
         "cleanup": re.compile(r"\b(?:call|bl)\s+_?free\b", re.I),
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # Logic hidden from view via visibility directives. [cite: 786]
         "encapsulation": re.compile(r"^[ \t]*(?:\.local|\.private)\b", re.M | re.I),
         # 48. listeners (Event Listeners / Observers)

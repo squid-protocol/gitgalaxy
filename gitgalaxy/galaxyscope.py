@@ -55,7 +55,7 @@ from gitgalaxy.core.network_risk_sensor import (
 from gitgalaxy.core.prefetch import start_prefetch
 from gitgalaxy.core.prism import Prism, extract_mitigations
 from gitgalaxy.core.rust_modules import enclosing_modules, inline_module_spans, rescope_to_file
-from gitgalaxy.core.scheme_imports import scheme_import_tokens
+from gitgalaxy.core.scheme_imports import scheme_declared_libraries, scheme_import_tokens
 from gitgalaxy.core.source_text import parse_source_encoding, read_source, resolve_declared_encoding
 from gitgalaxy.core.spatial_correlation import correlate_against_ledger
 from gitgalaxy.core.spatial_mapper import SpatialMapper
@@ -505,6 +505,55 @@ def _code_matches(rx: "re.Pattern[str]", content: str, is_literal: Callable[[int
         pos = match.end() if match.end() > match.start() else match.end() + 1
 
 
+# #10126: CSS / Less / SCSS load rules. Comments, strings and `url(...)` are consumed whole, so an
+# `@import` inside one is text. Every alternative may run unterminated to its line's end: linear.
+_CSS_SCAN = re.compile(
+    r"/\*[\s\S]*?(?:\*/|\Z)|(?<![^\s;{}])//[^\n]*"
+    r"|\"(?:[^\"\\\n]|\\[\s\S])*\"?|'(?:[^'\\\n]|\\[\s\S])*'?"
+    r"|url\([^)'\"\n]*\)?|@(import|use|forward)(?![\w-])",
+    re.I,
+)
+_CSS_GAP = re.compile(r"(?:\s|/\*[\s\S]*?\*/|//[^\n]*)*")
+_CSS_LESS_OPTIONS = re.compile(r"\([^()\n]{0,200}\)")
+_CSS_STRING_TARGET = re.compile(r"\"((?:[^\"\\\n]|\\.)*)\"|'((?:[^'\\\n]|\\.)*)'")
+_CSS_URL_TARGET = re.compile(r"url\((?:[ \t]*(?:\"([^\"\n]*)\"|'([^'\n]*)')[ \t]*\)|([^)'\"\n]*)\))", re.I)
+
+
+def css_import_tokens(code: str) -> set[str]:
+    """The targets of a stylesheet's `@import` / `@use` / `@forward` rules (#10126).
+
+    `@import` takes a string or `url()`, after optional Less `(options)`, and further targets only while a
+    comma directly follows (what follows a target otherwise is a media query). `@use` / `@forward` take
+    one string. A target is never split: a web-font URL holds commas.
+    """
+
+    def skip(at: int) -> int:
+        gap = _CSS_GAP.match(code, at)
+        return gap.end() if gap else at
+
+    tokens: set[str] = set()
+    pos = 0
+    while found := _CSS_SCAN.search(code, pos):
+        pos = found.end()
+        rule = (found.group(1) or "").lower()
+        if not rule:
+            continue
+        at = skip(pos)
+        if rule == "import" and (options := _CSS_LESS_OPTIONS.match(code, at)):
+            at = skip(options.end())
+        forms = (_CSS_STRING_TARGET, _CSS_URL_TARGET) if rule == "import" else (_CSS_STRING_TARGET,)
+        while target := next((m for form in forms if (m := form.match(code, at))), None):
+            spec = next((g for g in target.groups() if g is not None), "").strip()
+            if spec:
+                tokens.add(spec)
+            pos = target.end()
+            at = skip(pos)
+            if rule != "import" or not code.startswith(",", at):
+                break
+            at = skip(at + 1)
+    return tokens
+
+
 def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def: dict[str, Any]) -> set[str]:
     """The import tokens a language's `_dependency_capture` finds in `content`.
 
@@ -524,6 +573,9 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     # so its forms are read whole instead of one capture per form.
     if lang_def.get("imports_follow_scheme_forms"):
         return scheme_import_tokens(content)
+    # #10126: a stylesheet's load rule holds a list of targets and may sit anywhere on a line.
+    if lang_def.get("imports_follow_css_rules"):
+        return css_import_tokens(content)
     tokens: set[str] = set()
     if lang_def.get("imports_follow_matlab_packages"):
         content = blank_matlab_for_imports(content)
@@ -1586,6 +1638,13 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                         )
                     except Exception:
                         logging.exception("Declaration extraction failed for language '%s'.", lang_id)
+
+                # #10126: a Scheme library is named by its declaration, whatever the file is called.
+                if lang_defs.get(lang_id, {}).get("imports_follow_scheme_forms"):
+                    try:
+                        declared_names.update(scheme_declared_libraries(refraction.get("code_stream", content_buffer)))
+                    except Exception:
+                        logging.exception("Library declaration extraction failed for language '%s'.", lang_id)
 
                 # 2. Extract Named Tokens dynamically via Language Standards
                 named_token_regex = lang_defs.get(lang_id, {}).get("rules", {}).get("_named_token_capture")

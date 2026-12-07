@@ -209,7 +209,7 @@ DEFINITION: dict[str, Any] = {
             # #8868: network calls the contract names (a connection or request leaves the runtime)
             r"|http\.(?:Get|Post|PostForm|Head|ListenAndServe(?:TLS)?)|net\.(?:Listen|Dial)(?:Timeout|TCP|UDP)?)\b"
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Implicit Public Reality: Capitalized top-level identifiers in Go are public.
         # BUG FIX: `^[ \t]*` allowed arbitrary leading whitespace, so
         # the original (no-prefix) form matched ANY indented line
@@ -420,6 +420,8 @@ DEFINITION: dict[str, Any] = {
             "globals": "go_declaration_group",
             "branch": "outside_literals",
             "short_circuit": "outside_literals",
+            # #9830: a `func name(...)` written inside a string literal (interpreted or raw) declares nothing.
+            "args": "outside_literals",
             "encapsulation": "go_package_main",  # #5897: lowercase in `package main` is not a visibility choice
         },
         # #3072: every state_mutation arm requires one of `=`/`++`/`--`/`<-`/
@@ -684,7 +686,7 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![\w.])(?<!func )(?:close|clear)[ \t]*\("
             r"|\bos\.Remove(?:All)?\b|\bsyscall\.(?:Unlink|Unlinkat|Rmdir)\b"
         ),
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # Unexported identifiers (lowercase) in Go are private/internal.
         # BUG FIX (two layered issues):
         # 1. `^[ \t]*` allowed arbitrary leading whitespace, so this
@@ -783,5 +785,16 @@ DEFINITION: dict[str, Any] = {
         # config-mutation primitive -- config writes are ordinary file I/O or
         # exec of external tools (io's / high_risk_execution's).
         "system_config_mutation": None,
+        # #9890: a function literal (`f := func(n int) bool {`, `go func(x int) {`, `defer func() {`) is no unit, so its
+        # parameters are in no `functions[].args`; detector.py lists each as `anonymous_literals`. The lookahead demands
+        # what a literal has and the other `func` forms lack: an optional single result, then `{`. That drops a method
+        # (`func (s *S) run() {`: the receiver is followed by a NAME and a `(`) and a function type (`func(int) int)`).
+        "_anonymous_literals": {
+            "pattern": re.compile(
+                r"\bfunc[ \t]*\(((?:[^()]|\([^()]*\))*)\)(?=[ \t]*(?:(?:\*|\[\])*[\w.]+(?:\[[^\]\n]*\])?"
+                r"|\((?:[^()]|\([^()]*\))*\))?[ \t]*\{)"
+            ),
+            "reject_before": None,
+        },
     },
 }

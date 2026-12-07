@@ -146,7 +146,9 @@ def fd_entries(lines: list[Line]) -> dict[str, dict[str, Any]]:
     out: dict[str, dict[str, Any]] = {}
     if not m:
         return out
-    for fd in re.finditer(r"\b([FS])D\s+([A-Z0-9-]+)(.*?)(?=\s0?1\s+[A-Z0-9-]+|\s[FS]D\s|\Z)", m.group(1), re.I | re.S):
+    for fd in re.finditer(
+        r"\b([FS])D\s+([A-Z0-9-]+)(.*?)(?=(?<=\.)\s+0?1\s+[A-Z0-9-]+|\s[FS]D\s|\Z)", m.group(1), re.I | re.S
+    ):
         e = fd.group(3)
         d: dict[str, Any] = {
             "varying": None,

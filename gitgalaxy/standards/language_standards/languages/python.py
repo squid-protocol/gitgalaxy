@@ -382,7 +382,7 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![.\w])(?<!def )(?:raw_input|input|getpass\.getpass)[ \t]*\("
             r"|\.(?:read_text|write_text|read_bytes|write_bytes|glob|rglob|iterdir|read|readline|readlines|write|writelines|mkdir|copyfile)[ \t]*\("
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Implicit public defaults (undercased root definitions) + explicit __all__.
         "api": re.compile(
             r"^[ \t]*(?:async[ \t]+)?def\s+[^_]\w+|^[ \t]*class\s+[^_]\w+|^__all__[ \t]*=|@(?:app|router|blueprint)\.(?:get|post|put|delete)"
@@ -439,8 +439,13 @@ DEFINITION: dict[str, Any] = {
         # sight) was being double-counted as `test` too. Removed; `def test_`/unittest/pytest/
         # fixture/patch/Mock already cover real testing idioms without it.
         # #9606: a unittest-style assertion CALL on `self`/`cls` is one site each. Bare `assert` stays out (above).
+        # #9623: one framework-naming statement is one site. An import line naming a framework (any
+        # number of its words) and a dotted chain (`unittest.TestCase`, `pytest.fixture`,
+        # `unittest.mock.patch`) are each consumed whole, so the words inside count once.
         "test": re.compile(
-            r"\b(unittest|pytest|TestCase|fixture|patch)\b|def[ \t]+test_|\bMock\b"
+            r"(?m:^)[ \t]*(?:from|import)[ \t]+[^\n]{0,300}?\b(?:unittest|pytest|TestCase|fixture|patch)\b[^\n]{0,300}"
+            r"|\b(?:unittest|pytest|TestCase|fixture|patch)(?!\w)(?:\.\w{1,60}){0,6}"
+            r"|def[ \t]+test_|\bMock\b"
             r"|\b(?:self|cls)\.assert[A-Z]\w*[ \t]*\("
         ),
         # --- PHASE 3: SPECIALIZED SENSORS (Architecture & Hidden Complexity) ---
@@ -657,7 +662,7 @@ DEFINITION: dict[str, Any] = {
             # `finally:`) and the `del` statement, not only the call forms
             r"|\bwith\s+[\w.]+\s*(?:\(|:|\bas\b)|\bfinally\s*:|\bdel\s+[\w.\[(]"
         ),  # #2888 C1: `def close(self):` declares (embedded_python twin)
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # Captures protected/private members via underscore convention.
         # #2766: declaration-position only. The `_` marker is part of the identifier,
         # so the old bare-word form counted every USAGE of a private name (massive

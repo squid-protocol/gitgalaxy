@@ -167,3 +167,21 @@ def scheme_import_tokens(code: str) -> set[str]:
         elif head == "require":
             tokens.extend(_required(args))
     return {token for token in tokens if token}
+
+
+def scheme_declared_libraries(code: str) -> set[str]:
+    """The `/`-joined names of the libraries `code` declares (#10126).
+
+    `define-library`, an R6RS `library` with a body and a Guile `define-module` each name a library, whatever the
+    file is called. A `(library (x))` with nothing after the name is a `cond-expand` requirement, not a declaration.
+    """
+    names: list[str] = []
+    for form in _read(code):
+        if not form or not isinstance(form[0], str) or isinstance(form[0], _String) or len(form) < 2:
+            continue
+        head = form[0]
+        if head == "library" and len(form) < 3:
+            continue
+        if head in ("define-library", "library", "define-module") and isinstance(form[1], list):
+            names.append(_library(form[1]))
+    return {name for name in names if name}

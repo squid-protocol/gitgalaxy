@@ -38,7 +38,6 @@
         "import:ada/alire/alire-directories.adb"
       ],
       "ada/alire/alire-releases.ads": [
-        "fcall:ada/alire/alire-releases.adb",
         "fcall:ada/alire/alire-roots.adb"
       ],
       "ada/alire/alire-roots-editable.adb": [
@@ -53,7 +52,6 @@
         "import:ada/alire/alire-solutions-diffs.adb"
       ],
       "ada/alire/alire-roots.ads": [
-        "fcall:ada/alire/alire-roots.adb",
         "import:ada/alire/alire-crate_configuration.adb",
         "import:ada/alire/alire-dependencies-states.ads",
         "import:ada/alire/alire-directories.adb",
@@ -71,12 +69,10 @@
         "import:ada/alire/alire-solutions-diffs.adb"
       ],
       "ada/alire/alire-solutions.ads": [
-        "fcall:ada/alire/alire-solutions.adb",
         "import:ada/alire/alire-roots.ads",
         "import:ada/alire/alire-solutions-diffs.adb"
       ],
       "ada/alire/alire-solver.adb": [
-        "fcall:ada/alire/alire-conditional_trees.adb",
         "import:ada/alire/alire-dependencies-states.ads",
         "import:ada/alire/alire-toolchains.adb"
       ],
@@ -140,7 +136,6 @@
         "fcall:ada/functional/test_try_map_to_result.adb"
       ],
       "ada/functional/functional-try.ads": [
-        "fcall:ada/functional/functional-try.adb",
         "import:ada/functional/functional-option.ads",
         "import:ada/functional/functional-result.ads"
       ],
@@ -274,8 +269,7 @@
         "fcall:c/cpython/ceval.c",
         "fcall:c/cpython/gc.c",
         "fcall:c/cpython/object.c",
-        "fcall:c/cpython/typeobject.c",
-        "fcall:yacc/prometheus_goyacc/promql_parser_generated_parser.y"
+        "fcall:c/cpython/typeobject.c"
       ],
       "c/cpython/frameobject.c": [
         "fcall:c/cpython/dictobject.c",
@@ -1164,9 +1158,6 @@
       ]
     },
     "cobol/gnucobol_internals": {
-      "cobol/gnucobol_internals/codegen.c": [
-        "fcall:yacc/prometheus_goyacc/promql_parser_generated_parser.y"
-      ],
       "cobol/gnucobol_internals/fileio.c": [
         "fcall:assembly/xv6_x86_kernel/initcode.S",
         "fcall:cobol/gnucobol_internals/numeric.c",
@@ -1329,7 +1320,8 @@
       ],
       "crystal/crystal_stdlib_http/formdata.cr": [
         "fcall:crystal/crystal_stdlib_http/common.cr",
-        "fcall:crystal/crystal_stdlib_http/formdata_builder.cr"
+        "fcall:crystal/crystal_stdlib_http/formdata_builder.cr",
+        "fcall:crystal/crystal_stdlib_http/formdata_parser.cr"
       ],
       "crystal/crystal_stdlib_http/formdata_builder.cr": [
         "fcall:crystal/crystal_stdlib_http/common.cr"
@@ -2896,15 +2888,24 @@
     "objective-c/afnetworking": {
       "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": [
         "fcall:assembly/cpm65_6502/apps_dinfo.asm",
+        "fcall:cpp/godot/object.h",
         "fcall:objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m",
         "fcall:objective-c/afnetworking/AFNetworking_AFURLSessionManager.m"
       ],
+      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": [
+        "fcall:cpp/godot/object.h"
+      ],
       "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": [
         "fcall:cpp/godot/object.cpp",
+        "fcall:cpp/godot/object.h",
         "fcall:objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
         "fcall:yacc/freebsd/jailparse.y"
       ],
+      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": [
+        "fcall:cpp/godot/object.h"
+      ],
       "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": [
+        "fcall:cpp/godot/object.h",
         "fcall:objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m",
         "fcall:objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m",
         "fcall:objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m",
@@ -2920,11 +2921,13 @@
       ],
       "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": [
         "fcall:assembly/cpm65_6502/apps_dinfo.asm",
+        "fcall:cpp/godot/object.h",
         "fcall:objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m",
         "fcall:objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m"
       ],
       "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m": [
         "fcall:assembly/cpm65_6502/apps_dinfo.asm",
+        "fcall:cpp/godot/object.h",
         "fcall:objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m",
         "fcall:objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m"
       ],
@@ -2955,6 +2958,9 @@
       "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": [
         "fcall:objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm"
       ],
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m": [
+        "fcall:cpp/godot/object.h"
+      ],
       "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": [
         "fcall:objective-c/tensorflow_lite_objc/sources_TFLCommonUtil.mm",
         "fcall:objective-c/tensorflow_lite_objc/sources_TFLErrorUtil.m"
@@ -2981,8 +2987,7 @@
       "objective-c/worldwideweb/TcpAccess.m": [
         "fcall:objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m",
         "fcall:objective-c/worldwideweb/Anchor.m",
-        "fcall:objective-c/worldwideweb/HyperText.h",
-        "fcall:objective-c/worldwideweb/HyperText.m"
+        "fcall:objective-c/worldwideweb/HyperText.h"
       ]
     },
     "ocaml/janestreet_base": {
@@ -4761,9 +4766,6 @@
       ]
     },
     "scheme/racket_scheme": {
-      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": [
-        "import:scheme/racket/io.ss"
-      ],
       "scheme/racket_scheme/racket_src_cs_rumble_check.ss": [
         "fcall:scheme/racket/io.ss"
       ]

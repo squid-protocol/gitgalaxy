@@ -73,6 +73,9 @@ C_STATIC_SHAPE = "static"
 C_MACRO_NAMED_SHAPE = "macro"
 # #8161 (PR 5): the `def_shape` of a Kotlin extension function (`fun T.f()`: free, yet reached through a receiver) and a C# extension method
 EXTENSION_SHAPE = "extension"
+# #10123: the `def_shape` prefix of a Ruby/Crystal class-level `new` (`def self.new`, one in `class << self`),
+# followed by the class it belongs to. An instance method `new` carries none: it does not construct the class.
+SINGLETON_NEW_SHAPE = "singleton:"
 
 # #5699: languages where a bare `f(` inside a method `f` is never the method (it needs `self.f` /
 # `this.f` / `$this->f`), so it may reach a free `f`. The detector keeps such a call for a unit
@@ -1646,14 +1649,23 @@ _CORE_CLASS_NAMES = frozenset(
 )
 
 
-def _constructed_class(index: dict[tuple[str, str], "_Bucket"], group: str, chain: str, lang: str) -> str | None:
+def _constructed_class(
+    index: dict[tuple[str, str], "_Bucket"], group: str, chain: str, lang: str, owner: str | None = None
+) -> str | None:
     """The leaf class `chain.new` constructs, or None when the scan cannot say it is a repository class.
 
     Every segment must be a constant naming a repository class or module (`Net::HTTP.new` is not a repo
     `HTTP`), and a scoped name's namespaces must be declared in the leaf's file. A class with its own
     `new` keeps the call. A repeated segment (`Cask::Cask`), same-named classes in one file, or a scoped
-    leaf declared in several files cannot be told apart.
+    leaf declared in several files cannot be told apart. Only a class-level `new` is the class's own (#10123).
+
+    #10123: `self.class` (also what the detector records for a bare `new` in a `def self.x`) is the unit's own class,
+    `owner`: it is read as that class's name, so a module (no class there) or an unowned unit draws nothing.
     """
+    if chain == "self.class":
+        if not owner:
+            return None
+        chain = _leaf(owner)[0]
     segments = chain.split(".")
     if len(set(segments)) != len(segments) or not all(
         s[:1].isupper() and _is_class(index, group, s, lang) for s in segments
@@ -1669,7 +1681,8 @@ def _constructed_class(index: dict[tuple[str, str], "_Bucket"], group: str, chai
     if any(paths.isdisjoint(d.path for d in index[(group, _key(s, lang))].defs) for s in segments[:-1]):
         return None
     news = index.get((group, _key("new", lang)))
-    if news is not None and news.by_owner.get(_key(leaf, lang)):
+    own_new = SINGLETON_NEW_SHAPE + leaf
+    if news is not None and any(d.shape == own_new for d in news.defs):
         return None
     return leaf
 
@@ -1680,6 +1693,7 @@ def _expand_new_calls(
     index: dict[tuple[str, str], "_Bucket"],
     group: str,
     lang: str,
+    owner: str | None = None,
 ) -> tuple[list[str], dict[str, list[str]]]:
     """#3641: one call per class a unit constructs with `Const.new`, in place of the `new` it covers.
 
@@ -1687,7 +1701,7 @@ def _expand_new_calls(
     that is not a known repository class (a variable, a library class, a bare `new`).
     """
     chains = quals.get("new") or []
-    built = {q: _constructed_class(index, group, q, lang) for q in chains if q}
+    built = {q: _constructed_class(index, group, q, lang, owner) for q in chains if q}
     classes = list(dict.fromkeys(c for c in built.values() if c))
     if "new" not in calls or not classes:
         return calls, quals
@@ -2403,6 +2417,8 @@ def _resolve_one(
     # A receiver the engine cannot type: a variable, a call result, an external
     # module. Only a method can answer it (a free function is not reachable
     # through a receiver), and only a visible one confidently.
+    if caller.lang == "zig" and qualifier is not None and (qualifier == "std" or qualifier.startswith("std.")):
+        return "none", None  # #10126: Zig standard library (`std.mem.eql`), never a repo function
     if qualifier in _BUILTIN_NAMESPACES.get(caller.lang, ()) and bucket.defs:
         return "none", None  # #3756: `Number.isFinite`, `JSON.parse`: the global, not a repo method
     if ns:
@@ -3175,7 +3191,9 @@ def resolve_calls(
             calls: list[str] = func.get("calls_out_to") or []
             qualifier_map = func.get("calls_out_qualifiers") or {}
             if lang in _NEW_MESSAGE_LANGS:
-                calls, qualifier_map = _expand_new_calls(calls, qualifier_map, index, group, lang)
+                calls, qualifier_map = _expand_new_calls(
+                    calls, qualifier_map, index, group, lang, func.get("parent_class_name")
+                )
             callees = [(c, "call") for c in calls]
             callees += [(t, "transfer") for t in func.get("transfers_to") or []]
             # Decorators: the decorated function -> each decorator applied to it
@@ -3209,6 +3227,15 @@ def resolve_calls(
             # knows. A name the function binds itself with no known class ("")
             # hides the module's type for it rather than inheriting it.
             receiver_types = {**module_types, **(func.get("calls_out_receiver_types") or {})}
+            if lang in _NEW_MESSAGE_LANGS:
+                # #10123: the detector records the constructor chain a local is bound to; it is that class only
+                # where `Const.new` is (the same guards: core names, a library namespace, an own `new`)
+                receiver_types = {
+                    q: c
+                    if q.startswith("@") or not c
+                    else _constructed_class(index, group, str(c), lang, func.get("parent_class_name")) or ""
+                    for q, c in receiver_types.items()
+                }
             local_heads = frozenset(
                 k[len("@local:") :] for k in func.get("calls_out_receiver_types") or {} if k.startswith("@local:")
             )
@@ -3229,6 +3256,7 @@ def resolve_calls(
                 q: _lineage(c, group, lang, parents)
                 for q, c in receiver_types.items()
                 if c
+                and lang != "zig"  # #10126: a Zig type here is always a `std` one, no repo class
                 and (
                     _is_unique_class(index, group, str(c), lang)
                     if lang in _GUARD_ONLY_RECEIVER_TYPES
@@ -3275,7 +3303,7 @@ def resolve_calls(
                     if outer_files and _is_class(index, group, inner, lang):
                         typed[q] = _lineage(inner, group, lang, parents)
                         typed_scope[q] = outer_files
-                elif c and q not in typed and not _is_class(index, group, str(c), lang):
+                elif c and lang != "zig" and q not in typed and not _is_class(index, group, str(c), lang):
                     # Cross-function return type: `x = get_store()` where `get_store` has `return_type = "Store"`
                     ret_hit = _resolve_call_return_type(
                         str(c),
@@ -3355,6 +3383,10 @@ def resolve_calls(
                 # #6266: a C++ constructor's bare initializer-list entry is a call only to a base class
                 init_only = kind == "call" and bool(options) and all(q == INIT_LIST_QUALIFIER for q in options)
                 options = list(dict.fromkeys(None if q == INIT_LIST_QUALIFIER else q for q in options))
+
+                if lang == "zig":
+                    # #10126: one row per (unit, callee): a `std` receiver gives no link and does not speak for the others
+                    options = [q for q in options if not str(receiver_types.get(q) or q).startswith("std.")] or options
 
                 def _resolve_option(
                     q: str | None,
@@ -3455,6 +3487,8 @@ def resolve_calls(
                         external_recv = bool(recv_t) and not _is_class(index, group, recv_t, lang)
                     elif lang == "cpp":
                         external_recv = recv_t.startswith("std::")
+                    elif lang == "zig":
+                        external_recv = recv_t.startswith("std.")  # #10126
                     elif lang == "go":
                         external_recv = (
                             used not in caller.aliases

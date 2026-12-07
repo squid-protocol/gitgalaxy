@@ -130,8 +130,8 @@
       "perl/bugzilla/Bug.pm": "1 instances"
     },
     "perl/exiftool": {
-      "perl/exiftool/ExifTool.pm": "75 instances",
-      "perl/exiftool/exiftool": "112 instances"
+      "perl/exiftool/ExifTool.pm": "76 instances",
+      "perl/exiftool/exiftool": "184 instances"
     },
     "perl/mojo": {
       "perl/mojo/WebSocket.pm": "3 instances"

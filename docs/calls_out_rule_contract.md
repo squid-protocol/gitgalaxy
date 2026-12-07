@@ -48,6 +48,13 @@ or signature. This is `unreferenced_by_name`'s corollary 3 seen from the calling
   nothing, since naming `xs` or `d` would be a false edge. TypeScript's `run<T>!()` is no call at all. A call that
   does name its callee through an operator (`run?.()`, `f!!(a)`) records the same argument count and types as
   the plain form, in the languages that record them.
+- A JS / TS tagged template is a call of its tag (`` run`a` ``). A tag with no name draws no entry, as above:
+  `` make()`a` `` and `` styled(B)`a` `` list only the inner call, `` tags[0]`a` `` nothing. A name spaced from its
+  template, on the same or a later line (`` run `a` ``), is read only where a value may start, since prose reads the
+  same (#10124). Known misses: a unit holding a JSX closer, a tag after `)` or `new`, a same-line comment before
+  the name or any comment after it, and a spaced `<T>` or `!`.
+  `$` is a JS/TS name character (#10124): `$(`, `$$(`, `$a(`, `this.$emit(` and the zx tag `` $`ls` `` call the
+  whole name, and `foo$bar(` calls `foo$bar`, never `bar`. Known miss: `const $ = (x) => x` draws no unit.
 
 **C2 · Keywords are never calls; built-ins are.** A control-flow, declaration or operator
 keyword followed by `(` is not a call: `if (`, `foreach (`, `elseif(`, `returns (`,
@@ -71,6 +78,7 @@ calls to `Foo` / `Some` / `uint32` / `Py_DECREF` / `AC_DEFUN`. A go conversion t
 class, type, variant or macro definition, or labels it `external`. A language whose indexing is
 spelled exactly like a call (matlab `x(1)`) cannot tell the two apart without types. That is an
 inherent limit, recorded per language, not something a rule fix can reach.
+JavaScript in a host file (a `<script>` block of an html file, #10124) is read with the JS call forms of a `.js` file: template-literal holes, tagged templates, JSX tags, keyword-named members, `$` calls, the module unit and the recursion rule. The scan takes the segment's language for these, not the host's (`StructuralExtractor._call_lang`). Open: the detector's segment split has no `<!-- -->` comment guard (prism has one, #9554), so a commented-out `<script>` is still read.
 A JSX / TSX element naming a component is a call to it (#10124, decided by Joe 2026-12-04, CALL-JS-030 /
 CALL-TS-015): `<Foo />`, `<Foo>…</Foo>` and `<UI.Button />` call `Foo` / `Button`. A lowercase intrinsic tag
 (`<div>`, `<motion.div>`) and a fragment are not calls. The engine draws it only on positive evidence from the file
@@ -84,8 +92,14 @@ Ruby and Crystal write a construction as `Const.new` (#3641): the recorded calle
 resolver reads it as a call to the class when every segment of `Const` names a repository class or module,
 so it reaches `initialize`, else the class. It draws nothing for a variable or unknown receiver, an
 unscoped core class name (`Hash.new`), a scoped name whose namespaces are not in the class's file, or
-classes of one name it cannot tell apart; a class's own
-`def self.new` keeps the call.
+classes of one name it cannot tell apart; a class's own class-level `new` keeps the call (`def self.new`,
+`def Const.new`, one in `class << self`, `define_singleton_method(:new)`). An instance method named `new` is not
+one (#10123).
+A construction through the surrounding class is the same call (#10123): `self.class.new` in a method, and a bare
+`new` or `self.new` in a `def self.x` (or `def Cls.x`, or in `class << self`), reach the owner class's `initialize`; `::Foo.new` and
+`::Api::Client.new` read as `Foo` and `Api::Client` (the root `::` joins nothing before it). A bare `new` in an
+instance method is an instance-method call and draws no construction. Known misses: a local
+variable named `new`, and an owner that is a module (a module and a class cannot be told apart).
 A *pattern* is not a call, even though it is spelled like one (#3641, decided by Joe
 2026-09-25): rust `Data::Struct(x) =>` and `Ok(t) =>` in a `match`, and any destructuring
 pattern that only tests or binds, construct nothing. The same `Ok(t)` in an expression is a
@@ -105,7 +119,8 @@ Scala writes a call whose argument is a block without parentheses (#3641): `xs.f
 library names included (unlike Kotlin's trailing lambda, #6266); a dotted type name before a template body
 (`package a.b {`, `extends a.B {`) is not a call. The receiver-less form (`synchronized {..}`, `intercept[E] {..}`,
 #10126) is read where an expression may start: not a declaration, parent, type ascription or refinement, and not after
-another operand. Infix `xs map {..}` (also `lock synchronized {..}`), `xs.map:`, a `{` on the next line and a bare
+another operand. Infix `xs map {..}` (also `lock synchronized {..}`, `"a" in {..}`) is read when a non-keyword operand (a name, a
+closing `)` `]` `}` or a literal) and a space precede the name on its line; it carries no receiver. `xs.map:`, a `{` on the next line and a bare
 call after a line ending in `,` are not read. A leading infix word on a continuation line is told apart by its deeper
 indent; one written at the same indent is read as a call.
 

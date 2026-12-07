@@ -115,9 +115,60 @@ def test_a_statement_or_quoted_text_is_not_a_unit(lang, code):
     assert not {f["name"] for f in functions} & set(KEYWORDS)
 
 
-@pytest.mark.parametrize("lang", LANGS)
-def test_a_signature_without_a_body_is_not_added(lang):
-    assert _ts_js_keyword_methods("declare class A {\n  if(a: number): void;\n}\n", lang) == []
+def test_javascript_has_no_signatures():
+    assert _ts_js_keyword_methods("class A {\n  if(a): void;\n}\n", "javascript") == []
+
+
+# #10124: bodyless signatures; `{k}` is the name, each source declares one signature of it with two parameters
+SIGNATURES = [
+    "interface I {{\n  {k}(a: number, b: string): void;\n}}\n",
+    "export interface I<T = {{}}> extends J<T> {{\n  x: number;\n  {k}(a: T, b: T): T;\n}}\n",
+    "interface I {{\n  {k}?(a: number, b: string): void;\n}}\n",
+    "interface I {{\n  {k}<T>(a: T, b: T): Promise<T>;\n}}\n",
+    "interface I {{\n  {k}(a: number, b: string): {{ c: number }};\n}}\n",
+    "type T = {{\n  {k}(a: number, b: string): void;\n}};\n",
+    "type T = A & {{\n  {k}(a: number, b: string): void;\n}};\n",
+    "let h: {{ {k}(a: number, b: string): void }};\n",
+    "abstract class A {{\n  abstract {k}(a: number, b: string): void;\n}}\n",
+    "declare class A {{\n  {k}(a: number, b: string): void;\n}}\n",
+]
+
+
+@pytest.mark.parametrize("source", SIGNATURES)
+def test_a_keyword_named_signature_is_a_signature_unit(source):
+    for keyword in KEYWORDS:
+        code = source.format(k=keyword)
+        if keyword == "new" and "class A" not in code:
+            continue  # a construct signature, below
+        functions, _ = _scan("typescript", code)
+        assert _names("typescript", code) == [keyword], code
+        assert (functions[0]["def_shape"], functions[0]["args_count"]) == ("signature", 2), code
+
+
+@pytest.mark.parametrize("keyword", KEYWORDS)
+def test_an_overload_signature_sits_beside_its_implementation(keyword):
+    code = f"class A {{\n  {keyword}(a: string): void;\n  {keyword}(a: any) {{}}\n}}\n"
+    functions, _ = _scan("typescript", code)
+    assert _names("typescript", code) == [keyword, keyword]
+    assert functions[0]["def_shape"] == "signature" and functions[1]["def_shape"] != "signature"
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "interface I {\n  new(a: number): I;\n}\n",
+        "type T = {\n  new<U>(a: U): { b: U };\n};\n",
+        "function f(c) {\n  x = c ?\n    void(0) : other;\n}\n",
+        "function f(c) {\n  const o = {\n    a: c ?\n      typeof(c) : 1,\n  };\n}\n",
+        "class A {\n  x = flag ?\n    void(0) : 1;\n}\n",
+        "function f(c) { outer: {\n  x = c ?\n  await(c) : 2;\n} }\n",
+        "function f(a) {\n  typeof(a);\n  void(0);\n  return(a);\n}\n",
+        "interface I {\n  if(a: number): void\n}\n",
+        "// interface I { if(a): void; }\nconst s = 'type T = { for(a): void; };';\n",
+    ],
+)
+def test_text_that_is_not_a_signature_adds_no_unit(code):
+    assert not {f["name"] for f in _scan("typescript", code)[0]} & {"if", "for", "new", "typeof", "void", "await"}
 
 
 @pytest.mark.parametrize(
@@ -127,7 +178,115 @@ def test_a_signature_without_a_body_is_not_added(lang):
         "if (x) {\n}\n",
         "class A { if((((( \n",
         "class A {\n  if<<<<<<<<<<\n",
+        "interface I {\n  if(a): void\n",
+        "class A {\n  if(a): <<<<<<<<\n",
     ],
 )
 def test_the_scan_is_linear(unit):
     assert_scales_linearly(lambda n: _ts_js_keyword_methods(unit * n, "typescript"), 500, 4000)
+
+
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize(
+    "header",
+    [
+        "class A extends mix({ a: 1 }) {",
+        "class A extends mix({ a: 1 }, { b: { c: 2 } }) {",
+        "class A extends mix(class { x() {} }) {",
+    ],
+)
+def test_a_class_header_with_braces_keeps_its_keyword_methods(lang, header):
+    code = f"{header}\n  catch(a) {{\n    return run(a);\n  }}\n  async return(a, b) {{}}\n}}\n"
+    names = _names(lang, code)
+    assert sorted(n for n in names if n in KEYWORDS) == ["catch", "return"]
+
+
+def test_a_typescript_header_with_braces_in_generics_and_implements():
+    code = "class A<T extends { x: number }> extends B<{ y: T }> implements I {\n  if(a) {\n  }\n}\n"
+    assert _names("typescript", code) == ["if"]
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_a_statement_after_a_braced_expression_is_not_a_class_member(lang):
+    code = "class A {}\nconst o = mix({ a: 1 })\nfunction f(a) {\n  if (a) {\n  }\n}\n"
+    assert not {f["name"] for f in _scan(lang, code)[0]} & set(KEYWORDS)
+
+
+@pytest.mark.parametrize(
+    "header", ["if(a): () => void", "if(a): (x: number) => Promise<void>", "if(a): Array<() => void>"]
+)
+def test_typescript_function_typed_return_annotation(header):
+    code = f"class A {{\n  {header} {{\n    return a;\n  }}\n}}\n"
+    assert _names("typescript", code) == ["if"]
+
+
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize("decorators", ["@log() ", "@a.b @c(1, 2) ", "@log() static async "])
+def test_a_same_line_decorator_keeps_the_method(lang, decorators):
+    code = f"class A {{\n  {decorators}if(a, b) {{\n    return run(a);\n  }}\n}}\n"
+    functions, _ = _scan(lang, code)
+    assert _names(lang, code) == ["if"]
+    assert functions[0]["args_count"] == 2
+
+
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize(
+    "header",
+    [
+        "class A extends mix({ a: 1 }) {",
+        "class A extends mix(class { x() {} }) {",
+    ],
+)
+def test_a_class_header_with_braces_owns_its_methods(lang, header):
+    code = f"{header}\n  go(a) {{\n    return a;\n  }}\n  if(a) {{\n  }}\n}}\nfunction free(a) {{\n  return a;\n}}\n"
+    functions, _ = _scan(lang, code)
+    parents = {f["name"]: f.get("parent_class_name") for f in functions}
+    assert parents["go"] == "A" and parents["if"] == "A"
+    assert parents["free"] is None
+
+
+def test_a_typescript_class_header_with_braces_in_generics_owns_its_methods():
+    code = "class A<T extends { x: number }> extends B<{ y: T }> {\n  go(a: T) {\n    return a;\n  }\n}\nfunction free() {}\n"
+    parents = {f["name"]: f.get("parent_class_name") for f in _scan("typescript", code)[0]}
+    assert parents["go"] == "A" and parents["free"] is None
+
+
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize(
+    "code",
+    [
+        "const o = {\n  if(a) { return run(a); },\n  go(b) { return b; }\n};\n",
+        "const o = { go(b) { return b; }, catch(e) {} };\n",
+        "function f() {\n  return {\n    switch(a) { return 1; }\n  };\n}\n",
+        "foo({\n  a: 1,\n  while(x) { run(x); }\n});\n",
+        "const o = { a: { if(a) { return 1; } } };\n",
+    ],
+)
+def test_an_object_literal_keyword_method_is_a_unit(lang, code):
+    names = _names(lang, code)
+    assert any(n in names for n in ("if", "catch", "switch", "while")), names
+
+
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize(
+    "code",
+    [
+        "const o = { a: foo(1, function(x) { run(x); }) };\n",
+        "switch (k) {\n  case 1: {\n    if (a) { run(a); }\n    break;\n  }\n}\n",
+        "function f() {\n  if (a) {\n    for (b) { run(); }\n  }\n}\n",
+        "function f() { outer: {\n if (a) { run(); }\n } }\n",
+        "const o = { a: [1, function(x) { run(x); }] };\n",
+    ],
+)
+def test_a_statement_or_nested_expression_is_not_a_literal_member(lang, code):
+    names = _names(lang, code)
+    assert not set(names) & {"if", "for", "function", "while"}, names
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_an_object_literal_member_reads_its_own_args_and_calls(lang):
+    code = "const o = {\n  if(a, b) {\n    return run(a);\n  }\n};\n"
+    functions, _ = _scan(lang, code)
+    assert _names(lang, code) == ["if"]
+    assert functions[0]["args_count"] == 2
+    assert functions[0]["calls_out_to"] == ["run"]

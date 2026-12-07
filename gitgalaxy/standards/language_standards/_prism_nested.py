@@ -25,6 +25,7 @@ NESTED_FAMILIES = (
     "recursive_block_rexx",
     "recursive_block_ml",
     "recursive_block_fsharp",
+    "recursive_block_sql",
 )
 
 # Scheme reader tokens that can hide or open a `#;` datum comment (#10128): a string, a `#\x` character, a `|bar|`
@@ -133,6 +134,12 @@ def _scheme_datum_comment_spans(text: str) -> list[tuple[int, int]]:
             pos = end
 
 
+# Rust raw string r"..." / r#"..."# (any hash count): no escapes, so a `"` or `\` inside is text and a `//` inside is
+# not a comment. Tried first, or the plain string alternative pairs the wrong quotes and the rest of the file is read
+# out of step (#10128). Other families in the group have no `r"` literal, so it never matches there.
+_RAW_STRING = r'(?<![\w#])r(?P<hashes>#*)"(?:(?!"(?P=hashes)).){0,100000}"(?P=hashes)'
+
+
 class NestedComments:
     """Nested-comment stripping of the Prism (both streams)."""
 
@@ -182,6 +189,8 @@ class NestedComments:
             combined_pattern = self._fsharp_combined_pattern(s_line)
         elif family == "recursive_block_ml":
             combined_pattern = self._ml_combined_pattern()
+        elif family == "recursive_block_sql":
+            combined_pattern = self._sql_combined_pattern(s_line)
         elif family == "recursive_block_lisp":
             combined_pattern = self._lisp_combined_pattern(s_line)
         elif family == "recursive_block_rexx":
@@ -192,7 +201,8 @@ class NestedComments:
             )
         else:
             combined_pattern = re.compile(
-                r'(?<!\\)"(?:\\.|[^"\\])*"'
+                _RAW_STRING
+                + r'|(?<!\\)"(?:\\.|[^"\\])*"'
                 + r"|(?<!\\)'(?![a-zA-Z_]\w*[=<>(),&|\]\s])(?:\\.|[^'\\]){0,10}'"
                 + r"|(?<!\\)`(?:\\.|[^`\\]){0,200}`"
                 + rf"|{re.escape(s_line)}[^\n]*",
@@ -263,6 +273,20 @@ class NestedComments:
             r"#\\(?:[a-zA-Z0-9][a-zA-Z0-9-]{0,31}|[^\s])"
             r'|(?<!\\)"(?:\\.|[^"\\])*"' + rf"|{re.escape(s_line)}[^\n]*",
             re.S | re.M,
+        )
+
+    @staticmethod
+    def _sql_combined_pattern(s_line: str) -> "re.Pattern[str]":
+        """Literal shield for PostgreSQL's nesting `/* ... */` blocks (#9550, SQL Lexical Structure 4.1.5).
+
+        Claimed atomically, leftmost first: an `E'...'` string (backslash escapes), a `'...'` string (quote
+        doubled, may span lines), a `"ident"` (quote doubled), then the `--` line comment. Dollar-quoted
+        bodies stay visible: a comment inside a function body is a real comment. Bounded quantifiers only."""
+        return re.compile(
+            r"\b[eE]'(?:\\.|''|[^'\\]){0,20000}'"
+            r"|'(?:''|[^']){0,20000}'"
+            r'|"(?:""|[^"]){0,2000}"' + rf"|{re.escape(s_line)}[^\n]*",
+            re.S,
         )
 
     @staticmethod
@@ -376,6 +400,8 @@ class NestedComments:
             combined_pattern = self._fsharp_combined_pattern(s_line)
         elif family == "recursive_block_ml":
             combined_pattern = self._ml_combined_pattern()
+        elif family == "recursive_block_sql":
+            combined_pattern = self._sql_combined_pattern(s_line)
         elif family == "recursive_block_lisp":
             combined_pattern = self._lisp_combined_pattern(s_line)
         elif family == "recursive_block_rexx":
@@ -391,7 +417,8 @@ class NestedComments:
             pragma = r"\{-#(?:(?!-\})[\s\S]){0,500}?#-\}|" if keep_pragmas else ""
             combined_pattern = re.compile(
                 pragma
-                + r'(?<!\\)"(?:\\.|[^"\\])*"'
+                + _RAW_STRING
+                + r'|(?<!\\)"(?:\\.|[^"\\])*"'
                 + r"|(?<!\\)'(?![a-zA-Z_]\w*[=<>(),&|\]\s])(?:\\.|[^'\\]){0,10}'"
                 + r"|(?<!\\)`(?:\\.|[^`\\]){0,200}`"
                 + rf"|{re.escape(s_line)}[^\n]*",

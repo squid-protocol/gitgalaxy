@@ -35,6 +35,7 @@ version}).
 
     python tests/tools/scip_callgraph.py contract <index.scip> <source-root>   # contract JSON
     python tests/tools/scip_callgraph.py compare <a.json> <b.json>              # edge agreement
+    python tests/tools/scip_callgraph.py compdb <source-root> --lang c|cpp      # for scip-clang
 """
 
 from __future__ import annotations
@@ -186,7 +187,9 @@ CALLABLE_KINDS = frozenset({9, 17, 26, 80})  # Constructor, Function, Method, St
 ABSTRACT_KIND = 66
 _CONSTRUCTOR_NAMES = {"<init>", "<constructor>", "constructor"}
 # languages whose conventions (extents, names, call rule, scope) are in scip_lang.py (#8161 PR 5)
-_LANG_CONVENTIONS = frozenset({"csharp", "kotlin", "php"})
+_LANG_CONVENTIONS = frozenset({"csharp", "kotlin", "php", "c", "cpp", "ruby"})
+# scip-clang names a symbol by its signature, not its file: two files' `static` helpers share one (#10127)
+_C_LANGS = frozenset({"c", "cpp"})
 # the indexers whose every enclosing extent is a body's: no `{` or `=>` to look for. scip-python (#3641)
 # gives each `def` and `class` an enclosing_range; its body is an indented block.
 _BODY_EXTENTS = _LANG_CONVENTIONS | {"python"}
@@ -379,13 +382,15 @@ def _has_body(lines: list[str], enclosing: list[int], after: tuple[int, int], la
     return "{" in rest or "=>" in rest
 
 
-def _is_call(lines: list[str], span: tuple[int, int, int, int], lang: str = "") -> bool:
-    """The reference is followed by an argument list: `f(`, `f<T>(`, or preceded by `new`
-    (Kotlin also without one: scip_lang.is_call)."""
+def _is_call(lines: list[str], span: tuple[int, int, int, int], lang: str = "", symbol: str = "") -> bool:
+    """The reference is followed by an argument list: `f(`, `f<T>(`, Go's `f[T](`, or preceded
+    by `new` (Kotlin also without one: scip_lang.is_call)."""
     if lang in _LANG_CONVENTIONS:
         import scip_lang
 
-        if scip_lang.is_call(lines, span, lang):
+        if lang in _C_LANGS and scip_lang.passed_in_macro(lines, span, symbol):
+            return False
+        if scip_lang.is_call(lines, span, lang, symbol):
             return True
     line, end = span[2], span[3]
     tail = lines[line][end:] if line < len(lines) else ""
@@ -393,10 +398,12 @@ def _is_call(lines: list[str], span: tuple[int, int, int, int], lang: str = "") 
     s = rest.lstrip()
     if s.startswith("::<"):  # rust turbofish `f::<T>(`
         s = s[2:]
-    if s.startswith("<"):  # explicit type arguments: skip a balanced <...>
+    # explicit type arguments: skip a balanced <...> (Go: [...], and a function cannot be indexed)
+    opener, closer = ("[", "]") if lang == "go" else ("<", ">")
+    if s.startswith(opener):
         depth = 0
         for k, ch in enumerate(s):
-            depth += {"<": 1, ">": -1}.get(ch, 0)
+            depth += {opener: 1, closer: -1}.get(ch, 0)
             if depth == 0:
                 s = s[k + 1 :].lstrip()
                 break
@@ -434,6 +441,7 @@ def contract_from_index(data: bytes, root: Path, lang: str) -> dict[str, Any]:
 
     defs_by_symbol: dict[str, DefKey] = {}
     indents: dict[str, int] = {}  # Python: the indent of a symbol's first `def`
+    same_symbol: dict[str, list[DefKey]] = collections.defaultdict(list)  # C / C++: every body of a symbol
     ctor_arity: dict[DefKey, int | None] = {}  # #4124: a class reference picks among these
     scopes: dict[str, list[tuple[tuple[int, int, int, int], DefKey]]] = collections.defaultdict(list)
     for d in docs:
@@ -449,6 +457,10 @@ def contract_from_index(data: bytes, root: Path, lang: str) -> dict[str, Any]:
             name = _name(o.symbol, display, lang)
             if not name:
                 continue
+            if lang in _C_LANGS:
+                import scip_lang
+
+                name = scip_lang.c_name(lines, _span(o.range), o.symbol) or name
             is_term = not o.symbol.startswith("local ") and _descriptors(o.symbol)[-1][1] == "."
             if is_term and kind not in CALLABLE_KINDS and not _binds_function(lines, o):
                 continue  # a term is a def only when it is bound to a function (`const f = () =>`)
@@ -467,6 +479,7 @@ def contract_from_index(data: bytes, root: Path, lang: str) -> dict[str, Any]:
                 # Python: a call lands on the LAST `def` of a name (an overload set's implementation),
                 # never on a nested function scip-python gave the enclosing method's symbol
                 defs_by_symbol[o.symbol] = key
+                same_symbol[o.symbol].append(key)
             scopes[d.path].append((_span(enclosing), key))
 
     edges: dict[tuple[DefKey, DefKey], int] = {}
@@ -493,17 +506,31 @@ def contract_from_index(data: bytes, root: Path, lang: str) -> dict[str, Any]:
                 # (Python has one `__init__`; an inherited one is not followed)
                 callee = _pick_constructor(classes[o.symbol], ctor_arity, lines, span)
             if callee is not None:
-                if _is_call(lines, span, lang) and callee != caller:
-                    edges.setdefault((caller, callee), span[0] + 1)
+                callees = [callee]
+                if lang in _C_LANGS and sym in same_symbol:  # this file's body, else every one
+                    callees = [k for k in same_symbol[sym] if k[0] == d.path]
+                    if not callees:
+                        callees = same_symbol[sym]
+                        if lang == "c":
+                            import scip_lang
+
+                            callees = scip_lang.link_group(root, d.path, lines, callees)
+                if _is_call(lines, span, lang, o.symbol):
+                    for target in callees:
+                        if target != caller:
+                            edges.setdefault((caller, target), span[0] + 1)
                 continue
             if o.symbol.startswith("local ") or o.symbol in defined:
                 continue
             ext = _external_name(o.symbol, kinds.get(o.symbol, 0), lang)
-            if ext and _is_call(lines, span, lang):
+            if ext and _is_call(lines, span, lang, o.symbol):
                 external.add((caller, ext))
 
-    # Python redeclarations (overloads, a property's setter) share one symbol: every body is a def
-    redeclared = {k for spans in scopes.values() for _span_, k in spans} if lang == "python" else set()
+    # Python redeclarations (overloads, a property's setter) and C's `#if` variants share one symbol:
+    # every body is a def
+    redeclared = (
+        {k for spans in scopes.values() for _span_, k in spans} if lang in {"python", "go"} | _C_LANGS else set()
+    )
     all_defs = sorted(set(defs_by_symbol.values()) | redeclared)
     return {
         "tool": tool.get("name", "scip"),
@@ -914,8 +941,15 @@ def main(argv: list[str] | None = None) -> int:
     m.add_argument("a")
     m.add_argument("b")
     m.add_argument("--samples", type=int, default=8)
+    db = sub.add_parser("compdb", help="print the compile_commands.json scip-clang reads")
+    db.add_argument("root")
+    db.add_argument("--lang", required=True, choices=sorted(_C_LANGS))
     a = ap.parse_args(argv)
-    if a.cmd == "contract":
+    if a.cmd == "compdb":
+        import scip_lang
+
+        print(json.dumps(scip_lang.compile_commands(Path(a.root), a.lang), indent=1))
+    elif a.cmd == "contract":
         print(json.dumps(contract_from_index(Path(a.index).read_bytes(), Path(a.root), a.lang)))
     else:
         print(compare(json.loads(Path(a.a).read_text()), json.loads(Path(a.b).read_text()), a.samples))

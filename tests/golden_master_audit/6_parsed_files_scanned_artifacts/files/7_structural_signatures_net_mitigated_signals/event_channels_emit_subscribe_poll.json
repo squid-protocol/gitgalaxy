@@ -4400,7 +4400,7 @@
       "shell/linux/autoload.sh": 0,
       "shell/linux/boot__install.sh": 0,
       "shell/linux/check-fpatchable-function-entry.sh": 0,
-      "shell/linux/config3270.sh": 0,
+      "shell/linux/config3270.sh": 4,
       "shell/linux/deflate_xip_data.sh": 0,
       "shell/linux/gen_compat_vdso_offsets.sh": 0,
       "shell/linux/gen_vdso32_offsets.sh": 0,
@@ -5112,6 +5112,6 @@
   "path": [
     "6. Parsed Files (Scanned Artifacts)",
     "7. Structural Signatures (Net Mitigated Signals)",
-    "Event Emitters"
+    "Event Channels (emit/subscribe/poll)"
   ]
 }

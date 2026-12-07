@@ -130,8 +130,8 @@
       "perl/bugzilla/Bug.pm": 83
     },
     "perl/exiftool": {
-      "perl/exiftool/ExifTool.pm": 124,
-      "perl/exiftool/exiftool": 5
+      "perl/exiftool/ExifTool.pm": 127,
+      "perl/exiftool/exiftool": 21
     },
     "perl/mojo": {
       "perl/mojo/WebSocket.pm": 1

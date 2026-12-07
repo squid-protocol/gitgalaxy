@@ -185,7 +185,7 @@ DEFINITION: dict[str, Any] = {
         "io": re.compile(
             r"\b(open|Pin|I2C|SPI|UART|ADC|PWM|RTC|SDCard|I2S|WLAN|LAN|socket|usocket|uos\.mount|aiohttp)\b"
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Implicit public defaults (undercased root defs) + explicit exports.
         "api": re.compile(
             r"^[ \t]*(?:async[ \t]+)?def\s+[^_]\w+|^[ \t]*class\s+[^_]\w+|^__all__[ \t]*=",
@@ -245,7 +245,12 @@ DEFINITION: dict[str, Any] = {
         # identical trap), dropping the trailing `\b` so it fires on the
         # realistic `def test_<name>` shape.
         # #2852 contract C1: the assert statement is the runtime guard -- safety's hit (#2626 applied to the twin)
-        "test": re.compile(r"\b(unittest|pytest|setUp|tearDown|Mock)\b|def[ \t]+test_"),
+        # #9623: an import line naming a framework, and a dotted chain (`unittest.mock`), are one site each (as python)
+        "test": re.compile(
+            r"(?m:^)[ \t]*(?:from|import)[ \t]+[^\n]{0,300}?\b(?:unittest|pytest|setUp|tearDown|Mock)\b[^\n]{0,300}"
+            r"|\b(?:unittest|pytest|setUp|tearDown|Mock)(?!\w)(?:\.\w{1,60}){0,6}"
+            r"|def[ \t]+test_"
+        ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
         "concurrency": re.compile(
@@ -403,7 +408,7 @@ DEFINITION: dict[str, Any] = {
         "cleanup": re.compile(
             r"\b(?<!def )(close|__exit__|del|gc\.collect|cleanup)\b\s*\(|\bfinally\s*:"  # #9625 python twin
         ),  # #2888 C1: `def close(self):` declares (python twin)
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # #2766: declaration-position only (python twin parity) -- the bare-word form
         # counted every usage of a private name.
         "encapsulation": re.compile(

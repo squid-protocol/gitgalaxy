@@ -154,13 +154,15 @@ No burned mainframe estate needs any of these gaps. Each is what the pinned repo
 | language | what the engine misses or gets wrong |
 |---|---|
 | fsharp | an external namespace matches a repo file by its last segment (`open Newtonsoft.Json` draws an edge to `Json.fs`); a module whose name differs from its file name is not found; a namespace `open` draws an edge to a like-named file (the open C# shape, contract C7) |
-| scheme | only the first import set of `(import ...)` is captured, as its last name part; `include` and `include-library-declarations` are not captured; precision is high, recall very low |
+| scheme | none measured on the pinned sample (precision and recall 100%): every import set, `include` / `include-library-declarations` and the load words are read, and a library resolves to the file that declares it, not the file named for it (#10109, #10300). Open: Racket `lib` / `planet` paths, Guile renamers, `load` with a computed path, and a path-qualified import resolving to a same-named file that declares another library (catalog IMP-SC-027) |
 | embedded_python | `from . import x` resolves to the package's `__init__.py`, not the submodule `x` (the capture is narrower than python's) |
 | sqlite | no disagreement on the pinned repos, which only use `.read`; the sample is small |
-| css | only the first target of a comma-list `@import` is captured; Less implies no `.less` extension; unquoted `.sass` imports, `*.import.scss` files, `meta.load-css()` and configured load paths are not read |
+| css | unquoted `.sass` imports, `*.import.scss` files, `meta.load-css()` and configured load paths are not read; outside Sass a target is read as a URL, so a package or bundler search path draws no edge |
 | html | `<base href>` is not read; a file name holding a comma or ` as ` is split at capture; inline `import` statements and import maps are not read; `<link rel>` values that load nothing (`canonical`, `alternate`) are captured too |
-| ada | a unit declared by several files that the path does not pick (alternative sources chosen by a `.gpr` file) draws no edge; `.gpr` files are not read |
+| ada | a unit declared by several files draws an edge only when the path or the `.gpr` `Source_Dirs` pick one: no edge for a source shared by projects that take different files, or under a project with computed or external directories, `Naming`, or excluded or listed source files; a build defined outside the repo's `.gpr` files is not seen |
 | makefile | no disagreement on the pinned repo |
+| hcl | no disagreement on the pinned repo (#10126): a relative module `source` is an edge to each `.tf` file of the folder (contract C7, R and HCL exception); a registry address or git URL draws none; `.hcl` and `.tfvars` files in the folder are not targets, and a `source` in Terragrunt `terraform {}` blocks is not captured |
+| r | no disagreement on the pinned repo (#10126): `library(pkg)` of a package whose `DESCRIPTION` is in the repo is an edge to each `R/*.R` file; `source()` of a script is not captured by the engine, and a package built from a `DESCRIPTION` outside the scan has no edge |
 
 Not measured, with the reason: apex has only the reflective `Type.forName(`, which names a class at run
 time; dockerfile's capture names images and build stages, not files in the repo.
@@ -382,6 +384,144 @@ precision 98.9% -> 99.5% (3,397 -> 3,541 judged), strict 94.6% -> 96.4%, recall 
 resolution recall 80.0% -> 83.9%; ambiguous precision 58.0% -> 48.4%, as the easy ambiguous rows
 became confident ones. Not yet read: a package clause that differs from its directory (`package
 lib` in `lib2/`), which still falls back to the import-stem match.
+
+### The SCIP pilot for Go (#10127)
+
+**Verdict (2026-12-05): scip-go does not replace go-callgraph.** It adds no edge, and it
+cannot follow a call through an interface or a func value. The rule is the one of the pilot
+above: replace only if the new edges hold up in source **and** the indexer covers at least
+90% of the incumbent's correct edges. A one-off measurement, not a gate.
+
+Pinned: `scip-go` v0.2.10 (`github.com/scip-code/scip-go/cmd/scip-go`), go1.26.10, against
+go-callgraph on `golang.org/x/tools` 0.37.0 (VTA). Corpora: the pinned cobra and gin of
+`tests/import_graph_corpus.json`. Index a **copy**:
+
+```sh
+scip-go --output index.scip                                          # in the copy
+python tests/tools/scip_callgraph.py contract index.scip <copy> --lang go > scip.json
+python tests/tools/scip_callgraph.py compare <go-callgraph.json> scip.json
+```
+
+| corpus | defs (go-callgraph / scip-go) | go-callgraph edges | scip-go edges | in both | only scip-go | raw coverage | external calls |
+|---|---|---|---|---|---|---|---|
+| cobra | 594 / 594 | 1636 | 1519 | 1519 | 0 | 92.8% | 1021 / 977 |
+| gin | 1319 / 1294 | 3070 | 2330 | 2330 | 0 | 75.9% | 3113 / 3000 |
+
+- **Every scip-go edge is a go-callgraph edge.** It is an independent confirmation of those
+  edges and finds none that VTA misses.
+- **cobra clears the bar** even if every missing edge is real. 113 of its 117 are calls of a
+  func value (`c.Run(c, args)`).
+- **gin does not.** Its 740 missing edges: 379 calls of a func value, 253 through a repo
+  interface, 68 through an outside interface (`w.WriteHeader` on an `http.ResponseWriter`), 34
+  `err.Error()` and 6 from `testdata`. To reach 90%, no more than 258 of them could be real.
+- **Samples of 24, ordered by a hash of the edge, judged in source:** 23 of 24 repo-interface
+  edges name a method that can run there (one is possible by type only), and 8 of 24
+  func-value edges do. Those two buckets alone then hold about 370 real calls, so coverage of
+  correct edges is about 86% at most. This is a sample estimate, not a ruled ledger. The
+  outside-interface and `err.Error()` buckets were not ruled.
+- **go-callgraph over-approximates func values.** 151 of the 379 are one line,
+  `value.handlers[0](nil)` in `tree_test.go`. Every tree that line sees is built from
+  `fakeHandler`, so at most one of the 151 targets can run there. All 11 of them in the sample
+  were wrong. The other 5 wrong ones are handlers a test registers and never runs.
+
+**Traps** (the adapter handles the first two):
+- A generic call `f[T](x)` has its type arguments between the name and the `(` (34 gin edges).
+- Every `func init()` of a package shares one symbol.
+- `scip-go` does not index `testdata` packages: gin's 25 missing defs are all in one such file.
+
+### The SCIP pilot for C and C++ (#10127)
+
+**Verdict (2026-12-05): scip-clang clears the bar on all three corpora; it adds edges libclang
+lacks, and it needs more adapter work than any earlier lane.** The rule is the one of the pilots
+above: replace only if the new edges hold up in source **and** the indexer covers at least 90%
+of the incumbent's correct edges. A one-off measurement, not a gate; nothing in the engine, the
+reference or a golden changed. Whether to retire `clang_callgraph.py` is the owner's call.
+
+Pinned: `scip-clang` v0.4.3 (x86_64 release binary), libclang 18.1.1 (`clang_callgraph.py`),
+host gcc/g++ for the builtin headers (no clang on the box). Corpora: the pinned hiredis and libuv
+(C) and fmt (C++) of `tests/import_graph_corpus.json`. Index a **copy**; scip-clang needs a
+compilation database, which the adapter writes with the flags libclang parses with:
+
+```sh
+python tests/tools/scip_callgraph.py compdb <copy> --lang c > compdb.json   # or --lang cpp
+scip-clang --compdb-path=compdb.json --index-output-path=index.scip          # in the copy
+python tests/tools/scip_callgraph.py contract index.scip <copy> --lang c > scip.json
+python tests/tools/scip_callgraph.py compare <clang_callgraph.json> scip.json
+```
+
+| corpus | defs (libclang / scip) | libclang edges | scip-clang edges | in both | raw coverage | share of scip edges libclang has |
+|---|---|---|---|---|---|---|
+| hiredis | 584 / 584 | 981 | 1066 | 980 | 99.9% | 91.9% |
+| libuv | 3376 / 3231 | 11392 | 11447 | 10747 | 94.3% | 93.9% |
+| fmt (with vendored gtest) | 4231 / 3022 | 9039 | 9935 | 8208 | 90.8% | 82.6% |
+| fmt (without it) | 2745 / 1601 | 2901 | 4090 | 2732 | 94.2% | 66.8% |
+
+- **Coverage is raw, so a lower bound** on the share of libclang's correct edges. fmt with
+  vendored gtest is marginal (90.8%); without gtest it is 94.2%.
+- **Source check:** 24 scip-only edges (8 per corpus, a fixed-seed hash order) were read in
+  source: 23 are real calls. The one debatable is a template specialisation linked to the
+  primary template. scip-clang also sees what libclang's single parse cannot: a `#ifdef _WIN32`
+  body, a call in a template that is only instantiated elsewhere.
+- **Residual gaps:** macro-generated definitions (libuv `RB_GENERATE_STATIC`,
+  `UV_LOOP_WATCHER_DEFINE`: the braces are in the macro, so no def); libclang's implicit
+  conversion ctor / operator edges (no source token); scip-clang merges one file's platform
+  builds, so a few scip-only edges hold for the Windows build only.
+
+**Traps** (the adapter handles all of them, with tests in `test_scip_callgraph.py`):
+- scip-clang writes no enclosing range, so a def's extent comes from source (C braces, ctor
+  `: a{0} {` initialisers, raw strings, `= default` is no body).
+- A reference inside a macro's arguments lands on the macro-name token; a name only *passed*
+  there (`CHECK(start(h, on_close))` passes `on_close`) is no call.
+- A class-template ctor/dtor definition is spelled `` Box#`Box<T>`(h) `` while its references are
+  `Box#Box(h)`; a `using ns::f;` creates a bodyless global symbol that swallows `f`'s calls.
+- A def macro (`TEST_IMPL(kill) {`) sits at the macro token: named by its argument; a wrapper
+  macro that expands to a second function (`*_iouring`) gets no extent of its own.
+- Per-platform files define one external name; a call links the bodies of its own build only
+  (a Windows-only caller links Windows bodies; a file naming `_WIN32` links all). One compdb
+  entry is written per platform build a file names, with `-D_MSC_VER=1800` for Windows-only sources.
+
+### The SCIP pilot for Ruby (#10127)
+
+**Verdict (2026-12-06): scip-ruby is a usable Level-2 reference for Ruby, and it is a lower bound.** Ruby
+has no incumbent reference (Level 1 only, against tree-sitter), so the comparison side is the engine's own call
+graph, with a source check of both sides' disagreements. A one-off measurement, not a gate: nothing in the
+engine, the baselines or a golden changed, and Ruby is not a gate lane. Whether to build the lane is the owner's call.
+
+Pinned: `scip-ruby` 0.5.1 (`scip-ruby-x86_64-linux` release binary, sha256
+`3b0eec58c00d2c742e182fc9070a048d933ff6485098bcc3e3c8b28fbcf32c8e`, Sorbet 0.6 inside; no Ruby install needed). Corpus: the pinned
+`rack/rack` (`a9833c8f`) of `tests/import_graph_corpus.json` (95 `.rb` files, `lib/` and `test/`). Index a **copy**:
+
+```sh
+scip-ruby --index-file index.scip --gem-metadata rack@3.2 .          # in the copy; 0.3 s
+python tests/tools/scip_callgraph.py contract index.scip <copy> --lang ruby > scip.json
+python tests/tools/scip_callgraph.py compare <engine-contract.json> scip.json
+```
+
+| | defs | edges | in both | share of the side's edges |
+|---|---|---|---|---|
+| gitgalaxy (engine) | 817 | 694 | 351 | 50.6% |
+| scip-ruby | 779 | 530 | 351 | 66.2% |
+
+- **scip-ruby's extra edges are real.** 24 scip-only edges (a fixed-seed hash order) were read in source: all 24
+  are calls (paren-less `forwarded_priority.each`, `hash[k] = v` as `[]=`, `include?` resolved through an alias, a call
+  in a default argument, `self.new(...)` as `initialize`).
+- **The engine-only edges are mostly name matches.** Of 24 engine-only edges read in source, about 5 are real
+  (`req.POST`, `@h.update` on a `Rack::Headers`, `parser.result`, `default_query_parser.new_depth_limit`); the rest link
+  `headers.each`, `params.map`, `lines.size`, `body.bytesize`, `@env.has_key?` or `@condition.call` to a same-named rack
+  method although the receiver is an array, hash, string or lambda. That puts the engine's correct edges near 420 and
+  scip-ruby's raw coverage of them near 83% (a sample estimate, not a ruled ledger).
+- **scip-ruby misses calls on a receiver Sorbet cannot type** (an instance variable assigned elsewhere): the five real
+  engine-only edges are of that kind. It is a precision reference, and its recall is a lower bound.
+- **Engine gaps this found** (no gate or burned estate needs them): no def at all for `lib/rack/directory.rb` (scip-ruby
+  has 10); a `def self.[](...)` operator def is named `self`, and `def []`, `[]=`, `<<`, `=~` are missing; the engine counts
+  the inline JavaScript of `show_exceptions.rb` and workflow YAML steps as defs.
+
+**Traps** (the adapter, `scip_lang.py`, handles them; tests in `test_scip_lang.py`):
+- scip-ruby writes an `enclosing_range` for an `attr_accessor` line, a `let` and a spec block (`<it '...'>`) as well as a
+  `def ... end`; only a range that starts with `def` is a body.
+- It writes no symbol kinds, and a reference to a method is a call with no `(` (`obj.name`, `name?`, `puts x`); a symbol
+  literal (`:name`, `method(:name)`) is not one.
+- A singleton method is `` Mod#`<Class:Mod>`#name(). ``; the engine names it `name`.
 
 ## Call resolution in C (#3784)
 

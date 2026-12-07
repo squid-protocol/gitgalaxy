@@ -14,6 +14,7 @@ from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: comp
 from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTINUE, ID_START
 
 from .._shared_patterns import (
+    _SCALA_NOT_BARE,
     CALLS_OUT_SCALA,
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
@@ -61,6 +62,12 @@ _SCALA_TEMPLATE_COLON = re.compile(r"\b(?:class|object|trait|enum|given|package)
 _SCALA_UNFINISHED = re.compile(r"(?:[,:.&|+\-*/<>!^%~?#@\[]|(?<![.\w])(?:extends|with|derives|new))\Z")
 _SCALA_TYPE_ALIAS = re.compile(r"\btype[ \t]+[^\W\d]")
 _SCALA_AFTER_NEW = re.compile(r"(?<![.\w])new\s*\Z")
+# #10126: an infix call `xs map {` / `lock synchronized {`: an operand ends the head and a space separates it from the name.
+_SCALA_OPERAND_END = re.compile(
+    r"(?:[)\]}\"'`]|(?<=\.)[\w$]+|(?<![.\w])(?!(?:"
+    + _SCALA_NOT_BARE
+    + r"|inline|opaque|open|transparent|end)\b)[\w$]+)\Z"
+)
 
 
 def _scala_expression_starts(text: str, start: int) -> bool:
@@ -71,8 +78,11 @@ def _scala_expression_starts(text: str, start: int) -> bool:
     if _SCALA_AFTER_NEW.search(head):
         return True  # `new Foo {`: the constructor call `calls_out` already reads
     if head:
-        opens = _SCALA_OPENS.search(head) or _SCALA_HEAD_CLOSED.match(head)
-        return bool(opens) and not _SCALA_TYPE_ALIAS.search(head)
+        if _SCALA_TYPE_ALIAS.search(head):
+            return False
+        if _SCALA_OPENS.search(head) or _SCALA_HEAD_CLOSED.match(head):
+            return True
+        return text[start - 1] in " \t" and bool(_SCALA_OPERAND_END.search(head[-80:]))
     end = newline + 1
     while end and text[end - 1].isspace():
         end -= 1
@@ -160,7 +170,11 @@ DEFINITION: dict[str, Any] = {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
         # decision. See branch_rule_contract.md, "Literals".
-        "_scope_filters": {"branch": "outside_literals", "short_circuit": "outside_literals"},
+        "_scope_filters": {
+            "branch": "outside_literals",
+            "short_circuit": "outside_literals",
+            "args": "outside_literals",
+        },  # #9784
         # Epic #3264 / ledger: `@Name(` is an annotation (C1); `f[T](...)` and `new pkg.T[A]` are calls
         "calls_out": CALLS_OUT_SCALA,
         "_calls_out_rewrite": _blank_scala_patterns,
@@ -291,7 +305,7 @@ DEFINITION: dict[str, Any] = {
             r"|Socket|ServerSocket|URL)\b"
             r"|\.(?:listFiles|openStream|openConnection)\b|\breadLine\s*\("
         ),
-        # 10. api: Public Surface Area. Implicit public visibility and Scala 3 @main entry points.
+        # 10. api (Public / Exported Surface). Implicit public visibility and Scala 3 @main entry points.
         "api": re.compile(
             r"\b(export)\b|@(?:main|GetMapping|PostMapping|Endpoint|Path)\b|^[ \t]*(?:override\s+|inline\s+|transparent[ \t]+)?def\s+[^_]["
             + ID_CONTINUE
@@ -555,7 +569,7 @@ DEFINITION: dict[str, Any] = {
         "cleanup": re.compile(
             r"\b(?<!def )(?:dispose|close|cleanup|cancel|free)\b[ \t]*\(|\.(?:dispose|close|cleanup|cancel|free)\b|\b(?:bracket|finally|onException)\b"
         ),  # #2888 C1/C3: `def close():` declares and a token in a log string is a name; call or receiver form only
-        # 47. encapsulation (Encapsulation / Access Modifiers)
+        # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|protected)\b|private\[[^\]]+\]"),
         # 48. listeners (Event Listeners / Observers) Waiting for state broadcasts.
         # BUG FIX: `on\(` ends on `(` (non-word), so the shared

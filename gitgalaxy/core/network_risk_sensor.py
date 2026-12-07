@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote
 
+from gitgalaxy.core.ada_projects import AdaProjects
 from gitgalaxy.core.copy_libraries import (
     CopyLibraries,
     DirectoryIndex,
@@ -47,6 +48,7 @@ from gitgalaxy.core.package_self_reference import (
     workspace_packages,
 )
 from gitgalaxy.core.path_proximity import proximity_rank
+from gitgalaxy.core.r_packages import RPackages
 from gitgalaxy.core.rust_modules import RustModules
 from gitgalaxy.core.source_text import read_source
 from gitgalaxy.core.unicode_paths import nfc
@@ -353,6 +355,8 @@ class NetworkRiskSensor:
         self._matlab: MatlabPackages | None = None
         self._csharp: CSharpNamespaces | None = None
         self._fsharp: FSharpModules | None = None
+        self._ada_projects: AdaProjects | None = None
+        self._r_packages: RPackages | None = None
         # #3665: the scanned directory, when the caller has one (galaxyscope sets
         # it). Only used to tell two same-named candidates apart as ONE file: a
         # symlinked header (`include/X.h -> ../Core/X.h`) is scanned at both paths.
@@ -465,6 +469,9 @@ class NetworkRiskSensor:
             if any(str(f.get("lang_id", "")).lower() in CSHARP_NAMESPACE_LANGS for f in files)
             else None
         )
+        # #10126: reads the `.gpr` files only when a unit is first left ambiguous (core/ada_projects.py).
+        self._ada_projects = AdaProjects(self.root)
+        self._r_packages = RPackages(self.root)
         self._fsharp = (
             FSharpModules(files, self.root)
             if any(str(f.get("lang_id", "")).lower() in FSHARP_MODULE_LANGS for f in files)
@@ -611,6 +618,8 @@ class NetworkRiskSensor:
         # #10126: a Sass load rule names a file by Sass's own lookup, never by the name search below.
         if src_def.get("imports_follow_sass_loading") and curr_path.lower().endswith(_SASS_SUFFIXES):
             return self._resolve_sass(target_token, curr_path, resolution_map)
+        if src_def.get("imports_follow_css_rules"):
+            return self._resolve_stylesheet(target_token, curr_path, resolution_map)
         # #10123: a mixed-in constant names the file mirroring it; a miss keeps the name search below.
         if src_def.get("imports_name_modules_by_constant") and _CONSTANT_PATH.fullmatch(target_token):
             claimed, hit = self._resolve_constant_module(target_token, curr_path, resolution_map, src_lang, file_facts)
@@ -1096,6 +1105,20 @@ class NetworkRiskSensor:
                 nearest = self._nearest_tree(path_matches, curr_path)
                 if nearest is not None:
                     return nearest
+        elif (
+            not path_matches
+            and not is_relative
+            and len(candidates) > 1
+            and LANGUAGE_DEFINITIONS.get(src_lang or "", {}).get("include_names_file_literally")
+        ):
+            # #10128: the token's path context picked none -- a bare `"Utilities.h"`, or a framework prefix no
+            # directory has (`<AsyncDisplayKit/ASVideoNode.h>`) -- so the same-named headers are all that is
+            # left; the one in the importer's own tree is the one its include path reaches (same rule as
+            # #6266). Needs a shared directory and no tie: `<SDWebImage/X.h>` for a file that lives only under
+            # a sibling module (nothing shared) stays unmatched.
+            nearest = self._nearest_tree(self._collapse_same_file(candidates), curr_path)
+            if nearest is not None:
+                return nearest
 
         # Stage 3 (#3199): the token carries no path context that separates
         # these candidates. Dropping the edge outright threw away most real
@@ -1160,6 +1183,18 @@ class NetworkRiskSensor:
             if hit is not None:
                 return hit
         return self._resolve_path_tail(path, resolution_map)
+
+    def _resolve_stylesheet(self, spec: str, curr_path: str, resolution_map: dict[str, list[str]]) -> str | None:
+        """#10126: the file a CSS / Less / Stylus / PostCSS `@import` names, or None.
+
+        The target is a URL (`_resolve_url_reference`): a miss, a package name or a `~pkg` path draws
+        no edge. Less and Stylus also try their own suffix on a target written without one.
+        """
+        hit = self._resolve_url_reference(spec, curr_path, resolution_map)
+        suffix = posixpath.splitext(curr_path)[1].lower()
+        if hit is None and suffix in (".less", ".styl") and not posixpath.splitext(spec)[1] and "?" not in spec:
+            return self._resolve_url_reference(spec + suffix, curr_path, resolution_map)
+        return hit
 
     def _resolve_sass(self, spec: str, curr_path: str, resolution_map: dict[str, list[str]]) -> str | None:
         """#10126: the file a Sass `@use` / `@forward` / `@import` target loads, or None.
@@ -1586,8 +1621,9 @@ class NetworkRiskSensor:
         """#3641: the one file declaring the compilation unit `target_token`, or None.
 
         A spec (`.ads`) stands for its unit over the body. Several remaining declarers are picked
-        by the path only: the importer's own directory, else its parallel tree (contract C8).
-        No nearest-tree guess: alternative sources for one unit are chosen by a build file (#261).
+        by the path: the importer's own directory, else its parallel tree (contract C8), and
+        where the path says nothing by the GNAT project files (#10126, core/ada_projects.py).
+        No nearest-tree guess (#261).
         """
         key = target_token.casefold() if src_lang in CASE_INSENSITIVE_IMPORT_LANGS else target_token
         hits = [
@@ -1603,9 +1639,12 @@ class NetworkRiskSensor:
             return hits[0] if hits else None
         here = posixpath.dirname(curr_path.replace("\\", "/"))
         beside = [c for c in hits if posixpath.dirname(c.replace("\\", "/")) == here]
-        if beside:
-            return beside[0] if len(beside) == 1 else None
-        return self._build_variant(hits, curr_path, named=False)
+        if len(beside) == 1:
+            return beside[0]
+        picked = None if beside else self._build_variant(hits, curr_path, named=False)
+        if picked is None and src_lang == "ada" and self._ada_projects is not None:
+            picked = self._ada_projects.pick(curr_path, hits)
+        return picked
 
     def _resolve_declaration(
         self,
@@ -1883,6 +1922,34 @@ class NetworkRiskSensor:
             return ranked[0]
         return None
 
+    def _folder_targets(self, token: Any, curr_path: str, src_lang: str) -> list[str] | None:
+        """#10126 (import contract, R and HCL exception): a package or module is its folder, so an import of one
+        held in the repo is an edge to each file of the folder. None when the language has no such import.
+
+        HCL: a module `source` of `./m`, `../m`, `.` or `..` is the `.tf` files directly in that directory; a
+        registry address or git URL names nothing in the scan, so []. R: `library(pkg)` of a package whose
+        `DESCRIPTION` is in the repo is that package's `R/*.R` files (core/r_packages.py); any other name is [].
+        """
+        if src_lang not in ("hcl", "r") or not isinstance(token, str):
+            return None
+        if src_lang == "r":
+            if self._r_packages is None:
+                return []
+            paths = list(self._by_norm_path.values())
+            return [t for t in self._r_packages.targets(token, curr_path, paths) if t != curr_path]
+        spec = nfc(token)
+        if not (spec.startswith(("./", "../")) or spec in (".", "..")):
+            return []
+        base = posixpath.normpath(posixpath.join(posixpath.dirname(curr_path.replace("\\", "/")), spec))
+        if base == ".." or base.startswith("../"):
+            return []
+        prefix = "" if base == "." else base + "/"
+        return sorted(
+            path
+            for norm, path in self._by_norm_path.items()
+            if norm.startswith(prefix) and norm.endswith(".tf") and "/" not in norm[len(prefix) :] and path != curr_path
+        )
+
     def _glob_targets(self, token: Any, curr_path: str, src_lang: str) -> list[str] | None:
         """#10123 (import contract C9): the files a file-glob import names, or None when `token` is no glob.
 
@@ -1890,6 +1957,9 @@ class NetworkRiskSensor:
         the importer itself. Only a glob relative to the importer expands: any other names a search path
         outside the scan (stdlib, a shard), so it is [] and never falls back to a name search.
         """
+        folder = self._folder_targets(token, curr_path, src_lang)
+        if folder is not None:
+            return folder
         definition = LANGUAGE_DEFINITIONS.get(src_lang, {})
         if not definition.get("imports_expand_globs") or not isinstance(token, str):
             return None

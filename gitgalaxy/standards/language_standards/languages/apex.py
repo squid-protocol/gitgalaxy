@@ -207,7 +207,7 @@ DEFINITION: dict[str, Any] = {
             r"\[\s*(?:SELECT|FIND)\b[^\]]*\]|\b(Http|HttpRequest|HttpResponse|Database\.executeBatch|HTLoad|HTGet|ENQUIRE)\b",
             re.I,
         ),
-        # 10. api: Public Surface Area. Exposed global interfaces, REST resources, and UI hooks.
+        # 10. api (Public / Exported Surface). Exposed global interfaces, REST resources, and UI hooks.
         "api": re.compile(
             r"\b(global|webservice)\b|@(?:RestResource|HttpGet|HttpPost|HttpPut|HttpDelete|HttpPatch|AuraEnabled|InvocableMethod|RemoteAction)\b",
             re.I,
@@ -397,7 +397,7 @@ DEFINITION: dict[str, Any] = {
         "cleanup": re.compile(
             r"\b(Database\.rollback|clear)\s*\(", re.I
         ),  # #2878 C6: emptyRecycleBin is high_risk_execution\'s
-        # 47. encapsulation (Encapsulation / Access Modifiers)
+        # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|protected)\b", re.I),
         # 48. listeners (Event Listeners / Observers) Triggers listening for events.
         "listeners": re.compile(r"^[ \t]*trigger\s+[a-z_]\w*\s+on\b", re.I | re.M),

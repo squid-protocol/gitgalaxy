@@ -3251,7 +3251,7 @@
       "perl/exiftool/Makefile.PL": 0,
       "perl/exiftool/README": 0,
       "perl/exiftool/RandomAccess.pm": 4,
-      "perl/exiftool/exiftool": 3
+      "perl/exiftool/exiftool": 7
     },
     "perl/mojo": {
       "perl/mojo/IOLoop.pm": 0,
@@ -3267,7 +3267,7 @@
       "perl/spamassassin/Makefile.PL": 4,
       "perl/spamassassin/Message.pm": 26,
       "perl/spamassassin/Parser.pm": 13,
-      "perl/spamassassin/PerMsgStatus.pm": 33,
+      "perl/spamassassin/PerMsgStatus.pm": 32,
       "perl/spamassassin/SpamAssassin.pm": 10
     },
     "php": {

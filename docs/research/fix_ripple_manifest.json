@@ -1,14 +1,209 @@
 {
-  "note": "Slice 1: the C repositories of the study. `sha` is null until pinned: the study's SHAs were in a scratch directory that no longer exists, so the first pinned run records HEAD in `config.pins` and a follow-up commits those SHAs. Licence is checked per repository when it is pinned (docs/research/third-party-material-policy.md); nothing from these repositories is committed. Clone each into <corpora>/<name>, outside this repository.",
+  "note": "Slices 1-2: C, Go and Java repositories of the study (`lang` per entry, default c). `sha` is null until pinned: the study's SHAs were in a scratch directory that no longer exists, so the first pinned run records HEAD in `config.pins` and a follow-up commits those SHAs. Licence is checked per repository when it is pinned (docs/research/third-party-material-policy.md); nothing from these repositories is committed. Clone each into <corpora>/<name>, outside this repository.",
   "engine_sha_of_study": "981e9ec",
   "repos": [
-    {"name": "curl", "url": "https://github.com/curl/curl", "set": "development", "sha": null},
-    {"name": "redis", "url": "https://github.com/redis/redis", "set": "development", "sha": null},
-    {"name": "nginx", "url": "https://github.com/nginx/nginx", "set": "development", "sha": null},
-    {"name": "openssl", "url": "https://github.com/openssl/openssl", "set": "development", "sha": null},
-    {"name": "libuv", "url": "https://github.com/libuv/libuv", "set": "fresh", "sha": null},
-    {"name": "libgit2", "url": "https://github.com/libgit2/libgit2", "set": "fresh", "sha": null},
-    {"name": "git", "url": "https://github.com/git/git", "set": "fresh", "sha": null},
-    {"name": "haproxy", "url": "https://github.com/haproxy/haproxy", "set": "fresh", "sha": null}
+    {
+      "name": "curl",
+      "url": "https://github.com/curl/curl",
+      "set": "development",
+      "sha": null,
+      "lang": "c"
+    },
+    {
+      "name": "redis",
+      "url": "https://github.com/redis/redis",
+      "set": "development",
+      "sha": null,
+      "lang": "c"
+    },
+    {
+      "name": "nginx",
+      "url": "https://github.com/nginx/nginx",
+      "set": "development",
+      "sha": null,
+      "lang": "c"
+    },
+    {
+      "name": "openssl",
+      "url": "https://github.com/openssl/openssl",
+      "set": "development",
+      "sha": null,
+      "lang": "c"
+    },
+    {
+      "name": "libuv",
+      "url": "https://github.com/libuv/libuv",
+      "set": "fresh",
+      "sha": null,
+      "lang": "c"
+    },
+    {
+      "name": "libgit2",
+      "url": "https://github.com/libgit2/libgit2",
+      "set": "fresh",
+      "sha": null,
+      "lang": "c"
+    },
+    {
+      "name": "git",
+      "url": "https://github.com/git/git",
+      "set": "fresh",
+      "sha": null,
+      "lang": "c"
+    },
+    {
+      "name": "haproxy",
+      "url": "https://github.com/haproxy/haproxy",
+      "set": "fresh",
+      "sha": null,
+      "lang": "c"
+    },
+    {
+      "name": "memcached",
+      "url": "https://github.com/memcached/memcached",
+      "set": "wave2",
+      "lang": "c",
+      "sha": null
+    },
+    {
+      "name": "tmux",
+      "url": "https://github.com/tmux/tmux",
+      "set": "wave2",
+      "lang": "c",
+      "sha": null
+    },
+    {
+      "name": "lua",
+      "url": "https://github.com/lua/lua",
+      "set": "wave2",
+      "lang": "c",
+      "sha": null
+    },
+    {
+      "name": "libssh2",
+      "url": "https://github.com/libssh2/libssh2",
+      "set": "wave2",
+      "lang": "c",
+      "sha": null
+    },
+    {
+      "name": "mbedtls",
+      "url": "https://github.com/Mbed-TLS/mbedtls",
+      "set": "wave2",
+      "lang": "c",
+      "sha": null
+    },
+    {
+      "name": "zstd",
+      "url": "https://github.com/facebook/zstd",
+      "set": "wave2",
+      "lang": "c",
+      "sha": null
+    },
+    {
+      "name": "caddy",
+      "url": "https://github.com/caddyserver/caddy",
+      "set": "wave2",
+      "lang": "go",
+      "sha": null
+    },
+    {
+      "name": "prometheus",
+      "url": "https://github.com/prometheus/prometheus",
+      "set": "wave2",
+      "lang": "go",
+      "sha": null
+    },
+    {
+      "name": "hugo",
+      "url": "https://github.com/gohugoio/hugo",
+      "set": "wave2",
+      "lang": "go",
+      "sha": null
+    },
+    {
+      "name": "fzf",
+      "url": "https://github.com/junegunn/fzf",
+      "set": "wave2",
+      "lang": "go",
+      "sha": null
+    },
+    {
+      "name": "cli",
+      "url": "https://github.com/cli/cli",
+      "set": "wave2",
+      "lang": "go",
+      "sha": null
+    },
+    {
+      "name": "traefik",
+      "url": "https://github.com/traefik/traefik",
+      "set": "wave2",
+      "lang": "go",
+      "sha": null
+    },
+    {
+      "name": "grpc-go",
+      "url": "https://github.com/grpc/grpc-go",
+      "set": "wave2",
+      "lang": "go",
+      "sha": null
+    },
+    {
+      "name": "gin",
+      "url": "https://github.com/gin-gonic/gin",
+      "set": "wave2",
+      "lang": "go",
+      "sha": null
+    },
+    {
+      "name": "commons-lang",
+      "url": "https://github.com/apache/commons-lang",
+      "set": "wave2",
+      "lang": "java",
+      "sha": null
+    },
+    {
+      "name": "commons-io",
+      "url": "https://github.com/apache/commons-io",
+      "set": "wave2",
+      "lang": "java",
+      "sha": null
+    },
+    {
+      "name": "jsoup",
+      "url": "https://github.com/jhy/jsoup",
+      "set": "wave2",
+      "lang": "java",
+      "sha": null
+    },
+    {
+      "name": "jackson-databind",
+      "url": "https://github.com/FasterXML/jackson-databind",
+      "set": "wave2",
+      "lang": "java",
+      "sha": null
+    },
+    {
+      "name": "guava",
+      "url": "https://github.com/google/guava",
+      "set": "wave2",
+      "lang": "java",
+      "sha": null
+    },
+    {
+      "name": "mockito",
+      "url": "https://github.com/mockito/mockito",
+      "set": "wave2",
+      "lang": "java",
+      "sha": null
+    },
+    {
+      "name": "maven",
+      "url": "https://github.com/apache/maven",
+      "set": "wave2",
+      "lang": "java",
+      "sha": null
+    }
   ]
 }

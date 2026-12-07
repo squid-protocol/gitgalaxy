@@ -225,6 +225,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | W6 | MQ | only MQOPEN / MQGET / MQPUT / MQPUT1 / MQCLOSE from a CICS program, Hconn MQHC_DEF_HCONN; every other MQI call refused by name | REFUSED | yes (carddemo-codate01, #4892) |
 | W7 | MQ | CONVERT with the message's own CCSID and encoding (MQCCSI_Q_MGR: the queue manager's, stated, default 37) is a no-op; any conversion refused | REFUSED | yes (carddemo-codate01, #4892) |
 | W8 | MQ | DEFAULT_CONTEXT: PutApplType MQAT_CICS, PutDate / PutTime the case clock as GMT, UserIdentifier / AccountingToken / PutApplName placeholders; NO_CONTEXT blank | ASSUMED | yes (carddemo-codate01, #4892) |
+| W9 | MQ | estate-crucible MQSA / MQBR carry stand-in MQ copybooks (MQSMD, MQSOD, MQSGMO, MQSPMO, MQSCNO, MQSSD and the rest) written from public IBM MQ 9.3 / 9.4 documentation, with the planted MQI calls beyond OPEN / GET / PUT1 / CLOSE; MQBEGIN and MQSTAT are not planted (no z/OS statement); none of it is translator support | ASSUMED | no (level estate only: no engine or translator path reads these copybooks as MQ support; W1 / W6 stand for the translator) |
 | J1 | Java | VSAM files on H2, not the target database | ASSUMED | — |
 | M1 | method | The scenarios are ours, not production traffic | — | — |
 | M2 | method | SQL faults: injected on both sides at a statement (#4173), the SQLCA as the stub sets it | MATCHED (ASSUMED SQLCA) | yes (17 Db2 cases) |
@@ -8021,6 +8022,32 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
 - **Declared difference.** UserIdentifier, AccountingToken and PutApplName are placeholders, and PutDate / PutTime
   are the pinned case clock: z/OS fills them from the running task and the real clock.
 
+### W9. The Warlords level estate's MQ copybooks and plants — estate-written stand-ins, level-authoring only (#7065, #4892)
+- **Owner ruling (2026-12-07, #7065 comment 7486249808).** Mainframe-evidence-policy section 2 (burned estates only) limits
+  equivalence cases and proof work; it does not limit authoring a level estate (section 5), which is synthetic by design. So
+  MQI calls beyond the core four are planted in the Warlords of the Message Seas level (estate-crucible `MQSA`, `MQBR`),
+  each horror citing the IBM MQ manual for its release. Section 6 ("MQ copybooks stay refused until an MQ model exists",
+  #4514) gets an owner exception **for this estate only**: the stand-in copybooks below are written from public IBM
+  documentation, never copied from IBM's, and are not shipped as translator support or in any burned estate. Section 2
+  stays as written for case and proof work on a non-burned program.
+- **What the stand-ins are.** `estate/apps/MQSA/copybook/` and `MQBR/copybook/` in estate-crucible: `MQSMD`, `MQSOD`, `MQSGMO`,
+  `MQSGMOH`, `MQSPMO`, `MQSPMOH`, `MQSCNO`, `MQSSD`, `MQSSRO`, `MQSPD`, `MQSDLH`, `MQSTM`, `MQSTMC2`, `MQSCBD`, `MQSCBDF`,
+  `MQSCBC`, `MQSCTLO` (and the MQBR `MQB*` set). Field names are the estate's own (`MQS-` prefix, not IBM's `MQMD-`); field
+  lengths, the version numbers and the 8-byte `S9(18)` message-handle width are read from IBM MQ 9.3 / 9.4 *Developing
+  applications reference*. Option and constant values the key does not assert are the estate's own and unasserted (slice 5).
+  The key asserts call shapes, the COPYs, handle widths and copybook field lengths only; no queue behaviour is modelled or proven.
+- **Per-call z/OS check, not a blanket.** A verb is planted only when an IBM page for it, or for its structure, documents z/OS
+  use. Not planted, with the reason: MQPUT with a distribution list (MQPUT page: "Not supported on IBM MQ for z/OS"); MQSTAT
+  (the MQSTAT, MQSTS and copy-file pages give no z/OS statement, slices 8 and 10); **MQBEGIN** (slice 12: IBM MQ 9.4 *Developing applications*, "Sync point calls", read 2026-12-07: "IBM MQ for z/OS provides the MQCMIT and MQBACK calls", with RRS use "MQCMIT and MQBACK or SRRCMIT and SRRBACK"; MQ's own global unit of work started by MQBEGIN is described under "Global units of work on AIX, Linux, and Windows"; the z/OS unit-of-work calls are planted in `MQSARRS` / `MQSABKO`, H-0111 / H-0113). The MQBEGIN page's COBOL form,
+  `CALL 'MQBEGIN' USING HCONN, BEGINOPTIONS, COMPCODE, REASON`, is the shape to plant when a z/OS release page confirms it.
+- **Sources.** https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqbegin-begin-unit-work (MQBEGIN; the COBOL form) and
+  https://www.ibm.com/docs/en/ibm-mq/9.4?topic=reference-sync-point-calls (platform list); local copies `mq94.develop` and `mq94.refdev`.
+- **What we assume.** That a stand-in laid out from the reference's field tables has IBM's byte offsets (the key asserts field
+  lengths; no z/OS run backs them), and that the absence of a z/OS statement for MQBEGIN / MQSTAT is not support. Oracle-unbacked.
+- **Where it ends.** Any case, equivalence or proof run over an MQSA / MQBR program is out of scope (section 2): the engine's
+  first-time run on this level is recorded once in the level README with its date and commit, as scan evidence only.
+- **Status:** ASSUMED (IBM text for the shapes and lengths; the estate's own names and unasserted values).
+
 ## The Java side
 
 ### J1. Files on H2 — ASSUMED
@@ -8123,4 +8150,4 @@ Each answer becomes either a model that matches (MATCHED) or a declared differen
   render` writes a local copy to read.
 
 ### z/OS calibration
-0 of 149 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).
+0 of 150 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).

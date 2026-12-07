@@ -233,7 +233,7 @@
     "objective-c/afnetworking": {
       "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": [
         {
-          "Call Sites": 1,
+          "Call Sites": 2,
           "Calling Files": 1,
           "Kind": "function",
           "Name": "AFImageWithDataAtScale",

@@ -38772,8 +38772,8 @@
       "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": {
         "AFErrorOrUnderlyingErrorHasCodeInDomain@53": 5,
         "AFErrorWithUnderlyingError@38": 5,
-        "AFImageWithDataAtScale@559": 1,
-        "AFInflatedImageFromResponseWithDataAtScale@568": 0,
+        "AFImageWithDataAtScale@559": 2,
+        "AFInflatedImageFromResponseWithDataAtScale@568": 1,
         "AFJSONObjectByRemovingKeysWithNullValues@63": 1,
         "af_safeImageWithData@537": 0,
         "af_safeImageWithData@544": 1,

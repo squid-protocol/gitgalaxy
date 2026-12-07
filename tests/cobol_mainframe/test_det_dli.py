@@ -1147,6 +1147,61 @@ def test_command_code_u_v_on_a_lower_ssa_after_c_is_refused_by_name_on_both_runt
     assert why in (e.value.stderr or b"").decode("utf-8")
 
 
+# #4893: command code D on a lone C SSA of a get (`EMP *CD(key)`), calls appended to DLICMD (so after Q82). IBM IMS 15.4
+# Application Programming APIs, "D command code": the segments of the D-coded SSAs are placed in the I/O area one after the
+# other, and the call retrieves as without D ("has no effect on the IMS retrieval logic"); D on the last (here the only,
+# lowest) SSA adds nothing, so the call answers as the same call without it (ASSUMPTION in I5: the text read does not
+# say what D on a concatenated-key SSA returns beyond that segment). C on a get is Table 57-allowed. Written from that text
+# before either runtime ran it.
+CD_STEPS = [
+    ("GU", "C-CDE", "IOA", "SHOW1", "[  ] E002BOB"),  # DLICMD's own C-CDE: only the segment the key names comes back
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GN", "C-CD1", "IOA", "SHOW1", "[  ] E001NEWNM"),
+    ("GHU", "C-CD1", "IOA", "SHOW1", "[  ] E001NEWNM"),
+    ("REPL", "", "IOA", "SHOW1", "[  ] E001NEWNM"),  # the hold is the one segment, no path replace
+    ("GU", "C-CDX", "IOA", "SHOW1", "[GE]"),
+]
+CD_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CD_STEPS, 83)]
+
+
+@E2E
+def test_command_code_d_on_a_lone_c_ssa_answers_the_same_on_both_runtimes(tmp_path):
+    cpath = _cpath(CD_STEPS)
+    item = """       01  C-CD1.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CD('.
+           05 FILLER             PIC X(9) VALUE 'D100E001)'.
+       01  C-CDX.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CD('.
+           05 FILLER             PIC X(9) VALUE 'D100E999)'.
+"""
+
+    def edit(s: str) -> str:
+        return cpath(_swap("       LINKAGE SECTION.", item + "       LINKAGE SECTION.")(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CD_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CD_EXPECTED
+    assert cobol_db == java_db
+
+
+# #4893: D on the C SSA with a lower SSA after it stays refused by name on both runtimes (the C segment would be a path
+# segment above the lower one: not modelled).
+@E2E
+def test_command_code_d_on_the_c_ssa_before_a_lower_ssa_is_refused_by_name_on_both_runtimes(tmp_path):
+    cpath = _cpath([("GU", "C-CDE S-SKL", "IOA", "SHOW1", "[  ] S1COBOL")])
+
+    def edit(s: str) -> str:
+        return cpath(s)
+
+    why = "the command code C beside another SSA with a command code"
+    with pytest.raises(AssertionError, match=re.escape(why)):
+        _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert why in (e.value.stderr or b"").decode("utf-8")
+
+
 # #4893: command code C after unqualified D SSAs on a GNP / GHNP, calls appended to DLICMD (so after Q82). IBM IMS 15.4
 # Application Programming APIs, "C command code": "To return segments to your program in the path to the segment specified by
 # the concatenated key, you can use unqualified SSA containing the D command code" (`PATIENT *D` then `ILLNESS *C(key)`);
@@ -2051,8 +2106,6 @@ def _swaps(*pairs: tuple[str, str]):
         (_swap("IOA S-DEPT S-EMP C-SKL", "IOA C-DDQ C-CE2"), "the command code C other than"),
         (_swap("IOA S-DEPT C-EL", "IOA C-CE2 C-EL"), "the command code C beside another SSA with a command code"),
         (_swap("F-ISRT PCB1 IOA C-DQ C-EF", "F-ISRT PCB1 IOA C-CE2"), "the command code C on an ISRT's object segment"),
-        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-CE2", "CALL 'CBLTDLI' USING F-GU PCB1 IOA C-CDE"),
-         "the command code D beside C"),
         # L before the last SSA is modelled on a GU and a GN from the start (#4893), not on a GNP, and not beside U / V
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA S-DEPT C-EL", "CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-DL C-EL"),
          "the command code L other than"),  # L on a path SSA of a GNP

@@ -1114,7 +1114,7 @@ public final class DetDli {
             if (s[i].path && fn.charAt(0) != 'G' && !isrt) { // #5233: D on an ISRT is the path insert
                 throw refuse("the command code D on a " + fn.trim());
             }
-            if (s[i].path && s[i].cat != null) {
+            if (s[i].path && s[i].cat != null && (s.length > 1 || isrt)) { // #4893: D on a lone C SSA of a get is D on the last segment, which adds nothing
                 throw refuse("the command code D beside C");
             }
             if (s[i].noRepl && (fn.charAt(0) != 'G' || fn.charAt(1) != 'H' || !s[i].path)) {

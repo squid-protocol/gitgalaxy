@@ -665,7 +665,7 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
             snprintf(what, sizeof what, "the command code D on a %.4s", fn);
             refuse(what);
         }
-        if (s[i].path && s[i].cat) refuse("the command code D beside C");
+        if (s[i].path && s[i].cat && (k > 1 || is)) refuse("the command code D beside C"); /* #4893: D on a lone C SSA of a get is D on the last segment: no effect */
         if (s[i].norepl && (fn[0] != 'G' || fn[1] != 'H' || !s[i].path)) {
             char what[64];
             snprintf(what, sizeof what, "the command code N other than with D on a get-hold call (%.4s)", fn);

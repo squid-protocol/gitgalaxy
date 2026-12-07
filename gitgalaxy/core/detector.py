@@ -1129,9 +1129,8 @@ def _blank_keeping_holes(text: str, hole_open: str) -> str:
     return "".join(out)
 
 
-# #9834: javascript's class-member scope filter (`_js_class_member_spans`): a class body opens at the first `{` after
-# `class`; a member head is `name(params) {` (the keyword is already consumed by the match).
-_JS_CLASS_OPEN_RE = re.compile(r"\bclass\b[^{};]*\{")
+# #9834: javascript's class-member scope filter (`_js_class_member_spans`): a class body opens where
+# `_ts_js_body_opens` says; a member head is `name(params) {` (the keyword is already consumed by the match).
 _JS_BRACE_RE = re.compile(r"[{}]")
 _JS_METHOD_HEAD_RE = re.compile(r"[ \t]*\([^()\n]*\)[ \t]*\{")
 
@@ -4817,15 +4816,13 @@ _TS_JS_KEYWORD_METHOD = re.compile(
     re.MULTILINE,
 )
 _TS_JS_CLASS_WORD = re.compile(r"(?<![.\w$])class(?=[ \t\r\n]*[{<]|[ \t\r\n]+[A-Za-z_$])")
-_TS_JS_HEADER_BOUND = 500  # characters read back for a class header
+_TS_JS_HEADER_BOUND = 2000  # characters of a class or interface header read for its body `{`
 _TS_JS_PARAMS_BOUND = 4000  # characters of a parameter list
 _TS_JS_GENERICS = re.compile(r"[ \t]*<(?:[^<>(){};]|<[^<>(){};]{0,100}>){0,200}>")
 _TS_JS_RETURN_TYPE = re.compile(r"\s{0,100}(?::(?:[^{};=]|=>){0,200})?\{")
-# the text after a `}` that still belongs to the header it closed inside (`extends mix({a: 1}) {`)
 # #10124: what precedes a `{` that opens an object literal (an expression), not a block
 _TS_JS_LITERAL_OPENER = re.compile(r"(?:[=(,\[?]|\b(?:return|default|yield|await))[ \t\r\n]*$")
 _TS_JS_CASE_LABEL = re.compile(r"[ \t\r\n]*(?:case\b|default[ \t]*:)")
-_TS_JS_HEADER_RESUME = re.compile(r"[ \t\r\n]*(?:[)>,]|implements\b|extends\b)")
 _JS_METHOD_BODY = re.compile(r"\s{0,100}\{")
 _TS_INTERFACE_WORD = re.compile(r"(?<![.\w$])interface(?=[ \t\r\n]+[A-Za-z_$])")
 _TS_RETURN_COLON = re.compile(r"\s{0,100}:")
@@ -4899,44 +4896,37 @@ def _ts_js_keyword_methods(safe: str, lang_id: str) -> list[tuple[re.Match[str],
     found: list[tuple[re.Match[str], str]] = []
     braces = re.finditer(r"[{};]", safe)
     brace = next(braces, None)
-    # per open block: [is a class body, where its header began, is an object literal, paren cursor, paren depth,
-    # may hold signatures]
+    class_opens = _ts_js_body_opens(safe, _TS_JS_CLASS_WORD)
+    interface_opens = _ts_js_body_opens(safe, _TS_INTERFACE_WORD) if typed else set()
+    # per open block: [is a class body, is an object literal, paren cursor, paren depth, may hold signatures]
     open_blocks: list[list] = []
     statement_start = 0
-    resume_from: int | None = None  # header start of the block just closed, while a header may continue
     for match in _TS_JS_KEYWORD_METHOD.finditer(safe):
         while brace is not None and brace.start() < match.start(1):
             if brace.group() == "{":
-                header_start = statement_start
-                if resume_from is not None and _TS_JS_HEADER_RESUME.match(safe, statement_start, brace.start()):
-                    header_start = resume_from
-                header_start = max(header_start, brace.start() - _TS_JS_HEADER_BOUND)
-                is_class = _TS_JS_CLASS_WORD.search(safe, header_start, brace.start()) is not None
+                is_class = brace.start() in class_opens
                 is_literal = holds_signatures = False
                 if not is_class:
                     head = safe[max(statement_start, brace.start() - 200) : brace.start()]
                     case_label = head.rstrip().endswith(":") and _TS_JS_CASE_LABEL.match(head)
                     if _TS_JS_LITERAL_OPENER.search(head) and not case_label:
                         is_literal = True
-                    elif head.rstrip().endswith(":") and open_blocks and open_blocks[-1][2]:
+                    elif head.rstrip().endswith(":") and open_blocks and open_blocks[-1][1]:
                         is_literal = True  # a property value inside a literal, not a label
                     holds_signatures = typed and (
                         is_literal
                         or (head.rstrip().endswith(_TS_TYPE_OPENERS) and not case_label)
-                        or _TS_INTERFACE_WORD.search(safe, header_start, brace.start()) is not None
+                        or brace.start() in interface_opens
                     )
-                open_blocks.append([is_class, header_start, is_literal, brace.end(), 0, holds_signatures])
-                resume_from = None
+                open_blocks.append([is_class, is_literal, brace.end(), 0, holds_signatures])
             elif brace.group() == "}" and open_blocks:
-                resume_from = open_blocks.pop()[1]
-            else:
-                resume_from = None
+                open_blocks.pop()
             statement_start = brace.end()
             brace = next(braces, None)
         if not open_blocks:
             continue
         top = open_blocks[-1]
-        is_class, is_literal, holds_signatures = top[0], top[2], top[5]
+        is_class, is_literal, holds_signatures = top[0], top[1], top[4]
         if not (is_class or is_literal or holds_signatures):
             continue
         span = _ts_js_params_span(safe, match.end(1), typed)
@@ -4957,35 +4947,53 @@ def _ts_js_keyword_methods(safe: str, lang_id: str) -> list[tuple[re.Match[str],
             continue
         elif is_literal:
             # an object literal's own member: only at parenthesis depth zero, straight after `{` or `,`
-            text = safe[top[3] : match.start()]
-            top[4] += text.count("(") + text.count("[") - text.count(")") - text.count("]")
-            top[3] = match.start()
-            if top[4] or not before or before not in "{,":
+            text = safe[top[2] : match.start()]
+            top[3] += text.count("(") + text.count("[") - text.count(")") - text.count("]")
+            top[2] = match.start()
+            if top[3] or not before or before not in "{,":
                 continue
         found.append((match, safe[opener + 1 : closer]))
     return found
 
 
 def _ts_js_class_body_open(safe: str, start: int, limit: int) -> int | None:
-    """Index of the `{` that opens a class body, skipping braces inside the header (#10124).
+    """Index of the `{` that opens a class or interface body, skipping braces inside the header (#10124).
 
     `class A extends mix({ a: 1 }) {` and `class A<T extends { x: T }> {` carry `{` inside `(...)`, `[...]` or
-    `<...>`; the body brace is the first one outside all three. None when the header never reaches one.
+    `<...>`; the body brace is the first one outside all three. A `)` or `]` also closes a `<` left open inside
+    it, which was a comparison (`extends (a < b ? X : Y) {`). None when the header never reaches one: a `;`, or a
+    `)`, `]` or `}` it did not open, ends it (the word `class` in JSX text must not reach a later block).
     """
-    depth = 0
+    openers: list[str] = []
     i = start
     while i < limit:
         ch = safe[i]
         if ch in "([<":
-            depth += 1
-        elif ch in ")]" or (ch == ">" and safe[i - 1] != "="):
-            depth = max(depth - 1, 0)
-        elif ch == "{" and not depth:
+            openers.append(ch)
+        elif ch in ")]":
+            while openers and openers[-1] == "<":
+                openers.pop()
+            if not openers:
+                return None
+            openers.pop()
+        elif ch == ">" and safe[i - 1] != "=":
+            if openers and openers[-1] == "<":
+                openers.pop()
+        elif ch == "{" and not openers:
             return i
-        elif ch == ";" and not depth:
+        elif ch in ";}" and not openers:
             return None
         i += 1
     return None
+
+
+def _ts_js_body_opens(safe: str, word: re.Pattern[str]) -> set[int]:
+    """Where each `word` (`class`, `interface`) header in `safe` opens its body; a bounded read per header."""
+    opens = (
+        _ts_js_class_body_open(safe, m.end(), min(len(safe), m.start() + _TS_JS_HEADER_BOUND))
+        for m in word.finditer(safe)
+    )
+    return {i for i in opens if i is not None}
 
 
 def _ts_js_merge_matches(matches: list[re.Match[str]], extra: list[tuple[re.Match[str], str]]) -> list[re.Match[str]]:
@@ -13968,8 +13976,9 @@ class StructuralExtractor:
         """Spans of a javascript source where the innermost open brace is a class body (a member position).
 
         `safe` is the literal-shielded stream, so a brace in a string, comment or regex never counts. A class body is the
-        first `{` after a `class` keyword; a method body, object literal, block or static block opens its own frame."""
-        opens = {m.end() - 1 for m in _JS_CLASS_OPEN_RE.finditer(safe)}
+        first `{` after a `class` keyword that is outside the header's brackets (`extends mix({a: 1}) {`, #10124); a
+        method body, object literal, block or static block opens its own frame."""
+        opens = _ts_js_body_opens(safe, _TS_JS_CLASS_WORD)
         if not opens:
             return []
         spans: list[tuple[int, int]] = []

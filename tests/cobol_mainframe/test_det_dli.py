@@ -1116,6 +1116,27 @@ def test_command_codes_u_v_f_on_the_c_ssa_answer_the_same_on_both_runtimes(tmp_p
     assert cobol_db == java_db
 
 
+# #4893: U or V on a lower SSA after C stays refused by name on both runtimes (only the C SSA itself takes them: it is
+# qualified, so IBM ignores them there; a lower SSA beside C is not modelled).
+@E2E
+@pytest.mark.parametrize("code", ["U", "V"])
+def test_command_code_u_v_on_a_lower_ssa_after_c_is_refused_by_name_on_both_runtimes(tmp_path, code):
+    cpath = _cpath([("GU", "C-CE1 S-SKX", "IOA", "SHOW1", "[  ] S1COBOL")])
+    item = f"""       01  S-SKX.
+           05 FILLER             PIC X(11) VALUE 'SKILL   *{code} '.
+"""
+
+    def edit(s: str) -> str:
+        return cpath(_swap("       LINKAGE SECTION.", item + "       LINKAGE SECTION.")(s))
+
+    why = "the command code C beside another SSA with a command code"
+    with pytest.raises(AssertionError, match=re.escape(why)):
+        _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert why in (e.value.stderr or b"").decode("utf-8")
+
+
 # #4893: command code C after unqualified D SSAs on a GNP / GHNP, calls appended to DLICMD (so after Q82). IBM IMS 15.4
 # Application Programming APIs, "C command code": "To return segments to your program in the path to the segment specified by
 # the concatenated key, you can use unqualified SSA containing the D command code" (`PATIENT *D` then `ILLNESS *C(key)`);

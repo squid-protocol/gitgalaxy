@@ -71,6 +71,7 @@ def test_language_tile_and_table_follow_the_registry():
     registry, split = _registry_counts()
     text = README.read_text(encoding="utf-8")
     assert f"<h2>{len(split)}</h2>" in text
+    assert f"### {len(split)} languages read down to the function" in text  # the headline under the title
     assert f"{len(registry)} recognized" in _tile("languages, down to the function")
     assert f"Languages: {len(registry)} recognized, {len(split)} read down to the function" in text
     rows = re.findall(r"^\| \*\*(.*?)\*\*.*?\| (\d+) \| (.*) \|$", text, re.M)

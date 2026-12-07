@@ -48,7 +48,9 @@ closing morals, dates as YYYY-MM-DD.
 
 ## Section order
 
-1. **Hero**: name, tagline, a three-sentence description that ends with the license, three stat tiles (average scan
+1. **Hero**: name, a headline that states language breadth and current speed (owner, 2026-12-07; the language
+   count is test-pinned to the registry and the speed is the latest batch average in the first tile), a
+   three-sentence description that ends with the license, three stat tiles (average scan
    rate, languages, install dependencies), the nav row.
 2. **Quickstart**: install, the free-tier key, `galaxyscope`, `--llm-only`, the Python floor, the other modes.
 3. **What a scan gives you**: the scan film, the "You ask" table, the curl example. Collapsed: the seven reports,

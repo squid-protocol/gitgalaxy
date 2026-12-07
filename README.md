@@ -2,11 +2,11 @@
 
 # GitGalaxy
 
-### Know any codebase deeply, and give your AI agents the same knowledge.
+### 66 languages read down to the function, at about 20,000 lines per second, with no build.
 
 GitGalaxy scans a repository without building it and writes an architecture brief, a SQLite knowledge graph,
-SARIF findings and an SBOM. It reads 66 languages down to the function, runs on your machine and installs no
-dependencies. It is free for noncommercial use, and a company needs a commercial license.
+SARIF findings and an SBOM, for you or for your AI agents. It runs on your machine and installs no dependencies.
+It is free for noncommercial use, and a company needs a commercial license.
 
 <table>
 <tr>

@@ -1815,6 +1815,59 @@ def test_command_code_l_before_the_last_ssa_of_a_gn_not_at_the_start_is_refused_
     assert why in (e.value.stderr or b"").decode("utf-8")
 
 
+# #4893: command code L before the last SSA of a GNP / GHNP, calls appended to DLICMD (after Q82). With position at the
+# parent itself (nothing read under it yet) a GNP searches all the parent's dependents, as a GU does the database, so the
+# walk of L_MID_STEPS applies under the parent (IMS 15.4 APIs, "L command code", p. 206: "the last segment occurrence that
+# satisfies the SSA"; "the qualification" is the SSA; GNP "searches for the next segment under the established parent").
+# D200 holds E003 (S1DB2), E004 and E030 (S8X). Written from that text before either runtime ran it.
+L_MID_GNP_STEPS = [
+    ("GU", "C-DQ", "IOA", "SHOW1", "[  ] D200OPS"),
+    ("GNP", "S-EMP S-SKL", "IOA", "SHOW1", "[  ] S1DB2"),  # no L: the first EMP with a skill
+    ("GU", "C-DQ", "IOA", "SHOW1", "[  ] D200OPS"),
+    ("GNP", "C-EL S-SKL", "IOA", "SHOW1", "[  ] S8X"),  # L: D200's last EMP (E030), its skill
+    ("GU", "C-DQ", "IOA", "SHOW1", "[  ] D200OPS"),
+    ("GHNP", "C-EL S-SKL", "IOA", "SHOW1", "[  ] S8X"),
+    ("GU", "C-DQ", "IOA", "SHOW1", "[  ] D200OPS"),
+    # L fixes E030, which has no S1: no other EMP is tried, so GE, and the PCB holds the parent's feedback
+    ("GNP", "C-EL C-SK1", "IOA", "SHOWS", "[GE] DEPT"),
+    # D100's last EMP (E011) has no skill: GE as well
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "C-EL S-SKL", "IOA", "SHOW1", "[GE]"),
+]
+L_MID_GNP_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(L_MID_GNP_STEPS, 83)]
+
+
+def _l_mid_gnp(s: str) -> str:
+    s = _appended(L_MID_GNP_STEPS)(s)
+    s = _swap("       01  F-GHU ", "       01  F-GHNP PIC X(4) VALUE 'GHNP'.\n       01  F-GHU ")(s)
+    return _swap("       LINKAGE SECTION.", L_MID_SSAS + "       LINKAGE SECTION.")(s)
+
+
+@E2E
+def test_command_code_l_before_the_last_ssa_of_a_gnp_at_its_parent_answers_the_same_on_both_runtimes(tmp_path):
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=_l_mid_gnp)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=_l_mid_gnp)
+    assert _lines(cobol_out) == CMD_EXPECTED + L_MID_GNP_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + L_MID_GNP_EXPECTED
+    assert cobol_db == java_db
+
+
+@E2E
+def test_command_code_l_before_the_last_ssa_of_a_gnp_that_has_read_under_its_parent_is_refused_by_name(tmp_path):
+    why = "the command code L before the last SSA of a GNP / GHNP unless position is the parent itself"
+
+    def edit(s: str) -> str:
+        steps = [("GU", "C-DQ", "IOA", "SHOW1", ""), ("GNP", "", "IOA", "SHOW1", ""),
+                 ("GNP", "C-EL S-SKL", "IOA", "SHOW1", "")]  # fmt: skip
+        return _swap("       LINKAGE SECTION.", L_MID_SSAS + "       LINKAGE SECTION.")(_appended(steps)(s))
+
+    with pytest.raises(AssertionError, match=re.escape(why)):
+        _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert why in (e.value.stderr or b"").decode("utf-8")
+
+
 def _swap(old: str, new: str):
     def edit(s: str) -> str:
         assert old in s

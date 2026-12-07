@@ -7627,9 +7627,11 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
       concatenated-key SSA returns beyond that segment; both runtimes take it as D on the last SSA. Also accepted before
       lower-level SSAs (`EMP *CD(key)` then `SKILL`, GU / GHU / GN / GHN / GNP / GHNP): the C SSA is the path "qualified on
       their keys", so D codes the C segment's own level and the area holds that segment, then the last one (the same rule
-      as D on any non-last SSA, "D command code" above); the proof is `CD_LOWER_STEPS`. Still refused: D on a lower SSA after
+      as D on any non-last SSA, "D command code" above); the proof is `CD_LOWER_STEPS`. N beside D on the C SSA of a get-hold is accepted too, alone or before lower-level SSAs (`EMP *CDN(key)` then `SKILL`):
+      N codes the C segment's own level, so a path REPL leaves the EMP alone and replaces the SKILL (ASSUMPTION: the text read does not
+      say N on a concatenated-key SSA; both runtimes take it as N on that level; proof `CDN_LOWER_STEPS`). Still refused: D or N on a lower SSA after
       C, D on an ISRT's C. The proof is `test_det_dli.py` (`CD_STEPS`), expected output written
-      from that text before either runtime ran it. No burned-estate program calls `*CD(`.
+      from that text before either runtime ran it. No burned-estate program calls `*CD(` or `*CDN(`.
     - Refused, no status stated: C on an ISRT's object segment (IBM says it must be unqualified, not how the call answers).
     - ASSUMPTION: both runtimes answer AJ for a key that does not end at its `)`; no IBM text for a short key was found
       (searched: APIs command code reference, a concatenated-key search of APIs and Messages and Codes vol. 4).

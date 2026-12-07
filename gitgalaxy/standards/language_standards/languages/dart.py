@@ -432,7 +432,7 @@ DEFINITION: dict[str, Any] = {
             # made prose `file` a hit.
             r"\b(File|Directory|HttpClient|HttpServer|ServerSocket|WebSocket|Uri\.parse|HtmlDocument|HttpRequest|HttpResponse|HTRequest|Nexus|ENQUIRE)\b",
         ),
-        # 10. api: Public Surface Area. Exposed visibility (Lack of _ prefix) and routing decorators.
+        # 10. api (Public / Exported Surface). Exposed visibility (Lack of _ prefix) and routing decorators.
         # BUG FIX #2730 (api contract), two halves:
         #  * `@pragma` is a compiler hint (`@pragma('vm:prefer-inline')`),
         #    not a visibility marker -- 34 of the crucible corpus's 174

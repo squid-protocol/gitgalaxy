@@ -2238,7 +2238,7 @@ expect = ["app.rb:build -> app.rb:initialize"]
 id = "CALL-RB-140"
 kind = "call"
 title = "self.class.new inside a singleton method is Class.new"
-decoy = "receiver"
+decoy = "name"
 status = "supported"
 expect = []
 [case.files]

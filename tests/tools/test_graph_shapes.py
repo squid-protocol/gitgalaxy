@@ -565,6 +565,46 @@ def test_lua_keys_cover_loads_and_every_call_head():
     assert not any(name in key for key in keys for name in ("foo", "x.lua", "xs"))
 
 
+def test_dart_keys_cover_directives_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b"import 'a.dart' as a show X;\nimport 'package:p/x.dart' deferred as d;\nimport 'dart:io';\n"
+        b"import 'a.dart' if (dart.library.io) 'b.dart';\nexport 'e.dart' hide Z;\npart 'c.dart';\n"
+        b"part of 'd.dart';\npart of lib;\n"
+        b"class P extends Q {\n  void f() {\n    g();\n    a.b();\n    a?.b();\n    a..b();\n    this.g();\n"
+        b"    super.g();\n    new G(1);\n    new G.named(1);\n    const H(1);\n    g<int>(1);\n    a.b().c();\n"
+        b"    g(\n      1);\n    xs.map((e) => foo(e));\n  }\n}\n"
+    )
+    keys = [s.key for s in miner.dart_shapes(source)]
+    assert sorted(keys) == sorted(
+        [
+            "call:cascade+in-function",
+            "call:chained+in-function",
+            "call:const+in-function",
+            "call:name+generic+in-function",
+            "call:name+in-closure",
+            "call:name+in-function",
+            "call:name+in-function+multiline",
+            "call:new+in-function",
+            "call:new+in-function+named",
+            "call:selector+in-function",
+            "call:selector+in-function",
+            "call:selector+in-function",
+            "call:selector+in-function+null-aware",
+            "call:super+in-function",
+            "call:this+in-function",
+            "import:export+combinator",
+            "import:import+as+combinator",
+            "import:import+as+deferred+package",
+            "import:import+conditional",
+            "import:import+sdk",
+            "import:part",
+            "import:part-of",
+        ]
+    )
+    assert not any(name in key for key in keys for name in ("foo", "a.dart", "xs", "G."))
+
+
 def test_ruby_keys_cover_loads_receivers_and_bare_words():
     pytest.importorskip("tree_sitter_language_pack")
     source = (
@@ -641,6 +681,10 @@ CALL_FIXTURES = {
     "lua": (
         b'local function f()\n  g()\n  a.b()\n  a:b()\n  self:g()\n  a.b():c()\n  g{1}\n  g"s"\n  g(\n    1)\nend\n'
         b"xs.map(function() g() end)\n"
+    ),
+    "dart": (
+        b"class P {\n  void f() {\n    g();\n    a.b();\n    a?.b();\n    a..b();\n    this.g();\n    super.g();\n"
+        b"    new G(1);\n    const H(1);\n    g(\n      1);\n    a.b().c();\n    xs.map((e) => g(e));\n  }\n}\n"
     ),
     "csharp": (
         b"class P {\n  void f() {\n    g();\n    a.b();\n    a?.b();\n    a.b().c();\n    this.g();\n    base.g();\n"
@@ -754,6 +798,11 @@ HEAD_FIXTURES = {
         b'local a = require("a.b")\nlocal c = require "c"\nlocal d = require("d")\ndofile("e.lua")\ndofile "f.lua"\n'
         b'local g = loadfile("g.lua")\nloadfile("h.lua")\nlocal i = require("i.j")\nrequire "k"\n'
     ),
+    "dart": (
+        b"import 'a.dart';\nimport 'package:p/b.dart' as b;\nimport 'dart:io';\nimport 'c.dart' show X;\n"
+        b"import 'd.dart' deferred as d;\nimport 'e.dart' if (dart.library.io) 'f.dart';\nexport 'g.dart';\n"
+        b"export 'h.dart' hide Z;\npart 'i.dart';\nclass P {}\n"
+    ),
     "csharp": b"using A.B;\nusing a.b.C;\nusing static A.C;\nusing static a.b.C;\nusing D = A.E;\nusing G = a.b.H;\nglobal using F;\nglobal using static A.C;\nclass P {}\n",
     "php": (
         b"<?php\nnamespace N;\nuse a\\B;\nuse a\\B as C;\nuse a\\{D, E as F};\nuse function a\\f;\nuse const a\\K;\n"
@@ -824,6 +873,13 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
         ("javascript", b"x = import.meta.url;\n", "import/meta_property", "`import.meta` loads no module"),
         ("javascript", b"require.resolve('a');\n", "require/member_expression", "`require` is named, not called"),
         ("typescript", b"import A = B.C;\n", "import/import_alias", "a namespace alias loads no module"),
+        ("dart", b"var part = 1;\n", "part/initialized_identifier", "`part` is a name here, not a directive"),
+        (
+            "dart",
+            b"@override\nvoid f() {}\n",
+            "@/annotation",
+            "an annotation is metadata: it loads no module and is no call",
+        ),
         ("lua", b"local x = require\n", "require/expression_list", "`require` is named, not called"),
         (
             "lua",
@@ -907,6 +963,7 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
         ("rust", b'// use a::B;\nfn f() { let s = "use a::B; mod m;"; let use_it = 1; let mod_count = 2; }\n'),
         ("scala", b"// import a.B\nclass P { val importCount = 1; val import_it = 2 }\n"),
         ("lua", b"-- require('a.b')\nlocal requireCount = 1\nlocal require_it = 2\nlocal s = \"require('a')\"\n"),
+        ("dart", b"// import 'a.dart';\nString s = \"import 'a.dart';\";\nint importCount = 1;\n"),
         ("swift", b'// import A\nlet s = "import A"\nlet importCount = 1\nlet import_it = 2\n'),
         ("java", b'// import a.B;\nclass P { String s = "import a.B;"; int importCount; }\n'),
         ("go", b'package p\n// import "a"\nvar x = "import \\"b\\""\nvar y = `import "c"`\nvar importPath = 1\n'),

@@ -194,7 +194,7 @@ Source: `language-crucible@v1.9.0`, `expressjs/express@9a34acf03cb818ff3f8bc40e4
 | 2711 | 2711 | 0 | `call:name+in-callback+name-argument` | bare-name-call | CALL-JS-021 |
 | 2614 | 2614 | 0 | `call:name+in-callback` | bare-name-call | CALL-JS-041 |
 | 2160 | 2160 | 0 | `call:attribute+in-callback+name-argument` | receiver-qualified-call | CALL-JS-042 |
-| 1602 | 1602 | 0 | `call:attribute+name-argument` | receiver-qualified-call | CALL-JS-022, CALL-JS-058, CALL-JS-063, CALL-JS-064, CALL-JS-065, CALL-JS-073, CALL-JS-116, CALL-JS-117, CALL-JS-118 |
+| 1602 | 1602 | 0 | `call:attribute+name-argument` | receiver-qualified-call | CALL-JS-022, CALL-JS-058, CALL-JS-063, CALL-JS-064, CALL-JS-065, CALL-JS-073, CALL-JS-116, CALL-JS-117, CALL-JS-118, CALL-JS-119 |
 | 1499 | 1499 | 0 | `call:name+name-argument` | bare-name-call | CALL-JS-043, CALL-JS-071, CALL-JS-072 |
 | 1379 | 1379 | 0 | `call:attribute` | receiver-qualified-call | IMP-JS-043, CALL-JS-005, CALL-JS-006, CALL-JS-012, CALL-JS-014, CALL-JS-028, CALL-JS-050, CALL-JS-100, CALL-JS-102, CALL-JS-103 |
 | 1364 | 1364 | 0 | `call:attribute+in-callback+multiline` | receiver-qualified-call | CALL-JS-044 |
@@ -433,7 +433,7 @@ Source: `language-crucible@v1.9.0`, `colinhacks/zod@2bf7b0630d5378033e90bcee82cb
 | 11399 | 11399 | 0 | `call:attribute+in-callback` | receiver-qualified-call | CALL-TS-033 |
 | 9224 | 9224 | 0 | `call:chained+in-callback` | chained-call | CALL-TS-034 |
 | 6372 | 6372 | 0 | `call:attribute` | receiver-qualified-call | CALL-TS-002, CALL-TS-008, CALL-TS-021 |
-| 6328 | 6328 | 0 | `call:attribute+name-argument` | receiver-qualified-call | CALL-TS-035, CALL-TS-047, CALL-TS-052, CALL-TS-053, CALL-TS-054, CALL-TS-055, CALL-TS-063, CALL-TS-114, CALL-TS-115, CALL-TS-116 |
+| 6328 | 6328 | 0 | `call:attribute+name-argument` | receiver-qualified-call | CALL-TS-035, CALL-TS-047, CALL-TS-052, CALL-TS-053, CALL-TS-054, CALL-TS-055, CALL-TS-063, CALL-TS-114, CALL-TS-115, CALL-TS-116, CALL-TS-117 |
 | 5598 | 5598 | 0 | `call:name+in-callback+name-argument` | bare-name-call | CALL-TS-036 |
 | 5128 | 5128 | 0 | `call:name` | bare-name-call | CALL-TS-001, CALL-TS-011, CALL-TS-012, CALL-TS-068, CALL-TS-091, CALL-TS-092, CALL-TS-112, CALL-TS-113 |
 | 5108 | 5108 | 0 | `call:name+in-callback` | bare-name-call | CALL-TS-037 |
@@ -2157,6 +2157,126 @@ Import and decorator tokens with no shape: 159.
 | 1 | `loadfile/binary_expression` | `loadfile` is named, not called |
 | 1 | `loadfile/expression_list` | `loadfile` is named, not called |
 | 1 | `require/function_call` | the argument is not one string literal: no module is named |
+
+## dart
+
+Source: `language-crucible@v1.9.0`, `dart-lang/http@d8e8e9cd1ae6ed0f0339cfa0f47f92e837a786f5` (369 files).
+
+97 shapes, 76 uncovered; 15372 of 32163 occurrences (47.8%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 4216 | 0 | 0 | `call:name+in-closure` | bare-name-call | CALL-DART-014 |
+| 3306 | 0 | 0 | `call:selector+in-function` | receiver-qualified-call | CALL-DART-003, CALL-DART-007 |
+| 3223 | 0 | 0 | `call:selector+in-closure` | receiver-qualified-call | **UNCOVERED** |
+| 3195 | 0 | 0 | `call:name+in-function` | bare-name-call | CALL-DART-001, CALL-DART-002, CALL-DART-005, CALL-DART-009 |
+| 2079 | 0 | 0 | `call:name+in-closure+multiline` | bare-name-call | **UNCOVERED** |
+| 1964 | 0 | 0 | `call:name+in-function+multiline` | bare-name-call | CALL-DART-015 |
+| 1703 | 0 | 0 | `call:selector+in-function+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 1376 | 0 | 0 | `call:selector+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 1160 | 0 | 0 | `call:chained+generic` | bare-name-call | **UNCOVERED** |
+| 947 | 0 | 0 | `call:selector+generic` | receiver-qualified-call | **UNCOVERED** |
+| 811 | 0 | 0 | `call:name` | bare-name-call | **UNCOVERED** |
+| 797 | 0 | 0 | `call:selector+in-closure+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 782 | 0 | 0 | `call:chained+generic+in-function` | bare-name-call | **UNCOVERED** |
+| 698 | 0 | 698 | `import:import+package` | scoped-name | IMP-DART-008, IMP-DART-009 |
+| 480 | 0 | 0 | `call:other+in-function` | bare-name-call | **UNCOVERED** |
+| 429 | 0 | 0 | `call:selector` | receiver-qualified-call | **UNCOVERED** |
+| 400 | 0 | 400 | `import:import` | dotted-module | IMP-DART-001, IMP-DART-002, IMP-DART-003 |
+| 391 | 0 | 0 | `call:selector+generic+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 380 | 0 | 0 | `call:chained+in-function` | bare-name-call | CALL-DART-016 |
+| 302 | 0 | 0 | `call:name+generic+in-closure` | bare-name-call | **UNCOVERED** |
+| 301 | 0 | 301 | `import:import+sdk` | bare-name | IMP-DART-015 |
+| 249 | 0 | 0 | `call:chained+in-closure` | chained-call | **UNCOVERED** |
+| 247 | 0 | 0 | `call:name+generic+in-function` | bare-name-call | CALL-DART-013 |
+| 166 | 0 | 0 | `call:selector+generic+in-function+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 165 | 0 | 0 | `call:selector+generic+in-function` | bare-name-call | **UNCOVERED** |
+| 146 | 0 | 0 | `call:selector+in-function+null-aware` | receiver-qualified-call | CALL-DART-012 |
+| 134 | 0 | 0 | `call:other+in-closure` | bare-name-call | **UNCOVERED** |
+| 131 | 0 | 0 | `call:cascade+in-closure` | bare-name-call | **UNCOVERED** |
+| 129 | 0 | 0 | `call:chained` | bare-name-call | **UNCOVERED** |
+| 113 | 0 | 0 | `call:super+in-function` | self-receiver-call | CALL-DART-006 |
+| 112 | 0 | 0 | `call:const+in-function` | bare-name-call | CALL-DART-010 |
+| 103 | 0 | 0 | `call:name+generic+in-function+multiline` | bare-name-call | **UNCOVERED** |
+| 98 | 0 | 0 | `call:const+in-closure` | bare-name-call | **UNCOVERED** |
+| 87 | 0 | 0 | `call:cascade+in-function` | bare-name-call | CALL-DART-011 |
+| 84 | 0 | 0 | `call:chained+in-function+multiline` | chained-call | **UNCOVERED** |
+| 83 | 0 | 0 | `call:chained+in-closure+multiline` | chained-call | **UNCOVERED** |
+| 81 | 0 | 0 | `call:other+in-function+multiline` | bare-name-call | **UNCOVERED** |
+| 80 | 0 | 0 | `call:other` | other-call-shape | **UNCOVERED** |
+| 78 | 0 | 0 | `call:selector+generic+in-closure` | receiver-qualified-call | **UNCOVERED** |
+| 74 | 0 | 0 | `call:selector+in-closure+null-aware` | receiver-qualified-call | **UNCOVERED** |
+| 74 | 0 | 0 | `call:super+in-function+multiline` | self-receiver-call | **UNCOVERED** |
+| 72 | 0 | 72 | `import:export+combinator` | dotted-module | IMP-DART-012 |
+| 54 | 0 | 0 | `call:name+generic` | bare-name-call | **UNCOVERED** |
+| 53 | 0 | 0 | `call:cascade+in-closure+multiline` | bare-name-call | **UNCOVERED** |
+| 51 | 0 | 0 | `call:selector+generic+in-closure+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 50 | 0 | 50 | `import:import+as+package` | scoped-name | **UNCOVERED** |
+| 49 | 0 | 0 | `call:const+in-function+named` | receiver-qualified-call | **UNCOVERED** |
+| 37 | 0 | 0 | `call:other+in-function+null-aware` | bare-name-call | **UNCOVERED** |
+| 35 | 0 | 0 | `call:cascade+in-function+multiline` | bare-name-call | **UNCOVERED** |
+| 35 | 0 | 35 | `import:export` | path-with-dirs | IMP-DART-011 |
+| 31 | 0 | 31 | `import:import+conditional` | dotted-module | IMP-DART-010 |
+| 23 | 0 | 23 | `import:import+combinator+sdk` | bare-name | **UNCOVERED** |
+| 22 | 0 | 0 | `call:name+multiline` | bare-name-call | **UNCOVERED** |
+| 22 | 0 | 22 | `import:import+as` | dotted-module | IMP-DART-004 |
+| 21 | 0 | 0 | `call:new+in-function` | constructor-call | CALL-DART-008 |
+| 19 | 0 | 0 | `call:name+generic+in-closure+multiline` | bare-name-call | **UNCOVERED** |
+| 19 | 0 | 19 | `import:export+combinator+package` | scoped-name | **UNCOVERED** |
+| 18 | 0 | 18 | `import:import+as+sdk` | bare-name | **UNCOVERED** |
+| 17 | 0 | 0 | `call:chained+in-closure+null-aware` | bare-name-call | **UNCOVERED** |
+| 15 | 0 | 0 | `call:const+in-closure+multiline` | bare-name-call | **UNCOVERED** |
+| 15 | 0 | 0 | `call:name+generic+multiline` | bare-name-call | **UNCOVERED** |
+| 13 | 0 | 0 | `call:const` | bare-name-call | **UNCOVERED** |
+| 11 | 0 | 11 | `import:import+combinator` | path-with-dirs | IMP-DART-005, IMP-DART-006 |
+| 10 | 0 | 10 | `import:import+combinator+package` | scoped-name | **UNCOVERED** |
+| 9 | 0 | 0 | `call:other+generic+in-closure` | chained-call | **UNCOVERED** |
+| 8 | 0 | 0 | `call:chained+generic+in-closure` | chained-call | **UNCOVERED** |
+| 8 | 0 | 8 | `import:part` | dotted-module | IMP-DART-013 |
+| 7 | 0 | 0 | `import:part-of` | dotted-module | IMP-DART-014 |
+| 6 | 0 | 0 | `call:const+generic+in-closure` | bare-name-call | **UNCOVERED** |
+| 6 | 0 | 0 | `call:other+in-closure+multiline` | bare-name-call | **UNCOVERED** |
+| 5 | 0 | 0 | `call:other+generic+in-function` | bare-name-call | **UNCOVERED** |
+| 5 | 0 | 0 | `call:selector+in-function+multiline+null-aware` | receiver-qualified-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:chained+generic+in-function+multiline` | chained-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:const+in-function+multiline` | bare-name-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:const+in-closure+named` | receiver-qualified-call | **UNCOVERED** |
+| 3 | 0 | 3 | `import:import+as+combinator+sdk` | bare-name | **UNCOVERED** |
+| 3 | 0 | 3 | `import:import+as+conditional` | dotted-module | **UNCOVERED** |
+| 2 | 0 | 0 | `call:cascade` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:const+generic+in-function` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:const+named` | receiver-qualified-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:new+in-function+named` | constructor-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:selector+generic+in-function+null-aware` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 2 | `import:export+combinator+sdk` | bare-name | **UNCOVERED** |
+| 1 | 0 | 0 | `call:cascade+generic+in-function+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:const+generic` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:const+generic+in-function+named` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:const+generic+named` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:const+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:new` | constructor-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:new+generic+in-function` | constructor-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:other+multiline` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:selector+generic+in-function+multiline+null-aware` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:selector+in-closure+multiline+null-aware` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:selector+null-aware` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:super+in-closure` | self-receiver-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:super+in-closure+multiline` | self-receiver-call | **UNCOVERED** |
+| 1 | 0 | 1 | `import:export+package` | scoped-name | **UNCOVERED** |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 2022.
+
+| count | node structure | why |
+|---:|---|---|
+| 2014 | `@/annotation` | an annotation is metadata: it loads no module and is no call |
+| 2 | `part/argument` | `part` is a name here, not a directive |
+| 2 | `part/for_loop_parts` | `part` is a name here, not a directive |
+| 1 | `export/initialized_variable_definition` | `export` is a name here, not a directive |
+| 1 | `import/initialized_variable_definition` | `import` is a name here, not a directive |
+| 1 | `import/relational_expression` | `import` is a name here, not a directive |
+| 1 | `part/initialized_variable_definition` | `part` is a name here, not a directive |
 
 ## scheme
 

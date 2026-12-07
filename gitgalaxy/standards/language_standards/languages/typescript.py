@@ -495,7 +495,7 @@ DEFINITION: dict[str, Any] = {
             # method/signature named `with` (`Array.prototype.with` ES2023,
             # Temporal's `.with()` -- ubiquitous in `.d.ts`) never has that space,
             # exactly the discriminator this group already relies on.
-            r"(?!(?:class|interface|enum|if|for|while|switch|new|typeof|jQuery|function|yield|await|void)\b|type\b(?![ \t\n]*\()|\$|(?:catch|return|throw|with)\b[ \t\n]+(?:\(|<))(\[[^\]]+\]|[#]?["
+            r"(?!(?:class|interface|enum|if|for|while|switch|new|typeof|function|yield|await|void)\b|type\b(?![ \t\n]*\()|catch\b[ \t]*\([^()]*\)[ \t]*\{|(?:catch|return|throw|with)\b[ \t\n]+(?:\(|<))(\[[^\]]+\]|[#]?["
             + ID_START
             + r"$]["
             + ID_CONTINUE
@@ -586,7 +586,7 @@ DEFINITION: dict[str, Any] = {
             # blank line indented by 4..40 columns is skipped too (still fixed-width).
             r"(?:^(?<![?:]\n)(?<![?:]\r\n)"
             + "".join(rf"(?<![?:]\n[ ]{{{n}}}\n)" for n in range(4, 41, 4))
-            + r"[ \t]*|(?<=[,{])[ \t\n]*)(?!(?:class|interface|enum|if|for|while|switch|new|typeof|jQuery|function|yield|await|void|constructor)\b|type\b(?![ \t\n]*\()|\$|(?:catch|return|throw|with)\b[ \t\n]+(?:\(|<))(\[[^\]]+\]|[#]?["
+            + r"[ \t]*|(?<=[,{])[ \t\n]*)(?!(?:class|interface|enum|if|for|while|switch|new|typeof|function|yield|await|void|constructor)\b|type\b(?![ \t\n]*\()|catch\b[ \t]*\([^()]*\)[ \t]*\{|(?:catch|return|throw|with)\b[ \t\n]+(?:\(|<))(\[[^\]]+\]|[#]?["
             + ID_START
             + r"$]["
             + ID_CONTINUE

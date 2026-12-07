@@ -96,8 +96,9 @@ xray-inspector = "gitgalaxy.tools.supply_chain_security.binary_anomaly_detector:
 # code moved out of gitgalaxy/tools/compliance/sbom_generator.py in 638c8a2
 # (PR #83); the old console-script entry still pointed at the deleted module and
 # was dropped in #1179. Please do not add it back.
-pii-leak-hunter = "gitgalaxy.tools.terabyte_log_scanning.pii_leak_hunter:main"
-terabyte-log-scanner = "gitgalaxy.tools.terabyte_log_scanning.terabyte_log_scanner:main"
+pii-leak-hunter = "gitgalaxy.tools.log_scanning.pii_leak_hunter:main"
+log-scanner = "gitgalaxy.tools.log_scanning.log_scanner:main"
+terabyte-log-scanner = "gitgalaxy.tools.log_scanning.log_scanner:main_deprecated"
 api-network-map = "gitgalaxy.tools.network_auditing.full_api_network_map:main"
 
 # --- THE SPOKES (Legacy Modernization Controllers) ---

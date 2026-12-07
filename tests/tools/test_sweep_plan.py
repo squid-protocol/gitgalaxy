@@ -250,7 +250,7 @@ ENGINE_NON_INPUT_PATHS = [
     "gitgalaxy/tools/cobol_to_java/det/emit.py",
     "gitgalaxy/tools/cobol_to_java/det/copy/DFHAID.cpy",
     "gitgalaxy/tools/cobol_to_java/README.md",
-    "gitgalaxy/tools/terabyte_log_scanning/README.md",
+    "gitgalaxy/tools/log_scanning/README.md",
     "gitgalaxy/standards/cics/commands/send.py",
     "gitgalaxy/cobol_to_java_controller.py",
     "gitgalaxy/cobol_refractor_controller.py",
@@ -408,7 +408,7 @@ NEAR_MISS_INPUT_PATHS = [
     "gitgalaxy/standards/cics_extra.py",  # the CICS exemption is the directory, not the prefix
     "gitgalaxy/tools/cobol_to_java_helper.py",  # the translator exemption is its directory
     "gitgalaxy/cobol_to_java_controller_v2.py",
-    "gitgalaxy/tools/terabyte_log_scanning_x/a.py",
+    "gitgalaxy/tools/log_scanning_x/a.py",
     "tests/extraction_extra/test_a.py",
     "requirements-dev.txt",
     "ci/requirements/extra/lock.txt",

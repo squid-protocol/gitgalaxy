@@ -5,6 +5,7 @@ branding:
   color: 'purple'
 
 inputs:
+  # Note (#10431): `log-scanner` is unreleased (renamed from `terabyte-log-scanner` on main; the old name stays as a deprecated alias for one release).
   tool:
     description: >
       The GitGalaxy command to execute. 

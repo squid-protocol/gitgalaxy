@@ -1628,3 +1628,14 @@ expect = ["app.ts:main -> helpers.ts:Chain", "app.ts:main -> helpers.ts:if"]
 [case.files]
 "app.ts" = "import { Chain } from './helpers';\nexport function main(x: any) {\n  const c = new Chain();\n  return c.if(x);\n}\n"
 "helpers.ts" = "export class Chain {\n  if(a: any): () => void {\n    return a;\n  }\n}\n"
+
+[[case]]
+id = "CALL-TS-117"
+kind = "call"
+title = "object-literal shorthand if method"
+shape = "call:attribute+name-argument"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:if"]
+[case.files]
+"app.ts" = "import { chain } from './helpers';\nexport function main(x: any) {\n  return chain.if(x);\n}\n"
+"helpers.ts" = "export const chain = {\n  if(a: any): any {\n    return a;\n  },\n};\n"

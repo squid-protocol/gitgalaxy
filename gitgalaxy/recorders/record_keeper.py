@@ -932,6 +932,7 @@ class RecordKeeper:
                 method_count INTEGER,
                 state_entanglement REAL,
                 method_arities TEXT,
+                qualified_name TEXT,
                 FOREIGN KEY(file_id) REFERENCES file_data(id) ON DELETE CASCADE
             )
         """)
@@ -1480,6 +1481,8 @@ class RecordKeeper:
         self._heal_column(cursor, "function_data", "calls_out_expr_chains", "TEXT")
         self._heal_column(cursor, "function_data", "calls_out_call_assigns", "TEXT")
         self._heal_column(cursor, "class_data", "method_arities", "TEXT")
+        # #10123: a nested Ruby / Crystal class's full module path, for delta-scan resolution. NULL elsewhere.
+        self._heal_column(cursor, "class_data", "qualified_name", "TEXT")
         # Decorators applied to the function, aligned like calls_out_to /
         # calls_out_qualifiers (the resolver's kind='decorator' edges).
         self._heal_column(cursor, "function_data", "decorated_by", "TEXT")
@@ -2168,6 +2171,7 @@ class RecordKeeper:
                         json.dumps(cls["method_arities"], sort_keys=True, separators=(",", ":"))
                         if cls.get("method_arities")
                         else None,
+                        cls.get("qualified_name"),
                     )
                 )
                 class_id_map[cls.get("name")] = class_id
@@ -2292,8 +2296,8 @@ class RecordKeeper:
                 """
                 INSERT INTO class_data (
                     file_id, class_name, inheritance_parents,
-                    method_count, state_entanglement, method_arities
-                ) VALUES (?, ?, ?, ?, ?, ?)
+                    method_count, state_entanglement, method_arities, qualified_name
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
             """,
                 all_class_rows,
             )

@@ -1139,6 +1139,42 @@ expect = []
 "greeter.rb" = "class Greeter\n  def initialize\n    @n = 1\n  end\nend\n"
 
 [[case]]
+id = "CALL-RB-145"
+kind = "call"
+title = "Scoped::Const.new picks its module when a second module has the same class name"
+decoy = "name"
+status = "supported"
+expect = ["app.rb:main -> alpha.rb:initialize"]
+[case.files]
+"app.rb" = "def main\n  Alpha::Widget.new\nend\n"
+"alpha.rb" = "module Alpha\n  class Widget\n    def initialize\n      @a = 1\n    end\n  end\nend\n"
+"beta.rb" = "module Beta\n  class Widget\n    def initialize\n      @a = 1\n    end\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-146"
+kind = "call"
+title = "decoy: unscoped Const.new with the name in two modules"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "def main\n  Widget.new\nend\n"
+"alpha.rb" = "module Alpha\n  class Widget\n    def initialize\n      @a = 1\n    end\n  end\nend\n"
+"beta.rb" = "module Beta\n  class Widget\n    def initialize\n      @a = 1\n    end\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-147"
+kind = "call"
+title = "decoy: a module path no class has, the leaf name in two modules"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "def main\n  Gamma::Widget.new\nend\n"
+"alpha.rb" = "module Alpha\n  class Widget\n    def initialize\n      @a = 1\n    end\n  end\nend\n"
+"beta.rb" = "module Beta\n  class Widget\n    def initialize\n      @a = 1\n    end\n  end\nend\n"
+
+[[case]]
 id = "CALL-RB-071"
 kind = "call"
 title = "decoy: new sent to a variable"

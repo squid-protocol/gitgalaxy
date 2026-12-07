@@ -2067,6 +2067,97 @@ Import and decorator tokens with no shape: 259.
 | 176 | `@/annotation` | `@` as an operator |
 | 83 | `@/capture_pattern` | `@` as an operator |
 
+## lua
+
+Source: `language-crucible@v1.9.0`, `luarocks/luarocks@2d2cc8eff2f03c23d142f8059146fb241dcf56b5` (271 files).
+
+62 shapes, 47 uncovered; 16140 of 24964 occurrences (64.7%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 5881 | 5881 | 0 | `call:name` | bare-name-call | CALL-LUA-011 |
+| 3439 | 3439 | 0 | `call:selector+in-closure` | receiver-qualified-call | **UNCOVERED** |
+| 3333 | 3333 | 0 | `call:selector+in-function` | receiver-qualified-call | CALL-LUA-002, CALL-LUA-005 |
+| 3285 | 3285 | 0 | `call:name+in-function` | bare-name-call | CALL-LUA-001 |
+| 1978 | 1978 | 0 | `call:selector` | receiver-qualified-call | **UNCOVERED** |
+| 1411 | 1411 | 0 | `call:name+in-closure` | bare-name-call | CALL-LUA-010 |
+| 1146 | 1146 | 0 | `call:method+in-function` | bare-name-call | CALL-LUA-003 |
+| 836 | 836 | 0 | `call:name+in-closure+multiline` | bare-name-call | **UNCOVERED** |
+| 557 | 557 | 557 | `import:require+dotted` | dotted-module | IMP-LUA-001 |
+| 470 | 470 | 0 | `call:name+multiline` | bare-name-call | **UNCOVERED** |
+| 279 | 279 | 0 | `call:method+in-closure` | bare-name-call | **UNCOVERED** |
+| 279 | 279 | 0 | `call:name+string-arg` | other-call-shape | **UNCOVERED** |
+| 188 | 98 | 0 | `call:other` | bare-name-call | **UNCOVERED** |
+| 183 | 155 | 0 | `call:other+in-function` | bare-name-call | **UNCOVERED** |
+| 181 | 181 | 0 | `call:method` | bare-name-call | **UNCOVERED** |
+| 162 | 162 | 0 | `call:chained+in-function` | callee-not-written | CALL-LUA-006 |
+| 132 | 132 | 0 | `call:selector+in-closure+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 113 | 113 | 0 | `call:selector+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 108 | 108 | 0 | `call:name+in-function+multiline` | bare-name-call | CALL-LUA-009 |
+| 108 | 108 | 0 | `call:name+table-arg` | other-call-shape | **UNCOVERED** |
+| 102 | 102 | 0 | `call:self+in-function` | bare-name-call | CALL-LUA-004 |
+| 86 | 86 | 0 | `call:selector+in-function+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 85 | 85 | 0 | `call:method+in-function+multiline` | bare-name-call | **UNCOVERED** |
+| 69 | 69 | 69 | `import:require+bare` | bare-name | **UNCOVERED** |
+| 63 | 63 | 63 | `import:require` | bare-name | IMP-LUA-003, IMP-LUA-004 |
+| 53 | 53 | 0 | `call:name+in-function+string-arg` | other-call-shape | CALL-LUA-008 |
+| 49 | 49 | 0 | `call:name+in-closure+string-arg` | other-call-shape | **UNCOVERED** |
+| 46 | 46 | 0 | `call:chained` | bare-name-call | **UNCOVERED** |
+| 40 | 40 | 0 | `call:selector+string-arg` | other-call-shape | **UNCOVERED** |
+| 36 | 15 | 0 | `call:other+in-closure` | bare-name-call | **UNCOVERED** |
+| 33 | 33 | 0 | `call:method+in-closure+table-arg` | other-call-shape | **UNCOVERED** |
+| 33 | 0 | 0 | `call:other+table-arg` | other-call-shape | **UNCOVERED** |
+| 25 | 25 | 0 | `call:chained+in-closure` | bare-name-call | **UNCOVERED** |
+| 21 | 21 | 21 | `import:dofile` | dotted-module | IMP-LUA-005 |
+| 20 | 20 | 0 | `call:selector+in-closure+string-arg` | other-call-shape | **UNCOVERED** |
+| 19 | 19 | 0 | `call:selector+table-arg` | other-call-shape | **UNCOVERED** |
+| 15 | 15 | 0 | `call:method+in-function+string-arg` | other-call-shape | **UNCOVERED** |
+| 12 | 12 | 0 | `call:method+multiline` | bare-name-call | **UNCOVERED** |
+| 12 | 12 | 12 | `import:require+bare+dotted` | dotted-module | IMP-LUA-002 |
+| 9 | 9 | 0 | `call:selector+in-function+string-arg` | receiver-qualified-call | **UNCOVERED** |
+| 8 | 8 | 0 | `call:method+string-arg` | other-call-shape | **UNCOVERED** |
+| 8 | 8 | 0 | `call:name+in-closure+table-arg` | other-call-shape | **UNCOVERED** |
+| 7 | 7 | 0 | `call:selector+in-closure+table-arg` | other-call-shape | **UNCOVERED** |
+| 6 | 6 | 0 | `call:chained+in-function+multiline` | callee-not-written | **UNCOVERED** |
+| 6 | 6 | 0 | `call:chained+in-function+string-arg` | callee-not-written | **UNCOVERED** |
+| 6 | 6 | 0 | `call:selector+in-function+table-arg` | other-call-shape | **UNCOVERED** |
+| 4 | 4 | 0 | `call:name+in-function+table-arg` | other-call-shape | CALL-LUA-007 |
+| 3 | 3 | 0 | `call:self+in-closure` | bare-name-call | **UNCOVERED** |
+| 2 | 2 | 0 | `call:chained+in-function+table-arg` | callee-not-written | **UNCOVERED** |
+| 2 | 0 | 0 | `call:other+in-closure+table-arg` | bare-name-call | **UNCOVERED** |
+| 2 | 2 | 0 | `call:other+in-function+multiline` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:other+multiline` | bare-name-call | **UNCOVERED** |
+| 2 | 2 | 2 | `import:loadfile` | dotted-module | IMP-LUA-006 |
+| 1 | 1 | 0 | `call:chained+in-closure+multiline` | callee-not-written | **UNCOVERED** |
+| 1 | 1 | 0 | `call:chained+in-closure+string-arg` | callee-not-written | **UNCOVERED** |
+| 1 | 1 | 0 | `call:chained+string-arg` | callee-not-written | **UNCOVERED** |
+| 1 | 1 | 0 | `call:method+in-closure+string-arg` | other-call-shape | **UNCOVERED** |
+| 1 | 1 | 0 | `call:other+in-closure+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:other+in-closure+string-arg` | other-call-shape | **UNCOVERED** |
+| 1 | 1 | 0 | `call:self+in-closure+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:self+in-function+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 1 | 1 | `import:loadfile+bare` | bare-name | **UNCOVERED** |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 159.
+
+| count | node structure | why |
+|---:|---|---|
+| 105 | `require/arguments` | `require` is named, not called |
+| 28 | `loadfile/function_call` | the argument is not one string literal: no module is named |
+| 5 | `dofile/function_call` | the argument is not one string literal: no module is named |
+| 5 | `require/expression_list` | `require` is named, not called |
+| 5 | `require/variable_list` | `require` is named, not called |
+| 2 | `dofile/arguments` | `dofile` is named, not called |
+| 2 | `loadfile/dot_index_expression` | `loadfile` is named, not called |
+| 2 | `loadfile/variable_list` | `loadfile` is named, not called |
+| 1 | `dofile/expression_list` | `dofile` is named, not called |
+| 1 | `dofile/variable_list` | `dofile` is named, not called |
+| 1 | `loadfile/binary_expression` | `loadfile` is named, not called |
+| 1 | `loadfile/expression_list` | `loadfile` is named, not called |
+| 1 | `require/function_call` | the argument is not one string literal: no module is named |
+
 ## scheme
 
 Source: `language-crucible@v1.9.0`, `ashinn/chibi-scheme@84def8060785de272ad7dbd31b03c7aad959869b` (681 files).

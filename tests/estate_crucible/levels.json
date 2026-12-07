@@ -16,6 +16,7 @@
         "translate": {"engine": "a50e79393", "programs": 3, "whole": 1, "holes": 1, "refused": 1, "detail": "BDLDRPT 8/8 statements; BDLDDB2 15/16, the hole is its EXEC SQL (stub-only run, no generated Db2 repository); BDLDCKP refused, LayoutError: DATA DIVISION does not parse near expanded line 11 (the I-O-CONTROL RERUN program)"},
         "source": "gitgalaxy#7702 (scan), gitgalaxy#7065 (translate)"
       },
+      "latest_translate": {"date": "2026-12-07", "engine": "f33d19a11", "key": "v0.11.0", "programs": 3, "whole": 3, "holes": 0, "refused": 0, "statements": 34, "translated": 34, "detail": "development data, not the first-time number. BDLDRPT, BDLDDB2 and BDLDCKP all translate whole. Not like for like with the first run: that was a stub-only run with no generated Db2 repository (BDLDDB2's EXEC SQL was its hole), this one builds the estate first; BDLDCKP (the I-O-CONTROL RERUN program) is no longer refused. Translate only (det_survey.py --no-compile): nothing run or proven"},
       "members_at_pin": {"cobol": 5, "jcl": 19},
       "constructs": [
         {"name": "COND= tests and IF/THEN/ELSE step flow", "horrors": ["H-0064"]},

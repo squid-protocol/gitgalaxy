@@ -7139,14 +7139,14 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     count them over all the call's SSAs (`MAX_QUALS`) and refuse the 1025th by name. What status IBM answers past the
     limit was not found in the text read, so it is a refusal, not a status. **Not traced / differs by refusal:** the
     runtime still refuses these command-code shapes (`Ssa` checks in `DetDli.checkCodes`, mirrored in `ggdli.c`; the
-    per-code IBM trace is in I5): `L` anywhere but the last SSA of the call, `L` on a root SSA of a GN / GNP, a qualified
-    `L` on a root SSA or on an ISRT, and `L` beside `U` or `V` (until #10239 lands); a GNP after a
+    per-code IBM trace is in I5): `L` anywhere but the last SSA of the call (but on a GU, GN or GNP as I5 lists, and on an ISRT's parent SSAs without D), `L` on a root SSA of a GNP, a qualified
+    `L` on an ISRT's object segment, and `L` beside `U` or `V` (until #10239 lands); a GNP after a
     GE / GB whose `P` level was satisfied; `C` on any SSA but the first, a second `C`, `C` with `L` or any other
     command code in the call (but L, P, Q, U or V on its own SSA of a get, F on a GU or an ISRT's C, D on the C SSA of a get), and `C` on an ISRT's object segment. IBM's Table 57
     allows `P` on every get and ISRT, `L` on every get, and `C` on every get and on ISRT ("You can use the C command
     code for all Get calls and for the ISRT call"). Accepted since #4893's command-code PRs (both runtimes, fixtures
     `DLICMD` and the `test_det_dli.py` step lists, in I5): `L` on the last SSA of a GU / GN / GNP (unqualified or
-    qualified; below the root for a GN / GNP); `P` on a GU / GHU / GN / GHN / GNP / GHNP / ISRT, on one or several SSAs; `C`
+    qualified; below the root for a GN / GNP); `P` on a GU / GHU / GN / GHN / GNP / GHNP / ISRT, on one or several SSAs; `L` on an ISRT's parent SSAs, qualified or not, below the root (the parent is the last twin that satisfies the path; #4893, `L_ISRT_STEPS`); `C`
     on the first SSA of a GU / GN / GNP / ISRT, alone or before lower-level SSAs, with `L` beside it too (`*CL` on an ISRT's parent: the key is unique, so L changes nothing). These are refusals, not wrong answers,
     so the rule stays ASSUMED with the choice named, not DIFFERS.
   - **RT-DLI-STATE, stays ASSUMED.** IBM documents the stored order, not how a harness loads it: "When you use a
@@ -7470,9 +7470,16 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
       twin an L before the last SSA picks then. Both runtimes refuse it by name ("L before the last SSA of a GNP / GHNP
       unless position is the parent itself and the first SSA is its child"). Not modelled: a first SSA that is a grandchild
       of the parent (same refusal).
+    - ASSUMPTION, `L` on a parent SSA of an ISRT, qualified or not, below the root (#4893): Table 57 allows L on the ISRT call
+      and "L command code" says L retrieves "the last segment occurrence that satisfies the SSA"; the text read does not say
+      how L reads on the SSAs that only locate an ISRT's parent. Both runtimes take the parent as a GU's L before the last SSA
+      does (the last twin that satisfies each level, the root disregarded, a lower level that finds nothing under it is GE with
+      the deepest level reached). "Use L with ISRT only when the segment has no key or a non-unique key" (APIs p.206) is about the
+      object segment, which stays unqualified and keyed, so L stays refused on a qualified object SSA. The proof is `test_det_dli.py`
+      (`L_ISRT_STEPS`), expected output written before either runtime ran it. L on a parent SSA beside D (a path insert) is refused.
     Refused by name on both runtimes, with the code in
-    the message: `F` on a GN / GNP, `L` before the last SSA of an ISRT, of a GN / GHN not at the start, of a GNP / GHNP not at its parent, or beside `U` / `V`,
-    qualified on an ISRT, and every other code
+    the message: `F` on a GN / GNP, `L` before the last SSA of an ISRT that carries D, of a GN / GHN not at the start, of a GNP / GHNP not at its parent, or beside `U` / `V`,
+    qualified on an ISRT's object segment, and every other code
     (`N 1-9` and any other letter), even later in a list. `P` is modelled on a GU / GHU / GN / GHN (below); on any
     other call it is refused by name. No burned program uses one: the proof is the fixture
     `DLICMD` on both runtimes (`tests/equivalence/ims/fixture`, expected output written from IBM's documentation).

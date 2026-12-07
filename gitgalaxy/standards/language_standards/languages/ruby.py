@@ -116,6 +116,7 @@ DEFINITION: dict[str, Any] = {
     "local_import_prefixes": ("./", "../"),
     # #10123: a captured constant (`include Util::Helpers`) names util/helpers.rb, when that file declares it.
     "imports_name_modules_by_constant": True,
+    "calls_out_receiver_types": True,  # #10123: `g = Foo.new; g.hello`
     # #10123: a `require` / `include` inside literal text is no import. Read from the raw source: the comment
     # strip can cut a `#` inside a literal and leave it unclosed
     "imports_skip_literal_text": "ruby",

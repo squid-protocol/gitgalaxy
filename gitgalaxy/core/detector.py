@@ -3488,6 +3488,85 @@ def _python_receiver_types(text: str, receivers: set[str]) -> dict[str, str]:
     return {k: v or "" for k, v in found.items()}
 
 
+# Receiver types (Ruby, Crystal; #10123): `g = Foo.new` makes `g.hello` a message to Foo. Every quantifier is
+# bounded; the text is the literal-shielded unit. A name bound anywhere else in the unit (a parameter, a block
+# parameter, a destructuring, `for`, `rescue => g`, `g ||= x`, `g = other`) or to two classes has no single class.
+_RB_CONST_PATH = r"[A-Z]\w{0,63}(?:::[A-Z]\w{0,63}){0,6}"
+# A Crystal annotation (`g : Foo = Foo.new`) takes only a plain `=`, so it is its own branch: the two never
+# compete for the same whitespace.
+_RB_ASSIGN = re.compile(
+    r"(?<![\w@$.:&])([a-z_]\w{0,63})"
+    r"(?:[ \t]{0,40}:[ \t]{0,40}[A-Z({:][^=\n]{0,80}=|[ \t]{0,40}(\|\||&&|<<|>>|[-+*/%|&^])?=)"
+    r"(?![=~>])[ \t]{0,40}"
+)
+_RB_NEW = re.compile(r"(?:::)?(" + _RB_CONST_PATH + r")\.new\b")
+_RB_MULTI_ASSIGN = re.compile(
+    r"(?m)^[ \t]{0,200}\*?([a-z_]\w{0,63}(?:[ \t]{0,40},[ \t]{0,40}\*?[a-z_]\w{0,63}){1,20})[ \t]{0,40}=(?![=~>])"
+)
+_RB_BLOCK_PARAMS = re.compile(r"\|([^|\n]{1,100})\|")
+_RB_FOR = re.compile(r"\bfor[ \t]{1,8}([a-z_][^\n]{0,80}?)[ \t]{1,8}in\b")
+_RB_RESCUE_AS = re.compile(r"=>[ \t]{0,40}([a-z_]\w{0,63})")
+_RB_NAME = re.compile(r"[a-z_]\w{0,63}")
+_RB_DEF_HEADER = re.compile(r"[ \t]{0,200}def\b[^\n]{0,2000}")
+
+
+def _ruby_ctor_ends_expression(text: str, pos: int) -> bool:
+    """Whether the `Const.new` that ends at `pos` is the whole value: no chained message, index or `||` default."""
+    if pos < len(text) and text[pos] == "(":
+        depth = 0
+        for i in range(pos, min(len(text), pos + 600)):
+            if text[i] == "(":
+                depth += 1
+            elif text[i] == ")":
+                depth -= 1
+                if depth == 0:
+                    pos = i + 1
+                    break
+        else:
+            return False
+    tail = text[pos : pos + 40].lstrip(" \t")
+    return not (tail[:1] in (".", "[") or tail[:2] in ("&.", "||", "&&", "::") or re.match(r"(?:or|and)\b", tail))
+
+
+def _ruby_receiver_types(text: str, receivers: set[str]) -> dict[str, str]:
+    """Receiver name -> the constructor chain (`Foo`, `Api.Client`) of the one `name = Const.new` that binds it.
+
+    A name with two different answers, or also bound any other way, maps to "" rather than a guess (so the
+    resolver does not fall back to a module-level type for it). The resolver checks the chain names a repository
+    class (`call_resolver._constructed_class`)."""
+    found: dict[str, str | None] = {}
+
+    def note(name: str, chain: str | None) -> None:
+        if name not in receivers:
+            return
+        if name in found and found[name] != chain:
+            found[name] = None
+        else:
+            found.setdefault(name, chain)
+
+    header = _RB_DEF_HEADER.match(text)
+    if header:
+        for n in _RB_NAME.findall(header.group(0)[3:]):
+            note(n, None)
+    for m in _RB_BLOCK_PARAMS.finditer(text):
+        for n in _RB_NAME.findall(m.group(1)):
+            note(n, None)
+    for pat in (_RB_MULTI_ASSIGN, _RB_FOR):
+        for m in pat.finditer(text):
+            for n in _RB_NAME.findall(m.group(1)):
+                note(n, None)
+    for m in _RB_RESCUE_AS.finditer(text):
+        note(m.group(1), None)
+    for m in _RB_ASSIGN.finditer(text):
+        name = m.group(1)
+        ctor = None if m.group(2) else _RB_NEW.match(text, m.end())
+        if ctor and _ruby_ctor_ends_expression(text, ctor.end()):
+            note(name, ctor.group(1).replace("::", "."))
+        else:
+            note(name, None)
+    return {k: v or "" for k, v in found.items()}
+
+
 # Receiver types (Java): a declaration names its variable's class, so after
 # `Gson gson = ...` or in `void f(JsonReader in)`, `gson.toJson()` and `in.peek()`
 # resolve on that class. Covers parameters, locals, fields, `for (T x :`,
@@ -15832,6 +15911,8 @@ class StructuralExtractor:
                     self.primary_lang_id,
                     kt_field_text=kt_scope_text,
                 )
+            elif receivers and self.primary_lang_id in _RUBYISH:
+                receiver_types = _ruby_receiver_types(receiver_text, receivers)
             elif receivers:
                 receiver_types = _python_receiver_types(receiver_text, receivers)
             if self.primary_lang_id == "cpp":

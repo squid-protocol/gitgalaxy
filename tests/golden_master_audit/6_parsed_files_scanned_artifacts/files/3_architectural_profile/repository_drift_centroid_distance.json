@@ -1263,7 +1263,7 @@
       "crystal/crystal_stdlib_http/content.cr": 6.452,
       "crystal/crystal_stdlib_http/cookie.cr": 7.238,
       "crystal/crystal_stdlib_http/cookies.cr": 6.912,
-      "crystal/crystal_stdlib_http/formdata.cr": 6.564,
+      "crystal/crystal_stdlib_http/formdata.cr": 6.612,
       "crystal/crystal_stdlib_http/formdata_builder.cr": 7.157,
       "crystal/crystal_stdlib_http/formdata_parser.cr": 6.186,
       "crystal/crystal_stdlib_http/formdata_part.cr": 6.736,

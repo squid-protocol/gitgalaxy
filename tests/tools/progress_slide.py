@@ -688,8 +688,9 @@ def render(prog: dict[str, Any]) -> str:
             2,
             "Our own test suites",
             f"Written by us to break the translator, never in a total: {' and '.join(parts)}.\n"
-            "The practice codebases come before translator support and are not translated yet by design (their first "
-            f"run is measured once, rule 5); the scanner reads {lp} of their {lh} planted traps correctly.",
+            "The practice codebases come before translator support, so most programs still have holes. Their first "
+            "translate run is measured once (rule 5) and kept; a later re-measure sits beside it as development data, "
+            f"translate only, nothing proven. The scanner reads {lp} of their {lh} planted traps correctly.",
         )
         for key, e in tests.items():
             ladder_row(TEST_ESTATE_NAMES.get(key, key), e, det.get("test_estates", {}).get(key))
@@ -708,10 +709,28 @@ def render(prog: dict[str, Any]) -> str:
                 s.text(bar_x + 12, y + 23, "no program yet", cls="t2", size=13.5, weight=600)
                 s.text(bar_x + bar_w - 12, y + 23, built, cls="t2", size=13, weight=600, anchor="end")
             fr = lv.get("first_run")
-            s.rect(r_x, y + 5, r_w, bar_h, "track", rx=4, title=f"{lv['name']}: translation first run pending")
-            s.text(r_x + 12, y + 23, "L5 not yet started", cls="t2", size=13.5, weight=600)
-            s.text(r_x + r_w - 12, y + 23, f"first run {fr['date']}" if fr else "first run pending", cls="t3", size=13,
-                   anchor="end")  # fmt: skip
+            tr = (fr or {}).get("translate")
+            now = lv.get("latest_translate")
+            # the first-time number is measured once (rule 5) and never replaced; a later re-measure is development data
+            # and is shown beside it, both translate-only: nothing run or proven
+            if now:
+                left = f"translated {now['whole']} of {now['programs']} whole"
+                right = f"first run {fr['date']}: {tr['whole']} of {tr['programs']}" if tr else "no first run"
+                tip = (f"{lv['name']}: {now['whole']} of {now['programs']} programs whole, {now['translated']} of "
+                       f"{now['statements']} statements ({now['date']}, {now['key']}, development data); first run "
+                       + (f"{fr['date']}: {tr['whole']} of {tr['programs']} whole. " if tr else "pending. ")
+                       + "Translate only: nothing run or proven")  # fmt: skip
+            elif tr:
+                left = f"translated {tr['whole']} of {tr['programs']} whole"
+                right = f"first run {fr['date']}"
+                tip = (f"{lv['name']}: first run {fr['date']}: {tr['whole']} of {tr['programs']} programs whole, "
+                       f"{tr['holes']} with holes. Translate only: nothing run or proven")  # fmt: skip
+            else:
+                left, right = "L5 not yet started", "first run pending"
+                tip = f"{lv['name']}: translation first run pending"
+            s.rect(r_x, y + 5, r_w, bar_h, "track", rx=4, title=tip)
+            s.text(r_x + 12, y + 23, left, cls="t2", size=13.5, weight=600)
+            s.text(r_x + r_w - 12, y + 23, right, cls="t3", size=13, anchor="end")
             y += 46
     y += 40
 

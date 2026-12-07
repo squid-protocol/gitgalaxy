@@ -2008,6 +2008,171 @@ def zig_shapes(source: bytes) -> list[Shape]:
     return found
 
 
+# ------------------------------------------------------------------------------------------------ perl
+
+_PERL_LOADS = frozenset({"use", "no", "require", "do"})
+_PERL_STRINGS = ("string_literal", "interpolated_string_literal")
+_PERL_SUBS = ("subroutine_declaration_statement", "method_declaration_statement")
+_PERL_SELF = frozenset({"$self", "$class", "$this"})
+
+
+def _perl_context(ancestors: list[Any]) -> set[str]:
+    types = {a.type for a in ancestors}
+    found = set()
+    if types.intersection(_PERL_SUBS):
+        found.add("in-sub")
+    if "anonymous_subroutine_expression" in types:
+        found.add("in-closure")
+    if types.intersection(("interpolated_string_literal", "heredoc_content")):
+        found.add("in-string")
+    if "phaser_statement" in types:
+        found.add("in-phaser")
+    if any(a.type == "eval_expression" and a.children[0].type == "eval" for a in ancestors):
+        found.add("in-eval")
+    return found
+
+
+def _perl_literal(node: Any) -> bool:
+    """A string that spells its own value: nothing in it is interpolated."""
+    return node.type in _PERL_STRINGS and not any(c.named_child_count for c in node.named_children)
+
+
+def _perl_import(node: Any, ancestors: list[Any]) -> tuple[str, str] | None:
+    """(key, raw token) of a `use`, `no`, `require` or `do FILE` that names what it loads, or None."""
+    head = node.children[0].type
+    args = node.named_children
+    features = _perl_context(ancestors)
+    if node.type == "use_statement":
+        name = next((c for c in args if c.type == "package"), None)
+        if name is None:
+            return None
+        token = _text(name)
+        if token in ("parent", "base"):
+            features.add(token)
+        elif token.islower():
+            features.add("pragma")
+        elif "::" in token:
+            features.add("qualified")
+        rest = [c for c in args if c != name]
+        listed = rest[0].named_children if rest and rest[0].type == "list_expression" else rest
+        if any(_text(c) == "-norequire" for c in listed):
+            features.add("norequire")
+        if any(c.type == "quoted_word_list" for c in listed):
+            features.add("qw")
+        if any(c.type in _PERL_STRINGS for c in listed):
+            features.add("string-arg")
+        if any(c.type == "number" for c in rest):
+            features.add("version")
+        if any(c.type == "stub_expression" for c in rest):
+            features.add("empty-list")
+        return _key("import", head, features), token
+    if not args:
+        return None
+    target = args[0]
+    if target.type in ("parenthesized_expression", "filename") and target.named_children:
+        features |= {"parens"} if target.type == "parenthesized_expression" else set()
+        target = target.named_children[0]
+    if target.type == "bareword" and head == "require":
+        if "::" in _text(target):
+            features.add("qualified")
+        return _key("import", "require", features | {"bareword"}), _text(target)
+    if _perl_literal(target):
+        token = _text(target)[1:-1]
+        return _key("import", "do-file" if head == "do" else "require", features | {"string"}), token
+    return None
+
+
+def _perl_call(node: Any, ancestors: list[Any]) -> tuple[str, str, Any] | None:
+    """(key, callee as written, the node holding it) for a call node, or None."""
+    parent = ancestors[-1]
+    features = _perl_context(ancestors)
+    if node.start_point[0] != node.end_point[0]:
+        features.add("multiline")
+    if node.type == "coderef_call_expression":
+        return _key("call", "coderef", features), "", node
+    if node.type == "bareword":
+        value = parent.type == "assignment_expression" and parent.named_children[-1] == node
+        if parent.type not in ("expression_statement", "return_expression") and not value:
+            return None
+        return _key("call", "bareword", features), _text(node), node
+    if node.type == "sort_expression":
+        name = next((c for c in node.named_children if c.type == "function"), None)
+        return None if name is None else (_key("call", "sort-sub", features), _text(name), name)
+    if node.type == "method_call_expression":
+        invocant = node.children[0]
+        method = next((c for c in node.named_children[1:] if c.type == "method"), None)
+        if method is None:
+            return None
+        name = _text(method)
+        if not any(c.type == "(" for c in node.children):
+            features.add("no-parens")
+        if method.named_child_count:
+            head, name = "dynamic-method", ""
+        elif name.startswith("SUPER::"):
+            head, name = "super", name.rsplit("::", 1)[1]
+        elif "::" in name:
+            head, name = "qualified-method", name.rsplit("::", 1)[1]
+        elif invocant.type in ("bareword", "func0op_call_expression"):
+            head = "class-method" if invocant.type == "bareword" else "package-method"
+        elif invocant.type == "scalar":
+            head = "self-method" if _text(invocant) in _PERL_SELF else "method"
+        elif invocant.type.endswith("call_expression"):
+            head = "chained-method"
+        else:
+            head = "expression-method"
+        return _key("call", head, features), name, method
+    function = node.named_children[0] if node.named_children else None
+    if function is None or function.type != "function":
+        return None
+    if parent.type == "func1op_call_expression" and parent.children[0].type in ("defined", "undef"):
+        return None  # `defined &f` asks about the sub: it does not run it
+    if parent.type == "ambiguous_function_call_expression" and _text(parent.named_children[0]) == "new":
+        if parent.named_children[1:2] == [node]:
+            return None  # `new Foo(1)`: the class name of the indirect object, no call of its own
+    name = _text(function)
+    if node.type == "ambiguous_function_call_expression":
+        features.add("no-parens")
+    if parent.type == "goto_expression":
+        features.add("goto")
+    if function.children and function.children[0].type == "&":
+        inner = function.named_children[0] if function.named_children else None
+        if inner is None or inner.type != "varname" or inner.named_child_count:
+            return _key("call", "amp-deref", features), "", function
+        return _key("call", "amp", features), _text(inner), function
+    first = node.named_children[1] if len(node.named_children) > 1 else None
+    if name == "new" and first is not None and first.type in ("bareword", "function_call_expression"):
+        return _key("call", "indirect-object", features - {"no-parens"}), name, function
+    if name.startswith("SUPER::"):
+        return _key("call", "super", features), name.rsplit("::", 1)[1], function
+    if "::" in name:
+        return _key("call", "qualified", features), name.rsplit("::", 1)[1], function
+    return _key("call", "name", features), name, function
+
+
+def perl_shapes(source: bytes) -> list[Shape]:
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "perl")
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        if not ancestors or not node.is_named:
+            continue
+        line = node.start_point[0] + 1
+        loads = node.type in ("use_statement", "require_expression")
+        if loads or (node.type == "eval_expression" and node.children[0].type == "do"):
+            load = _perl_import(node, ancestors)
+            if load is not None:
+                found.append(Shape(load[0], import_shape(load[1]), line, anchor=_span(node)))
+        elif node.type.endswith("call_expression") or node.type in ("bareword", "sort_expression"):
+            call = _perl_call(node, ancestors)
+            if call is not None:
+                row = call[2].start_point[0]
+                found.append(Shape(call[0], shape_family(lines[row], call[1]), row + 1, _span(node)))
+    return found
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -2026,6 +2191,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "lua": ((".lua",), lua_shapes),
     "dart": ((".dart",), dart_shapes),
     "zig": ((".zig",), zig_shapes),
+    "perl": ((".pl", ".pm", ".t", ".plx", ".cgi"), perl_shapes),
     "scheme": ((".scm", ".ss", ".sld", ".sls", ".sps", ".sch"), scheme_shapes),
 }
 
@@ -2131,6 +2297,7 @@ _HEAD_WORDS = {
     "lua": _LUA_LOADS,
     "dart": _DART_DIRECTIVES,
     "zig": _ZIG_LOADS,
+    "perl": _PERL_LOADS,
     "scheme": frozenset({"import", "use-modules", "define-module", "require", *_SCM_LOADS}),
 }
 # words that are a name, not a keyword: they head an import only as the thing called
@@ -2152,7 +2319,7 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
             if word == "@" and _text(ancestors[-1]) in words:
                 found.append((_text(ancestors[-1]), node, ancestors))
             continue
-        if word == "@" and lang not in ("ruby", "swift"):  # a Swift attribute heads no import: `import` confirms it
+        if word == "@" and lang not in ("ruby", "swift", "perl"):  # Swift: an attribute, Perl: the array sigil
             found.append((word, node, ancestors))
             continue
         if word not in words:
@@ -2192,6 +2359,25 @@ def _scheme_reason(word: str, node: Any, ancestors: list[Any]) -> str:
     return "UNSEEN"
 
 
+def _perl_reason(word: str, parent: Any) -> str:
+    """Why a Perl `use`, `no`, `require` or `do` loads nothing the source names."""
+    if parent.type == "use_version_statement":
+        return "a version requirement loads no module"
+    if parent.type == "do_expression":
+        return "`do` runs a block: no file is loaded"
+    target = parent.named_children[0] if parent.named_children else None
+    if word in ("require", "do") and target is not None:
+        if target.type == "filename" and target.named_children:
+            target = target.named_children[0]
+        if target.type in ("scalar", "func1op_call_expression", "binary_expression", "function_call_expression"):
+            return "the operand is an expression: no module is named"
+        if target.type == "interpolated_string_literal" and not _perl_literal(target):
+            return "the string interpolates: no module is named"
+        if target.type in ("number", "version"):
+            return "a version requirement loads no module"
+    return "UNSEEN"
+
+
 def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
     """Why an unpaired token heads no import or decorator, or UNSEEN."""
     parent = ancestors[-1]
@@ -2201,6 +2387,8 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         if _zig_literal(siblings[at + 1] if at + 1 < len(siblings) else None) is None:
             return "the argument is not one string literal: no module is named"
         return "UNSEEN"
+    if lang == "perl":
+        return _perl_reason(word, parent)
     if word == "@" and lang == "dart":
         return "an annotation is metadata: it loads no module and is no call"
     if word == "@":
@@ -2272,7 +2460,9 @@ def token_check(paths: Iterable[Path], lang: str) -> tuple[Counter[str], Counter
         for word, node, ancestors in head_tokens(source, lang):
             anchors = free["decorator" if word == "@" else "import"]
             # a name that is not called heads nothing: it must not take the anchor of the statement around it
-            heads = lang in ("php", "scheme") or word not in _CALLED_WORDS or _call_of(node, ancestors) is not None
+            heads = (
+                lang in ("php", "scheme", "perl") or word not in _CALLED_WORDS or _call_of(node, ancestors) is not None
+            )
             around = [a for a in anchors if heads and a[0][0] <= node.start_byte and node.end_byte <= a[0][1]]
             if around:
                 best = min(around, key=lambda a: a[0][1] - a[0][0])

@@ -840,3 +840,14 @@ family. `unreferenced_by_name` shows the same B > A effect as in Python (typescr
 rather than removing them), and is the open owner decision above, not decided here.
 
 Siblings not re-measured here: cpp's remaining families beyond the three in the previous table, and any language outside the seven.
+
+### dead_code across every string-masked language (#9640 slice 4, 2026-12-07)
+
+`tests/test_string_mask_dead_code_9640.py` pins the family for all 57 languages in `STRING_MASKED_LANGS` that carry a `dead_code`
+rule (`nix` has none): commented-out code written inside a quoted value counts 0, the same text as a comment counts at least 1. A
+one-line quoted probe is already shielded by the prism in most languages, so it only guards against a new hit (on the unmasked engine
+10 of the 57 count it). The class is therefore also pinned with a string that spans lines and has the comment text at the start of a
+line (42 languages: triple quote, backtick, plain or C raw string); each such probe counts 0 on the default engine and at least 1 under
+`unmasked_engine()`, which the test asserts so a probe cannot go vacuous. Not covered by a multi-line probe: languages with no
+multi-line string form that the rule can see (abap, ada, assembly, cobol, fortran, hcl, hlasm, livecode, makefile, matlab, rexx, yaml,
+zig; a `'` or `"` there does not span lines) and python / groovy, whose `"""` already counts 0 unmasked.

@@ -2254,3 +2254,27 @@ expect = ["app.rb:main -> greeter.rb:initialize"]
 [case.files]
 "app.rb" = "require_relative \"greeter\"\n\ndef main\n  ::Greeter.new\nend\n"
 "greeter.rb" = "class Greeter\n  def initialize(n = 0)\n    @n = n\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-142"
+kind = "call"
+title = "message to a local bound by Const.new, a second class defines the same name"
+shape = "call:local+no-parens"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:hello", "app.rb:main -> greeter.rb:initialize"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main\n  g = Greeter.new\n  g.hello\nend\n"
+"greeter.rb" = "class Greeter\n  def initialize\n    @a = 1\n  end\n\n  def hello\n    1\n  end\nend\n"
+"other.rb" = "class Other\n  def hello\n    2\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-143"
+kind = "call"
+title = "a local bound to Const.new then to another value has no class"
+decoy = "name"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:initialize"]
+[case.files]
+"app.rb" = "def main(xs)\n  g = Greeter.new\n  g = xs\n  g.hello\nend\n"
+"greeter.rb" = "class Greeter\n  def initialize\n    @a = 1\n  end\n\n  def hello\n    1\n  end\nend\n"
+"other.rb" = "class Other\n  def hello\n    2\n  end\nend\n"

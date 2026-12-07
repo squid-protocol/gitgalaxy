@@ -260,3 +260,10 @@ def test_a_continued_data_dd_is_still_not_kept():
 
 def test_a_single_line_dd_keeps_its_own_line():
     assert [r["line"] for r in _rows()] == [4, 7, 13, 18]
+
+
+def test_an_unnamed_in_stream_member_takes_the_name_of_the_dd_above_it():
+    """#10086: `//SYSIN DD *` then `//  DD *` is a concatenation: both decks are SYSIN's; a data DD's stays unkept."""
+    jcl = "//J JOB 1\n//S1 EXEC PGM=P\n//SYSIN DD *\nA\n//  DD *\nB\n//SORTIN DD *\nC\n//  DD *\nD\n/*\n"
+    rows = [r for r in jcl_job_flow(jcl) if r["kind"] == "INSTREAM"]
+    assert [(r["dd_name"], r["instream"]) for r in rows] == [("SYSIN", "A"), ("SYSIN", "B")]

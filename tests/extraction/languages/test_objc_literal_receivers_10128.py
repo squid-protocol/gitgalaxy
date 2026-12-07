@@ -40,6 +40,10 @@ def _calls(body: str) -> list[str]:
         ("m = [@[ a, b ] mutableCopy]; n = [@(1) intValue];", ["mutableCopy", "intValue"]),
         ('n = [@"x" length]; p = [@YES boolValue]; q = [@NO boolValue];', ["length", "boolValue"]),
         ("q = [@12 intValue]; r = [@-1.5 doubleValue];", ["intValue", "doubleValue"]),
+        # a property of a send's result as the receiver
+        ("if ([[w foo:s].receiptID isEqual:d]) { go(); }", ["foo", "isEqual", "go"]),
+        ("x = [[w foo].a.b isEqual:d];", ["foo", "isEqual"]),
+        ("x = [a b].c; y = [a b];", ["b"]),
         # a closing brace that is no literal receiver stays no call
         ("switch (x) { case 1: { go(); } default: break; }", ["go"]),
         ("if (x) { go(); } else { stop(); }", ["go", "stop"]),

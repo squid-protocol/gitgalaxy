@@ -159,6 +159,16 @@ DEFINITION: dict[str, Any] = {
             r"([" + ID_START + r"][" + ID_CONTINUE + r"]*"
             r"(?:\s*(?:\.|->)\s*[" + ID_START + r"][" + ID_CONTINUE + r"]*){0,8})"
             r"\s+|\]\s+|\)\s+(?=[" + ID_START + r"][" + ID_CONTINUE + r"]*\s*\])"
+            # #10128: a property of a send's result as receiver, `[[w foo:s].receiptID isEqual:d]`
+            r"|\]\s*\.\s*["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]*(?:\s*\.\s*["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]*){0,3}\s+"
             # #10128: a boxed literal receiver: a shielded `@"str"` (`""`), `@YES` / `@NO`, `@12` / `@1.5`
             r"|\[\s*(?:\"\"|@(?:YES|NO|true|false)\b|@-?[0-9][0-9A-Za-z_.]*)\s+)"
             r"([" + ID_START + r"][" + ID_CONTINUE + r"]*)(?=\s*[\]:])"

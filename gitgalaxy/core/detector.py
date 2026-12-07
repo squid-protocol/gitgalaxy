@@ -1405,6 +1405,7 @@ _RUBYISH = frozenset({"ruby", "crystal"})
 # #10123: the head of a singleton method (`def self.build`, `def Maker.build`): `self` there is the class, so a
 # `new` the unit calls bare (or as `self.new`) constructs the owner, as `self.class.new` does in an instance method.
 _RUBY_SINGLETON_HEAD = re.compile(r"\s*def[ \t]+(?:self|[A-Z]\w*)[ \t]*\.")
+_RUBY_SINGLETON_CLASS = re.compile(r"<<\s*self")
 _QUALIFIER_MAX_IDENT = 64
 
 
@@ -6674,15 +6675,27 @@ class StructuralExtractor:
                     func["parent_class_name"] = impl_owner
                 if main_mixins and func.get("calls_out_to") and (innermost_cls is None or func.get("calls_only")):
                     func.setdefault("calls_out_receiver_types", {})["@mixins"] = " ".join(main_mixins)
-                if (
-                    self.primary_lang_id in _RUBYISH
-                    and "new" in func.get("calls_out_to", ())
-                    and _RUBY_SINGLETON_HEAD.match(code_stream, int(func.get("start_idx", 0) or 0))
-                ):
-                    nq = func["calls_out_qualifiers"].get("new") or []
-                    func["calls_out_qualifiers"]["new"] = list(
-                        dict.fromkeys("self.class" if q in ("", "self") else q for q in nq)
-                    )
+                if self.primary_lang_id in _RUBYISH and "new" in func.get("calls_out_to", ()):
+                    # #10123: in a singleton method `self` is the class, so a bare `new` builds the owner and an
+                    # explicit `self.class.new` builds `Class`. A `class << self` body is the same: its owner is
+                    # the nearest enclosing class that is not itself a `<< self`.
+                    host: str | None = None
+                    if innermost_cls is not None and _RUBY_SINGLETON_CLASS.fullmatch(innermost_cls["name"]):
+                        outer = [
+                            c
+                            for c in classes
+                            if c is not innermost_cls
+                            and not _RUBY_SINGLETON_CLASS.fullmatch(c["name"])
+                            and c["_start_line"] <= func_line <= c["_end_line"]
+                        ]
+                        if outer:
+                            host = max(outer, key=lambda c: c["_start_line"])["name"].rsplit("::", 1)[-1]
+                    if host is not None or _RUBY_SINGLETON_HEAD.match(code_stream, int(func.get("start_idx", 0) or 0)):
+                        own = host or "self.class"
+                        nq = func["calls_out_qualifiers"].get("new") or []
+                        func["calls_out_qualifiers"]["new"] = list(
+                            dict.fromkeys(own if q in ("", "self") else "Class" if q == "self.class" else q for q in nq)
+                        )
                 if innermost_cls is not None:
                     func["parent_class_name"] = innermost_cls["name"]
                     if self.primary_lang_id == "php":

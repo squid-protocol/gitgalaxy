@@ -52475,7 +52475,7 @@
         "formulae_by_full_name@113": 2,
         "formulae_by_name@136": 1,
         "inherited@18": 0,
-        "initialize@332": 0,
+        "initialize@332": 2,
         "install!@360": 0,
         "install!@42": 0,
         "install_change_state!@395": 1,

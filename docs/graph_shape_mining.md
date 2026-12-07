@@ -809,7 +809,7 @@ Source: `language-crucible@v1.9.0`, `rack/rack@a9833c8f3bd6b6d1e0ab35de00a1f1a16
 | 71 | 71 | 0 | `call:new+parenthesized` | receiver-qualified-call | CALL-RB-042, CALL-RB-044, CALL-RB-134 |
 | 70 | 70 | 0 | `call:name+in-block+multiline+parenthesized` | bare-name-call | **UNCOVERED** |
 | 65 | 65 | 0 | `call:scoped+in-block+multiline+parenthesized` | receiver-qualified-call | **UNCOVERED** |
-| 63 | 0 | 0 | `call:bare` | other-call-shape | CALL-RB-003, CALL-RB-136 |
+| 63 | 0 | 0 | `call:bare` | other-call-shape | CALL-RB-003, CALL-RB-136, CALL-RB-139 |
 | 58 | 58 | 0 | `call:expression-attribute+no-parens` | other-call-shape | **UNCOVERED** |
 | 58 | 58 | 58 | `import:require+bare-name` | bare-name | IMP-RB-008, IMP-RB-011 |
 | 54 | 54 | 0 | `call:new+block+in-block+parenthesized` | receiver-qualified-call | CALL-RB-128 |
@@ -828,7 +828,7 @@ Source: `language-crucible@v1.9.0`, `rack/rack@a9833c8f3bd6b6d1e0ab35de00a1f1a16
 | 36 | 36 | 0 | `call:name+block+parenthesized` | bare-name-call | **UNCOVERED** |
 | 34 | 34 | 0 | `call:local+bang+parenthesized` | receiver-qualified-call | **UNCOVERED** |
 | 34 | 25 | 0 | `call:self+no-parens` | other-call-shape | CALL-RB-017, CALL-RB-022, CALL-RB-135 |
-| 33 | 33 | 0 | `call:new+no-parens` | other-call-shape | CALL-RB-014, CALL-RB-043, CALL-RB-073, CALL-RB-074, CALL-RB-091, CALL-RB-092, CALL-RB-093, CALL-RB-094, CALL-RB-097, CALL-RB-098, CALL-RB-099 |
+| 33 | 33 | 0 | `call:new+no-parens` | other-call-shape | CALL-RB-014, CALL-RB-043, CALL-RB-073, CALL-RB-074, CALL-RB-091, CALL-RB-092, CALL-RB-093, CALL-RB-094, CALL-RB-097, CALL-RB-098, CALL-RB-099, CALL-RB-141 |
 | 33 | 33 | 0 | `call:writer` | callee-not-written | CALL-RB-032, CALL-RB-102, CALL-RB-103, CALL-RB-104, CALL-RB-105, CALL-RB-107, CALL-RB-113 |
 | 32 | 32 | 0 | `call:expression-attribute+block+in-block+no-parens` | other-call-shape | **UNCOVERED** |
 | 32 | 32 | 0 | `call:new+command+in-block` | constructor-call | **UNCOVERED** |
@@ -2277,6 +2277,84 @@ Import and decorator tokens with no shape: 2022.
 | 1 | `import/initialized_variable_definition` | `import` is a name here, not a directive |
 | 1 | `import/relational_expression` | `import` is a name here, not a directive |
 | 1 | `part/initialized_variable_definition` | `part` is a name here, not a directive |
+
+## zig
+
+Source: `language-crucible@v1.9.0`, `zigtools/zls@0ea69abdd8f50d81989c00b6a3b9cf8ced7f9522` (127 files).
+
+65 shapes, 44 uncovered; 46459 of 55031 occurrences (84.4%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 31010 | 0 | 0 | `call:selector+in-function` | receiver-qualified-call | CALL-ZIG-002, CALL-ZIG-006, CALL-ZIG-007, CALL-ZIG-022 |
+| 4741 | 0 | 0 | `call:builtin+in-function` | bare-name-call | CALL-ZIG-021 |
+| 3209 | 0 | 0 | `call:name+in-function` | bare-name-call | CALL-ZIG-001, CALL-ZIG-003, CALL-ZIG-013, CALL-ZIG-014, CALL-ZIG-015 |
+| 3087 | 0 | 0 | `call:name` | bare-name-call | CALL-ZIG-017 |
+| 2507 | 0 | 0 | `call:selector+in-function+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 2100 | 0 | 0 | `call:selector` | receiver-qualified-call | **UNCOVERED** |
+| 1255 | 0 | 0 | `call:selector+in-test` | receiver-qualified-call | CALL-ZIG-016 |
+| 1220 | 0 | 0 | `call:name+in-test+multiline` | bare-name-call | **UNCOVERED** |
+| 1082 | 0 | 0 | `call:chained+in-function` | chained-call | CALL-ZIG-008 |
+| 759 | 0 | 0 | `call:dot-literal+in-function` | bare-name-call | CALL-ZIG-009 |
+| 657 | 0 | 0 | `call:name+in-test` | bare-name-call | **UNCOVERED** |
+| 635 | 0 | 0 | `call:builtin` | bare-name-call | **UNCOVERED** |
+| 322 | 0 | 322 | `import:import` | dotted-module | IMP-ZIG-001, IMP-ZIG-002, IMP-ZIG-003, IMP-ZIG-008 |
+| 296 | 0 | 0 | `call:name+in-function+multiline` | bare-name-call | CALL-ZIG-018 |
+| 251 | 0 | 0 | `call:self+in-function` | self-receiver-call | CALL-ZIG-005 |
+| 213 | 0 | 0 | `call:other+in-function` | chained-call | **UNCOVERED** |
+| 183 | 0 | 0 | `call:dot-literal` | bare-name-call | **UNCOVERED** |
+| 131 | 0 | 131 | `import:import+member+sdk` | bare-name | **UNCOVERED** |
+| 131 | 0 | 131 | `import:import+sdk` | bare-name | IMP-ZIG-010 |
+| 119 | 0 | 0 | `call:selector+in-test+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 108 | 0 | 0 | `call:builtin+in-function+multiline` | bare-name-call | **UNCOVERED** |
+| 108 | 0 | 0 | `call:chained+in-test` | chained-call | **UNCOVERED** |
+| 104 | 0 | 0 | `call:dot-literal+in-test` | receiver-qualified-call | **UNCOVERED** |
+| 94 | 0 | 0 | `call:selector+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 85 | 0 | 85 | `import:import+module` | bare-name | IMP-ZIG-011 |
+| 66 | 0 | 66 | `import:import+member` | path-with-dirs | IMP-ZIG-004 |
+| 63 | 0 | 0 | `call:selector+in-function+optional` | bare-name-call | CALL-ZIG-011 |
+| 57 | 0 | 0 | `call:dot-literal+in-function+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 49 | 0 | 0 | `call:selector+in-function+index` | bare-name-call | CALL-ZIG-012 |
+| 46 | 0 | 46 | `import:import+in-function+member` | path-with-dirs | **UNCOVERED** |
+| 39 | 0 | 0 | `call:self+in-function+multiline` | self-receiver-call | **UNCOVERED** |
+| 34 | 0 | 0 | `call:import-member+in-function` | chained-call | CALL-ZIG-004 |
+| 33 | 0 | 0 | `call:builtin+in-test` | bare-name-call | **UNCOVERED** |
+| 28 | 0 | 0 | `call:chained+in-function+multiline` | chained-call | **UNCOVERED** |
+| 25 | 0 | 0 | `call:chained` | chained-call | **UNCOVERED** |
+| 25 | 0 | 0 | `call:name+multiline` | bare-name-call | **UNCOVERED** |
+| 21 | 0 | 0 | `call:chained+in-function+index` | bare-name-call | **UNCOVERED** |
+| 15 | 0 | 0 | `call:chained+in-function+optional` | receiver-qualified-call | **UNCOVERED** |
+| 15 | 0 | 15 | `import:import+in-test+member+sdk` | bare-name | **UNCOVERED** |
+| 14 | 0 | 0 | `call:import-member+in-test` | receiver-qualified-call | **UNCOVERED** |
+| 13 | 0 | 13 | `import:import+member+module` | bare-name | **UNCOVERED** |
+| 9 | 0 | 0 | `call:selector+deref+in-function` | bare-name-call | CALL-ZIG-010 |
+| 7 | 0 | 0 | `call:dot-literal+multiline` | bare-name-call | **UNCOVERED** |
+| 6 | 0 | 0 | `call:builtin+multiline` | bare-name-call | **UNCOVERED** |
+| 6 | 0 | 0 | `call:other+in-function+optional` | bare-name-call | **UNCOVERED** |
+| 6 | 0 | 0 | `call:selector+in-function+index+optional` | bare-name-call | **UNCOVERED** |
+| 5 | 0 | 0 | `call:other` | chained-call | **UNCOVERED** |
+| 5 | 0 | 0 | `call:selector+in-function+index+multiline` | bare-name-call | **UNCOVERED** |
+| 5 | 0 | 5 | `import:import+in-function` | path-with-dirs | IMP-ZIG-006 |
+| 4 | 0 | 0 | `call:selector+deref+in-function+optional` | bare-name-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:selector+in-function+multiline+optional` | bare-name-call | **UNCOVERED** |
+| 4 | 0 | 4 | `import:import+in-function+member+sdk` | bare-name | **UNCOVERED** |
+| 3 | 0 | 0 | `call:import-member` | chained-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:import-member+in-function+multiline` | chained-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:at-call+in-function` | other-call-shape | CALL-ZIG-020 |
+| 2 | 0 | 2 | `import:import+member+sdk+usingnamespace` | bare-name | **UNCOVERED** |
+| 2 | 0 | 2 | `import:import+member+zon` | dotted-module | IMP-ZIG-009 |
+| 1 | 0 | 0 | `call:at-call` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:chained+deref+in-function` | chained-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:chained+multiline` | chained-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:dot-literal+in-test+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 1 | `import:import+in-function+module` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:import+in-test` | dotted-module | IMP-ZIG-007 |
+| 1 | 0 | 1 | `import:import+in-test+member` | dotted-module | **UNCOVERED** |
+| 1 | 0 | 1 | `import:import+in-test+module` | bare-name | **UNCOVERED** |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 0.
 
 ## scheme
 

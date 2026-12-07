@@ -1097,8 +1097,8 @@ public final class DetDli {
         boolean gnp = fn.equals("GNP ") || fn.equals("GHNP");
         if (s.length > 1 && s[0].cat != null) {
             for (Ssa x : s) {
-                // #4893: L, and on a get P, on the C SSA itself are accepted (a unique key: expandCat drops L; P sets parentage at the C segment); on a lower SSA they stay refused
-                if (x.par && (x != s[0] || isrt) || x.first || x.last && x != s[0] || x.path || x.enq || x.up || x.vee || x.noRepl) {
+                // #4893: L, and on a get P and Q, on the C SSA itself are accepted (a unique key: expandCat drops L; P sets parentage at the C segment; Q changes nothing modelled); on a lower SSA they stay refused
+                if (x.par && (x != s[0] || isrt) || x.first || x.last && x != s[0] || x.path || x.enq && (x != s[0] || isrt) || x.up || x.vee || x.noRepl) {
                     throw refuse("the command code C beside another SSA with a command code");
                 }
             }
@@ -1107,9 +1107,6 @@ public final class DetDli {
             // #4893: L beside C on the C SSA of a get is accepted (lower SSAs may follow): every key is unique, so the last twin that satisfies it is the only one
             if (s[i].cat != null && (!(gu || gn || gnp || isrt) || i != 0 || s[i].last && isrt)) {
                 throw refuse("the command code C other than on the first SSA of a GU, GN, GNP or ISRT, with L only on a get");
-            }
-            if (s[i].cat != null && gnp && s[i].enq) {
-                throw refuse("the command code C on a GNP beside another command code"); // #4893: lower SSAs may follow, no other code
             }
             if (s[i].cat != null && isrt && s.length == 1) {
                 throw refuse("the command code C on an ISRT's object segment"); // IBM: the object segment must be unqualified

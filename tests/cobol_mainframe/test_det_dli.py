@@ -1034,6 +1034,43 @@ def test_command_code_p_on_the_c_ssa_of_a_gnp_answers_the_same_on_both_runtimes(
     assert cobol_db == java_db
 
 
+# #4893: command code Q on the C SSA of a get (a GNP alone, and every get before lower-level SSAs), calls appended to
+# DLICMD (so after Q82). IBM IMS 15.4 Application Programming APIs, Table 57 marks Q and C for every get; "Q command code":
+# Q holds the segment until the commit point and "IMS ignores Q in non-data sharing batch programs", so with one program
+# the call answers as the same call without Q. Written from that text before either runtime ran it.
+CQ_STEPS = [
+    ("GU", "C-CE1Q S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GN", "C-CE1Q S-SKL", "IOA", "SHOW1", "[  ] S2JAVA"),  # forward from S1COBOL: the next skill of E001
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "C-CE1Q", "IOA", "SHOW1", "[  ] E001NEWNM"),
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "C-CE1Q S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GU", "C-CX9Q S-SKL", "IOA", "SHOW1", "[GE]"),  # a get that fails answers GE as ever
+]
+CQ_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CQ_STEPS, 83)]
+
+
+@E2E
+def test_command_code_q_on_the_c_ssa_answers_the_same_on_both_runtimes(tmp_path):
+    cpath = _cpath(CQ_STEPS)
+    item = """       01  C-CE1Q.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CQ('.
+           05 FILLER             PIC X(9) VALUE 'D100E001)'.
+       01  C-CX9Q.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CQ('.
+           05 FILLER             PIC X(9) VALUE 'D100E999)'.
+"""
+
+    def edit(s: str) -> str:
+        return cpath(_swap("       LINKAGE SECTION.", item + "       LINKAGE SECTION.")(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CQ_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CQ_EXPECTED
+    assert cobol_db == java_db
+
+
 # #4893: command code C after unqualified D SSAs on a GNP / GHNP, calls appended to DLICMD (so after Q82). IBM IMS 15.4
 # Application Programming APIs, "C command code": "To return segments to your program in the path to the segment specified by
 # the concatenated key, you can use unqualified SSA containing the D command code" (`PATIENT *D` then `ILLNESS *C(key)`);

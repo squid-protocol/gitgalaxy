@@ -538,7 +538,7 @@
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
    "harness": "a4061fde6ece2d9fd0036f52b405bbba30b10d3a8258565c0935610ad3188bfc",
    "oracle": "d5df8b9938d33ca12402844a8300c2284eba00f0861216e20a4a3aa321a7d97f",
-   "survivors": "6863a03a04d6a9592111a216fcbb53bcd295d2967c8512bcee247fb19b6a21d4",
+   "survivors": "ca2c3e41d8c47be35f05d6302ea69355b06cc98bd9a3b9ca67b8c024756add3e",
    "runtime": "68f28c450fb7b94ebaca4e9421ba38d885cdcfeec5963e75bb083eee69a7bde7"
   },
   "components": {

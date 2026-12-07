@@ -147,6 +147,7 @@ def port_fact(text: str, mutant: dict[str, Any]) -> dict[str, str] | None:
         eib_resp_unread,
         eib_calen_unread,
         caback_noop,
+        caback_after_end,
         refusal_text,
         exception_ctor,
     ):
@@ -509,7 +510,7 @@ def _no_label_flow(text: str, spans: dict[str, list[tuple[int, int]]]) -> dict[s
         if re.search(r"\bint to = ", ln) and "condition(" not in ln:
             return None
         if (
-            _word("to", ln)
+            _word("to", _LITERAL.sub('""', ln))  # a `to` inside a string literal is text, not a read
             and not ln.lstrip().startswith(("*", "/*", "//"))
             and not (_GUARD.match(ln) or re.search(r"\bint to = ", ln))
         ):
@@ -1210,6 +1211,50 @@ def caback_noop(text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict
         if _CABACK_ASSIGN.search(ln) and not _CABACK_DECL.match(ln) and not _CABACK_NOOP.match(ln):
             return None
     return {"result": "caback-noop", "fact": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen"}  # fmt: skip
+
+
+_GOBACK_THROW = re.compile(r"\bthrow new Goback\(\)")
+_RETURN_THROW = re.compile(r"^\s*if \(true\) throw new Goback\(\);\s*$")
+_XCTL_THROW = re.compile(r'^\s*if \("NORMAL"\.equals\((xr\d+)\)\) throw new Goback\(\);\s*$')
+
+
+def caback_after_end(
+    text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
+) -> dict[str, str] | None:
+    """The `caBack.run();` deleted from the runTask tail `if (!task.ended()) { caBack.run(); task.returnTransid(null, null); }`
+    (a GOBACK is a RETURN): it runs only when a Goback left the task un-ended. Every `throw new Goback()` of the port
+    follows a plain `task.returnTransid(..)` (ends the task) or a `task.xctl(..)` that answered NORMAL (ends it), or is
+    the PERFORM loop's fall-off tail, which `_no_label_flow` shows is never entered; and the port has no `abended()`
+    throw. So the tail's guard is always false and the deleted call is never seen. Anything else and the fact is withheld."""
+    if not _CABACK_RUN.match(mutant.get("before") or "") or not (mutant.get("after") or "").strip().startswith("/*"):
+        return None
+    lines = text.splitlines()
+    at = int(mutant["line"])
+    if (
+        at < 2
+        or at >= len(lines)
+        or lines[at - 2].strip() != "if (!task.ended()) {"
+        or not lines[at].strip().startswith("task.returnTransid(null, null);")
+    ):
+        return None
+    if any("throw abended()" in ln for ln in lines) or _no_label_flow(text, spans) is None:
+        return None
+    perform = spans.get("perform")
+    if not perform or len(perform) != 1:
+        return None
+    for k, ln in enumerate(lines, 1):
+        if not _GOBACK_THROW.search(ln):
+            continue
+        if perform[0][0] <= k <= perform[0][1]:
+            continue  # the PERFORM loop's own tail
+        prev = next((lines[j].strip() for j in range(k - 2, -1, -1) if lines[j].strip()), "")
+        if _RETURN_THROW.match(ln) and re.match(r"task\.returnTransid\(.*\);$", prev):
+            continue
+        m = _XCTL_THROW.match(ln)
+        if m and re.match(rf"String {m.group(1)} = task\.xctl\(.*\);$", prev):
+            continue
+        return None
+    return {"result": "caback-after-end", "fact": "the tail's caBack.run() runs only when the task has not ended, and every Goback follows a RETURN or a successful XCTL (each ends the task) or the never-entered PERFORM tail: the guard is always false, the deleted call is never seen"}  # fmt: skip
 
 
 # ---- the likeliest wrong verdicts -------------------------------------------------------------------------------

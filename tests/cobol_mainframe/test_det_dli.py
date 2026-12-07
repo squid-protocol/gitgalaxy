@@ -1349,6 +1349,35 @@ def test_command_code_c_with_l_on_a_get_answers_the_same_on_both_runtimes(tmp_pa
     assert cobol_db == java_db
 
 
+# #4893: *CL on the C SSA of an ISRT (`EMP     *CL(key)` then the unqualified object SKILL), calls appended to DLICMD (so after
+# Q82). IBM IMS 15.4 Application Programming APIs: Table 57 allows C on the ISRT call ("You can use the C command code for all
+# Get calls and for the ISRT call"), "C command code": the concatenated key is "the equivalent of giving all the SSA in the
+# path to the segment specified by the concatenated key, qualified on their keys", so the parent is unique and L ("last
+# occurrence") changes nothing: each call answers what the same call with *C answers (CPATH_ISRT_STEPS holds the *C twin).
+# The object segment stays unqualified. Written from that text before either runtime ran it.
+CL_ISRT_STEPS = [
+    ("ISRT", "C-LE2 S-SKL", "N-SK3", "SHOWC", "[  ]"),  # E002 had no skill
+    ("GU", "C-CE2 S-SKL", "IOA", "SHOW1", "[  ] S3GO"),
+    ("ISRT", "C-LE2 S-SKL", "N-SK3", "SHOWC", "[II]"),  # the same skill again
+    ("ISRT", "C-LX9 S-SKL", "N-SK3", "SHOWC", "[GE]"),  # no such parent
+]
+CL_ISRT_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CL_ISRT_STEPS, 83)]
+
+
+@E2E
+def test_command_code_l_beside_c_on_an_isrt_answers_the_same_on_both_runtimes(tmp_path):
+    base = _cpath(CL_ISRT_STEPS)
+
+    def edit(s: str) -> str:
+        return _swap("       LINKAGE SECTION.", CL_ITEMS + "       LINKAGE SECTION.")(base(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CL_ISRT_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CL_ISRT_EXPECTED
+    assert cobol_db == java_db
+
+
 # #4893: *CL followed by a lower-level SSA on a get, appended to DLICMD (so after Q82). Same text as CL_STEPS plus "C command
 # code": a path call may continue with SSAs for lower levels after the C SSA. The key is unique, so L changes nothing: each
 # call answers what the same call with *C answers (GNP_CL_STEPS below holds the *C twin). Written before either runtime ran it.

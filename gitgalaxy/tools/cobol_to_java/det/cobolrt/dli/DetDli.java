@@ -1104,9 +1104,9 @@ public final class DetDli {
             }
         }
         for (int i = 0; i < s.length; i++) {
-            // #4893: L beside C on the C SSA of a get is accepted (lower SSAs may follow): every key is unique, so the last twin that satisfies it is the only one
-            if (s[i].cat != null && (!(gu || gn || gnp || isrt) || i != 0 || s[i].last && isrt)) {
-                throw refuse("the command code C other than on the first SSA of a GU, GN, GNP or ISRT, with L only on a get");
+            // #4893: L beside C on the C SSA of a get or ISRT is accepted (lower SSAs may follow): every key is unique, so the last twin that satisfies it is the only one
+            if (s[i].cat != null && (!(gu || gn || gnp || isrt) || i != 0)) {
+                throw refuse("the command code C other than on the first SSA of a GU, GN, GNP or ISRT");
             }
             if (s[i].cat != null && isrt && s.length == 1) {
                 throw refuse("the command code C on an ISRT's object segment"); // IBM: the object segment must be unqualified

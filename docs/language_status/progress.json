@@ -1,5 +1,5 @@
 {
- "commit": "7865c6c2e",
+ "commit": "5f3de7e32",
  "components": {
   "capabilities": {
    "groups": [
@@ -1085,7 +1085,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-07T21:11:10Z",
+  "as_of": "2026-12-07T21:36:30Z",
   "core": {
    "closed": 271,
    "open": 11,
@@ -1111,9 +1111,9 @@
   },
   "eta": "26 days",
   "frontier": {
-   "closed": 153,
+   "closed": 154,
    "found_last_window": 19,
-   "open": 83,
+   "open": 82,
    "total": 236
   },
   "frontier_milestone": {
@@ -1270,9 +1270,9 @@
     "total": 69
    },
    {
-    "closed": 21,
+    "closed": 22,
     "number": 23,
-    "open": 1,
+    "open": 0,
     "title": "Tech Tree \ud83c\udf33 \u2014 Named System Facts",
     "total": 22
    },

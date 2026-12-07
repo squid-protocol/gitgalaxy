@@ -150,6 +150,7 @@ ACCOUNTED = ("equivalent", "unreachable", UNDEFINED)
 # eib-calen-unread: the entry chain's `calen` local (one assignment per COMMAREA class, its start and the calen == 0 test)
 # only feeds a store into EIBCALEN, which nothing reads (#7955)
 # caback-noop: `caBack.run()` deleted where caBack is only ever the no-op `() -> { }` (a program with no COMMAREA) (#9630)
+# caback-after-end: the runTask tail's `caBack.run()` (under `if (!task.ended())`) deleted where every Goback follows a RETURN / NORMAL XCTL (#9630)
 # zero-image-read: a Field.binary declaration of an item only read from a storage whose image is all zero (#7955)
 ATTACK_SETTLED = (
     "no-entry-path",
@@ -172,6 +173,7 @@ ATTACK_SETTLED = (
     "eib-resp-unread",
     "eib-calen-unread",
     "caback-noop",
+    "caback-after-end",
     "refusal-text",
     "exception-ctor",
 )

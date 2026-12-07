@@ -4933,12 +4933,15 @@ class GalaxyIR:
                 bound.setdefault(current, set()).add(r.dd_name)
         after: dict[tuple, bool] = {}  # (qualifier, ddname) -> the override names a dataset
         dummy: dict[tuple, bool] = {}  # ... or is a DUMMY
+        disp_only: set[tuple] = set()  # ... or codes only a DISP
         mine = False
         for r in rows:
             if (r.in_proc or "").upper() != scope:
                 continue
             if r.kind == "STEP":
                 mine = r is call
+            elif mine and r.dd_name and r.kind == "DD_DISP":  # #10086: merged into the DD it names (`overlaid`)
+                disp_only.add(((r.step_name or "").upper(), r.dd_name))
             elif mine and r.dd_name:
                 key = ((r.step_name or "").upper(), r.dd_name)
                 # DUMMY (and DSN=NULLFILE) replaces the DD in place as a dummy: `job_dds` carries it as one (JCL
@@ -4956,6 +4959,9 @@ class GalaxyIR:
                 return f"codes DD {dd} for step {qualifier}, which procedure {call.proc} has no step named"
             if not has_dsn and not dummy[(qualifier, dd)] and dd in bound.get(target or "", set()):
                 return f"overrides DD {target}.{dd}, which names a dataset, with a statement that names none"
+        for qualifier, dd in sorted(disp_only):
+            if qualifier not in names or dd not in bound.get(qualifier, set()):
+                return f"codes a DISP-only override of DD {qualifier}.{dd}, which procedure {call.proc} does not hold"
         return None
 
     def _nested_call(self, f: EngineFile, call: EngineJobFlow, rows: list) -> tuple[list, str | None, list]:
@@ -4991,6 +4997,8 @@ class GalaxyIR:
                     mine = r is exec_row
                 elif mine and r.kind == "INSTREAM" and exec_row.in_proc:
                     return f"nests a call of {exec_row.proc} with in-stream data inside a procedure: not answered"
+                elif mine and r.kind == "DD_DISP":
+                    return f"nests procedures and codes a DISP-only override of DD {r.dd_name}: not answered"
                 elif mine and r.kind in (*_DD_KINDS, "INSTREAM"):
                     over.append(r)
             direct = {(s.step_name or "").upper() for s in inner if not s.proc}
@@ -5277,10 +5285,19 @@ class GalaxyIR:
                     **({"recfm": r.recfm} if r.recfm else {})}  # fmt: skip
 
         def overlaid(rows_: list, new_rows: list) -> list:
-            """#8886: each override replaces the proc's DD of that name in place, else is added."""
+            """#8886: each override replaces the proc's DD of that name in place, else is added. #10086: a DISP-only
+            override (`DD_DISP`) replaces the whole DISP of the DD it names (JCL Reference: a parameter coded on an
+            override replaces the procedure's) and adds no row of its own."""
             for new in new_rows:
                 at = next((i for i, x in enumerate(rows_) if x["dd"] == new["dd"]), None)
-                if at is None:
+                if new.get("kind") == "DD_DISP":
+                    if at is not None:
+                        merged = {k: v for k, v in rows_[at].items() if k != "disp_abnormal"}
+                        merged.update(disp=new["disp"], disp_normal=new["disp_normal"])
+                        if new.get("disp_abnormal"):
+                            merged["disp_abnormal"] = new["disp_abnormal"]
+                        rows_[at] = merged
+                elif at is None:
                     rows_.append(new)
                 else:
                     rows_[at] = new
@@ -5295,7 +5312,7 @@ class GalaxyIR:
                     continue
                 if r.kind == "STEP":
                     current = id(r)
-                elif r.kind in _DD_KINDS and current is not None:  # #4891
+                elif r.kind in (*_DD_KINDS, "DD_DISP") and current is not None:  # #4891, #10086
                     out_.setdefault(current, []).append(r)
             return out_
 
@@ -5334,7 +5351,8 @@ class GalaxyIR:
                                 [row(f, job.name, st.step_name, ps.step_name, st.step_ordinal, r) for r in mine_ps],
                             )
                         continue
-                    out += [row(f, job.name, st.step_name, None, st.step_ordinal, r) for r in mine.get(id(st), [])]
+                    out += [row(f, job.name, st.step_name, None, st.step_ordinal, r)
+                            for r in mine.get(id(st), []) if r.kind != "DD_DISP"]  # fmt: skip
         return out
 
     # #5154: the programs a JCL assembler step runs, and the procs that wrap it (their SYSIN is a job-level

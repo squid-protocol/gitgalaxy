@@ -280,7 +280,7 @@ DEFINITION: dict[str, Any] = {
             # statement) has the exact `keyword (...) {` shape this branch matches,
             # so it was counted as a method named `with`. `do` can't be caught the
             # same way (`do {` has no parens), so it needs no entry.
-            r"^[ \t]*(?:static[ \t\n]+)?(?:async[ \t\n]+)?(?:get\s+|set\s+)?\*?(?!(?:if|for|while|switch|catch|return|throw|new|typeof|jQuery|function|with)\b|\$)#?["
+            r"^[ \t]*(?:static[ \t\n]+)?(?:async[ \t\n]+)?(?:get\s+|set\s+)?\*?(?!(?:if|for|while|switch|catch|return|throw|new|typeof|function|with)\b)#?["
             + ID_START
             + r"$]["
             + ID_CONTINUE

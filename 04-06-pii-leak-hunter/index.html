@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="> **File Reference:** [gitgalaxy/tools/terabyte_log_scanning/pii_leak_hunter.py](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/t...">
+        <meta name="description" content="> **File Reference:** [gitgalaxy/tools/log_scanning/pii_leak_hunter.py](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/log_sca...">
       
       
         <meta name="author" content="Joseph Michael Esquibel">
@@ -18,7 +18,7 @@
         <link rel="prev" href="../04-05-binary-anomaly-detector/">
       
       
-        <link rel="next" href="../04-07-terabyte-log-scanner/">
+        <link rel="next" href="../04-07-log-scanner/">
       
       
         
@@ -710,7 +710,7 @@
   <span class="md-ellipsis">
     
   
-    Hunt PII Leaks in Terabyte Logs
+    Hunt PII Leaks in Large Logs
   
 
     
@@ -10710,14 +10710,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../04-07-terabyte-log-scanner/" class="md-nav__link">
+      <a href="../04-07-log-scanner/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Terabyte Log Scanner
+    Log Scanner
   
 
     
@@ -12888,10 +12888,10 @@
 
 <h1 id="pii-leak-hunter-log-privacy-incident-responder">PII Leak Hunter (Log Privacy &amp; Incident Responder)</h1>
 <blockquote>
-<p><strong>File Reference:</strong> <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/terabyte_log_scanning/pii_leak_hunter.py">gitgalaxy/tools/terabyte_log_scanning/pii_leak_hunter.py</a></p>
+<p><strong>File Reference:</strong> <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/log_scanning/pii_leak_hunter.py">gitgalaxy/tools/log_scanning/pii_leak_hunter.py</a></p>
 </blockquote>
 <h2 id="engineering-summary">Engineering Summary</h2>
-<p>Server logs and database dumps often inadvertently capture Personally Identifiable Information (PII) such as credit cards, national identifiers (US SSN, IBAN, UK NINO, Indian Aadhaar, Brazilian CPF, Dutch BSN), and API keys. Scanning terabyte-scale log files for these leaks using standard text parsers causes immense memory overhead and CPU starvation due to string decoding. To solve this, a high-throughput stream processor evaluates raw binary data against byte-level regular expressions, decoding strings only upon a positive match. It sanitizes sensitive data and provides chronological histograms of exposure events. This subsystem is the GitGalaxy PII Leak Hunter.</p>
+<p>Server logs and database dumps often inadvertently capture Personally Identifiable Information (PII) such as credit cards, national identifiers (US SSN, IBAN, UK NINO, Indian Aadhaar, Brazilian CPF, Dutch BSN), and API keys. Scanning large log files for these leaks using standard text parsers causes high memory overhead due to full-file string decoding. To solve this, a high-throughput stream processor evaluates raw binary data against byte-level regular expressions, decoding strings only upon a positive match. It sanitizes sensitive data and provides chronological histograms of exposure events. This subsystem is the GitGalaxy PII Leak Hunter.</p>
 <h2 id="purpose">Purpose</h2>
 <p>To provide high-throughput, single-pass log analysis that detects exposed PII, masks sensitive values, and outputs sanitized evidence logs for compliance auditing.</p>
 <h2 id="problem-being-solved">Problem Being Solved</h2>

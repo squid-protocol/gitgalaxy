@@ -29,7 +29,7 @@
     
     
       
-        <title>Hunt PII Leaks in Terabyte Logs - GitGalaxy</title>
+        <title>Hunt PII Leaks in Large Logs - GitGalaxy</title>
       
     
     
@@ -78,7 +78,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#how-to-hunt-pii-leaks-in-terabyte-log-dumps" class="md-skip">
+        <a href="#how-to-hunt-pii-leaks-in-large-log-dumps" class="md-skip">
           Skip to content
         </a>
       
@@ -112,7 +112,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Hunt PII Leaks in Terabyte Logs
+              Hunt PII Leaks in Large Logs
             
           </span>
         </div>
@@ -722,7 +722,7 @@
   <span class="md-ellipsis">
     
   
-    Hunt PII Leaks in Terabyte Logs
+    Hunt PII Leaks in Large Logs
   
 
     
@@ -740,7 +740,7 @@
   <span class="md-ellipsis">
     
   
-    Hunt PII Leaks in Terabyte Logs
+    Hunt PII Leaks in Large Logs
   
 
     
@@ -10595,14 +10595,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../04-07-terabyte-log-scanner/" class="md-nav__link">
+      <a href="../../04-07-log-scanner/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Terabyte Log Scanner
+    Log Scanner
   
 
     
@@ -12759,15 +12759,15 @@
   
 
 
-<h1 id="how-to-hunt-pii-leaks-in-terabyte-log-dumps">How to Hunt PII Leaks in Terabyte Log Dumps</h1>
+<h1 id="how-to-hunt-pii-leaks-in-large-log-dumps">How to Hunt PII Leaks in Large Log Dumps</h1>
 <p>When an application accidentally logs Personally Identifiable Information (PII) like Credit Cards, SSNs, or AWS API Keys, the Incident Response team faces a massive logistical problem. </p>
 <p>Standard search tools (like <code>grep</code> or Python scripts) choke on multi-gigabyte database dumps because they attempt to decode the entire file into RAM. Furthermore, if a security engineer finds the leak, they cannot safely share the log snippet with the development team without violating PCI-DSS compliance.</p>
-<p>GitGalaxy solves this using the <strong>Terabyte Log Scanner</strong>, a specialized tool that streams raw binary at extreme velocities, masks the data on the fly, and calculates temporal exfiltration spikes.</p>
+<p>GitGalaxy solves this using the <strong>PII Leak Hunter</strong> (in <code>gitgalaxy/tools/log_scanning/</code>), a streaming tool that scans raw binary lines in bounded memory, masks exposed data on the fly, and reports hourly exposure histograms.</p>
 <h2 id="the-pii-leak-hunter">The PII Leak Hunter</h2>
 <p>Instead of loading logs into memory, the <code>pii_leak_hunter.py</code> script evaluates mathematical regex patterns directly against the binary byte stream, achieving processing speeds of ~0.07 GB/sec on standard hardware.</p>
 <h3 id="1-execute-the-scan">1. Execute the Scan</h3>
 <p>Point the hunter at any massive, unindexed <code>.log</code>, <code>.sql</code>, or <code>.dump</code> file.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>gitgalaxy/tools/terabyte_log_scanning/pii_leak_hunter.py<span class="w"> </span>/path/to/massive_production.log
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>gitgalaxy/tools/log_scanning/pii_leak_hunter.py<span class="w"> </span>/path/to/massive_production.log
 </code></pre></div>
 <h3 id="2-analyze-the-exfiltration-spikes">2. Analyze the Exfiltration Spikes</h3>
 <p>The hunter automatically extracts timestamps from the surrounding log lines and generates an ASCII time-series histogram in your terminal. </p>
@@ -12780,7 +12780,7 @@
 <p>As the scanner finds PII, it surgically masks the payload (e.g., converting a 16-digit credit card into <code>VISA-MASKED-4123</code>) and streams the surrounding context into a separate <code>_pii_leak_evidence.log</code> file.</p>
 <p>Because the evidence log is mathematically scrubbed of the actual sensitive data, DevSecOps can safely hand the file directly to the engineering team to fix the logging bug without triggering further compliance violations.</p>
 <blockquote>
-<p><strong>Read the full technical specification:</strong> <a href="../../04-07-terabyte-log-scanner/">Terabyte Log Scanner</a></p>
+<p><strong>Read the full technical specification:</strong> <a href="../../04-07-log-scanner/">Log Scanner</a></p>
 </blockquote>
 <hr />
 <p><strong><a href="../../">⬅️ Back to Master Index</a></strong></p>

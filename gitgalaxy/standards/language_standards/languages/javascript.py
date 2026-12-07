@@ -349,7 +349,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bnew\s+WebSocket\b|\bsendBeacon\s*\("
             r"|\bhttps?\.(?:get|request|createServer|Agent|globalAgent)\b"
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Exposure surface. Explicit exports + implicit architectural defaults.
         "api": re.compile(
             r"\b(export|module\.exports|exports\.)\b|@(Controller|Resolver|Get|Post|Put|Delete)\b"
@@ -659,7 +659,7 @@ DEFINITION: dict[str, Any] = {
             + _NOT_DECL_OPENED
             + r"|\b(?:fs|fsp|promises)\.rm\s*\("
         ),  # #2888 C1: bare tokens counted declarations and prose; C5: .delete( is state_mutation\'s (#2765)
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # JS private fields and keywords. `#` needed its own un-bounded
         # branch: \b#\b can only match when `#` is directly sandwiched
         # between two word characters with no separator (e.g. "x#y"),

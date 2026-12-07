@@ -1,5 +1,5 @@
 {
- "commit": "62919bd8a",
+ "commit": "58e09f156",
  "components": {
   "capabilities": {
    "groups": [
@@ -272,10 +272,10 @@
      "done": 8,
      "found": "",
      "group": "Batch",
-     "have": "159 jobs read in 230 JCL members; 22 depend on COND / IF",
+     "have": "151 jobs read in 222 JCL members; 20 depend on COND / IF",
      "name": "JCL in the real codebases",
      "note": "sizes recorded from the pinned corpora (estate_size.py)",
-     "of": 22,
+     "of": 20,
      "state": "partial",
      "unit": "COND jobs answer-checked"
     },
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-07T23:28:22Z",
+  "as_of": "2026-12-07T23:54:26Z",
   "core": {
    "closed": 271,
    "open": 11,
@@ -1832,9 +1832,9 @@
      "copybooks": 9,
      "copybooks_missing": 1,
      "jcl_checked_jobs": 0,
-     "jcl_cond_jobs": 4,
-     "jcl_jobs": 16,
-     "jcl_members": 17,
+     "jcl_cond_jobs": 2,
+     "jcl_jobs": 8,
+     "jcl_members": 9,
      "program_lines": 6185,
      "programs": 29
     },
@@ -1842,9 +1842,9 @@
     "system": {
      "chain_proven": [],
      "job_cases": [],
-     "jobs": 16,
+     "jobs": 8,
      "levels": {
-      "S0": 16,
+      "S0": 8,
       "S1": null,
       "S2": 0,
       "S3": null,
@@ -1958,9 +1958,9 @@
     "copybook_lines": 12172,
     "copybooks": 125,
     "jcl_checked_jobs": 8,
-    "jcl_cond_jobs": 22,
-    "jcl_jobs": 159,
-    "jcl_members": 230,
+    "jcl_cond_jobs": 20,
+    "jcl_jobs": 151,
+    "jcl_members": 222,
     "program_lines": 82505
    },
    "stale": 0,

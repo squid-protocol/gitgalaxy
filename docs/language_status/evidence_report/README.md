@@ -1,5 +1,7 @@
 # Evidence reports (published on the `generated` branch)
 
+[GitGalaxy](../../../README.md) / [docs](../../README.md) / [language_status](../README.md) / **evidence_report**
+
 The per-estate evidence report (a level per program, L0-L5) is derived output. It is **not committed on main**: the
 Evidence Refresh workflow (`.github/workflows/evidence-refresh.yml`) re-renders it on every push to main and nightly and
 publishes it to the `generated` branch, so one copy exists and it is the latest (#5206, after #4963).

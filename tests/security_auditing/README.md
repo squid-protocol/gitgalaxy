@@ -1,4 +1,6 @@
-### Security & Auditing Test Suite
+# Security & Auditing Test Suite
+
+[GitGalaxy](../../README.md) / [tests](../README.md) / **security_auditing**
 
 This directory contains the validation suite for GitGalaxy's security, auditing, and threat
 intelligence sensors.

@@ -6,7 +6,7 @@ security work or any external claim.
 
 Scope: README.md, SECURITY.md, github-action-readme.md, the security wiki pages (02-06, 02-20, 04-00, 04-02, 04-03,
 04-04, 04-05, 08-19, 08-21, 08-23, index, CLI reference, three cookbooks), gitgalaxy/security/README.md,
-gitgalaxy/tools/supply_chain_security/README.md, gitgalaxy/tools/README.md, tests/security_auditing/readme.md, and the
+gitgalaxy/tools/supply_chain_security/README.md, gitgalaxy/tools/README.md, tests/security_auditing/README.md, and the
 security parts of docs/signals.md, docs/validation.md, docs/signal_coverage_verdicts.md, docs/zero_dependency_mode.md,
 docs/vectors.md, docs/vector_formulas.md, docs/known_blind_spots.md and docs/readme_evidence_roadmap.md. Generated
 pages (museum-of-code teardowns, per-repo agent pages, LLM reports) are out of scope.
@@ -91,7 +91,7 @@ row (#8427) after #10061.
 | Minification guard (>250 chars) avoids ReDoS | 02-06:38,42 | TESTED | `test_security_lens.py::test_minified_fallback_*`, `test_redos_poison.py`; 02-06 "Long lines" now says the lines are emptied and then re-read (#8429) | Blind there: `dead_code`, `homoglyphs` |
 | "Hardware-optimized regular expression engines" | 02-06:42 | FALSE | Stdlib `re` only | "Stdlib regex with literal prefilter gates" |
 | Detects zero-days and custom obfuscation that bypasses standard signatures | 02-06:9,15; security/README.md:9,50; 02-20:8,14 | VAGUE | No evaluation set exists | "Flags structural shapes worth review" |
-| A multiclass ML model predicts Trojans, Stealers, Droppers, Botnets | 02-20; tests/security_auditing/readme.md | REMOVED (#8430) | Classifier removed 2026-11-19; no model ever shipped | 02-20 says "Removed: research pending" |
+| A multiclass ML model predicts Trojans, Stealers, Droppers, Botnets | 02-20; tests/security_auditing/README.md | REMOVED (#8430) | Classifier removed 2026-11-19; no model ever shipped | 02-20 says "Removed: research pending" |
 | Shadow patch: hash mutated without version bump, overrides the removed classifier | security/README.md:23,56; 02-20:24,27,45,52; CLI ref:83 | FIXED (#8611, #8629) | `--shadow-patch-detected` is documented as a manual hint; opt-in `--shadow-patch-base REF` compares content and manifest versions (`tests/security_auditing/test_shadow_patch_8431.py`). Its result reaches no report or database output, and an `--incremental` scan does not run it | No further work planned (owner decision) |
 | Feature vector integrates Gini, signature counts and "global architectural distances" | 02-20:19 | FALSE (partly) | Distances are frozen constants (`security_auditor.py:453-458`, #1159) | Say so |
 | Exact transitive upstream/downstream counts, no 500-file cap | 02-20:18; security/README.md:34,52 | TESTED | `test_security_auditor.py::test_dependency_graph_*` | — |
@@ -99,7 +99,7 @@ row (#8427) after #10061.
 | ML "introduces non-deterministic confidence scores" | 02-20:40 | VAGUE | `predict_proba` is deterministic; error rate is what is unknown | "Probabilistic scores, unmeasured error rate" |
 | Over-permissioned agent binding (orchestrator import + IO + low safety), opt-in | security/README.md:16-18,38,41,54 | TESTED | `test_ai_appsec_sensor.py` | — |
 | Dev agent firewall: context exhaustion, hallucination risk, state flux, HITL | security/README.md:39,55-56 | TESTED | `test_dev_agent_firewall.py` (state flux: `test_silent_mutation_risk_detection`) | "Summed risk > 200", not "Technical Debt" |
-| Context budget check flags "O(N^3) files" | tests/security_auditing/readme.md:31 | FALSE | Only `token_mass > 8000` | "Token mass > 8,000" |
+| Context budget check flags "O(N^3) files" | tests/security_auditing/README.md:31 | FALSE | Only `token_mass > 8000` | "Token mass > 8,000" |
 | Pipeline pins flag unpinned installs across YAML, Docker, shell, GitLab | security/README.md:33 | TESTED | `tests/core_engine/test_pipeline_pins.py` | — |
 | Manifest parser flags non-standard registries, VCS/file/http refs, ngrok | security/README.md:31 | TESTED | `tests/core_engine/test_manifest_parser.py`; the security README says the parser blocks nothing itself | Done |
 | Obscured Payload Exposure metric (biaxial mass, sigmoid 15/2) | 08-19:8-129 | FALSE | `_calc_obscured_payload` no longer exists; removed #1020 | Mark REMOVED like 08-21 |

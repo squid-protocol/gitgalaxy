@@ -3,6 +3,8 @@ description: "COACTUPC is CardDemo's account update. It is the largest CICS prog
 ---
 # Benchmark: COACTUPC, the deterministic port refined by a model under proof (B2)
 
+[GitGalaxy](../../../README.md) / [docs](../../README.md) / **benchmarks/det-refine-coactupc**
+
 COACTUPC is CardDemo's account update. It is the largest CICS program in CardDemo: 66 GO TOs, a PERFORM … THRU dispatcher, and 4,200 lines of COBOL. `det_port.py` translated it with no model and the translation proved. Then `det_refine.py` gave each of its 109 paragraph methods to a model (claude-sonnet-5-5, through the command backend) to rewrite for a reader. Every rewrite was proven against GnuCOBOL before it was kept.
 
 | | det port (dispatch style) | refined, every step proven |
@@ -17,7 +19,7 @@ COACTUPC is CardDemo's account update. It is the largest CICS program in CardDem
 
 **Held-out proof.** The case later gained 83 generated scenarios (field by field: blank, wrong kind, zero phone parts,
 two errors at once) that the refinement never saw. The refined port, unchanged, passes all **137 scenarios: 405 of
-405 events equal**, covering 310 of 397 branches. None of the model's 109 rewrites changed behaviour on these paths.
+405 events equal**, covering 310 of 397 branches. None of the model's 109 rewrites changed behavior on these paths.
 
 ## What the model does, and does not do
 
@@ -58,7 +60,7 @@ Across the program, the model's changes are of these kinds:
 - `if (true) throw` scaffolding gone;
 - statement runs extracted into named helpers.
 
-The model does not touch the data or the control machinery. Fields are still byte storage, and the dispatcher's `return GOTO | n` values are kept exactly. Note also that the COBOL read `FUNCTION CURRENT-DATE` twice, and the rewrite reads it twice too, because removing the second read would change behaviour if the clock ticks between them.
+The model does not touch the data or the control machinery. Fields are still byte storage, and the dispatcher's `return GOTO | n` values are kept exactly. Note also that the COBOL read `FUNCTION CURRENT-DATE` twice, and the rewrite reads it twice too, because removing the second read would change behavior if the clock ticks between them.
 
 Typed state (B3) does not apply here: COACTUPC has GO TOs, so it stays in the dispatcher style, and B3 runs on the structured style.
 

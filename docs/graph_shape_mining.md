@@ -780,7 +780,7 @@ Source: `language-crucible@v1.9.0`, `rack/rack@a9833c8f3bd6b6d1e0ab35de00a1f1a16
 | 309 | 309 | 0 | `call:name+command` | other-call-shape | CALL-RB-002 |
 | 265 | 256 | 0 | `call:name+parenthesized` | bare-name-call | CALL-RB-001, CALL-RB-018, CALL-RB-021, CALL-RB-034, CALL-RB-083, CALL-RB-084, CALL-RB-085, CALL-RB-086, CALL-RB-137 |
 | 249 | 249 | 0 | `call:name+command+in-block` | other-call-shape | CALL-RB-047 |
-| 239 | 238 | 0 | `call:local+no-parens` | other-call-shape | CALL-RB-007, CALL-RB-112 |
+| 239 | 238 | 0 | `call:local+no-parens` | other-call-shape | CALL-RB-007, CALL-RB-112, CALL-RB-142 |
 | 206 | 206 | 0 | `call:name+block+command` | other-call-shape | CALL-RB-028 |
 | 200 | 200 | 0 | `call:chained+in-block+multiline+no-parens` | other-call-shape | CALL-RB-066 |
 | 198 | 198 | 0 | `call:expression-attribute+in-block+no-parens` | other-call-shape | CALL-RB-067 |
@@ -2355,6 +2355,231 @@ Source: `language-crucible@v1.9.0`, `zigtools/zls@0ea69abdd8f50d81989c00b6a3b9cf
 tags.scm call references with no shape: 0.
 
 Import and decorator tokens with no shape: 0.
+
+## perl
+
+Source: `language-crucible@v1.9.0`, `libwww-perl/HTTP-Message@e16da326d0dbb56162837233f8e8b0e1e55d2309`, `plack/Plack@9599edbbdcdb4aa913ba00bc4db71cb027fa9c25` (287 files).
+
+204 shapes, 182 uncovered; 6220 of 14078 occurrences (44.2%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 1431 | 0 | 0 | `call:name+in-sub` | bare-name-call | CALL-PL-001 |
+| 1102 | 0 | 0 | `call:self-method+in-sub` | receiver-qualified-call | CALL-PL-015 |
+| 977 | 0 | 0 | `call:name` | bare-name-call | CALL-PL-011 |
+| 792 | 0 | 792 | `import:use+qualified` | scoped-name | IMP-PL-002 |
+| 732 | 0 | 0 | `call:name+in-closure+no-parens` | other-call-shape | **UNCOVERED** |
+| 654 | 0 | 0 | `call:name+in-sub+no-parens` | other-call-shape | CALL-PL-002 |
+| 592 | 0 | 0 | `call:method+no-parens` | other-call-shape | **UNCOVERED** |
+| 551 | 0 | 0 | `call:self-method+in-sub+no-parens` | other-call-shape | CALL-PL-016 |
+| 523 | 0 | 0 | `call:method` | receiver-qualified-call | **UNCOVERED** |
+| 479 | 0 | 0 | `call:name+no-parens` | other-call-shape | **UNCOVERED** |
+| 462 | 0 | 0 | `call:method+in-sub+no-parens` | other-call-shape | **UNCOVERED** |
+| 455 | 0 | 455 | `import:use+pragma` | bare-name | **UNCOVERED** |
+| 420 | 0 | 0 | `call:method+in-closure+no-parens` | other-call-shape | **UNCOVERED** |
+| 387 | 0 | 0 | `call:method+in-sub` | receiver-qualified-call | **UNCOVERED** |
+| 262 | 0 | 0 | `call:coderef+in-closure` | receiver-qualified-call | **UNCOVERED** |
+| 229 | 0 | 0 | `call:qualified+in-sub` | scoped-call | CALL-PL-012 |
+| 224 | 0 | 0 | `call:class-method` | receiver-qualified-call | **UNCOVERED** |
+| 209 | 0 | 0 | `call:name+multiline+no-parens` | other-call-shape | **UNCOVERED** |
+| 173 | 0 | 0 | `call:class-method+in-sub+no-parens` | other-call-shape | **UNCOVERED** |
+| 168 | 0 | 0 | `call:class-method+in-sub` | receiver-qualified-call | CALL-PL-013 |
+| 166 | 0 | 0 | `call:expression-method+in-sub` | bare-name-call | **UNCOVERED** |
+| 147 | 0 | 0 | `call:chained-method+in-sub` | receiver-qualified-call | **UNCOVERED** |
+| 146 | 0 | 0 | `call:bareword` | other-call-shape | **UNCOVERED** |
+| 146 | 0 | 0 | `call:method+in-closure` | receiver-qualified-call | **UNCOVERED** |
+| 126 | 0 | 0 | `call:chained-method+in-sub+no-parens` | other-call-shape | **UNCOVERED** |
+| 124 | 0 | 124 | `import:use+qualified+qw` | scoped-name | **UNCOVERED** |
+| 84 | 0 | 0 | `call:name+in-sub+multiline` | bare-name-call | **UNCOVERED** |
+| 83 | 0 | 0 | `call:name+multiline` | bare-name-call | **UNCOVERED** |
+| 79 | 0 | 0 | `call:coderef+in-sub` | receiver-qualified-call | CALL-PL-019 |
+| 75 | 0 | 0 | `call:class-method+no-parens` | other-call-shape | **UNCOVERED** |
+| 69 | 0 | 0 | `call:method+in-closure+in-sub` | receiver-qualified-call | **UNCOVERED** |
+| 68 | 0 | 0 | `call:self-method+in-sub+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 66 | 0 | 0 | `call:qualified` | scoped-call | **UNCOVERED** |
+| 61 | 0 | 0 | `call:name+in-sub+multiline+no-parens` | other-call-shape | **UNCOVERED** |
+| 60 | 0 | 0 | `call:expression-method+in-sub+no-parens` | other-call-shape | **UNCOVERED** |
+| 58 | 0 | 58 | `import:require+bareword+in-sub+qualified` | scoped-name | **UNCOVERED** |
+| 57 | 0 | 0 | `call:name+in-closure+in-sub+no-parens` | other-call-shape | **UNCOVERED** |
+| 56 | 0 | 0 | `call:coderef` | receiver-qualified-call | **UNCOVERED** |
+| 56 | 0 | 0 | `call:qualified+in-eval+in-sub` | scoped-call | **UNCOVERED** |
+| 54 | 0 | 0 | `call:class-method+in-closure` | receiver-qualified-call | **UNCOVERED** |
+| 53 | 0 | 0 | `call:coderef+in-closure+in-sub` | receiver-qualified-call | **UNCOVERED** |
+| 53 | 0 | 0 | `call:method+in-sub+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 53 | 0 | 0 | `call:name+in-closure+in-sub` | bare-name-call | CALL-PL-008 |
+| 50 | 0 | 0 | `call:name+in-closure` | bare-name-call | **UNCOVERED** |
+| 50 | 0 | 50 | `import:use` | bare-name | IMP-PL-001 |
+| 50 | 0 | 50 | `import:use+parent+qw` | bare-name | **UNCOVERED** |
+| 49 | 0 | 0 | `call:class-method+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 35 | 0 | 0 | `call:qualified+in-closure+in-sub` | scoped-call | **UNCOVERED** |
+| 35 | 0 | 0 | `call:self-method+in-closure+in-sub` | receiver-qualified-call | **UNCOVERED** |
+| 33 | 0 | 0 | `call:super+in-sub` | scoped-call | CALL-PL-018 |
+| 33 | 0 | 33 | `import:require+bareword+in-eval+in-sub+qualified` | scoped-name | **UNCOVERED** |
+| 31 | 0 | 0 | `call:chained-method+no-parens` | other-call-shape | **UNCOVERED** |
+| 30 | 0 | 0 | `call:bareword+in-sub` | other-call-shape | CALL-PL-003, CALL-PL-004 |
+| 26 | 0 | 0 | `call:method+in-eval` | receiver-qualified-call | **UNCOVERED** |
+| 25 | 0 | 0 | `call:method+in-closure+in-sub+no-parens` | other-call-shape | **UNCOVERED** |
+| 24 | 0 | 24 | `import:use+empty-list` | bare-name | **UNCOVERED** |
+| 24 | 0 | 24 | `import:use+pragma+string-arg` | bare-name | **UNCOVERED** |
+| 23 | 0 | 0 | `call:self-method+in-closure+in-sub+no-parens` | other-call-shape | **UNCOVERED** |
+| 21 | 0 | 0 | `call:chained-method+in-closure+no-parens` | other-call-shape | **UNCOVERED** |
+| 21 | 0 | 0 | `call:qualified+in-sub+multiline` | scoped-call | **UNCOVERED** |
+| 21 | 0 | 21 | `import:require+bareword+qualified` | scoped-name | **UNCOVERED** |
+| 19 | 0 | 0 | `call:amp-deref+in-sub` | other-call-shape | **UNCOVERED** |
+| 19 | 0 | 0 | `call:expression-method+no-parens` | other-call-shape | **UNCOVERED** |
+| 18 | 0 | 0 | `call:class-method+in-closure+in-sub` | receiver-qualified-call | **UNCOVERED** |
+| 18 | 0 | 0 | `call:class-method+in-sub+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 18 | 0 | 0 | `call:dynamic-method+in-sub+no-parens` | other-call-shape | CALL-PL-020 |
+| 18 | 0 | 18 | `import:no+in-sub+pragma+string-arg` | bare-name | **UNCOVERED** |
+| 17 | 0 | 0 | `call:class-method+in-closure+no-parens` | other-call-shape | **UNCOVERED** |
+| 17 | 0 | 0 | `call:method+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 17 | 0 | 0 | `call:name+in-closure+multiline+no-parens` | other-call-shape | **UNCOVERED** |
+| 16 | 0 | 0 | `call:self-method+in-eval+in-sub` | receiver-qualified-call | **UNCOVERED** |
+| 16 | 0 | 16 | `import:use+empty-list+qualified` | scoped-name | **UNCOVERED** |
+| 15 | 0 | 0 | `call:chained-method` | receiver-qualified-call | **UNCOVERED** |
+| 15 | 0 | 0 | `call:name+in-eval+in-sub` | bare-name-call | **UNCOVERED** |
+| 14 | 0 | 0 | `call:expression-method+in-sub+multiline` | bare-name-call | **UNCOVERED** |
+| 13 | 0 | 13 | `import:use+qw` | bare-name | IMP-PL-004 |
+| 12 | 0 | 0 | `call:indirect-object+in-sub` | other-call-shape | CALL-PL-014 |
+| 12 | 0 | 0 | `call:method+in-closure+in-phaser` | receiver-qualified-call | **UNCOVERED** |
+| 11 | 0 | 0 | `call:coderef+in-sub+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 11 | 0 | 0 | `call:qualified+in-eval+in-sub+multiline` | scoped-call | **UNCOVERED** |
+| 10 | 0 | 0 | `call:chained-method+in-sub+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 10 | 0 | 0 | `call:method+in-eval+in-sub` | receiver-qualified-call | **UNCOVERED** |
+| 10 | 0 | 0 | `call:method+in-eval+in-sub+no-parens` | other-call-shape | **UNCOVERED** |
+| 10 | 0 | 0 | `call:name+in-eval+in-sub+no-parens` | other-call-shape | **UNCOVERED** |
+| 10 | 0 | 0 | `call:qualified+in-closure` | scoped-call | **UNCOVERED** |
+| 9 | 0 | 0 | `call:chained-method+in-closure+in-sub` | receiver-qualified-call | **UNCOVERED** |
+| 9 | 0 | 0 | `call:coderef+in-closure+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 9 | 0 | 0 | `call:method+in-closure+in-eval+no-parens` | other-call-shape | **UNCOVERED** |
+| 9 | 0 | 0 | `call:method+in-eval+no-parens` | other-call-shape | **UNCOVERED** |
+| 9 | 0 | 9 | `import:require+bareword` | bare-name | IMP-PL-005 |
+| 8 | 0 | 0 | `call:class-method+in-closure+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 8 | 0 | 0 | `call:coderef+in-eval` | receiver-qualified-call | **UNCOVERED** |
+| 8 | 0 | 0 | `call:dynamic-method+in-sub` | other-call-shape | **UNCOVERED** |
+| 8 | 0 | 0 | `call:expression-method+in-closure+no-parens` | other-call-shape | **UNCOVERED** |
+| 8 | 0 | 0 | `call:name+in-closure+in-eval+no-parens` | other-call-shape | **UNCOVERED** |
+| 8 | 0 | 0 | `call:qualified+in-sub+no-parens` | other-call-shape | **UNCOVERED** |
+| 8 | 0 | 0 | `call:self-method+in-string+in-sub+no-parens` | other-call-shape | **UNCOVERED** |
+| 7 | 0 | 0 | `call:amp+in-sub` | other-call-shape | CALL-PL-005, CALL-PL-006 |
+| 7 | 0 | 0 | `call:class-method+in-eval` | receiver-qualified-call | **UNCOVERED** |
+| 7 | 0 | 0 | `call:expression-method` | bare-name-call | **UNCOVERED** |
+| 7 | 0 | 0 | `call:name+in-closure+in-phaser` | bare-name-call | **UNCOVERED** |
+| 7 | 0 | 0 | `call:qualified+in-closure+in-sub+no-parens` | other-call-shape | **UNCOVERED** |
+| 7 | 0 | 0 | `call:self-method+in-eval+in-sub+no-parens` | other-call-shape | **UNCOVERED** |
+| 7 | 0 | 7 | `import:use+parent+string-arg` | bare-name | IMP-PL-009 |
+| 7 | 0 | 7 | `import:use+qualified+string-arg` | scoped-name | **UNCOVERED** |
+| 6 | 0 | 0 | `call:dynamic-method+in-closure+in-sub` | other-call-shape | **UNCOVERED** |
+| 6 | 0 | 0 | `call:super+in-sub+no-parens` | other-call-shape | **UNCOVERED** |
+| 6 | 0 | 6 | `import:require+bareword+in-eval+in-sub` | bare-name | **UNCOVERED** |
+| 6 | 0 | 6 | `import:use+pragma+qw` | bare-name | **UNCOVERED** |
+| 5 | 0 | 0 | `call:class-method+in-eval+no-parens` | other-call-shape | **UNCOVERED** |
+| 5 | 0 | 0 | `call:coderef+in-eval+in-sub` | receiver-qualified-call | **UNCOVERED** |
+| 5 | 0 | 0 | `call:expression-method+in-closure+in-sub` | bare-name-call | **UNCOVERED** |
+| 5 | 0 | 0 | `call:name+in-closure+in-sub+multiline+no-parens` | other-call-shape | **UNCOVERED** |
+| 5 | 0 | 0 | `call:name+in-closure+multiline` | bare-name-call | **UNCOVERED** |
+| 5 | 0 | 0 | `call:qualified+in-sub+multiline+no-parens` | other-call-shape | **UNCOVERED** |
+| 5 | 0 | 5 | `import:require+bareword+in-sub` | bare-name | **UNCOVERED** |
+| 5 | 0 | 5 | `import:use+norequire+parent+qw` | bare-name | **UNCOVERED** |
+| 4 | 0 | 0 | `call:class-method+in-closure+in-sub+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:class-method+in-eval+in-sub` | receiver-qualified-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:expression-method+in-eval+in-sub` | bare-name-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:method+in-closure+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:qualified+in-closure+in-sub+multiline` | scoped-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:qualified+in-closure+in-sub+multiline+no-parens` | other-call-shape | **UNCOVERED** |
+| 4 | 0 | 0 | `call:qualified+in-eval` | scoped-call | **UNCOVERED** |
+| 4 | 0 | 4 | `import:no+pragma` | bare-name | **UNCOVERED** |
+| 4 | 0 | 4 | `import:no+pragma+string-arg` | bare-name | **UNCOVERED** |
+| 4 | 0 | 4 | `import:require+in-sub+string` | path-with-dirs | **UNCOVERED** |
+| 4 | 0 | 4 | `import:use+in-sub+pragma+string-arg` | bare-name | **UNCOVERED** |
+| 3 | 0 | 0 | `call:chained-method+in-closure` | receiver-qualified-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:chained-method+in-closure+in-sub+no-parens` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:chained-method+multiline+no-parens` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:dynamic-method+in-closure+in-sub+no-parens` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:expression-method+in-closure` | bare-name-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:method+in-eval+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:name+in-eval+in-sub+multiline` | bare-name-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:name+in-phaser+no-parens` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:qualified+in-closure+no-parens` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:qualified+multiline` | scoped-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:qualified+multiline+no-parens` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:qualified+no-parens` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:super+in-sub+multiline` | scoped-call | **UNCOVERED** |
+| 3 | 0 | 3 | `import:no+in-sub+pragma` | bare-name | **UNCOVERED** |
+| 3 | 0 | 3 | `import:use+base+qw` | bare-name | IMP-PL-010 |
+| 3 | 0 | 3 | `import:use+qualified+version` | scoped-name | **UNCOVERED** |
+| 3 | 0 | 3 | `import:use+string-arg+version` | bare-name | **UNCOVERED** |
+| 2 | 0 | 0 | `call:amp+in-phaser` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:chained-method+in-closure+in-sub+multiline` | chained-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:class-method+in-eval+in-sub+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:coderef+in-closure+in-eval` | receiver-qualified-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:coderef+in-closure+in-eval+in-sub` | receiver-qualified-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:coderef+in-closure+in-sub+multiline` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:dynamic-method+no-parens` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:name+in-closure+in-sub+multiline` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:package-method+no-parens` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:qualified+in-closure+in-phaser` | scoped-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:qualified+in-eval+in-phaser` | scoped-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:qualified+in-string+in-sub` | scoped-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:self-method+in-closure+no-parens` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 2 | `import:use+string-arg` | bare-name | **UNCOVERED** |
+| 1 | 0 | 0 | `call:amp` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:amp+goto+in-sub` | other-call-shape | CALL-PL-007 |
+| 1 | 0 | 0 | `call:amp-deref` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:amp-deref+goto+in-sub` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:chained-method+in-closure+in-eval` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:chained-method+in-eval+in-sub` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:chained-method+in-sub+multiline+no-parens` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:class-method+in-closure+in-eval+no-parens` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:class-method+in-closure+in-sub+no-parens` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:class-method+in-eval+in-phaser` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:class-method+in-eval+in-sub+no-parens` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:class-method+in-phaser` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:coderef+in-closure+in-phaser` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:dynamic-method+in-closure` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:dynamic-method+in-closure+no-parens` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:dynamic-method+in-eval+no-parens` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:expression-method+in-closure+in-phaser` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:expression-method+in-closure+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:method+in-closure+in-phaser+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:method+in-closure+in-sub+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:name+in-closure+in-eval` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:name+in-closure+in-eval+in-sub` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:name+in-closure+in-eval+in-sub+no-parens` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:name+in-closure+in-phaser+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:name+in-closure+in-string+no-parens` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:name+in-eval` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:name+in-eval+no-parens` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:name+in-phaser` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:name+in-string+in-sub+no-parens` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:package-method+in-phaser` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:package-method+in-sub+no-parens` | other-call-shape | CALL-PL-017 |
+| 1 | 0 | 0 | `call:qualified+in-closure+multiline` | scoped-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:qualified+in-closure+multiline+no-parens` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:qualified-method+in-sub` | scoped-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:self-method+in-closure+in-eval+in-sub` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:self-method+in-closure+in-eval+in-sub+no-parens` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:self-method+in-eval+in-sub+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:super+in-eval+in-sub` | scoped-call | **UNCOVERED** |
+| 1 | 0 | 1 | `import:no+in-sub+pragma+qw` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:require+bareword+in-closure` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:require+bareword+in-closure+in-eval` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:require+bareword+in-closure+in-sub` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:use+empty-list+pragma` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:use+empty-list+qualified+version` | scoped-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:use+in-closure+qualified` | scoped-name | **UNCOVERED** |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 56.
+
+| count | node structure | why |
+|---:|---|---|
+| 41 | `do/do_expression` | `do` runs a block: no file is loaded |
+| 7 | `use/use_version_statement` | a version requirement loads no module |
+| 3 | `require/require_expression` | the string interpolates: no module is named |
+| 3 | `require/require_version_expression` | a version requirement loads no module |
+| 2 | `require/require_expression` | the operand is an expression: no module is named |
 
 ## scheme
 

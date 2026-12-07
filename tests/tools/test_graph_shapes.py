@@ -500,6 +500,39 @@ def test_swift_keys_cover_imports_and_every_call_head():
     assert not any(name in key for key in keys for name in ("Foo", "run", "importCount"))
 
 
+def test_scala_keys_cover_imports_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b"import a.B\nimport a._\nimport a.{B, C => D}\nimport a.given\nimport a.B as E\n"
+        b"class K extends Base {\n  def m(): Unit = {\n    f()\n    a.b()\n    this.d()\n    super.e()\n    new G(1)\n"
+        b"    g[Int](1)\n    a plus 1\n    run { 1 }\n    run(\n      1)\n    a.b().c()\n    xs.map(x => foo(x))\n  }\n}\n"
+    )
+    keys = [s.key for s in miner.scala_shapes(source)]
+    assert sorted(keys) == sorted(
+        [
+            "call:chained+in-method",
+            "call:infix+in-method",
+            "call:name+in-lambda",
+            "call:name+in-method",
+            "call:name+in-method+multiline",
+            "call:name+in-method+trailing-block",
+            "call:name+in-method+type-args",
+            "call:new+in-method",
+            "call:selector+in-method",
+            "call:selector+in-method",
+            "call:selector+in-method",
+            "call:super+in-method",
+            "call:this+in-method",
+            "import:import",
+            "import:import+given",
+            "import:import+rename",
+            "import:import+rename+selectors",
+            "import:import+wildcard",
+        ]
+    )
+    assert not any(name in key for key in keys for name in ("Foo", "run", "importCount"))
+
+
 def test_ruby_keys_cover_loads_receivers_and_bare_words():
     pytest.importorskip("tree_sitter_language_pack")
     source = (
@@ -568,6 +601,10 @@ CALL_FIXTURES = {
     "swift": (
         b"class P {\n  func f() {\n    g()\n    a.b()\n    a?.b()\n    a.b().c()\n    self.g()\n    G(1)\n    run { 1 }\n"
         b"    run(\n      1)\n  }\n}\n"
+    ),
+    "scala": (
+        b"class P {\n  def f(): Unit = {\n    g()\n    a.b()\n    a.b().c()\n    this.g()\n    super.g()\n    new G(1)\n"
+        b"    g[Int](1)\n    a plus 1\n    run { 1 }\n    run(\n      1)\n  }\n}\n"
     ),
     "csharp": (
         b"class P {\n  void f() {\n    g();\n    a.b();\n    a?.b();\n    a.b().c();\n    this.g();\n    base.g();\n"
@@ -676,6 +713,7 @@ HEAD_FIXTURES = {
         b"import A\nimport a.b\n@testable import B\n@_exported import C\nimport struct A.S\nimport class a.C\nimport func A.f\n"
         b"import enum a.b.E\nimport protocol A.P\nclass P {}\n"
     ),
+    "scala": b"import a.B\nimport a.b.C\nimport a._\nimport a.b.{D, E => F}\nimport a.G as H\nimport a.given\nimport a.b.D\nimport a.b.Q.R\nimport a.b._\nclass P\n",
     "csharp": b"using A.B;\nusing a.b.C;\nusing static A.C;\nusing static a.b.C;\nusing D = A.E;\nusing G = a.b.H;\nglobal using F;\nglobal using static A.C;\nclass P {}\n",
     "php": (
         b"<?php\nnamespace N;\nuse a\\B;\nuse a\\B as C;\nuse a\\{D, E as F};\nuse function a\\f;\nuse const a\\K;\n"
@@ -820,6 +858,7 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
         ("c", b'// #include <a.h>\n/* #include "b.h" */\nconst char *s = "#include <c.h>";\n'),
         ("cpp", b'// #include <a.h>\n/* #include "b.h" */\nconst char *s = "#include <c.h>";\n'),
         ("rust", b'// use a::B;\nfn f() { let s = "use a::B; mod m;"; let use_it = 1; let mod_count = 2; }\n'),
+        ("scala", b"// import a.B\nclass P { val importCount = 1; val import_it = 2 }\n"),
         ("swift", b'// import A\nlet s = "import A"\nlet importCount = 1\nlet import_it = 2\n'),
         ("java", b'// import a.B;\nclass P { String s = "import a.B;"; int importCount; }\n'),
         ("go", b'package p\n// import "a"\nvar x = "import \\"b\\""\nvar y = `import "c"`\nvar importPath = 1\n'),

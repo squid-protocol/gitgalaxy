@@ -149,6 +149,7 @@ ACCOUNTED = ("equivalent", "unreachable", UNDEFINED)
 # the PERFORM stack's capacity are flow-plumbing too (#7955)
 # eib-calen-unread: the entry chain's `calen` local (one assignment per COMMAREA class, its start and the calen == 0 test)
 # only feeds a store into EIBCALEN, which nothing reads (#7955)
+# caback-noop: `caBack.run()` deleted where caBack is only ever the no-op `() -> { }` (a program with no COMMAREA) (#9630)
 # zero-image-read: a Field.binary declaration of an item only read from a storage whose image is all zero (#7955)
 ATTACK_SETTLED = (
     "no-entry-path",
@@ -170,6 +171,7 @@ ATTACK_SETTLED = (
     "return-area-cut",
     "eib-resp-unread",
     "eib-calen-unread",
+    "caback-noop",
     "refusal-text",
     "exception-ctor",
 )

@@ -41,6 +41,22 @@ def _calls(body: str, lang: str = "objective-c") -> list[str]:
         ("for (NSString * k in (x ?: y)) { go(); }", ["go"]),
         ("for (id<NSCoding> o in (list)) { go(); }", ["go"]),
         ("for (id v\n     in (arr)) { go(); }", ["go"]),
+        # parentheses in the loop variable's declaration
+        ("for (__typeof(a) v in (arr)) { go(); }", ["go"]),
+        ("for (__typeof__(a.firstObject) v in (arr)) { go(); }", ["go"]),
+        ("for (typeof(items[0]) v in (arr)) { go(); }", ["go"]),
+        ("for (__typeof((a)) v in (arr)) { go(); }", ["go"]),
+        ("for (void (^b)(void) in (arr)) { go(); }", ["go"]),
+        ("for (void (^ _Nonnull b)(NSString *) in(arr)) { go(); }", ["go"]),
+        ("for (NSString * (^b)(void (^)(int)) in (arr)) { go(); }", ["go"]),
+        ("for (__typeof(a) v\n     in (arr)) { go(); }", ["go"]),
+        ("for (__kindof UIView *v in (arr)) { go(); }", ["go"]),
+        ("for (id v __unused in (arr)) { go(); }", ["go"]),
+        ("for (__typeof(a) v in (make(x))) { }", ["make"]),
+        # a C-style loop's initializer keeps its call
+        ("for (i = (int) in(x); i < n; i++) { }", ["in"]),
+        ("for (i = n * in(x); i < n; i++) { }", ["in"]),
+        ("for (setup(); in(x); ) { }", ["setup", "in"]),
         # the collection is still read
         ("for (id v in (make(x))) { }", ["make"]),
         ("for (NSString *k in [d allKeys]) { go(); }", ["allKeys", "go"]),
@@ -92,6 +108,6 @@ def test_calls_near_a_caret_stay(lang, body, expected):
 @pytest.mark.parametrize("lang", ["objective-c", "c", "cpp"])
 def test_redos_immune(lang):
     pat = LANGUAGE_DEFINITIONS[lang]["rules"]["_calls_out_masked_blocks"]
-    payloads = ("^" + "a * " * 2000, "^" + "<a<b>" * 2000, "^" + " " * 8000, "for (" * 2000, "for (a " + "in " * 3000)
+    payloads = ("^" + "a * " * 2000, "^" + "<a<b>" * 2000, "^" + " " * 8000, "for (" * 2000, "for (a " + "in " * 3000, "for (" + "(a) " * 3000, "for (" + "((a" * 3000)
     for payload in payloads:
         assert_redos_immune(pat, payload)

@@ -171,6 +171,132 @@ def _hs_restore_primes(text: str) -> str:
     return text.replace(_HS_PRIME_STAND_IN, "'")
 
 
+# #10128 (contract C3): a constructor in a PATTERN is no call. `_hs_blank_patterns` walks each shielded line's tokens and
+# blanks the pattern spans the regex cannot bound (brackets, braces, guards on later lines). A span holding anything a
+# pattern cannot (an operator, a view-pattern arrow, `$`, a lambda, a layout keyword) is left alone, so no call is lost.
+_HS_TOKEN = re.compile(
+    "\"[^\"\n]*\"|'(?:\\\\[^'\n]{1,8}|[^'\\\\\n])'"
+    + "|(?:["
+    + CAPITAL
+    + "]["
+    + ID_CONTINUE
+    + "']*\\.){0,8}["
+    + ID_CONTINUE
+    + "]["
+    + ID_CONTINUE
+    + "'#]*"
+    + "|[()\\[\\]{},;`]|[!#$%&*+./<=>?@\\\\^|~:-]+|[^ \t]"
+)
+_HS_OPENERS = frozenset("([{")
+_HS_CLOSERS = frozenset(")]}")
+_HS_SYMBOLS = frozenset("!#$%&*+./<=>?@\\^|~:-")
+_HS_PATTERN_OPS = frozenset(":@!~-")
+_HS_NOT_PATTERN = frozenset({"case", "do", "else", "if", "in", "let", "mdo", "of", "proc", "rec", "then", "where"})
+_HS_SPAN_TOKENS = 80  # a longer pattern is left alone, which keeps the walk linear
+
+
+def _hs_is_pattern(words: list[str]) -> bool:
+    """True when the tokens can all belong to one pattern (or a clause head and its argument patterns)."""
+    open_brackets: list[str] = []
+    for word in words:
+        if word in _HS_OPENERS:
+            open_brackets.append(word)
+        elif word in _HS_CLOSERS:
+            if not open_brackets:
+                return False
+            open_brackets.pop()
+        elif word in _HS_NOT_PATTERN or word in (";", "`"):
+            return False
+        elif word == ",":
+            if not open_brackets:
+                return False
+        # `=` and `..` belong to a record pattern's braces only
+        elif word[0] in _HS_SYMBOLS and not (
+            set(word) <= _HS_PATTERN_OPS or (word in ("=", "..") and "{" in open_brackets)
+        ):
+            return False
+    return not open_brackets
+
+
+def _hs_span_start(words: list[str], end: int, stops: frozenset[str]) -> int:
+    """Index of the first token of the pattern that ends before `words[end]`: walk back to the line start or to a
+    token in `stops` outside brackets. -1 when something else comes first."""
+    depth = 0
+    for i in range(end - 1, max(-1, end - 1 - _HS_SPAN_TOKENS), -1):
+        word = words[i]
+        if word in _HS_CLOSERS:
+            depth += 1
+        elif depth:
+            if word in _HS_OPENERS:
+                depth -= 1
+        elif word in stops:
+            # `case` opens a pattern only as `\case`
+            return i + 1 if word != "case" or (i and words[i - 1] == "\\") else -1
+        elif (
+            word in _HS_OPENERS
+            or word in _HS_NOT_PATTERN
+            or word == ","
+            or (word[0] in _HS_SYMBOLS and not set(word) <= _HS_PATTERN_OPS)
+        ):
+            return -1
+    return 0 if end <= _HS_SPAN_TOKENS else -1
+
+
+# what may stand just before a pattern that ends on `->`, on `<-` (a bind or pattern guard) and on a guard `|`
+_HS_BEFORE_ARROW = frozenset({"of", "case", "\\", ";", "{"})
+_HS_BEFORE_BIND = frozenset({"do", "|", ",", ";", "{"})
+_HS_BEFORE_GUARD = frozenset({"of", ";", "{"})
+
+
+def _hs_guards_follow(lines: list[str], at: int) -> bool:
+    """The next non-blank line is a deeper `|` guard, so line `at` is a clause head or an alternative's pattern."""
+    indent = len(lines[at]) - len(lines[at].lstrip(" \t"))
+    for i in range(at + 1, min(len(lines), at + 8)):
+        stripped = lines[i].lstrip(" \t")
+        if stripped:
+            return len(lines[i]) - len(stripped) > indent and stripped[0] == "|" and stripped[1:2] not in ("|", "]")
+    return False
+
+
+def _hs_blank_patterns(text: str) -> str:
+    lines = text.split("\n")
+    previous = ""
+    for at, line in enumerate(lines):
+        if not line.strip():
+            continue
+        # a line that continues a boolean condition holds an expression, never a new pattern
+        continued, previous = previous.endswith(("&&", "||")), line.rstrip()
+        tokens = list(_HS_TOKEN.finditer(line))
+        words = [t.group(0) for t in tokens]
+        spans: list[tuple[int, int]] = []
+        depth = 0
+        for i, word in enumerate(words):
+            if word in _HS_OPENERS:
+                depth += 1
+            elif word in _HS_CLOSERS:
+                depth -= 1
+            elif word == "->":
+                spans.append((_hs_span_start(words, i, _HS_BEFORE_ARROW), i))
+            elif word == "<-":
+                spans.append((_hs_span_start(words, i, _HS_BEFORE_BIND), i))
+            elif word == "|" and depth == 0:
+                spans.append((_hs_span_start(words, i, _HS_BEFORE_GUARD), i))
+        if not spans and _hs_guards_follow(lines, at):
+            # the head name of a clause stays; its argument patterns go
+            spans.append((1 if words[0][0].islower() else 0, len(words)))
+        for first, end in spans:
+            if 0 <= first < end and not (first == 0 and continued) and _hs_is_pattern(words[first:end]):
+                lo, hi = tokens[first].start(), tokens[end - 1].end()
+                line = line[:lo] + " " * (hi - lo) + line[hi:]
+        lines[at] = line
+    return "\n".join(lines)
+
+
+def _hs_calls_out_rewrite(text: str) -> str:
+    """`_calls_out_rewrite`: blank the pattern positions, then give the names their primes back."""
+    return _hs_restore_primes(_hs_blank_patterns(text))
+
+
 def _hs_calls_out_pre_shield(text: str) -> str:
     """Module-level, not a lambda: spawn-start pool workers pickle each language's rules (#3913, #7852)."""
     return _hs_mask_primes(_hs_backtick_ops(_hs_join_continuations(text)))
@@ -281,7 +407,7 @@ DEFINITION: dict[str, Any] = {
             + _JUXTAPOSITION
         ),
         "_calls_out_pre_shield": _hs_calls_out_pre_shield,
-        "_calls_out_rewrite": _hs_restore_primes,
+        "_calls_out_rewrite": _hs_calls_out_rewrite,
         "_calls_out_ignore": frozenset(
             {
                 "where",

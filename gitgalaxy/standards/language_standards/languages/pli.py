@@ -164,7 +164,7 @@ DEFINITION: dict[str, Any] = {
             r"(?:PROC(?:EDURE)?|ENTRY)[ \t\r\n]{0,20}\(([^()]{0,500})\)",
             re.I,
         ),
-        # structural_boundaries: #1142's ask (PROCEDURE / BEGIN / END) plus RETURN, the
+        # structural_boundaries (Structural Keywords): #1142's ask (PROCEDURE / BEGIN / END) plus RETURN, the
         # DECLARE statement and PACKAGE -- the vocabulary tally of PL/I's block structure.
         "structural_boundaries": re.compile(
             _L + r"(?:PROC(?:EDURE)?|BEGIN|END|RETURN|DCL|DECLARE|PACKAGE)" + _R,

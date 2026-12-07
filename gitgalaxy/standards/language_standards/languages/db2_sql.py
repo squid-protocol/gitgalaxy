@@ -178,7 +178,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bFOR[ \t]+" + _ID + r"{1,128}[ \t]+AS\b",
             re.I,
         ),
-        # args (#2773): the declared parameter list of a CREATE PROCEDURE / FUNCTION
+        # args (Calls & Signatures With Arguments; #2773): the declared parameter list of a CREATE PROCEDURE / FUNCTION
         # (anchored to its declaration keyword so a CALL's argument list never
         # counts; type specs like DECIMAL(15,2) nest parens one level -- Rule 11's
         # bounded idiom), plus dynamic SQL's `?` parameter markers and embedded
@@ -191,7 +191,7 @@ DEFINITION: dict[str, Any] = {
             + r"[ \t\r\n]{0,20}\((?:[^()]|\([^()]{0,200}\)){0,2000}\)",
             re.I,
         ),
-        # structural_boundaries: the vocabulary tally of query and block structure.
+        # structural_boundaries (Structural Keywords): the vocabulary tally of query and block structure.
         # A single JOIN token covers every join phrase (LEFT OUTER JOIN carries it).
         # Access modifiers and immutability words are excluded per Rule 6/#2772.
         "structural_boundaries": re.compile(
@@ -273,7 +273,7 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:IMPORT[ \t]+FROM|EXPORT[ \t]+TO|LOAD[ \t]+FROM)\b",
             re.I | re.M,
         ),
-        # api (#2730): the declarations that publish a surface -- views, aliases and
+        # api (Public / Exported Surface; #2730): the declarations that publish a surface -- views, aliases and
         # synonyms exist to be read by others. VIEW is the stated dual with
         # class_start.
         "api": re.compile(
@@ -281,7 +281,7 @@ DEFINITION: dict[str, Any] = {
             r"(?:VIEW|ALIAS|(?:PUBLIC[ \t\n]+)?SYNONYM)\b",
             re.I | re.M,
         ),
-        # state_mutation (#2765, #2511): one statement is one hit. INSERT INTO /
+        # state_mutation (State Mutation; #2765, #2511): one statement is one hit. INSERT INTO /
         # MERGE INTO / UPDATE are statement-anchored; `UPDATE(?!...SET)` excludes
         # MERGE's clause-internal `WHEN MATCHED THEN UPDATE SET` from re-counting
         # the MERGE. SQL PL's `SET var = expr` counts at a statement start (after
@@ -480,13 +480,13 @@ DEFINITION: dict[str, Any] = {
             r"|\bXMLCAST[ \t]*\(",
             re.I,
         ),
-        # panics_and_aborts: SIGNAL SQLSTATE / RESIGNAL raise a condition (SQL PL's
+        # panics_and_aborts (Error Exits): SIGNAL SQLSTATE / RESIGNAL raise a condition (SQL PL's
         # throw) and RAISE_ERROR( does the same in expression form.
         "panics_and_aborts": re.compile(
             r"\bSIGNAL[ \t]+SQLSTATE\b|\bRESIGNAL\b|\bRAISE_ERROR[ \t]*\(",
             re.I,
         ),
-        # thread_sleeps: the compatibility module's blocking wait.
+        # thread_sleeps (Sleeps & Timed Waits): the compatibility module's blocking wait.
         "thread_sleeps": re.compile(r"\bDBMS_LOCK[ \t]*\.[ \t]*SLEEP[ \t]*\(", re.I),
         # bitwise_ops: the BITAND family, in call form -- Db2 SQL has no bitwise
         # operators (`&`/`|` are not SQL operators here).
@@ -498,7 +498,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bFOR[ \t]+UPDATE\b|\bWITH[ \t]+HOLD\b",
             re.I,
         ),
-        # immutability_locks (#2772): the read-only cursor clauses -- FOR READ ONLY
+        # immutability_locks (Immutability; #2772): the read-only cursor clauses -- FOR READ ONLY
         # / FOR FETCH ONLY pin a result set against positioned writes.
         "immutability_locks": re.compile(r"\bFOR[ \t]+(?:READ|FETCH)[ \t]+ONLY\b", re.I),
         # cleanup (#2888): CLOSE of a cursor (#2841 C2), DELETE FROM (removal of
@@ -512,7 +512,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bDROP[ \t]+(?:TABLE|VIEW|INDEX|TRIGGER|PROCEDURE|FUNCTION|SEQUENCE|ALIAS|VARIABLE)\b",
             re.I,
         ),
-        # encapsulation (#2766, #2511): DECLARE GLOBAL TEMPORARY TABLE, a
+        # encapsulation (Private Scope; #2766, #2511): DECLARE GLOBAL TEMPORARY TABLE, a
         # session-private (non-public) store. GRANT / REVOKE lived here until #3004
         # re-homed the whole privilege surface to auth_middleware (one owner across
         # languages -- cobol/pli's embedded EXEC SQL GRANT joined the same key);

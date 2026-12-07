@@ -7141,7 +7141,7 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     per-code IBM trace is in I5): `L` anywhere but the last SSA of the call, `L` on a root SSA of a GN / GNP, a qualified
     `L` on a root SSA or on an ISRT, and `L` beside `U` or `V` (until #10239 lands); a GNP after a
     GE / GB whose `P` level was satisfied; `C` on any SSA but the first, a second `C`, `C` with `L` or any other
-    command code in the call (but L, P, Q, U or V on its own SSA of a get, F on a GU, D on a lone C SSA of a get), and `C` on an ISRT's object segment. IBM's Table 57
+    command code in the call (but L, P, Q, U or V on its own SSA of a get, F on a GU, D on the C SSA of a get), and `C` on an ISRT's object segment. IBM's Table 57
     allows `P` on every get and ISRT, `L` on every get, and `C` on every get and on ISRT ("You can use the C command
     code for all Get calls and for the ISRT call"). Accepted since #4893's command-code PRs (both runtimes, fixtures
     `DLICMD` and the `test_det_dli.py` step lists, in I5): `L` on the last SSA of a GU / GN / GNP (unqualified or
@@ -7615,8 +7615,11 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     - ASSUMPTION, D on a lone C SSA of a get (#4893; APIs, "D command code": "The D command code has no effect on the IMS
       retrieval logic"; D on the last SSA adds nothing): `EMP *CD(key)` answers as `EMP *C(key)`, only the segment the key
       names coming back, also on a GHU / GHN (the hold is that one segment). The text read does not say what D on a
-      concatenated-key SSA returns beyond that segment; both runtimes take it as D on the last SSA. Still refused: D on the
-      C SSA before lower-level SSAs, D on an ISRT's C. The proof is `test_det_dli.py` (`CD_STEPS`), expected output written
+      concatenated-key SSA returns beyond that segment; both runtimes take it as D on the last SSA. Also accepted before
+      lower-level SSAs (`EMP *CD(key)` then `SKILL`, GU / GHU / GN / GHN / GNP / GHNP): the C SSA is the path "qualified on
+      their keys", so D codes the C segment's own level and the area holds that segment, then the last one (the same rule
+      as D on any non-last SSA, "D command code" above); the proof is `CD_LOWER_STEPS`. Still refused: D on a lower SSA after
+      C, D on an ISRT's C. The proof is `test_det_dli.py` (`CD_STEPS`), expected output written
       from that text before either runtime ran it. No burned-estate program calls `*CD(`.
     - Refused, no status stated: C on an ISRT's object segment (IBM says it must be unqualified, not how the call answers).
     - ASSUMPTION: both runtimes answer AJ for a key that does not end at its `)`; no IBM text for a short key was found
@@ -7629,7 +7632,7 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     after another in the I/O area (the segments are fixed length, so no LL fields). D on the last SSA adds nothing. PCB
     feedback, position, parentage and status are those of the last segment found. The I/O area must hold the whole
     concatenation: the Java runtime refuses a shorter one, the C twin cannot see the area's size, so the program's area is
-    the program's job there. Refused by name: D on a REPL / DLET (the path replace is modelled only as a REPL after a D get-hold, with N), D on a C SSA followed by lower-level SSAs or on an ISRT's C (a lone `*CD(` on a get is accepted, below). IBM check (#4893):
+    the program's job there. Refused by name: D on a REPL / DLET (the path replace is modelled only as a REPL after a D get-hold, with N), D on a lower SSA after C or on an ISRT's C (`*CD(` on a get, alone or before lower SSAs, is accepted, below). IBM check (#4893):
     - MATCHED, D on gets, GN included: "The segments in the I/O area are placed one after the other, left to right ... The D
       command code has no effect on the IMS retrieval logic", with a `GN PATIENT*D BILLING*D PAYMENT` example (APIs
       pp.203-204).

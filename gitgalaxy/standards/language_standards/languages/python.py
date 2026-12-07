@@ -247,7 +247,7 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 3. structural_boundaries (Structural Keywords)
-        # Structural boundaries. EXCLUDES: _private (encapsulation) and Final (freeze_hits).
+        # Structural boundaries. EXCLUDES: _private (encapsulation) and Final (Immutability).
         "structural_boundaries": re.compile(
             r"\b(def|class|return|import|from|as|with|pass|continue|break|await|assert|del|global|nonlocal|type)\b"
         ),
@@ -333,7 +333,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bexcept\*?\s*\(\s*(?!(?:Base)?Exception\s*\))"
         ),
         # #9608: `Any` / `cast` count as the typing escape hatch (annotation, `typing.Any`, `cast(` call), not a local named so.
-        # 7. safety_neg: safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
+        # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Swallowed errors, wildcard imports, and Any bypasses. The comment pragmas (type-ignore, noqa, pylint and kin) are
         # counted from the raw text (`raw_directive_rules`, #9607).
         # #8010: `pass` counts only as a swallowed exception (`except ...: pass`, one site); a bare

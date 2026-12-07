@@ -312,18 +312,12 @@
     90,
     93
    ],
-   "carddemo-copaus1c": {
-    "coverage": [
-     15,
-     15,
-     50,
-     50
-    ],
-    "stale_inputs": [
-     "oracle"
-    ],
-    "stale_since": "b4d1da613e5c5805dc5610a58d406af8d46a9267"
-   },
+   "carddemo-copaus1c": [
+    15,
+    15,
+    50,
+    50
+   ],
    "carddemo-copaus2c": [
     2,
     2,
@@ -6343,7 +6337,7 @@
      "covered": 50,
      "total": 50
     },
-    "current": false,
+    "current": true,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -6353,10 +6347,8 @@
      "live": 15
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [
-     "oracle"
-    ],
-    "stale_since": "b4d1da613e5c5805dc5610a58d406af8d46a9267",
+    "stale_inputs": [],
+    "stale_since": null,
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -6465,7 +6457,7 @@
     }
    },
    "level": "L4",
-   "level_current": false,
+   "level_current": true,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -6886,10 +6878,8 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [
-    "oracle"
-   ],
-   "stale_since": "b4d1da613e5c5805dc5610a58d406af8d46a9267",
+   "stale_inputs": [],
+   "stale_since": null,
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -26197,7 +26187,7 @@
    "L1": 0,
    "L2": 0,
    "L3": 0,
-   "L4": 1,
+   "L4": 0,
    "L5": 0
   },
   "histogram_stale_survey": {
@@ -26209,7 +26199,7 @@
    "L5": 0
   },
   "holes": 10,
-  "levels_stale": 1,
+  "levels_stale": 0,
   "levels_stale_survey": 0,
   "programs": 44,
   "records_current": 29,

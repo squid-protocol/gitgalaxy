@@ -276,18 +276,12 @@
     90,
     93
    ],
-   "carddemo-copaus1c": {
-    "coverage": [
-     15,
-     15,
-     50,
-     50
-    ],
-    "stale_inputs": [
-     "oracle"
-    ],
-    "stale_since": "b4d1da613e5c5805dc5610a58d406af8d46a9267"
-   },
+   "carddemo-copaus1c": [
+    15,
+    15,
+    50,
+    50
+   ],
    "carddemo-copaus2c": [
     2,
     2,

@@ -2223,3 +2223,34 @@ status = "supported"
 expect = []
 [case.files]
 "app.rb" = "class Node\n  def initialize(n = 0)\n    @n = n\n  end\n\n  def self.build\n    # new\n    \"new\"\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-139"
+kind = "call"
+title = "bare new inside class << self"
+shape = "call:bare"
+status = "supported"
+expect = ["app.rb:build -> app.rb:initialize"]
+[case.files]
+"app.rb" = "class Node\n  def initialize(n = 0)\n    @n = n\n  end\n\n  class << self\n    def build\n      new\n    end\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-140"
+kind = "call"
+title = "self.class.new inside a singleton method is Class.new"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "class Node\n  def initialize(n = 0)\n    @n = n\n  end\n\n  def self.build\n    self.class.new\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-141"
+kind = "call"
+title = "root-scoped construction of a class in another file"
+shape = "call:new+no-parens"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:initialize"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main\n  ::Greeter.new\nend\n"
+"greeter.rb" = "class Greeter\n  def initialize(n = 0)\n    @n = n\n  end\nend\n"

@@ -39,6 +39,10 @@ As repositories increasingly embed local AI models, standard parsers crash attem
 * **`archetype_classifier.py`:** Classifies each file and the repository into a composition archetype from the frozen brains in `gitgalaxy/standards/archetype_brains/` (`analysis_lens.FILE_ARCHETYPE_BRAIN` / `REPO_ARCHETYPE_BRAIN`). Features are percentile-ranked against each brain's frozen reference quantiles, so one scan reproduces the corpus ranks. Pure Python, so it runs in zero-dependency mode.
 * **`archetype_parity.py`:** The parity gate between the offline trainers (gitgalaxy-population-analyses) and this engine (#3125): it recomputes the brain's `feature_contract_sha` and checks a loaded brain's features and dimensionality against what the engine can compute, so a refrozen brain cannot drift silently. A brain swap is not golden-neutral (see `CLAUDE.md`).
 
+### 6. `nativeness.py` (Nativeness Conformance Scoring, #3123)
+* Measures how closely a scanned project's file-level composition archetype mix matches a pinned real-language reference corpus (`gitgalaxy/standards/archetype_brains/nativeness_baselines.json`, starting with `java-spring-boot` from `spring-projects/spring-boot`).
+* Computes Jensen-Shannon distance (`nativeness_score = 1 - sqrt(JSD_base2)`), total variation distance, cosine similarity, per-bucket excess deltas, data-driven per-file offenders, and a one-line conformance verdict (`CONFORMANT` / `MIXED` / `NON-NATIVE`). Pure Python, works on in-memory `parsed_files` or scanned `*_galaxy_master.db` files (`tests/tools/nativeness_score.py`).
+
 ---
 
 ## Engineering Highlights (Architectural Defenses)

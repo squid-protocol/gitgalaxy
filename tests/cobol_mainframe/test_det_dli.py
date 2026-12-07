@@ -1081,6 +1081,72 @@ def test_command_code_q_on_the_c_ssa_answers_the_same_on_both_runtimes(tmp_path)
     assert cobol_db == java_db
 
 
+# #4893: command codes U, V and F on the C SSA of a get, calls appended to DLICMD (so after Q82). IBM IMS 15.4 Application
+# Programming APIs, "U command code" / "V command code": "If you supply a U command code for a qualified SSA, IMS ignores the
+# U", and V on a qualified SSA "is ignored for that level and for any higher level that contains a qualified SSA"; the C SSA
+# is qualified on every level by its concatenated key, so the call answers as the same call without them (ASSUMPTION in I5:
+# C counts as a qualified SSA). F is "none on a GU", which starts from the first twin. Written from that text before either
+# runtime ran it.
+CUVF_STEPS = [
+    ("GU", "C-CE1U S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),  # no position yet: U is ignored, not refused
+    ("GN", "C-CE1V S-SKL", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "C-CE1U", "IOA", "SHOW1", "[  ] E001NEWNM"),
+    ("GU", "C-CE1F S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GU", "C-CE1F", "IOA", "SHOW1", "[  ] E001NEWNM"),
+    ("GU", "C-CX9V S-SKL", "IOA", "SHOW1", "[GE]"),
+]
+CUVF_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CUVF_STEPS, 83)]
+
+
+@E2E
+def test_command_codes_u_v_f_on_the_c_ssa_answer_the_same_on_both_runtimes(tmp_path):
+    cpath = _cpath(CUVF_STEPS)
+    item = """       01  C-CE1U.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CU('.
+           05 FILLER             PIC X(9) VALUE 'D100E001)'.
+       01  C-CE1V.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CV('.
+           05 FILLER             PIC X(9) VALUE 'D100E001)'.
+       01  C-CE1F.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CF('.
+           05 FILLER             PIC X(9) VALUE 'D100E001)'.
+       01  C-CX9V.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CV('.
+           05 FILLER             PIC X(9) VALUE 'D100E999)'.
+"""
+
+    def edit(s: str) -> str:
+        return cpath(_swap("       LINKAGE SECTION.", item + "       LINKAGE SECTION.")(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CUVF_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CUVF_EXPECTED
+    assert cobol_db == java_db
+
+
+# #4893: U or V on a lower SSA after C stays refused by name on both runtimes (only the C SSA itself takes them: it is
+# qualified, so IBM ignores them there; a lower SSA beside C is not modelled).
+@E2E
+@pytest.mark.parametrize("code", ["U", "V"])
+def test_command_code_u_v_on_a_lower_ssa_after_c_is_refused_by_name_on_both_runtimes(tmp_path, code):
+    cpath = _cpath([("GU", "C-CE1 S-SKX", "IOA", "SHOW1", "[  ] S1COBOL")])
+    item = f"""       01  S-SKX.
+           05 FILLER             PIC X(11) VALUE 'SKILL   *{code} '.
+"""
+
+    def edit(s: str) -> str:
+        return cpath(_swap("       LINKAGE SECTION.", item + "       LINKAGE SECTION.")(s))
+
+    why = "the command code C beside another SSA with a command code"
+    with pytest.raises(AssertionError, match=re.escape(why)):
+        _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert why in (e.value.stderr or b"").decode("utf-8")
+
+
 # #4893: command code C after unqualified D SSAs on a GNP / GHNP, calls appended to DLICMD (so after Q82). IBM IMS 15.4
 # Application Programming APIs, "C command code": "To return segments to your program in the path to the segment specified by
 # the concatenated key, you can use unqualified SSA containing the D command code" (`PATIENT *D` then `ILLNESS *C(key)`);
@@ -1964,9 +2030,6 @@ def _swaps(*pairs: tuple[str, str]):
          "the command code U on a ISRT"),  # U and V are modelled on the gets only
         (_swaps(("'DEPT    *L '", "'DEPT    *V '"), ("F-GU PCB1 IOA C-DL", "F-ISRT PCB1 IOA C-DL")),
          "the command code V on a ISRT"),
-        (_swaps(("'EMP     *CD'", "'EMP     *CU'"), ("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-CE2",
-                                                       "CALL 'CBLTDLI' USING F-GU PCB1 IOA C-CDE")),
-         "the command code U beside C"),
         (_swap("'DEPT    *L '", "'DEPT    *3 '"), "the command code 3"),
         # #5233: the DEDB subset-pointer codes no burned program uses stay refused by name
         *[(_swap("'DEPT    *L '", f"'DEPT    *{c} '"), f"the command code {c}") for c in "MRSWZ19"],

@@ -2278,3 +2278,14 @@ expect = ["app.rb:main -> greeter.rb:initialize"]
 "app.rb" = "def main(xs)\n  g = Greeter.new\n  g = xs\n  g.hello\nend\n"
 "greeter.rb" = "class Greeter\n  def initialize\n    @a = 1\n  end\n\n  def hello\n    1\n  end\nend\n"
 "other.rb" = "class Other\n  def hello\n    2\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-144"
+kind = "call"
+title = "Const.new where the class has an instance method named new"
+decoy = "name"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:initialize"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main\n  Greeter.new\nend\n"
+"greeter.rb" = "class Greeter\n  def initialize\n    @a = 1\n  end\n\n  def new\n    1\n  end\nend\n"

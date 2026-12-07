@@ -52,6 +52,7 @@ LANG_CODES = {
     "kotlin": "KT",
     "swift": "SW",
     "scala": "SCA",
+    "lua": "LUA",
     "scheme": "SC",
 }
 KINDS = {"import": "IMP", "call": "CALL"}

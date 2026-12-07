@@ -92,12 +92,13 @@ Ruby and Crystal write a construction as `Const.new` (#3641): the recorded calle
 resolver reads it as a call to the class when every segment of `Const` names a repository class or module,
 so it reaches `initialize`, else the class. It draws nothing for a variable or unknown receiver, an
 unscoped core class name (`Hash.new`), a scoped name whose namespaces are not in the class's file, or
-classes of one name it cannot tell apart; a class's own
-`def self.new` keeps the call.
+classes of one name it cannot tell apart; a class's own class-level `new` keeps the call (`def self.new`,
+`def Const.new`, one in `class << self`, `define_singleton_method(:new)`). An instance method named `new` is not
+one (#10123).
 A construction through the surrounding class is the same call (#10123): `self.class.new` in a method, and a bare
-`new` or `self.new` in a `def self.x` (or `def Cls.x`), reach the owner class's `initialize`; `::Foo.new` and
+`new` or `self.new` in a `def self.x` (or `def Cls.x`, or in `class << self`), reach the owner class's `initialize`; `::Foo.new` and
 `::Api::Client.new` read as `Foo` and `Api::Client` (the root `::` joins nothing before it). A bare `new` in an
-instance method is an instance-method call and draws no construction. Known misses: `class << self` bodies, a local
+instance method is an instance-method call and draws no construction. Known misses: a local
 variable named `new`, and an owner that is a module (a module and a class cannot be told apart).
 A *pattern* is not a call, even though it is spelled like one (#3641, decided by Joe
 2026-09-25): rust `Data::Struct(x) =>` and `Ok(t) =>` in a `match`, and any destructuring

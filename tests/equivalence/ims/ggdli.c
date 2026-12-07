@@ -653,13 +653,13 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
     int is_gnp = !strncmp(fn, "GNP ", 4) || !strncmp(fn, "GHNP", 4);
     if (k > 1 && s[0].cat)
         for (int i = 0; i < k; i++)
-            if (s[i].par || s[i].first || (s[i].last && i > 0) || s[i].path || s[i].enq || s[i].up || s[i].vee || s[i].norepl) /* #4893: L on the C SSA itself is accepted */
+            if ((s[i].par && (i > 0 || is)) || s[i].first || (s[i].last && i > 0) || s[i].path || s[i].enq || s[i].up || s[i].vee || s[i].norepl) /* #4893: L on the C SSA itself is accepted */
                 refuse("the command code C beside another SSA with a command code");
     for (int i = 0; i < k; i++) {
         /* #4893: L beside C on the C SSA of a get is accepted (lower SSAs may follow): every key is unique, so the last twin that satisfies it is the only one */
         if (s[i].cat && (!(gu || gn || is_gnp || is) || i != 0 || (s[i].last && is)))
             refuse("the command code C other than on the first SSA of a GU, GN, GNP or ISRT, with L only on a get");
-        if (s[i].cat && is_gnp && (s[i].par || s[i].enq))
+        if (s[i].cat && is_gnp && s[i].enq)
             refuse("the command code C on a GNP beside another command code"); /* #4893: lower SSAs may follow, no other code */
         if (s[i].cat && is && k == 1) refuse("the command code C on an ISRT's object segment"); /* IBM: unqualified */
         if (s[i].path && fn[0] != 'G' && !is) { /* D on an ISRT is the path insert (#5233) */
@@ -694,7 +694,7 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
             refuse(what);
         }
         /* #4893: a qualified L takes the last twin that satisfies the qualification, on a GU, GN or GNP below the root */
-        if (s[i].last && !s[i].cat && (!(gu || is || gn || is_gnp) || (i != k - 1 && !(gu && !has_uv(s, k))) || (is_gnp && segs[s[i].seg].parent < 0) || (s[i].fld >= 0 && is)))
+        if (s[i].last && !s[i].cat && (!(gu || is || gn || is_gnp) || (i != k - 1 && !((gu || gn) && !has_uv(s, k))) || (is_gnp && segs[s[i].seg].parent < 0) || (s[i].fld >= 0 && is)))
             refuse("the command code L other than on an SSA of a GU, on the last SSA of a GN or ISRT (qualified only on a get) or of a GNP (below the root)");
     }
 }
@@ -932,6 +932,8 @@ static void get(Pcb *p, const char *fn, unsigned char *io, Ssa *s, int k, int ho
     int mid_l = 0;
     Node *reached = NULL;
     for (int i = 0; i < k - 1; i++) mid_l |= s[i].last;
+    if (mid_l && !gu && p->pos != POS_START) /* #4893: IBM does not say which twin an L before the last SSA picks when a GN searches forward */
+        refuse("the command code L before the last SSA of a GN / GHN unless position is the start of the database");
     if (mid_l) n = descend_l(s, k, 0, &dbs[p->db].root, &reached); /* #4893: L before the last SSA, a GU only (check_codes) */
     else
     for (Node *c = from; c; c = next_in_seq(c)) {

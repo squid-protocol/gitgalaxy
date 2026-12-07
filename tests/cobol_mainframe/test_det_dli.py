@@ -958,6 +958,82 @@ def test_command_code_c_after_unqualified_d_ssas_answers_the_same_on_both_runtim
     assert cobol_db == java_db
 
 
+# #4893: command code P on the C SSA of a GU / GHU / GN / GHN with SSAs for lower levels after it, calls appended to
+# DLICMD (so after Q82). IBM IMS 15.4 Application Programming APIs, Table 57 marks P and C for every get; "P command
+# code": parentage is set "at the level of the SSA" it is coded on, a higher level than the segment retrieved; "C command
+# code": the key is the path "qualified on their keys", so the C SSA is the EMP level. The GNP after each call walks the
+# EMP's skills (S2JAVA after S1COBOL); without P parentage would be the childless SKILL and the GNP would answer GE.
+CP_LOWER_STEPS = [
+    ("GU", "C-CE1P S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GN", "C-CE1P S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GU", "C-CE1 S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),  # no P: parentage is the SKILL, which has no children
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
+    ("GU", "C-CE1P S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),  # a get that fails answers GE as ever
+    ("GU", "C-CX9P S-SKL", "IOA", "SHOW1", "[GE]"),
+]
+CP_LOWER_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CP_LOWER_STEPS, 83)]
+
+
+def _cp_lower(steps):
+    cpath = _cpath(steps)
+    item = """       01  C-CE1P.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CP('.
+           05 FILLER             PIC X(9) VALUE 'D100E001)'.
+       01  C-CX9P.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CP('.
+           05 FILLER             PIC X(9) VALUE 'D100E999)'.
+"""
+
+    def edit(s: str) -> str:
+        return cpath(_swap("       LINKAGE SECTION.", item + "       LINKAGE SECTION.")(s))
+
+    return edit
+
+
+@E2E
+def test_command_code_p_on_the_c_ssa_before_lower_levels_answers_the_same_on_both_runtimes(tmp_path):
+    edit = _cp_lower(CP_LOWER_STEPS)
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CP_LOWER_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CP_LOWER_EXPECTED
+    assert cobol_db == java_db
+
+
+# #4893: command code P on the C SSA of a GNP / GHNP, alone or before lower-level SSAs, calls appended to DLICMD (so after
+# Q82). IBM IMS 15.4 Application Programming APIs, Table 57 marks P and C for GNP / GHNP; "P command code" (p. 208): the GNP
+# is processed "with the parentage that was already set by preceding calls", then IMS "resets parentage with the parentage
+# you specified using P"; the C SSA is the path down to the EMP, so parentage becomes that EMP. Written from that text
+# before either runtime ran it: the skills of E001 follow the call, and a GNP without P would answer GE after the skill.
+GNP_CP_STEPS = [
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "C-CE1P S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "C-CE1P", "IOA", "SHOW1", "[  ] E001NEWNM"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "C-CX9P S-SKL", "IOA", "SHOW1", "[GE]"),  # no such EMP
+]
+GNP_CP_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(GNP_CP_STEPS, 83)]
+
+
+@E2E
+def test_command_code_p_on_the_c_ssa_of_a_gnp_answers_the_same_on_both_runtimes(tmp_path):
+    edit = _cp_lower(GNP_CP_STEPS)
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + GNP_CP_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + GNP_CP_EXPECTED
+    assert cobol_db == java_db
+
+
 # #4893: command code C after unqualified D SSAs on a GNP / GHNP, calls appended to DLICMD (so after Q82). IBM IMS 15.4
 # Application Programming APIs, "C command code": "To return segments to your program in the path to the segment specified by
 # the concatenated key, you can use unqualified SSA containing the D command code" (`PATIENT *D` then `ILLNESS *C(key)`);
@@ -1205,9 +1281,8 @@ def test_command_code_c_alone_on_a_gnp_answers_the_same_on_both_runtimes(tmp_pat
             ("CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-CE2 C-EL",),
             "the command code C beside another SSA with a command code",
         ),
-        (("CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-CE2P",), "the command code C on a GNP beside another command code"),
     ],
-    ids=["object-at-parent-level", "lower-ssa-with-code", "with-p"],
+    ids=["object-at-parent-level", "lower-ssa-with-code"],
 )
 def test_an_unmodelled_c_on_a_gnp_is_refused_by_both_runtimes(tmp_path, then, why):
     edit = _gnp_c(then=then)
@@ -1710,6 +1785,53 @@ def test_command_code_l_before_the_last_ssa_of_a_gu_answers_the_same_on_both_run
     assert cobol_db == java_db
 
 
+# #4893: command code L before the last SSA of a GN / GHN, calls appended to DLICMD (after Q82). A GN from the start of the
+# database (after a GB) searches the whole database, as a GU does, so the walk of L_MID_STEPS applies (IMS 15.4 APIs, "L
+# command code", p. 206: "the last segment occurrence that satisfies the SSA"; "IMS disregards L at the root level").
+# With position elsewhere the text does not say which twin L picks, so both runtimes refuse it by name (register I5).
+# Written from that text before either runtime ran it.
+L_MID_GN_STEPS = [
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GN", "S-PROJ", "IOA", "SHOW1", "[  ] P1ALPHA"),
+    ("GN", "S-PROJ", "IOA", "SHOW1", "[GB]"),  # position is now the start of the database
+    ("GN", "C-DQ C-EL S-SKL", "IOA", "SHOW1", "[  ] S8X"),  # D200's last EMP (E030), its skill
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GN", "S-PROJ", "IOA", "SHOW1", "[  ] P1ALPHA"),
+    ("GN", "S-PROJ", "IOA", "SHOW1", "[GB]"),
+    ("GHN", "C-DL C-EL", "IOA", "SHOW1", "[  ] E011ABEL"),  # L at the root disregarded: the first DEPT, its last EMP
+    ("REPL", "", "IOA", "SHOW1", "[  ] E011ABEL"),
+]
+L_MID_GN_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(L_MID_GN_STEPS, 83)]
+
+
+def _l_mid_gn(s: str) -> str:
+    s = _appended(L_MID_GN_STEPS)(s)
+    return _swap("       LINKAGE SECTION.", L_MID_SSAS + "       LINKAGE SECTION.")(s)
+
+
+@E2E
+def test_command_code_l_before_the_last_ssa_of_a_gn_from_the_start_answers_the_same_on_both_runtimes(tmp_path):
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=_l_mid_gn)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=_l_mid_gn)
+    assert _lines(cobol_out) == CMD_EXPECTED + L_MID_GN_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + L_MID_GN_EXPECTED
+    assert cobol_db == java_db
+
+
+@E2E
+def test_command_code_l_before_the_last_ssa_of_a_gn_not_at_the_start_is_refused_by_name_on_both_runtimes(tmp_path):
+    why = "the command code L before the last SSA of a GN / GHN unless position is the start of the database"
+
+    def edit(s: str) -> str:
+        return _appended([("GU", "S-DEPT", "IOA", "SHOW1", ""), ("GN", "C-DQ C-EL S-SKL", "IOA", "SHOW1", "")])(s)
+
+    with pytest.raises(AssertionError, match=re.escape(why)):
+        _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert why in (e.value.stderr or b"").decode("utf-8")
+
+
 def _swap(old: str, new: str):
     def edit(s: str) -> str:
         assert old in s
@@ -1768,11 +1890,9 @@ def _swaps(*pairs: tuple[str, str]):
         (_swap("F-ISRT PCB1 IOA C-DQ C-EF", "F-ISRT PCB1 IOA C-CE2"), "the command code C on an ISRT's object segment"),
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-CE2", "CALL 'CBLTDLI' USING F-GU PCB1 IOA C-CDE"),
          "the command code D beside C"),
-        # L before the last SSA is modelled on a GU only (#4893), and not beside U / V
-        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA S-DEPT C-EL", "CALL 'CBLTDLI' USING F-GN PCB1 IOA C-DL C-EL"),
-         "the command code L other than"),  # L on a path SSA of a GN
-        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DQ C-EL", "CALL 'CBLTDLI' USING F-GN PCB1 IOA C-DQL C-EL"),
-         "the command code L other than"),  # qualified L on a path SSA of a GN
+        # L before the last SSA is modelled on a GU and a GN from the start (#4893), not on a GNP, and not beside U / V
+        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA S-DEPT C-EL", "CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-DL C-EL"),
+         "the command code L other than"),  # L on a path SSA of a GNP
         (_swap("IOA S-DEPT C-EL", "IOA C-DL C-EU"), "the command code L other than"),  # L before an SSA with U
         # a qualified L on an ISRT
         (_swap("F-ISRT PCB1 IOA C-DQ C-EF", "F-ISRT PCB1 IOA C-DQ C-EQL"), "the command code L other than"),

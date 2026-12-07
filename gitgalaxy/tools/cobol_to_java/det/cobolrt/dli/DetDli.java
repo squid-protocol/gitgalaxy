@@ -1088,7 +1088,7 @@ public final class DetDli {
 
     /** Command codes (#5233): Q on a get (no effect: one program, so no other program to wait for); F and L on a GU / GHU or an ISRT, C on the first SSA of a GU / GHU / GN / GHN / ISRT (not an ISRT's object segment,
      *  no other command code beside it in a longer list: IBM IMS 13 APIs, "C command code", pp. 213-215), P on a GU / GHU / GN / GHN / GNP / GHNP, on any number of SSAs (the lowest one sets parentage; a GNP searches the old parent first: APIs p.208) (and on an ISRT, where it changes nothing modelled: a unique sequence field, parentage open as after any ISRT; F none on
-     *  GU, which starts from the first twin); L on a GU, GN or GNP as the last SSA (on a GU before it too: descendL); on a GNP only below the root (on a GU / GN at the root IBM disregards it: APIs, "L command code")
+     *  GU, which starts from the first twin); L on a GU, GN or GNP as the last SSA (on a GU before it too: descendL; on a GN / GHN too when it starts at the start of the database, where it is a GU's walk); on a GNP only below the root (on a GU / GN at the root IBM disregards it: APIs, "L command code")
      *  (beside U or V too: they only fix which parent's twins L picks the last of, #4893). Anything else is refused. */
     private static void checkCodes(String fn, Ssa[] s) {
         boolean gu = fn.startsWith("GU") || fn.startsWith("GHU");
@@ -1097,8 +1097,8 @@ public final class DetDli {
         boolean gnp = fn.equals("GNP ") || fn.equals("GHNP");
         if (s.length > 1 && s[0].cat != null) {
             for (Ssa x : s) {
-                // #4893: L on the C SSA itself is accepted (a unique key: expandCat drops it); on a lower SSA it stays refused
-                if (x.par || x.first || x.last && x != s[0] || x.path || x.enq || x.up || x.vee || x.noRepl) {
+                // #4893: L, and on a get P, on the C SSA itself are accepted (a unique key: expandCat drops L; P sets parentage at the C segment); on a lower SSA they stay refused
+                if (x.par && (x != s[0] || isrt) || x.first || x.last && x != s[0] || x.path || x.enq || x.up || x.vee || x.noRepl) {
                     throw refuse("the command code C beside another SSA with a command code");
                 }
             }
@@ -1108,7 +1108,7 @@ public final class DetDli {
             if (s[i].cat != null && (!(gu || gn || gnp || isrt) || i != 0 || s[i].last && isrt)) {
                 throw refuse("the command code C other than on the first SSA of a GU, GN, GNP or ISRT, with L only on a get");
             }
-            if (s[i].cat != null && gnp && (s[i].par || s[i].enq)) {
+            if (s[i].cat != null && gnp && s[i].enq) {
                 throw refuse("the command code C on a GNP beside another command code"); // #4893: lower SSAs may follow, no other code
             }
             if (s[i].cat != null && isrt && s.length == 1) {
@@ -1138,7 +1138,7 @@ public final class DetDli {
             // #4893: a qualified L takes the last twin that satisfies the qualification, on a GU, GN or GNP below the root
             // #4893: on a GN / GNP it is the first one found going forward
             // #4893: before the last SSA, L is modelled on a GU / GHU only (below the root; at the root IBM disregards it)
-            if (s[i].last && s[i].cat == null && (!(gu || isrt || gn || gnp) || i != s.length - 1 && !(gu && !hasUV(s))
+            if (s[i].last && s[i].cat == null && (!(gu || isrt || gn || gnp) || i != s.length - 1 && !((gu || gn) && !hasUV(s))
                     || gnp && SEGS.get(s[i].seg).parent < 0
                     || s[i].fld >= 0 && isrt)) {
                 throw refuse("the command code L other than on an SSA of a GU, on the last SSA of a GN or ISRT (qualified only on a get) or of a GNP (below the root)");
@@ -1431,7 +1431,11 @@ public final class DetDli {
             midL |= s[i].last;
         }
         Node[] reached = new Node[1];
-        // #4893: L before the last SSA (a GU only, checkCodes): the walk of descendL, the plain search otherwise
+        if (midL && !gu && p.pos != POS_START) {
+            // #4893: a GN / GHN searches forward from its position; IBM does not say which twin an L before the last SSA picks then
+            throw refuse("the command code L before the last SSA of a GN / GHN unless position is the start of the database");
+        }
+        // #4893: L before the last SSA (a GU, or a GN from the start of the database: checkCodes): the walk of descendL, the plain search otherwise
         Node n = midL ? descendL(s, 0, ROOTS.get(p.db), reached) : firstSatisfying(from, bound, s, k);
         // #4893: IBM disregards L at the root level, so a GU / GN on a root SSA is the plain call
         if (n != null && k > 0 && s[k - 1].last && SEGS.get(s[k - 1].seg).parent >= 0) {

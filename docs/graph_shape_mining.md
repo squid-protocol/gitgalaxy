@@ -1952,6 +1952,121 @@ tags.scm call references with no shape: 0.
 
 Import and decorator tokens with no shape: 0.
 
+## scala
+
+Source: `language-crucible@v1.9.0`, `circe/circe@4e8d5262f0f2c49589739edbcd0d80b8a6392a0a` (259 files).
+
+97 shapes, 83 uncovered; 7535 of 17040 occurrences (44.2%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 2439 | 0 | 0 | `call:name+in-body` | bare-name-call | **UNCOVERED** |
+| 2308 | 0 | 0 | `call:selector+in-method` | receiver-qualified-call | CALL-SCA-004 |
+| 1869 | 0 | 0 | `call:name+in-method` | bare-name-call | CALL-SCA-001 |
+| 1271 | 0 | 0 | `call:selector+in-lambda` | receiver-qualified-call | **UNCOVERED** |
+| 1193 | 0 | 0 | `call:selector+in-body` | receiver-qualified-call | **UNCOVERED** |
+| 899 | 0 | 899 | `import:import` | dotted-module | IMP-SCA-001, IMP-SCA-002 |
+| 707 | 0 | 0 | `call:name+in-lambda` | bare-name-call | CALL-SCA-011 |
+| 645 | 0 | 0 | `call:curried+in-body+trailing-block` | other-call-shape | **UNCOVERED** |
+| 627 | 0 | 0 | `call:new+in-method` | constructor-call | CALL-SCA-005 |
+| 348 | 0 | 0 | `call:chained+in-method` | chained-call | CALL-SCA-010 |
+| 280 | 0 | 0 | `call:chained+in-lambda` | chained-call | **UNCOVERED** |
+| 276 | 0 | 276 | `import:import+wildcard` | dotted-module | IMP-SCA-003 |
+| 260 | 0 | 0 | `call:other+in-lambda` | bare-name-call | **UNCOVERED** |
+| 256 | 0 | 256 | `import:import+selectors` | dotted-module | IMP-SCA-005 |
+| 246 | 0 | 0 | `call:new+in-body` | callee-not-written | **UNCOVERED** |
+| 217 | 0 | 0 | `call:name+in-body+trailing-block` | other-call-shape | **UNCOVERED** |
+| 216 | 0 | 0 | `call:selector+in-method+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 209 | 0 | 0 | `call:other+in-body` | bare-name-call | **UNCOVERED** |
+| 208 | 0 | 0 | `call:selector+in-method+trailing-block` | other-call-shape | **UNCOVERED** |
+| 193 | 0 | 0 | `call:new+in-lambda` | constructor-call | **UNCOVERED** |
+| 193 | 0 | 0 | `call:other+in-method` | bare-name-call | **UNCOVERED** |
+| 163 | 0 | 0 | `call:name+in-body+multiline` | bare-name-call | **UNCOVERED** |
+| 125 | 0 | 0 | `call:selector+in-lambda+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 124 | 0 | 0 | `call:name+in-body+type-args` | other-call-shape | **UNCOVERED** |
+| 124 | 0 | 0 | `call:name+in-method+multiline` | bare-name-call | CALL-SCA-009 |
+| 119 | 0 | 0 | `call:selector+in-method+type-args` | other-call-shape | **UNCOVERED** |
+| 114 | 0 | 0 | `call:chained+in-body` | chained-call | **UNCOVERED** |
+| 113 | 0 | 0 | `call:name+in-given` | bare-name-call | **UNCOVERED** |
+| 107 | 0 | 0 | `call:curried+in-method` | bare-name-call | **UNCOVERED** |
+| 99 | 0 | 0 | `call:selector+in-lambda+trailing-block` | other-call-shape | **UNCOVERED** |
+| 87 | 0 | 0 | `call:selector+in-body+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 81 | 0 | 0 | `call:curried+in-body` | bare-name-call | **UNCOVERED** |
+| 64 | 0 | 0 | `call:selector+in-given` | receiver-qualified-call | **UNCOVERED** |
+| 63 | 0 | 0 | `call:new+in-method+multiline` | constructor-call | **UNCOVERED** |
+| 58 | 0 | 0 | `call:name+in-method+type-args` | other-call-shape | CALL-SCA-007 |
+| 46 | 0 | 0 | `call:name+in-lambda+multiline` | bare-name-call | **UNCOVERED** |
+| 41 | 0 | 0 | `call:new+in-lambda+multiline` | constructor-call | **UNCOVERED** |
+| 40 | 0 | 0 | `call:selector+in-body+trailing-block` | other-call-shape | **UNCOVERED** |
+| 37 | 0 | 0 | `call:chained+in-method+trailing-block` | other-call-shape | **UNCOVERED** |
+| 36 | 0 | 0 | `call:infix+in-body` | other-call-shape | **UNCOVERED** |
+| 31 | 0 | 0 | `call:chained+in-method+trailing-block+type-args` | callee-not-written | **UNCOVERED** |
+| 29 | 0 | 0 | `call:curried+in-method+trailing-block` | other-call-shape | **UNCOVERED** |
+| 29 | 0 | 0 | `call:infix+in-method` | other-call-shape | CALL-SCA-008 |
+| 25 | 0 | 0 | `call:curried+in-lambda` | bare-name-call | **UNCOVERED** |
+| 23 | 0 | 0 | `call:chained+in-lambda+trailing-block` | other-call-shape | **UNCOVERED** |
+| 23 | 0 | 0 | `call:other+in-given` | bare-name-call | **UNCOVERED** |
+| 23 | 0 | 0 | `call:other+in-method+type-args` | bare-name-call | **UNCOVERED** |
+| 21 | 0 | 0 | `call:selector+in-lambda+type-args` | other-call-shape | **UNCOVERED** |
+| 20 | 0 | 0 | `call:name+in-body+multiline+type-args` | other-call-shape | **UNCOVERED** |
+| 18 | 0 | 0 | `call:chained+in-lambda+multiline` | callee-not-written | **UNCOVERED** |
+| 18 | 0 | 0 | `call:name+in-lambda+type-args` | other-call-shape | **UNCOVERED** |
+| 18 | 0 | 0 | `call:selector+in-body+type-args` | other-call-shape | **UNCOVERED** |
+| 17 | 0 | 0 | `call:name+in-given+multiline` | bare-name-call | **UNCOVERED** |
+| 15 | 0 | 0 | `call:name+in-method+multiline+type-args` | other-call-shape | **UNCOVERED** |
+| 15 | 0 | 15 | `import:import+rename+selectors` | dotted-module | IMP-SCA-004 |
+| 13 | 0 | 0 | `call:name+in-body+trailing-block+type-args` | other-call-shape | **UNCOVERED** |
+| 13 | 0 | 0 | `call:name+in-method+trailing-block` | other-call-shape | CALL-SCA-006 |
+| 13 | 0 | 0 | `call:selector` | receiver-qualified-call | **UNCOVERED** |
+| 12 | 0 | 0 | `call:selector+in-method+multiline+type-args` | other-call-shape | **UNCOVERED** |
+| 11 | 0 | 0 | `call:chained+in-method+multiline` | chained-call | **UNCOVERED** |
+| 10 | 0 | 0 | `call:other+in-body+type-args` | bare-name-call | **UNCOVERED** |
+| 9 | 0 | 0 | `call:curried+in-method+multiline` | bare-name-call | **UNCOVERED** |
+| 9 | 0 | 0 | `call:new+in-body+multiline` | callee-not-written | **UNCOVERED** |
+| 8 | 0 | 0 | `call:other+in-method+trailing-block` | other-call-shape | **UNCOVERED** |
+| 7 | 0 | 0 | `call:curried+in-lambda+trailing-block` | other-call-shape | **UNCOVERED** |
+| 7 | 0 | 0 | `call:other+in-lambda+multiline` | bare-name-call | **UNCOVERED** |
+| 7 | 0 | 0 | `call:selector+in-given+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 7 | 0 | 0 | `call:selector+in-lambda+multiline+type-args` | other-call-shape | **UNCOVERED** |
+| 7 | 0 | 0 | `call:selector+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 6 | 0 | 0 | `call:curried+in-given` | bare-name-call | **UNCOVERED** |
+| 6 | 0 | 0 | `call:this+in-method` | self-receiver-call | CALL-SCA-002 |
+| 5 | 0 | 0 | `call:chained+in-body+trailing-block` | other-call-shape | **UNCOVERED** |
+| 5 | 0 | 0 | `call:chained+in-lambda+type-args` | other-call-shape | **UNCOVERED** |
+| 5 | 0 | 0 | `call:other+in-body+trailing-block` | other-call-shape | **UNCOVERED** |
+| 5 | 0 | 0 | `call:selector+in-given+trailing-block` | other-call-shape | **UNCOVERED** |
+| 4 | 0 | 0 | `call:name+in-given+trailing-block` | other-call-shape | **UNCOVERED** |
+| 4 | 0 | 0 | `call:other+in-lambda+type-args` | other-call-shape | **UNCOVERED** |
+| 4 | 0 | 0 | `call:other+in-method+multiline` | bare-name-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:selector+in-method+trailing-block+type-args` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:chained+in-method+multiline+type-args` | callee-not-written | **UNCOVERED** |
+| 3 | 0 | 0 | `call:curried+in-body+multiline` | bare-name-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:name+in-lambda+trailing-block` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:chained+in-given` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:infix+in-lambda` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:name` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:name+in-method+trailing-block+type-args` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:new` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:other+in-body+multiline` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:selector+in-body+multiline+type-args` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:selector+in-body+trailing-block+type-args` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:this+in-method+trailing-block` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:chained+in-body+type-args` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:curried+in-lambda+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:name+in-given+type-args` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:name+in-lambda+multiline+type-args` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:other` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:this+in-method+multiline` | self-receiver-call | **UNCOVERED** |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 259.
+
+| count | node structure | why |
+|---:|---|---|
+| 176 | `@/annotation` | `@` as an operator |
+| 83 | `@/capture_pattern` | `@` as an operator |
+
 ## scheme
 
 Source: `language-crucible@v1.9.0`, `ashinn/chibi-scheme@84def8060785de272ad7dbd31b03c7aad959869b` (681 files).

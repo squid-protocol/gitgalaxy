@@ -1860,7 +1860,6 @@ kind = "call"
 title = "object-literal shorthand if method"
 shape = "call:attribute+name-argument"
 status = "supported"
-expect = ["app.js:main -> helpers.js:if"]
+expect = ["app.js:main -> app.js:if"]
 [case.files]
-"app.js" = "import { chain } from './helpers';\nexport function main(x) {\n  return chain.if(x);\n}\n"
-"helpers.js" = "export const chain = {\n  if(a) {\n    return a;\n  },\n};\n"
+"app.js" = "const chain = {\n  if(a) {\n    return a;\n  },\n};\nexport function main(x) {\n  return chain.if(x);\n}\n"

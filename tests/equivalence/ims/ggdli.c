@@ -653,7 +653,7 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
     int is_gnp = !strncmp(fn, "GNP ", 4) || !strncmp(fn, "GHNP", 4);
     if (k > 1 && s[0].cat)
         for (int i = 0; i < k; i++)
-            if ((s[i].par && (i > 0 || is)) || s[i].first || (s[i].last && i > 0) || s[i].path || (s[i].enq && (i > 0 || is)) || s[i].up || s[i].vee || s[i].norepl) /* #4893: L, P and Q on the C SSA of a get are accepted */
+            if ((s[i].par && (i > 0 || is)) || (s[i].first && (i > 0 || !gu)) || (s[i].last && i > 0) || s[i].path || (s[i].enq && (i > 0 || is)) || ((s[i].up || s[i].vee) && (i > 0 || is)) || s[i].norepl) /* #4893: L, P, Q, U and V on the C SSA of a get are accepted, F too on a GU */
                 refuse("the command code C beside another SSA with a command code");
     for (int i = 0; i < k; i++) {
         /* #4893: L beside C on the C SSA of a get is accepted (lower SSAs may follow): every key is unique, so the last twin that satisfies it is the only one */
@@ -676,9 +676,9 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
             snprintf(what, sizeof what, "the command code Q on a %.4s", fn);
             refuse(what);
         }
-        if ((s[i].up || s[i].vee) && (fn[0] != 'G' || s[i].cat)) {
+        if ((s[i].up || s[i].vee) && fn[0] != 'G') {
             char what[48];
-            snprintf(what, sizeof what, "the command code %c%s%.4s", s[i].up ? 'U' : 'V', s[i].cat ? " beside C" : " on a ", s[i].cat ? "" : fn);
+            snprintf(what, sizeof what, "the command code %c on a %.4s", s[i].up ? 'U' : 'V', fn);
             refuse(what);
         }
         if (s[i].par && !(gu || gn || is || !strncmp(fn, "GNP ", 4) || !strncmp(fn, "GHNP", 4))) {

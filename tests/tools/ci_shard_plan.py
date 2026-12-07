@@ -19,10 +19,13 @@ cases failed four planner tests at the old single 25% cliff although every unmea
 
 from __future__ import annotations
 
+import json
 import math
 import statistics
+import subprocess
 import sys
 from collections.abc import Iterable, Mapping
+from datetime import datetime
 
 MARGIN = 1.5  # timeout = the slowest planned shard x this
 MAX_UNMEASURED = 0.25  # fraction of the cases that may lack a measurement before the plan warns ...
@@ -51,8 +54,13 @@ def check_measured(unmeasured: list[str], total: int, what: str = "case") -> Non
         shown = ", ".join(unmeasured[:8]) + (" ..." if len(unmeasured) > 8 else "")
         msg = f"{len(unmeasured)} of {total} {what}s have no measured duration ({shown})"
         if len(unmeasured) > FAIL_UNMEASURED * total:
-            raise PlanError(f"{msg}: the durations cache is not being fed; run the nightly sweep or update the durations file")
-        print(f"::warning::{msg}: they plan at the measured median; refresh tests/equivalence/det_sweep_durations.json", file=sys.stderr)
+            raise PlanError(
+                f"{msg}: the durations cache is not being fed; run the nightly sweep or update the durations file"
+            )
+        print(
+            f"::warning::{msg}: they plan at the measured median; refresh tests/equivalence/det_sweep_durations.json",
+            file=sys.stderr,
+        )
 
 
 def _shard_loads(weight: Mapping[str, float], n: int) -> list[tuple[float, float]]:
@@ -101,3 +109,86 @@ def pool_cap(cap: int, waiting: int | None, busy_above: int = BUSY_ABOVE) -> int
     if waiting is not None and waiting > busy_above:
         return max(1, cap // 2)
     return cap
+
+
+HISTORY_HEADROOM = 1.3
+HISTORY_MIN_MARGIN = 4  # minutes over worst measured wall
+HISTORY_MIN_OBS = 3
+
+
+def measured_timeout_minutes(
+    base: int,
+    walls: Iterable[float],
+    *,
+    floor: int,
+    ceiling: int,
+    headroom: float = HISTORY_HEADROOM,
+    min_margin: int = HISTORY_MIN_MARGIN,
+    min_obs: int = HISTORY_MIN_OBS,
+) -> int:
+    """Raise a static planned timeout `base` (minutes) using recent measured job walls (minutes).
+
+    Never lowers below `base` or `floor`, never exceeds `ceiling`, and is a no-op with fewer than `min_obs`
+    observations so sparse or unavailable history falls back cleanly to the static plan (#10425).
+    """
+    obs = [float(w) for w in walls if w > 0]
+    if len(obs) < min_obs:
+        return int(max(floor, min(ceiling, base)))
+    worst = max(obs)
+    raised = max(base, floor, math.ceil(worst * headroom), math.ceil(worst + min_margin))
+    return int(min(ceiling, raised))
+
+
+def _wall_minutes(job: Mapping[str, object]) -> float:
+    start, end = job.get("started_at"), job.get("completed_at")
+    if not isinstance(start, str) or not isinstance(end, str) or not start or not end:
+        return 0.0
+    try:
+        t0 = datetime.fromisoformat(start.replace("Z", "+00:00"))
+        t1 = datetime.fromisoformat(end.replace("Z", "+00:00"))
+        return max(0.0, (t1 - t0).total_seconds() / 60.0)
+    except ValueError:
+        return 0.0
+
+
+def recent_job_walls(
+    workflow: str,
+    job_prefix: str,
+    runs: int = 10,
+    repo: str = "squid-protocol/gitgalaxy",
+) -> list[float]:
+    """Measured wall minutes of matching jobs (`success` or `timed_out`) across the latest `runs` completed runs.
+
+    Returns [] (with a note on stderr) when GitHub history cannot be read, so a plan job never fails on API noise.
+    """
+    if runs <= 0:
+        return []
+    try:
+        raw = subprocess.check_output(
+            [
+                "gh",
+                "api",
+                f"repos/{repo}/actions/workflows/{workflow}/runs?status=completed&per_page={runs}",
+            ],
+            text=True,
+        )
+        run_ids = [r["id"] for r in json.loads(raw).get("workflow_runs", [])[:runs] if r.get("id")]
+        walls: list[float] = []
+        for rid in run_ids:
+            jraw = subprocess.check_output(
+                ["gh", "api", f"repos/{repo}/actions/runs/{rid}/jobs?per_page=100"],
+                text=True,
+            )
+            for job in json.loads(jraw).get("jobs", []):
+                name = str(job.get("name", ""))
+                if not name.startswith(job_prefix):
+                    continue
+                if job.get("conclusion") not in ("success", "timed_out"):
+                    continue
+                mins = _wall_minutes(job)
+                if mins > 0:
+                    walls.append(mins)
+        return walls
+    except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as e:
+        print(f"history ({workflow}): unavailable ({type(e).__name__}); using static timeout", file=sys.stderr)
+        return []

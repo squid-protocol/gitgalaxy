@@ -472,7 +472,7 @@ DEFINITION: dict[str, Any] = {
         "io": re.compile(
             r"\b(NSFileHandle|NSFileManager|NSURLSession|NSURLConnection|NSData|NXNetPath|NXSocket|NXStream|NXFile|HTLoad|HyperText|HTGet|socket|connect|send|recv)\b"
         ),
-        # 10. api: Public Surface Area. Exposed interface/C-level exports and Interface Builder hooks.
+        # 10. api (Public / Exported Surface). Exposed interface/C-level exports and Interface Builder hooks.
         # BUG FIX #2730 (api contract): Objective-C's primary way of making a
         # method visible outside its file is declaring it in an `@interface`
         # -- a `-`/`+` method line terminated by `;` rather than a `{` body.

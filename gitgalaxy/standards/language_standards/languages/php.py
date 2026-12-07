@@ -188,7 +188,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bnew[ \t]+\\?(?:PDO|mysqli)\b"
             r"|(?<![>:$\w])\\?PDO::\w+[ \t]*\("
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Exposed surface. Explicit public markers + attribute routes.
         # BUG FIX #2730 (api contract): a bare `\bpublic\b` counted the
         # access modifier ANYWHERE in the code stream -- inside a string
@@ -488,7 +488,7 @@ DEFINITION: dict[str, Any] = {
         "immutability_locks": re.compile(r"\b(const|readonly|final)\b"),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(r"\b(unset|fclose|mysql_close|mysqli_close|PDO::null|dispose|cleanup)\b\s*\("),
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # #2766: `internal` removed -- not a php keyword (matched prose/identifiers).
         "encapsulation": re.compile(r"\b(private|protected)\b"),
         # 48. listeners (Event Listeners / Observers)

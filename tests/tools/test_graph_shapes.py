@@ -533,6 +533,38 @@ def test_scala_keys_cover_imports_and_every_call_head():
     assert not any(name in key for key in keys for name in ("Foo", "run", "importCount"))
 
 
+def test_lua_keys_cover_loads_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b'local a = require("a.b")\nlocal c = require "c"\ndofile("x.lua")\nloadfile("y.lua")\nrequire(name)\n'
+        b'local function m(self)\n  f()\n  a.b()\n  a:b()\n  self:d()\n  a.b():c()\n  f{1}\n  f"s"\n  f(\n    1)\n'
+        b"  xs.map(function() foo() end)\n  ;(g or h)()\nend\n"
+    )
+    keys = [s.key for s in miner.lua_shapes(source)]
+    assert sorted(keys) == sorted(
+        [
+            "call:chained+in-function",
+            "call:method+in-function",
+            "call:name",
+            "call:name+in-closure",
+            "call:name+in-function",
+            "call:name+in-function+multiline",
+            "call:name+in-function+string-arg",
+            "call:name+in-function+table-arg",
+            "call:other+in-function",
+            "call:selector+in-function",
+            "call:selector+in-function",
+            "call:selector+in-function",
+            "call:self+in-function",
+            "import:dofile",
+            "import:loadfile",
+            "import:require+bare",
+            "import:require+dotted",
+        ]
+    )
+    assert not any(name in key for key in keys for name in ("foo", "x.lua", "xs"))
+
+
 def test_ruby_keys_cover_loads_receivers_and_bare_words():
     pytest.importorskip("tree_sitter_language_pack")
     source = (
@@ -605,6 +637,10 @@ CALL_FIXTURES = {
     "scala": (
         b"class P {\n  def f(): Unit = {\n    g()\n    a.b()\n    a.b().c()\n    this.g()\n    super.g()\n    new G(1)\n"
         b"    g[Int](1)\n    a plus 1\n    run { 1 }\n    run(\n      1)\n  }\n}\n"
+    ),
+    "lua": (
+        b'local function f()\n  g()\n  a.b()\n  a:b()\n  self:g()\n  a.b():c()\n  g{1}\n  g"s"\n  g(\n    1)\nend\n'
+        b"xs.map(function() g() end)\n"
     ),
     "csharp": (
         b"class P {\n  void f() {\n    g();\n    a.b();\n    a?.b();\n    a.b().c();\n    this.g();\n    base.g();\n"
@@ -714,6 +750,10 @@ HEAD_FIXTURES = {
         b"import enum a.b.E\nimport protocol A.P\nclass P {}\n"
     ),
     "scala": b"import a.B\nimport a.b.C\nimport a._\nimport a.b.{D, E => F}\nimport a.G as H\nimport a.given\nimport a.b.D\nimport a.b.Q.R\nimport a.b._\nclass P\n",
+    "lua": (
+        b'local a = require("a.b")\nlocal c = require "c"\nlocal d = require("d")\ndofile("e.lua")\ndofile "f.lua"\n'
+        b'local g = loadfile("g.lua")\nloadfile("h.lua")\nlocal i = require("i.j")\nrequire "k"\n'
+    ),
     "csharp": b"using A.B;\nusing a.b.C;\nusing static A.C;\nusing static a.b.C;\nusing D = A.E;\nusing G = a.b.H;\nglobal using F;\nglobal using static A.C;\nclass P {}\n",
     "php": (
         b"<?php\nnamespace N;\nuse a\\B;\nuse a\\B as C;\nuse a\\{D, E as F};\nuse function a\\f;\nuse const a\\K;\n"
@@ -784,6 +824,13 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
         ("javascript", b"x = import.meta.url;\n", "import/meta_property", "`import.meta` loads no module"),
         ("javascript", b"require.resolve('a');\n", "require/member_expression", "`require` is named, not called"),
         ("typescript", b"import A = B.C;\n", "import/import_alias", "a namespace alias loads no module"),
+        ("lua", b"local x = require\n", "require/expression_list", "`require` is named, not called"),
+        (
+            "lua",
+            b"require(name)\n",
+            "require/function_call",
+            "the argument is not one string literal: no module is named",
+        ),
         ("ruby", b"def include(a)\nend\n", "include/method", "a method definition"),
         ("ruby", b"YAML.load(a)\n", "load/call", "a method with a receiver, not a load or mixin"),
         ("ruby", b"include Module.new\n", "include/call", "the mixin's argument is not a constant"),
@@ -859,6 +906,7 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
         ("cpp", b'// #include <a.h>\n/* #include "b.h" */\nconst char *s = "#include <c.h>";\n'),
         ("rust", b'// use a::B;\nfn f() { let s = "use a::B; mod m;"; let use_it = 1; let mod_count = 2; }\n'),
         ("scala", b"// import a.B\nclass P { val importCount = 1; val import_it = 2 }\n"),
+        ("lua", b"-- require('a.b')\nlocal requireCount = 1\nlocal require_it = 2\nlocal s = \"require('a')\"\n"),
         ("swift", b'// import A\nlet s = "import A"\nlet importCount = 1\nlet import_it = 2\n'),
         ("java", b'// import a.B;\nclass P { String s = "import a.B;"; int importCount; }\n'),
         ("go", b'package p\n// import "a"\nvar x = "import \\"b\\""\nvar y = `import "c"`\nvar importPath = 1\n'),

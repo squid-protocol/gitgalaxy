@@ -235,7 +235,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:URLSession|FileManager|FileHandle|UserDefaults|CoreData|SwiftData|NWConnection)\b"
             r"|\b(?:Data|String)\(contentsOf(?:File)?:|write\(to:"
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Exposed surface area. Explicit visibility and Objective-C bridges.
         # BUG FIX: 7 of the 10 alternatives are `@`-prefixed attributes,
         # which start with a non-word char -- the shared leading \b
@@ -517,7 +517,7 @@ DEFINITION: dict[str, Any] = {
         "immutability_locks": None,  # #2772 C1: `let` is swift's ordinary binding declaration (the rust/swift inversion this contract exists to fix); swift has no added data-lock form. Stated absence.
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(r"\b(deinit|close|free|dispose|shutdown|removeAll)\b\s*\("),
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|fileprivate|internal)\b"),
         # 48. listeners (Event Listeners / Observers)
         "listeners": re.compile(r"\.onAppear\(|\.onChange\(|\.sink\(|addObserver|subscribe"),

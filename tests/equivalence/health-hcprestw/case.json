@@ -86,6 +86,25 @@
     }
    },
    "why": "POST without DFHWS-DATA: GET-REQUEST-ROOT-DATA is not NORMAL, GENERIC-ABEND ERRS"
+  },
+  {
+   "name": "put-no-root-data",
+   "commarea": null,
+   "channel": {
+    "name": "HCAZCHAN",
+    "containers": {
+     "DFHHTTPMETHOD": {
+      "text": "PUT     "
+     },
+     "DFHWS-URIMAPPATH": {
+      "text": "hcp/patient/*patient"
+     },
+     "DFHWS-URI-RESID": {
+      "text": "0000000001"
+     }
+    }
+   },
+   "why": "PUT without DFHWS-DATA: PUT-DATA runs GET-RESID, then GET-REQUEST-ROOT-DATA is not NORMAL, GENERIC-ABEND ERRS (before the LINK of the update program the estate does not hold)"
   }
  ],
  "sysout": false

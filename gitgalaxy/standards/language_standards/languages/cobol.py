@@ -532,7 +532,7 @@ DEFINITION: dict[str, Any] = {
             r"|CALL\s+'(?:CBLTDLI|AIBTDLI)'",
             re.I,
         ),
-        # 10. api: Public Surface Area. Exposed linkage points and external entries.
+        # 10. api (Public / Exported Surface). Exposed linkage points and external entries.
         # BUG FIX #2730 (api contract): `CALL`/`INVOKE` are call SITES -- a
         # reference to a name declared elsewhere, not a declaration that
         # publishes one. They also swept up `END-CALL` (`\b` fires after the

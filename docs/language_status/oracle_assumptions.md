@@ -7146,7 +7146,7 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     code for all Get calls and for the ISRT call"). Accepted since #4893's command-code PRs (both runtimes, fixtures
     `DLICMD` and the `test_det_dli.py` step lists, in I5): `L` on the last SSA of a GU / GN / GNP (unqualified or
     qualified; below the root for a GN / GNP); `P` on a GU / GHU / GN / GHN / GNP / GHNP / ISRT, on one or several SSAs; `C`
-    on the first SSA of a GU / GN / GNP / ISRT, alone or before lower-level SSAs. These are refusals, not wrong answers,
+    on the first SSA of a GU / GN / GNP / ISRT, alone or before lower-level SSAs, with `L` beside it too (`*CL` on an ISRT's parent: the key is unique, so L changes nothing). These are refusals, not wrong answers,
     so the rule stays ASSUMED with the choice named, not DIFFERS.
   - **RT-DLI-STATE, stays ASSUMED.** IBM documents the stored order, not how a harness loads it: "When you use a
     sequential access method, the segments in the database are stored in hierarchic sequence, one after another"
@@ -7562,7 +7562,7 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
       codes for every get, "L command code" says L retrieves "the last segment occurrence that satisfies the SSA", and C is
       the path "qualified on their keys"; the text read does not say the two together. Every modelled key is unique, so the last
       occurrence that satisfies the key is the one it names and both runtimes answer as for `*C`. With lower-level SSAs
-      after it L changes nothing either (those SSAs keep no L: still refused by name). Still refused: `*CL` on an ISRT. The proof
+      after it L changes nothing either (those SSAs keep no L: still refused by name). On an ISRT's C SSA (`EMP *CL(key)` then the unqualified object, `CL_ISRT_STEPS`) the parent key is just as unique, so L changes nothing there too (same assumption). The proof
       is `test_det_dli.py` (`CL_STEPS`, `CL_LOWER_STEPS`), expected output written from that text
       before either runtime ran it.
     - MATCHED, C alone on a GNP / GHNP (#4893; APIs 15.4, Table 57 "Command codes and related calls" marks C for GNP /

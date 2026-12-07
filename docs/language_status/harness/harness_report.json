@@ -261,7 +261,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 4
+   "tests": 5
   },
   {
    "corpus": "cics-async-api-credit-card-application-example",
@@ -315,7 +315,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 2
+   "tests": 3
   },
   {
    "corpus": "cics-async-api-credit-card-application-example",
@@ -1529,7 +1529,7 @@
    "shipped": [],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 4
+   "tests": 5
   },
   "asynccc-csstats2": {
    "generated": [],
@@ -1571,7 +1571,7 @@
    "shipped": [],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 2
+   "tests": 3
   },
   "asynccc-seqpnt": {
    "generated": [],

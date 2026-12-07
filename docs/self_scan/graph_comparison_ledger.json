@@ -7014,7 +7014,7 @@
       "status": "validated",
       "still_reproduces": false,
       "symbol_type": "import",
-      "verdict": "Tree-sitter right (correcting #3799): BsonWriterTests.cs, XmlNodeConverterTest.cs, and 100+ test files inherit or declare `using Newtonsoft.Json.Utilities.LinqBridge;` under `#if NET20`, and tree-sitter DOES read `#if NET20` \u2014 it returns an empty target set because `LinqBridge.cs` declares `namespace Newtonsoft.Json.Utilities.LinqBridge` (containing `ExtensionAttribute`, `Enumerable`, `Func<...>`, `Action<...>`, `Tuple<...>`), not a type `LinqBridge`. Per Import Contract C7, a whole-namespace `using` draws no file edge; fixed by C# namespace + type declaration resolution (no longer reproduces)."
+      "verdict": "Tree-sitter right (correcting #3799): BsonWriterTests.cs, XmlNodeConverterTest.cs, and 100+ test files inherit or declare `using Newtonsoft.Json.Utilities.LinqBridge;` under `#if NET20`, and tree-sitter DOES read `#if NET20` — it returns an empty target set because `LinqBridge.cs` declares `namespace Newtonsoft.Json.Utilities.LinqBridge` (containing `ExtensionAttribute`, `Enumerable`, `Func<...>`, `Action<...>`, `Tuple<...>`), not a type `LinqBridge`. Per Import Contract C7, a whole-namespace `using` draws no file edge; fixed by C# namespace + type declaration resolution (no longer reproduces)."
     },
     "css/import/capture-none-in-file/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -17512,7 +17512,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 12,
       "last_seen_examples": [
         {
@@ -17576,7 +17576,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -17622,7 +17622,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -17654,7 +17654,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -17678,15 +17678,13 @@
       "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": "GitGalaxy missed it. Read in all 10 sites (AFURLResponseSerialization.m:122,673,699,726,743; display_layer_ios.mm:58,134; HyperText.m:1071): tree-sitter names the correct owning method in each, and the callee is absent from GitGalaxy's unit for it."
+      "verdict": "Mixed. HyperText.m:1071 `readText -> getFrame` is inside a dead `#ifdef` branch: the engine is right and tree-sitter is wrong. The `NSLog` row (display_layer_ios.mm:134) sits behind a repo-unset toggle such as `DEBUG_ENABLED` / `VULKAN_ENABLED` / `GLES3_ENABLED`: whether those count as dead is the #6770 toggle policy, an owner call, so the credit stays with tree-sitter until it is ruled."
     },
     "objective-c/call/message_expression/identifier/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [
-        "tree_sitter"
-      ],
+      "credit_tools": [],
       "dissenting_tools": [
         "gitgalaxy"
       ],
@@ -17694,17 +17692,9 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
-      "last_seen_count": 6,
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
+      "last_seen_count": 4,
       "last_seen_examples": [
-        {
-          "file_path": "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m",
-          "name": "initialize -> self",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 90
-          }
-        },
         {
           "file_path": "objective-c/worldwideweb/HyperText.m",
           "name": "adjustWindow -> sizeWindow",
@@ -17715,18 +17705,18 @@
         },
         {
           "file_path": "objective-c/worldwideweb/HyperText.m",
-          "name": "adjustWindow -> renewRuns",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 295
-          }
-        },
-        {
-          "file_path": "objective-c/worldwideweb/HyperText.m",
           "name": "adjustWindow -> moveTopLeftTo",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 271
+          }
+        },
+        {
+          "file_path": "objective-c/worldwideweb/HyperText.m",
+          "name": "adjustWindow -> renewRuns",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 295
           }
         },
         {
@@ -17742,7 +17732,7 @@
       "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": "GitGalaxy missed real message sends. The sampled names are unary selectors: `[self class]` (26 of 40; AFNetworking_AFHTTPSessionManager.m:51, :308, :349), `[UIScreen mainScreen]`, `[[UIDevice currentDevice] systemVersion]`, `[decoder decodeBoolForKey:...]`, `[x floatValue]`. A selector send is the Objective-C call. Engine defect: unary-selector sends such as `class` are not captured."
+      "verdict": "GitGalaxy right on every remaining site. The 4 left are all in dead preprocessor branches of HyperText.m (`#ifdef OLD_METHOD`, `NOPE`, `VERSION_1_STRANGENESS`: adjustWindow :270, :271, :295; readText :1072), which the engine drops by policy and tree-sitter parses anyway. The original misses were real and are fixed: unary-selector sends (`[self class]`), `[Cls self]` / `[x self]` (#10128: `self` was ignored as a name, but it is also a selector), and `[[HT window]setTitle:...]` with no space after `]`."
     },
     "objective-c/call/not-a-call-in-ts:ERROR<attribute_declaration/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -17758,7 +17748,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 23,
       "last_seen_examples": [
         {
@@ -17771,7 +17761,7 @@
         },
         {
           "file_path": "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
-          "name": "addDelegateForDownloadTask -> alloc",
+          "name": "addDelegateForDownloadTask -> initWithTask",
           "readings": {
             "gitgalaxy": 632,
             "tree_sitter": null
@@ -17779,7 +17769,7 @@
         },
         {
           "file_path": "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
-          "name": "addDelegateForDownloadTask -> initWithTask",
+          "name": "addDelegateForDownloadTask -> alloc",
           "readings": {
             "gitgalaxy": 632,
             "tree_sitter": null
@@ -17822,7 +17812,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -17860,7 +17850,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -17924,12 +17914,12 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
           "file_path": "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
-          "name": "description -> NSStringFromClass",
+          "name": "description -> class",
           "readings": {
             "gitgalaxy": 895,
             "tree_sitter": null
@@ -17937,7 +17927,7 @@
         },
         {
           "file_path": "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
-          "name": "description -> class",
+          "name": "description -> NSStringFromClass",
           "readings": {
             "gitgalaxy": 895,
             "tree_sitter": null
@@ -17964,7 +17954,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -17996,7 +17986,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -18026,7 +18016,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -18058,7 +18048,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -18088,7 +18078,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -18134,7 +18124,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -18172,7 +18162,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -18210,7 +18200,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -18240,7 +18230,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -18302,7 +18292,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -18358,14 +18348,14 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 56,
       "last_seen_examples": [
         {
           "file_path": "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
-          "name": "URLSession -> completionHandler",
+          "name": "URLSession -> authenticationChallengeHandler",
           "readings": {
-            "gitgalaxy": 965,
+            "gitgalaxy": 971,
             "tree_sitter": null
           }
         },
@@ -18379,9 +18369,9 @@
         },
         {
           "file_path": "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
-          "name": "URLSession -> authenticationChallengeHandler",
+          "name": "URLSession -> completionHandler",
           "readings": {
-            "gitgalaxy": 971,
+            "gitgalaxy": 965,
             "tree_sitter": null
           }
         },
@@ -18422,12 +18412,12 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
           "file_path": "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
-          "name": "URLSessionDidFinishEventsForBackgroundURLSession -> dispatch_async",
+          "name": "URLSessionDidFinishEventsForBackgroundURLSession -> dispatch_get_main_queue",
           "readings": {
             "gitgalaxy": 1177,
             "tree_sitter": null
@@ -18443,7 +18433,7 @@
         },
         {
           "file_path": "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
-          "name": "URLSessionDidFinishEventsForBackgroundURLSession -> dispatch_get_main_queue",
+          "name": "URLSessionDidFinishEventsForBackgroundURLSession -> dispatch_async",
           "readings": {
             "gitgalaxy": 1177,
             "tree_sitter": null
@@ -18468,7 +18458,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -18508,7 +18498,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -18570,7 +18560,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -18600,7 +18590,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -18630,7 +18620,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -18662,7 +18652,7 @@
       "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": "GitGalaxy wrong. 36 of 40 sampled names are `void` in a block-typed parameter, `(nullable void (^)(NSProgress *))` (AFNetworking_AFHTTPSessionManager.m:123-256); the rest are block properties read as `if (self.taskDidSendBodyData)` (AFNetworking_AFURLSessionManager.m:1072, :1225, :1242, a property test, not a call) and a block return type `NSURLSessionAuthChallengeDisposition (^)(...)` (:826). None is a call. Engine defect; no credit."
+      "verdict": "Mixed. The `void` in a block-typed parameter `(nullable void (^)(NSProgress *))` and the block return type `NSURLSessionAuthChallengeDisposition (^)(...)` (:826) are not calls: GitGalaxy wrong on those. But the block-property reads (AFURLSessionManager.m:1072, :1225, :1242) are real: `if (self.taskDidSendBodyData) { self.taskDidSendBodyData(session, ...); }` invokes the block on the next line, so a call is the right reading; tree-sitter does not see it. No credit either way."
     },
     "objective-c/call/not-a-call-in-ts:type_qualifier<abstract_pointer_declarator/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -18676,7 +18666,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -18706,7 +18696,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 12,
       "last_seen_examples": [
         {
@@ -18768,7 +18758,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -18798,7 +18788,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -18862,7 +18852,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -18900,7 +18890,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -18932,28 +18922,12 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-07T02:48:39Z",
+      "last_reconciled_at": "2026-12-07T04:06:16Z",
       "last_seen_count": 74,
       "last_seen_examples": [
         {
           "file_path": "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
-          "name": "URLSession -> objc_setAssociatedObject",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
-          "name": "URLSession -> isEqualToString",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
-          "name": "URLSession -> credentialForTrust",
+          "name": "URLSession -> integerValue",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -18969,7 +18943,23 @@
         },
         {
           "file_path": "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
-          "name": "URLSession -> serverTrustErrorForServerTrust",
+          "name": "URLSession -> credentialForTrust",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
+          "name": "URLSession -> isEqualToString",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
+          "name": "URLSession -> exceptionWithName",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -34814,7 +34804,7 @@
       },
       "matlab": {},
       "objective-c": {
-        "fn:bare-name-call": 9,
+        "fn:bare-name-call": 7,
         "fn:compiler-directive-read-as-call": 1,
         "fn:engine-attributes-to-another-function": 2,
         "fp:not-a-call-in-ts": 100,

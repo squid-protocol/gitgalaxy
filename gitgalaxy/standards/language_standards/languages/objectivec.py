@@ -158,7 +158,7 @@ DEFINITION: dict[str, Any] = {
             r"|(?:\[\s*(?:\([^()\[\]]{0,80}\)\s*)?"
             r"([" + ID_START + r"][" + ID_CONTINUE + r"]*"
             r"(?:\s*(?:\.|->)\s*[" + ID_START + r"][" + ID_CONTINUE + r"]*){0,8})"
-            r"\s+|\]\s+|\)\s+(?=[" + ID_START + r"][" + ID_CONTINUE + r"]*\s*\])"
+            r"\s+|\]\s*|\)\s+(?=[" + ID_START + r"][" + ID_CONTINUE + r"]*\s*\])"
             # #10128: a property of a send's result as receiver, `[[w foo:s].receiptID isEqual:d]`
             r"|\]\s*\.\s*["
             + ID_START
@@ -183,7 +183,7 @@ DEFINITION: dict[str, Any] = {
         ),
         "_calls_out_rewrite": _rewrite_objc_literal_receivers,  # #10128: `[@{...} sel]`
         "_calls_out_masked_blocks": _NON_CALL_WORDS,  # #10128: block types, later selector keywords, annotations
-        "_calls_out_ignore": frozenset({"self", "throw"}),  # #3645: `throw` is a keyword here
+        "_calls_out_ignore": frozenset({"throw"}),  # #3645: `throw` is a keyword here; #10128: `[X self]` is a send
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch: Decisions that split flow. Includes Obj-C specific @try/@catch blocks.
         # BUG FIX: @try/@catch/@finally were inside the shared \b(...)\b

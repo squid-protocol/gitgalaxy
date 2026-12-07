@@ -1,0 +1,45 @@
+{
+  "profiles": {
+    "java-spring-boot": {
+      "brain_fingerprint": "ddc5ffe61f66b6c0",
+      "counts": {
+        "Callbacks & Closures Files": 21,
+        "Compute Cores Files": 4,
+        "Encapsulated Accessors Files": 234,
+        "Generic / Templated Code Files": 159,
+        "Interface Declarations Files": 49,
+        "Large Core Modules (2)": 56,
+        "Large Core Modules (3)": 127,
+        "Many-Argument Workhorses Files": 1,
+        "Parameter Forwarders Files": 109,
+        "State Mutators Files": 119,
+        "Type Conversions Files": 9
+      },
+      "distribution": {
+        "Callbacks & Closures Files": 0.023649,
+        "Compute Cores Files": 0.004505,
+        "Encapsulated Accessors Files": 0.263514,
+        "Generic / Templated Code Files": 0.179054,
+        "Interface Declarations Files": 0.05518,
+        "Large Core Modules (2)": 0.063063,
+        "Large Core Modules (3)": 0.143018,
+        "Many-Argument Workhorses Files": 0.001126,
+        "Parameter Forwarders Files": 0.122748,
+        "State Mutators Files": 0.134009,
+        "Type Conversions Files": 0.010135
+      },
+      "language": "java",
+      "profile": "java-spring-boot",
+      "provenance": {
+        "commit": "5cecd3922fc",
+        "engine_commit": "87e1e744e",
+        "file_count": 888,
+        "measured_at": "2026-12-07",
+        "repo": "https://github.com/spring-projects/spring-boot",
+        "scope": "smoke-test + core (src/main/java)"
+      },
+      "repo_archetype": null
+    }
+  },
+  "schema": 1
+}

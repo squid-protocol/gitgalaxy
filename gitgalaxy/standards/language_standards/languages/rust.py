@@ -456,7 +456,7 @@ DEFINITION: dict[str, Any] = {
             # `use std::fs;` then `fs::read(..)`: the std::fs token only matches the full path
             r"|(?<![\w:])fs::(?:read|write|read_to_string|read_dir|create_dir(?:_all)?|remove_(?:file|dir|dir_all)|copy|rename|metadata))\b"
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Code exposed to the outside world.
         "api": re.compile(r"\bpub(?:\([^)]*\))?\b"),
         # 11. flux (State Mutation)
@@ -711,7 +711,7 @@ DEFINITION: dict[str, Any] = {
         "cleanup": re.compile(
             r"\b(?<!fn )(drop|free|delete|close|shutdown)\b\s*\("
         ),  # #2888 C1: `fn drop(&mut self)` declares the Drop impl; drop(x) invokes it
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # Visibility variant tracking.
         # #2766: bare `pub` marks the PUBLIC surface (api's side) -- counting it here
         # was backward. Rust's genuine non-public markers are the restricted-pub forms.

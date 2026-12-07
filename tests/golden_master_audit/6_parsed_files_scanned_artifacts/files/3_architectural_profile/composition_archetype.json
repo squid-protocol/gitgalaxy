@@ -1737,7 +1737,7 @@
       "fsharp/giraffe_web/Routing.fs": "Callbacks & Closures Files",
       "fsharp/giraffe_web/ShortGuid.fs": "Callbacks & Closures Files",
       "fsharp/giraffe_web/Streaming.fs": "Large Core Modules (3)",
-      "fsharp/giraffe_web/Xml.fs": "Generic / Templated Code Files"
+      "fsharp/giraffe_web/Xml.fs": "Parameter Forwarders Files"
     },
     "go": {
       "go/SOURCES.md": "Data / Markup / Trivial"
@@ -3203,7 +3203,7 @@
       "ocaml/janestreet_base/applicative.ml": "Declarative / Non-Code",
       "ocaml/janestreet_base/applicative.mli": "Data / Markup / Trivial",
       "ocaml/janestreet_base/applicative_intf.ml": "Declarative / Non-Code",
-      "ocaml/janestreet_base/array.ml": "Large Core Modules (3)",
+      "ocaml/janestreet_base/array.ml": "Parameter Forwarders Files",
       "ocaml/janestreet_base/array.mli": "Data / Markup / Trivial",
       "ocaml/janestreet_base/array0.ml": "Parameter Forwarders Files",
       "ocaml/janestreet_base/array0.mli": "Declarative / Non-Code",

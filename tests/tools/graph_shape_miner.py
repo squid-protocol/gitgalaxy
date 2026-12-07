@@ -1656,6 +1656,94 @@ def scala_shapes(source: bytes) -> list[Shape]:
     return found
 
 
+# ------------------------------------------------------------------------------------------------ lua
+
+_LUA_LOADS = frozenset({"require", "dofile", "loadfile"})
+_LUA_FUNCTIONS = {"function_declaration": "in-function", "function_definition": "in-closure"}
+
+
+def _lua_load(node: Any) -> tuple[str, str] | None:
+    """(shape key, the module token) of a `require` / `dofile` / `loadfile` call with a string argument, or None."""
+    callee = node.named_children[0]
+    arguments = node.named_children[1] if len(node.named_children) > 1 else None
+    if callee.type != "identifier" or _text(callee) not in _LUA_LOADS or arguments is None:
+        return None
+    given = arguments.named_children
+    if len(given) != 1 or given[0].type != "string":
+        return None
+    content = next((c for c in given[0].named_children if c.type == "string_content"), None)
+    token = _text(content)
+    word = _text(callee)
+    features = set()
+    if not any(c.type == "(" for c in arguments.children):
+        features.add("bare")
+    if word == "require" and "." in token:
+        features.add("dotted")
+    return _key("import", word, features), token
+
+
+def _lua_call(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the called name) of a function call."""
+    features = set()
+    for ancestor in reversed(ancestors):
+        if ancestor.type in _LUA_FUNCTIONS:
+            features.add(_LUA_FUNCTIONS[ancestor.type])
+            break
+    callee = node.named_children[0]
+    arguments = next((c for c in node.named_children[1:] if c.type == "arguments"), None)
+    if callee.type == "identifier":
+        head, name = "name", _text(callee)
+    elif callee.type in ("dot_index_expression", "method_index_expression"):
+        receiver = callee.named_children[0]
+        name = _text(callee.named_children[-1])
+        method = callee.type == "method_index_expression"
+        if receiver.type == "function_call":
+            head = "chained"
+        elif receiver.type == "identifier" and _text(receiver) == "self":
+            head = "self"
+        elif receiver.type in ("identifier", "dot_index_expression"):
+            head = "method" if method else "selector"
+        else:
+            head = "other"
+    else:
+        head, name = "other", ""
+    if arguments is not None:
+        first = arguments.named_children[0] if arguments.named_children else None
+        if (
+            first is not None
+            and first.type == "table_constructor"
+            and not any(c.type == "(" for c in arguments.children)
+        ):
+            features.add("table-arg")
+        elif first is not None and first.type == "string" and not any(c.type == "(" for c in arguments.children):
+            features.add("string-arg")
+        elif arguments.start_point[0] != arguments.end_point[0]:
+            features.add("multiline")
+    return _key("call", head, features), name
+
+
+def lua_shapes(source: bytes) -> list[Shape]:
+    import tree_sitter_language_pack  # lazy: only mining needs it
+
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root = tree_sitter_language_pack.get_parser("lua").parse(source).root_node
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        if node.type != "function_call" or not node.named_children:
+            continue
+        line = node.start_point[0] + 1
+        load = _lua_load(node)
+        if load is not None:  # a load is a call too: the span pairs it with tags.scm, the anchor with its token
+            found.append(Shape(load[0], import_shape(load[1]), line, _span(node), _span(node)))
+            continue
+        key, name = _lua_call(node, ancestors)
+        found.append(Shape(key, shape_family(lines[node.start_point[0]], name), line, _span(node)))
+    return found
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -1671,6 +1759,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "kotlin": ((".kt", ".kts"), kotlin_shapes),
     "swift": ((".swift",), swift_shapes),
     "scala": ((".scala", ".sc"), scala_shapes),
+    "lua": ((".lua",), lua_shapes),
     "scheme": ((".scm", ".ss", ".sld", ".sls", ".sps", ".sch"), scheme_shapes),
 }
 
@@ -1687,6 +1776,7 @@ TAGS_QUERIES = {
     "java": ("java",),
     "rust": ("rust",),
     "php": ("php",),
+    "lua": ("lua",),
 }
 _TAGS_CALLS = ("reference.call", "reference.class")  # not reference.type / reference.implementation: no call
 
@@ -1772,10 +1862,11 @@ _HEAD_WORDS = {
     "kotlin": frozenset({"import"}),
     "swift": frozenset({"import"}),
     "scala": frozenset({"import"}),
+    "lua": _LUA_LOADS,
     "scheme": frozenset({"import", "use-modules", "define-module", "require", *_SCM_LOADS}),
 }
 # words that are a name, not a keyword: they head an import only as the thing called
-_CALLED_WORDS = frozenset({"__import__", "import_module", "require"}) | _RB_LOADS | _RB_MIXINS
+_CALLED_WORDS = frozenset({"__import__", "import_module", "require"}) | _RB_LOADS | _RB_MIXINS | _LUA_LOADS
 
 
 def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
@@ -1810,6 +1901,8 @@ def _call_of(node: Any, ancestors: list[Any]) -> Any:
     name, parent = node, ancestors[-1]
     if parent.type == "attribute" and parent.child_by_field_name("attribute") == node:
         name, parent = parent, ancestors[-2]
+    if parent.type == "function_call":  # Lua: the callee is the first child
+        return parent if parent.children and parent.children[0] == node else None
     if parent.type not in ("call", "call_expression"):
         return None
     return parent if name in (parent.child_by_field_name("function"), parent.child_by_field_name("method")) else None
@@ -1862,6 +1955,10 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
     if call is None:
         defines = parent.type in ("method", "singleton_method") and parent.child_by_field_name("name") == node
         return "a method definition" if defines else f"`{word}` is named, not called"
+    if lang == "lua":
+        given = next((c for c in call.named_children if c.type == "arguments"), None)
+        if given is None or len(given.named_children) != 1 or given.named_children[0].type != "string":
+            return "the argument is not one string literal: no module is named"
     if lang == "ruby":
         receiver = call.child_by_field_name("receiver")
         if receiver is not None and (word in _RB_MIXINS or _text(receiver) != "Kernel"):

@@ -1718,17 +1718,17 @@
     "fsharp/giraffe_web": {
       "fsharp/giraffe_web/Auth.fs": 29.66,
       "fsharp/giraffe_web/ComputationExpressions.fs": 10.42,
-      "fsharp/giraffe_web/Core.fs": 149.38,
+      "fsharp/giraffe_web/Core.fs": 129.68,
       "fsharp/giraffe_web/Csrf.fs": 28.14,
       "fsharp/giraffe_web/DateTimeExtensions.fs": 8.82,
-      "fsharp/giraffe_web/EndpointRouting.fs": 284.06,
-      "fsharp/giraffe_web/FormatExpressions.fs": 188.18,
+      "fsharp/giraffe_web/EndpointRouting.fs": 227.46,
+      "fsharp/giraffe_web/FormatExpressions.fs": 177.78,
       "fsharp/giraffe_web/Helpers.fs": 17.0,
-      "fsharp/giraffe_web/HttpContextExtensions.fs": 175.74,
+      "fsharp/giraffe_web/HttpContextExtensions.fs": 57.24,
       "fsharp/giraffe_web/HttpStatusCodeHandlers.fs": 68.76,
-      "fsharp/giraffe_web/Json.fs": 15.92,
+      "fsharp/giraffe_web/Json.fs": 10.22,
       "fsharp/giraffe_web/Middleware.fs": 20.5,
-      "fsharp/giraffe_web/ModelParser.fs": 192.12,
+      "fsharp/giraffe_web/ModelParser.fs": 110.02,
       "fsharp/giraffe_web/ModelValidation.fs": 12.38,
       "fsharp/giraffe_web/Negotiation.fs": 24.66,
       "fsharp/giraffe_web/Preconditional.fs": 135.48,
@@ -1737,7 +1737,7 @@
       "fsharp/giraffe_web/Routing.fs": 124.14,
       "fsharp/giraffe_web/ShortGuid.fs": 28.1,
       "fsharp/giraffe_web/Streaming.fs": 81.14,
-      "fsharp/giraffe_web/Xml.fs": 9.28
+      "fsharp/giraffe_web/Xml.fs": 7.18
     },
     "go": {
       "go/SOURCES.md": 1.0
@@ -3203,7 +3203,7 @@
       "ocaml/janestreet_base/applicative.ml": 35.74,
       "ocaml/janestreet_base/applicative.mli": 10.52,
       "ocaml/janestreet_base/applicative_intf.ml": 52.88,
-      "ocaml/janestreet_base/array.ml": 554.46,
+      "ocaml/janestreet_base/array.ml": 138.26,
       "ocaml/janestreet_base/array.mli": 10.52,
       "ocaml/janestreet_base/array0.ml": 68.04,
       "ocaml/janestreet_base/array0.mli": 17.0,

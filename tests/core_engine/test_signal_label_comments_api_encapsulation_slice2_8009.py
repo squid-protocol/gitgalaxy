@@ -1,4 +1,4 @@
-"""gitgalaxy#8009: rule comments in c, cpp, python, ruby, assembly, css, go and java name api and encapsulation by
+"""gitgalaxy#8009: rule comments in c, cpp, python, ruby, assembly, css, go, java, m4, scheme, typescript and rust name api and encapsulation by
 their display names, not the pre-rename "Public Surface Area" / "Access Modifiers /
 Encapsulation" labels."""
 
@@ -10,7 +10,7 @@ from gitgalaxy.standards.analysis_lens import SIGNAL_DISPLAY_NAMES
 
 LANGS = pathlib.Path(__file__).resolve().parents[2] / "gitgalaxy" / "standards" / "language_standards" / "languages"
 STALE = ("# 10. api (Public Surface Area)", "# 47. encapsulation (Access Modifiers / Encapsulation)")
-RELABELLED = ("c", "cpp", "python", "ruby", "assembly", "css", "go", "java")
+RELABELLED = ("c", "cpp", "python", "ruby", "assembly", "css", "go", "java", "m4", "scheme", "typescript", "rust")
 
 
 def _texts():

@@ -137,5 +137,4 @@ twice with no engine change in between won't manufacture a duplicate row.
   [#1183](https://github.com/squid-protocol/gitgalaxy/issues/1183),
   [#1184](https://github.com/squid-protocol/gitgalaxy/issues/1184)) plus one still open
   ([#1193](https://github.com/squid-protocol/gitgalaxy/issues/1193)).
-- Root [`README.md`](../../README.md#proof-not-just-claims), item 4 under "Proof, Not Just
-  Claims" — where this data is cited from.
+- Root [`README.md`](../../README.md#how-we-validated-it), under "How we validated it" — where this data is cited from.

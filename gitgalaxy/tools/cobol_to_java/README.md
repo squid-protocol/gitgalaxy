@@ -7,8 +7,8 @@
 This folder holds the CICS and COBOL to Java translator, its Java runtime, and the Spring Boot project generators.
 
 `cobol-to-java` reads a mainframe estate and generates a Spring Boot skeleton from facts the engine verified.
-The deterministic translator (`det-port`) then writes each program's business logic as Java, using fixed rules
-and no model. A model or a person can port a program instead, if you pick that backend. The harness checks each
+`port_runner run` takes a required `--backend` and has no default. `det` is the rule-based translator and uses
+no model. `openai`, `anthropic` and `command` are model backends, used only when named. The harness checks each
 ported program against the original COBOL and reports an evidence level (`L0` to `L5`). The comparison is byte
 for byte, in ASCII on Linux, with the COBOL compiled by GnuCOBOL. A statement the translator cannot handle becomes
 a named `Hole` or a refusal that cites the IBM manual. Every port ships with its evidence record, and a person
@@ -54,7 +54,7 @@ cobol-refractor /path/to/estate --scan
 # 2. Generate the Spring Boot project, migration worklist, and porting tickets
 cobol-to-java <staging-dir> [--config modernize.yaml]
 
-# 3. Port a program (deterministic translator with no model, or a model/human backend)
+# 3. Port a program (--backend is required: det uses fixed rules and no model; openai, anthropic and command are model backends)
 python -m gitgalaxy.tools.cobol_to_java.port_runner run <project> \
     --ticket COBIL00C --backend det --source-root /path/to/estate --style structured --typed
 
@@ -120,18 +120,18 @@ The `det` path runs locally and calls no model. `gitgalaxy assess` ([`gitgalaxy/
    (`traceability.json`). Where a fact is missing, or two facts disagree, it writes an item in
    the migration worklist (`migration_worklist.md`). It never guesses. Each program with business
    logic gets a porting ticket (`ai_agent_jobs/<PROGRAM>_port_ticket.md`).
-3. **Port (`port_runner run` / `refine` / `submit`).** Sends a ticket to a backend:
+3. **Port (`port_runner run` / `refine` / `submit`).** `run` sends a ticket to the backend named by `--backend`, which is required and has no default:
    - **The deterministic translator** (`--backend det --source-root ESTATE [--style structured] [--typed]`) uses
      no model. It translates the statements the burned estates use into calls against `cobolrt`. It records which
      paragraph each method came from (`/** <PARAGRAPH>. */` Javadoc, `translation.paragraph_methods` in the event log).
      It never inlines or drops a paragraph, in `dispatch` or `structured` style, and a `*-EXIT` stub keeps its method
      (`tests/cobol_mainframe/test_det_paragraph_provenance_8488.py`). A merged method in a downstream port comes from
      a model rewrite or a hand port, and `refine --min-fidelity` guards the former.
-   - **Model-assisted readability refinement** (`port_runner refine [--min-fidelity ...]`, opt-in) rewrites
-     a det port that passed its check, one method at a time. It enforces `structural_fidelity_guard` (Javadoc
+   - **Model-assisted readability refinement** (`port_runner refine [--min-fidelity ...]`, opt-in) accepts only the
+     model backends (`openai`, `anthropic`, `command`). It rewrites a det port that passed its check, one method at a time. It enforces `structural_fidelity_guard` (Javadoc
      provenance and branch structure kept) and reruns the equivalence check after each method. A rewrite that
      changes behavior or structural fidelity is reverted.
-   - **A person or a model the customer chooses** ([the porting loop](../../../docs/language_status/porting_loop.md)):
+   - **A model the customer names** (`--backend openai`, `anthropic` or `command`) **or a person** (`submit`) ([the porting loop](../../../docs/language_status/porting_loop.md)):
      checked by [`cobol_to_java_guardrail.py`](cobol_to_java_guardrail.py) against the generated
      project's inventory so it cannot invent endpoints, repositories, or unverified record fields,
      or compare a String field with `compareTo` / `equals` instead of `CobolCompare` (`collation`, #4035).

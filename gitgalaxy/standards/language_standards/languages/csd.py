@@ -125,7 +125,7 @@ DEFINITION: dict[str, Any] = {
         # its own attribute surface. Anchored to a DEFINE statement so a KEYWORD
         # in a DESCRIPTION('...') literal cannot match.
         "args": re.compile(_STMT + r"DEFINE[ \t]+" + _RESOURCE + r"[ \t]*\(([^)\n]*)", re.M | re.I),
-        # structural_boundaries: DFHCSDUP's own structural vocabulary -- the
+        # structural_boundaries (Structural Keywords): DFHCSDUP's own structural vocabulary -- the
         # commands that open/close a group or list rather than define a resource
         # (ADD ... TO a LIST, DELETE/REMOVE a GROUP, the terminal LIST command).
         "structural_boundaries": re.compile(

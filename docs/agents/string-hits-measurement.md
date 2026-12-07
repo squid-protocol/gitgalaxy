@@ -791,3 +791,52 @@ because a name used only inside a string (a `getattr` name, a dict key) stops be
 parser fix.
 
 To reproduce: build the extractor outside `unmasked_engine()` in `family_string_mask_diff.py` (`measure_text` uses it for A).
+
+### typescript, java, c, go on the masked engine (#9640 slice 2, measured 2026-12-07)
+
+Same method and corpus (language-crucible v1.9.0, the same file counts: typescript 31, java 10, c 33, go 16; 1971 / 277 / 1913 / 1735
+strings), run with `unmasked_engine` replaced by a no-op so A is the CURRENT engine and B the same file with tree-sitter strings
+blanked. "In strings" is what blanking would still remove. Only rows with a non-zero difference are listed; every family not listed is
+0 in strings.
+
+| language | all hits | before (in strings) | now (in strings) |
+|---|---:|---:|---:|
+| typescript | 57,645 | 198 (0.3%) | 26 (0.0%) |
+| java | 7,238 | 33 (0.5%) | 0 |
+| c | 58,953 | 228 (0.4%) | 42 (0.1%) |
+| go | 17,271 | 250 (1.1%) | 54 (0.3%) |
+
+| language | family | before (in strings / hits) | now (in strings / hits) |
+|---|---|---:|---:|
+| typescript | listeners | 11 / 39 | 0 / 39 |
+| typescript | safety | 28 / 388 | 0 / 388 |
+| typescript | bitwise_ops | 10 / 634 | 0 / 620 |
+| typescript | structural_boundaries | 63 / 11845 | 1 / 11781 |
+| typescript | doc (comment surface, by design) | 16 / 1389 | 16 / 1389 |
+| typescript | design_snake_case | 4 / 2456 | 4 / 2456 |
+| typescript | core_var_decl | 4 / 5228 | 4 / 5228 |
+| typescript | args | 1 / 4527 | 1 / 4527 |
+| java | safety_bypasses | 25 / 262 | 0 / 262 |
+| java | structural_boundaries | 7 / 1397 | 0 / 1397 |
+| c | listeners | 7 / 56 | 0 / 56 |
+| c | bitwise_ops | 21 / 838 | 1 / 817 |
+| c | structural_boundaries | 38 / 5736 | 0 / 5698 |
+| c | args | 16 / 3181 | 16 / 3181 |
+| c | core_var_decl | 12 / 3711 | 12 / 3711 |
+| c | design_snake_case | 11 / 3560 | 11 / 3560 |
+| c | design_short_vars | 1 / 935 | 1 / 935 |
+| go | reflection_metaprogramming | 94 / 400 | 0 / 400 |
+| go | structural_boundaries | 59 / 1999 | 0 / 1999 |
+| go | design_snake_case | 24 / 407 | 24 / 407 |
+| go | design_short_vars | 6 / 109 | 6 / 109 |
+| go | core_var_decl | 24 / 678 | 24 / 678 |
+
+Reading: every keyword family that had a high share before (typescript `listeners`, `safety`; java `safety_bypasses`; go
+`reflection_metaprogramming`; c `listeners`) is now 0 in strings, so the 28% / 9.5% / 23.5% figures above are historical. What is left
+is the structural families that count declarations and names (`args`, `core_var_decl`, `design_snake_case`, `design_short_vars`) in c
+and go (and a handful in typescript), plus `doc` in typescript, which is the comment surface by design. I did not trace which
+characters inside the strings those structural counts read; the residual is 0.1% (c) and 0.3% (go) of all hits, and 4 to 24 hits per
+family. `unreferenced_by_name` shows the same B > A effect as in Python (typescript +5, c +5, go +8, java 0; blanking adds hits there
+rather than removing them), and is the open owner decision above, not decided here.
+
+Siblings not re-measured here: cpp's remaining families beyond the three in the previous table, and any language outside the seven.

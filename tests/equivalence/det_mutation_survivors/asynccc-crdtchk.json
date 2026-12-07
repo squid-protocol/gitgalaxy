@@ -294,30 +294,6 @@
    ]
   },
   {
-   "id": "4f9b42aebe",
-   "op": "CON",
-   "line": 282,
-   "before": "if (planned2[0] == 0) planned2 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), CicsTask.delayRange(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
-   "after": "if (planned2[0] == 0) planned2 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(6), null), CicsTask.delayRange(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
-   "verdict": "harness-gap",
-   "reason": "CrdtchkService.java line 282: the DELAY duration 5 seconds becomes 6; no scenario compares elapsed time or the child's completion time (a parent RUN / FETCH would see it, X4 / X18), so the proof does not compare the changed behaviour",
-   "tried": [
-    "delay-expired"
-   ]
-  },
-  {
-   "id": "85d4d4ec10",
-   "op": "CON",
-   "line": 282,
-   "before": "if (planned2[0] == 0) planned2 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), CicsTask.delayRange(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
-   "after": "if (planned2[0] == 1) planned2 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), CicsTask.delayRange(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
-   "verdict": "equivalent",
-   "reason": "CrdtchkService.java line 282: the mutant tests planned2[0] == 1 (RESP ERROR); IBM documents only EXPIRED and INVREQ for DELAY and the harness plans no ERROR condition (refused by the fault list), so planned2[0] is never 1 and the call is skipped as in a no-fault run, where it only runs the delay itself; the EXPIRED fault attack survived",
-   "tried": [
-    "delay-expired"
-   ]
-  },
-  {
    "id": "8d4e98c420",
    "op": "CON",
    "line": 282,

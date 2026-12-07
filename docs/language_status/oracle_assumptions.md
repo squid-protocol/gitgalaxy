@@ -7560,7 +7560,7 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
       text before either runtime ran it.
     - ASSUMPTION: on that GE the PCB's feedback area holds the parent's, as after any qualified GNP that finds nothing; the
       text states status and position only.
-    - Refused where IBM answers: C on a GNP with another command code (D SSAs before C are accepted, below); C on a GNP whose
+    - Refused where IBM answers: C on a GNP with Q beside it (L and P on the C SSA, and D SSAs before C, are accepted, below); C on a GNP whose
       object segment is not below the parent (IBM: status GP).
     - MATCHED, C after unqualified D SSAs (#4893; APIs 15.4, "C command code": "Only one SSA with a concatenated key is
       allowed for each call. To return segments to your program in the path to the segment specified by the concatenated
@@ -7577,8 +7577,9 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     - MATCHED, P on the C SSA of a GU / GHU / GN / GHN with lower-level SSAs after it (#4893; APIs 15.4, Table 57 marks P and C for
       every get; "P command code" sets parentage at the level of the SSA it is coded on, and the C SSA is the path down to
       its segment): parentage is the C segment, so a GNP after the call walks that segment's children. Both runtimes carry
-      the P onto the expanded C level. Still refused: P on a GNP / GHNP beside C, on an ISRT, and on a lower SSA after C. The proof
-      is `test_det_dli.py` (`CP_LOWER_STEPS`), expected output written from that text before either runtime ran it.
+      the P onto the expanded C level. Also accepted on a GNP / GHNP, alone or before lower-level SSAs (APIs p.208: the call runs on the
+      old parentage, then parentage is set at the P level, here the C segment). Still refused: P on an ISRT's C and on a lower SSA after C. The proof
+      is `test_det_dli.py` (`CP_LOWER_STEPS`, `GNP_CP_STEPS`), expected output written from that text before either runtime ran it.
     - Refused, no status stated: C on an ISRT's object segment (IBM says it must be unqualified, not how the call answers).
     - ASSUMPTION: both runtimes answer AJ for a key that does not end at its `)`; no IBM text for a short key was found
       (searched: APIs command code reference, a concatenated-key search of APIs and Messages and Codes vol. 4).

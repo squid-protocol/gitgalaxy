@@ -131504,6 +131504,12 @@
           "componentsJoinedByString",
           "mainBundle",
           "infoDictionary",
+          "currentDevice",
+          "model",
+          "systemVersion",
+          "mainScreen",
+          "scale",
+          "screenScale",
           "processInfo",
           "operatingSystemVersionString",
           "canBeConvertedToEncoding",
@@ -131897,7 +131903,11 @@
           "encodeObject",
           "NSStringFromSelector"
         ],
-        "encodeWithCoder@739": [],
+        "encodeWithCoder@739": [
+          "encodeObject",
+          "NSStringFromSelector",
+          "encodeBool"
+        ],
         "encodeWithCoder@821": [
           "encodeObject",
           "NSStringFromSelector"
@@ -131919,7 +131929,11 @@
         ],
         "init@664": [
           "alloc",
-          "initWithObjects"
+          "initWithObjects",
+          "mainScreen",
+          "scale",
+          "currentDevice",
+          "screenScale"
         ],
         "init@96": [
           "indexSetWithIndexesInRange",
@@ -131950,7 +131964,14 @@
           "NSStringFromSelector",
           "unsignedIntegerValue"
         ],
-        "initWithCoder@719": [],
+        "initWithCoder@719": [
+          "decodeObjectOfClass",
+          "class",
+          "NSStringFromSelector",
+          "doubleValue",
+          "floatValue",
+          "decodeBoolForKey"
+        ],
         "initWithCoder@809": [
           "setWithArray",
           "class",
@@ -131991,6 +132012,8 @@
         "responseObjectForResponse@685": [
           "validateResponse",
           "AFErrorOrUnderlyingErrorHasCodeInDomain",
+          "AFInflatedImageFromResponseWithDataAtScale",
+          "AFImageWithDataAtScale",
           "alloc",
           "initWithData",
           "initWithSize",
@@ -132047,6 +132070,7 @@
           "URL",
           "stringWithFormat",
           "NSLocalizedStringFromTable",
+          "mutableCopy",
           "AFErrorWithUnderlyingError",
           "errorWithDomain",
           "containsIndex",
@@ -132334,6 +132358,7 @@
           "NSLocalizedStringWithDefaultValue",
           "componentsSeparatedByString",
           "localizedStringWithFormat",
+          "mutableCopy",
           "errorWithDomain"
         ],
         "session@532": [
@@ -132811,6 +132836,7 @@
           "UUID",
           "downloadImageForURLRequest",
           "af_backgroundImageDownloadReceiptForState",
+          "isEqual",
           "failure"
         ],
         "setImageForState@115": [],
@@ -132830,6 +132856,7 @@
           "UUID",
           "downloadImageForURLRequest",
           "af_imageDownloadReceiptForState",
+          "isEqual",
           "failure"
         ],
         "setSharedImageDownloader@109": [
@@ -133038,7 +133065,9 @@
           "glDeleteFramebuffersOES",
           "glDeleteRenderbuffersOES"
         ],
-        "initializeDisplayLayer@53": [],
+        "initializeDisplayLayer@53": [
+          "NSLog"
+        ],
         "initializeDisplayLayer@85": [
           "dictionaryWithObjectsAndKeys",
           "numberWithBool",

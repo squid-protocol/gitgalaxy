@@ -1786,7 +1786,7 @@ SIGNAL_DISPLAY_NAMES: dict[str, tuple[str, str]] = {
     "globals": ("arch_globals", "Global State"),
     "ipc_rpc_bridges": ("arch_ipc", "Processes, IPC & RPC"),
     "ssr_boundaries": ("arch_ssr_boundaries", "Server Response Boundaries"),
-    "events": ("arch_events", "Event Emitters"),
+    "events": ("arch_events", "Event Channels (emit/subscribe/poll)"),
     "scientific": ("arch_scientific", "Math & Scientific Calls"),
     "dependency_injection": ("arch_dependency_injection", "Dependency Injection"),
     "inline_asm": ("arch_inline_asm", "Inline Assembly"),

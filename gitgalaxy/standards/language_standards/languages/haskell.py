@@ -307,7 +307,11 @@ def _hs_calls_out_pre_shield(text: str) -> str:
 _JUXTAPOSITION = (
     r"|(?:(?m:^)[ \t]*(?!(?:[^\n={}]|\{[^{}\n]*\}){0,200}" + _HS_DEF_EQ + ")|"
     # #10128: the dot of a qualified name (`map T.singleton xs`) is no composition; its head follows what precedes `T`
-    r"(?:\$!|<\$!>|[$%&*+./<=>?^|-]{1,4}(?!(?<=[" + ID_CONTINUE + r"']\.)[" + ID_START + r"])|(?<![:!#$%&*+./<=>?^|@\\~-]):(?![:!#$%&*+./<=>?^|@\\~-])|(?<!\\)\(|[\[,;{]|\b(?:then|else|in|do|if|case|when|unless)(?!["
+    r"(?:\$!|<\$!>|[$%&*+./<=>?^|-]{1,4}(?!(?<=["
+    + ID_CONTINUE
+    + r"']\.)["
+    + ID_START
+    + r"])|(?<![:!#$%&*+./<=>?^|@\\~-]):(?![:!#$%&*+./<=>?^|@\\~-])|(?<!\\)\(|[\[,;{]|\b(?:then|else|in|do|if|case|when|unless)(?!["
     + ID_CONTINUE
     + "]))[ \t]*)"
     r"(?=(?:[" + CAPITAL + "]" + _HS_ID + r"\.){0,4}"

@@ -51,6 +51,9 @@ LANG_CODES = {
     "csharp": "CS",
     "kotlin": "KT",
     "swift": "SW",
+    "scala": "SCA",
+    "lua": "LUA",
+    "dart": "DART",
     "scheme": "SC",
 }
 KINDS = {"import": "IMP", "call": "CALL"}

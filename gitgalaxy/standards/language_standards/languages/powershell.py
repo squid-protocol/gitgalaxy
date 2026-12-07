@@ -405,7 +405,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(Get-Content|Set-Content|Out-File|Invoke-WebRequest|iwr|Invoke-RestMethod|irm|TcpClient|HttpListener|HTLoad|HTGet|ENQUIRE)\b",
             re.I,
         ),
-        # api: Public Surface Area. Exposed surface area (Module exports and non-hidden functions).
+        # api (Public / Exported Surface). Exposed surface area (Module exports and non-hidden functions).
         # BUG FIX: Issue #2656. The bare-identifier alternative lacked the keyword-exclusion
         # negative lookahead that func_start and args carry, causing 'param(', 'if (',
         # and 'switch (' lines to miscount as API surface. Added the exclusion set.
@@ -641,7 +641,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(dispose|Remove-Variable|Remove-Item|Remove-Module|Stop-Transcript)\b",
             re.I,
         ),
-        # 47. encapsulation (Encapsulation / Access Modifiers)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # #2766: anchored to declaration shapes -- the bare words matched string
         # literals ('Private') and prose. `hidden` is the class-member modifier;
         # private: is the scope qualifier on variables and function names.

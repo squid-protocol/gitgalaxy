@@ -66,7 +66,7 @@ densities of these columns.
 | `arch_globals` | `globals` | Global State | 2.0% | 14.9% | `static`, `static thread_local`, `global _`, `os.environ`, `document.`, `process.env` |
 | `arch_ipc` | `ipc_rpc_bridges` | Processes, IPC & RPC | 0.5% | 1.9% | `mmap`, `accept`, `subprocess`, `multiprocessing`, `worker`, `child_process` |
 | `arch_ssr_boundaries` | `ssr_boundaries` | Server Response Boundaries | 0.1% | 0.7% | `jsonresponse`, `http.responsewriter`, `response` |
-| `arch_events` | `events` | Event Emitters | 0.8% | 2.6% | `select`, `slot`, `emit`, `send`, `.emit(`, `.on(` |
+| `arch_events` | `events` | Event Channels (emit/subscribe/poll) | 0.8% | 2.6% | `select`, `slot`, `emit`, `send`, `.emit(`, `.on(` |
 | `arch_scientific` | `scientific` | Math & Scientific Calls | 1.0% | 3.7% | `i`, `log`, `math.`, `random`, `f32`, `f64` |
 | `arch_dependency_injection` | `dependency_injection` | Dependency Injection | 0.6% | 3.7% | `depends`, `provide`, `resolve`, `register`, `@inject`, `@bean` |
 | `arch_inline_asm` | `inline_asm` | Inline Assembly | 0.1% | 0.3% | `asm(` |

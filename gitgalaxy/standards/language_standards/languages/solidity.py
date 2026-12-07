@@ -179,7 +179,7 @@ DEFINITION: dict[str, Any] = {
         "high_risk_execution": re.compile(r"\b(selfdestruct|suicide|delegatecall)\b"),
         # 9. io: I/O & Network Boundaries. EVM blockchains are closed systems. (Cross-contract calls are mapped as API/Generics).
         "io": None,
-        # 10. api: Public Surface Area. Exposed boundaries to external wallets or contracts.
+        # 10. api (Public / Exported Surface). Exposed boundaries to external wallets or contracts.
         "api": re.compile(r"\b(external|public)\b"),
         # 11. flux: State Mutation. State mutation. Captures array mutators, payable states, and explicit assignment.
         "state_mutation": re.compile(

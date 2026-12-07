@@ -1,0 +1,255 @@
+# The Lua graph shape catalog (#3641 step 4). Format and statuses: tests/graph_shapes/README.md.
+# Run: python tests/tools/graph_shapes.py lua
+# An id is permanent: never renumber or reuse one. Every fixture is our own code.
+
+[[case]]
+id = "IMP-LUA-001"
+kind = "import"
+title = "require of a dotted module name"
+shape = "import:require+dotted"
+status = "supported"
+expect = ["app/main.lua -> util/helper.lua"]
+[case.files]
+"app/main.lua" = "local h = require(\"util.helper\")\nreturn h\n"
+"util/helper.lua" = "local M = {}\n\nfunction M.run()\n  return 1\nend\n\nreturn M\n"
+
+[[case]]
+id = "IMP-LUA-002"
+kind = "import"
+title = "require with a string and no parentheses"
+shape = "import:require+bare+dotted"
+status = "supported"
+expect = ["app.lua -> util/helper.lua"]
+[case.files]
+"app.lua" = "local h = require \"util.helper\"\nreturn h\n"
+"util/helper.lua" = "local M = {}\n\nfunction M.run()\n  return 1\nend\n\nreturn M\n"
+
+[[case]]
+id = "IMP-LUA-003"
+kind = "import"
+title = "require of a bare module name"
+shape = "import:require"
+status = "supported"
+expect = ["app.lua -> helper.lua"]
+[case.files]
+"app.lua" = "local h = require(\"helper\")\nreturn h\n"
+"helper.lua" = "local M = {}\n\nfunction M.run()\n  return 1\nend\n\nreturn M\n"
+
+[[case]]
+id = "IMP-LUA-004"
+kind = "import"
+title = "require of a directory with an init.lua"
+shape = "import:require"
+status = "gap"
+issue = 10127
+expect = ["app.lua -> pkg/init.lua"]
+observed = []
+[case.files]
+"app.lua" = "local p = require(\"pkg\")\nreturn p\n"
+"pkg/init.lua" = "local M = {}\n\nfunction M.run()\n  return 1\nend\n\nreturn M\n"
+
+[[case]]
+id = "IMP-LUA-005"
+kind = "import"
+title = "dofile of a path"
+shape = "import:dofile"
+status = "supported"
+expect = ["app.lua -> util/helper.lua"]
+[case.files]
+"app.lua" = "dofile(\"util/helper.lua\")\n"
+"util/helper.lua" = "local M = {}\n\nfunction M.run()\n  return 1\nend\n\nreturn M\n"
+
+[[case]]
+id = "IMP-LUA-006"
+kind = "import"
+title = "loadfile of a path"
+shape = "import:loadfile"
+status = "gap"
+issue = 10127
+expect = ["app.lua -> util/helper.lua"]
+observed = []
+[case.files]
+"app.lua" = "local f = loadfile(\"util/helper.lua\")\nreturn f\n"
+"util/helper.lua" = "local M = {}\n\nfunction M.run()\n  return 1\nend\n\nreturn M\n"
+
+[[case]]
+id = "IMP-LUA-007"
+kind = "import"
+title = "a require in a string"
+decoy = "string"
+status = "gap"
+issue = 10127
+expect = []
+observed = ["app.lua -> util/helper.lua"]
+[case.files]
+"app.lua" = "local s = \"require('util.helper')\"\nreturn s\n"
+"util/helper.lua" = "local M = {}\n\nfunction M.run()\n  return 1\nend\n\nreturn M\n"
+
+[[case]]
+id = "IMP-LUA-008"
+kind = "import"
+title = "a require in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.lua" = "-- local h = require('util.helper')\nreturn 1\n"
+"util/helper.lua" = "local M = {}\n\nfunction M.run()\n  return 1\nend\n\nreturn M\n"
+
+[[case]]
+id = "IMP-LUA-009"
+kind = "import"
+title = "identifiers that start with require"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.lua" = "local requireCount = 1\nlocal require_it = 2\nreturn requireCount + require_it\n"
+"util/helper.lua" = "local M = {}\n\nfunction M.run()\n  return 1\nend\n\nreturn M\n"
+
+[[case]]
+id = "CALL-LUA-001"
+kind = "call"
+title = "unqualified call of a local function"
+shape = "call:name+in-function"
+status = "supported"
+expect = ["main.lua:go -> main.lua:helper"]
+[case.files]
+"main.lua" = "local function helper()\n  return 1\nend\n\nlocal function go()\n  return helper()\nend\n\nreturn go\n"
+
+[[case]]
+id = "CALL-LUA-002"
+kind = "call"
+title = "call through a module table"
+shape = "call:selector+in-function"
+status = "supported"
+expect = ["main.lua:M.go -> main.lua:M.helper"]
+[case.files]
+"main.lua" = "local M = {}\n\nfunction M.helper()\n  return 1\nend\n\nfunction M.go()\n  return M.helper()\nend\n\nreturn M\n"
+
+[[case]]
+id = "CALL-LUA-003"
+kind = "call"
+title = "method call with a colon on a named object"
+shape = "call:method+in-function"
+status = "gap"
+issue = 10127
+expect = ["main.lua:go -> main.lua:helper"]
+observed = []
+[case.files]
+"main.lua" = "local M = {}\n\nfunction M:helper()\n  return 1\nend\n\nfunction M:go()\n  return M:helper()\nend\n\nreturn M\n"
+
+[[case]]
+id = "CALL-LUA-004"
+kind = "call"
+title = "method call through self"
+shape = "call:self+in-function"
+status = "gap"
+issue = 10127
+expect = ["main.lua:go -> main.lua:helper"]
+observed = []
+[case.files]
+"main.lua" = "local M = {}\n\nfunction M:helper()\n  return 1\nend\n\nfunction M:go()\n  return self:helper()\nend\n\nreturn M\n"
+
+[[case]]
+id = "CALL-LUA-005"
+kind = "call"
+title = "call through a required module"
+shape = "call:selector+in-function"
+status = "supported"
+expect = ["app.lua:go -> util/helper.lua:M.run"]
+[case.files]
+"app.lua" = "local h = require(\"util.helper\")\n\nlocal function go()\n  return h.run()\nend\n\nreturn go\n"
+"util/helper.lua" = "local M = {}\n\nfunction M.run()\n  return 1\nend\n\nreturn M\n"
+
+[[case]]
+id = "CALL-LUA-006"
+kind = "call"
+title = "call on the result of a call"
+shape = "call:chained+in-function"
+status = "supported"
+expect = ["main.lua:go -> main.lua:helper"]
+[case.files]
+"main.lua" = "local function helper()\n  return {}\nend\n\nlocal function go()\n  return helper():name()\nend\n\nreturn go\n"
+
+[[case]]
+id = "CALL-LUA-007"
+kind = "call"
+title = "call with a table argument and no parentheses"
+shape = "call:name+in-function+table-arg"
+status = "supported"
+expect = ["main.lua:go -> main.lua:helper"]
+[case.files]
+"main.lua" = "local function helper(t)\n  return t\nend\n\nlocal function go()\n  return helper{1}\nend\n\nreturn go\n"
+
+[[case]]
+id = "CALL-LUA-008"
+kind = "call"
+title = "call with a string argument and no parentheses"
+shape = "call:name+in-function+string-arg"
+status = "supported"
+expect = ["main.lua:go -> main.lua:helper"]
+[case.files]
+"main.lua" = "local function helper(s)\n  return s\nend\n\nlocal function go()\n  return helper\"x\"\nend\n\nreturn go\n"
+
+[[case]]
+id = "CALL-LUA-009"
+kind = "call"
+title = "call with arguments over several lines"
+shape = "call:name+in-function+multiline"
+status = "supported"
+expect = ["main.lua:go -> main.lua:helper"]
+[case.files]
+"main.lua" = "local function helper(a, b)\n  return a\nend\n\nlocal function go()\n  return helper(\n    1,\n    2)\nend\n\nreturn go\n"
+
+[[case]]
+id = "CALL-LUA-010"
+kind = "call"
+title = "call inside an anonymous function"
+shape = "call:name+in-closure"
+status = "gap"
+issue = 10127
+expect = ["main.lua:go -> main.lua:helper"]
+observed = ["main.lua:<module> -> main.lua:helper"]
+[case.files]
+"main.lua" = "local function helper()\n  return 1\nend\n\nlocal go = function()\n  return helper()\nend\n\nreturn go\n"
+
+[[case]]
+id = "CALL-LUA-011"
+kind = "call"
+title = "call at module level"
+shape = "call:name"
+status = "supported"
+expect = ["main.lua:<module> -> main.lua:helper"]
+[case.files]
+"main.lua" = "local function helper()\n  return 1\nend\n\nhelper()\n"
+
+[[case]]
+id = "CALL-LUA-012"
+kind = "call"
+title = "a call in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.lua" = "local function helper()\n  return 1\nend\n\nlocal s = \"helper()\"\nreturn s\n"
+
+[[case]]
+id = "CALL-LUA-013"
+kind = "call"
+title = "a call in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"main.lua" = "local function helper()\n  return 1\nend\n\n-- helper()\nreturn 1\n"
+
+[[case]]
+id = "CALL-LUA-014"
+kind = "call"
+title = "a name that is not called"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.lua" = "local function helper()\n  return 1\nend\n\nlocal helperCount = helper\nreturn helperCount\n"

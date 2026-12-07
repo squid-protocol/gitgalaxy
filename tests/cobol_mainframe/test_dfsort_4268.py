@@ -91,7 +91,7 @@ def test_option_equals_and_copy_and_comments():
 @pytest.mark.parametrize(
     ("sysin", "why"),
     [
-        (" SORT FIELDS=(1,2,CH,A)\n INREC FIELDS=(1,2)\n", "the INREC statement"),
+        (" SORT FIELDS=(1,2,CH,A)\n INREC IFTHEN=(WHEN=INIT,BUILD=(1,2))\n", "INREC operands IFTHEN"),
         (" SORT FIELDS=(1,2,CH,A)\n OUTREC FIELDS=(2:3,2)\n", "OUTREC position 2: with the next free byte at 1"),
         (" SORT FIELDS=(1,2,CH,A)\n OUTREC FIELDS=(1,2,5:1,1)\n", "OUTREC position 5: with the next free byte at 3"),
         (" SORT FIELDS=(1,2,CH,A)\n OUTREC FIELDS=(1,2,ZD)\n", "OUTREC a ZD field"),

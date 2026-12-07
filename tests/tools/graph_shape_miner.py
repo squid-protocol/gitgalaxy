@@ -1547,6 +1547,344 @@ def swift_shapes(source: bytes) -> list[Shape]:
     return found
 
 
+# ------------------------------------------------------------------------------------------------ scala
+
+_SC_FUNCTIONS = {
+    "function_definition": "in-method",
+    "lambda_expression": "in-lambda",
+    "given_definition": "in-given",
+    "class_definition": "in-body",
+    "object_definition": "in-body",
+    "trait_definition": "in-body",
+}
+
+
+def _sc_import(node: Any) -> tuple[str, str]:
+    """(shape key, the token) of an `import` declaration: the dotted path before any `*`, `given` or `{...}`."""
+    features = set()
+    parts = []
+    for child in node.named_children:
+        if child.type == "identifier":
+            parts.append(_text(child))
+        elif child.type == "namespace_wildcard":
+            features.add("given" if any(c.type == "given" for c in child.children) else "wildcard")
+        elif child.type == "namespace_selectors":
+            features.add("selectors")
+            if any(c.type in ("arrow_renamed_identifier", "as_renamed_identifier") for c in child.named_children):
+                features.add("rename")
+        elif child.type in ("arrow_renamed_identifier", "as_renamed_identifier"):
+            features.add("rename")
+            parts.append(_text(child.named_children[0]))
+    token = ".".join(parts)
+    return _key("import", "import", features), token + (".*" if features & {"wildcard", "given"} else "")
+
+
+def _sc_call(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the called name) of a call, an `new` expression or an infix call."""
+    features = set()
+    for ancestor in reversed(ancestors):
+        if ancestor.type in _SC_FUNCTIONS:
+            features.add(_SC_FUNCTIONS[ancestor.type])
+            break
+    arguments = None
+    if node.type == "instance_expression":
+        kind = next(
+            (c for c in node.named_children if c.type in ("type_identifier", "generic_type", "stable_type_identifier")),
+            None,
+        )
+        head = "new"
+        name = _text(
+            kind.named_children[-1]
+            if kind is not None and kind.type != "type_identifier" and kind.named_children
+            else kind
+        )
+        arguments = next((c for c in node.named_children if c.type == "arguments"), None)
+    elif node.type == "infix_expression":
+        head, name = "infix", _text(node.named_children[1])
+    else:
+        callee = node.named_children[0]
+        arguments = next((c for c in node.named_children[1:] if c.type in ("arguments", "block", "case_block")), None)
+        if callee.type == "generic_function":
+            features.add("type-args")
+            callee = callee.named_children[0]
+        if callee.type == "identifier":
+            head, name = "name", _text(callee)
+        elif callee.type == "field_expression":
+            receiver = callee.named_children[0]
+            name = _text(callee.named_children[-1])
+            if receiver.type == "identifier" and _text(receiver) in ("this", "super"):
+                head = _text(receiver)
+            elif receiver.type in ("identifier", "field_expression"):
+                head = "selector"
+            elif receiver.type == "call_expression":
+                head = "chained"
+            else:
+                head = "other"
+        elif callee.type == "call_expression":
+            head, name = "curried", ""
+        else:
+            head, name = "other", ""
+    if arguments is not None:
+        if arguments.type in ("block", "case_block"):
+            features.add("trailing-block")
+        elif arguments.start_point[0] != arguments.end_point[0]:
+            features.add("multiline")
+    return _key("call", head, features), name
+
+
+def scala_shapes(source: bytes) -> list[Shape]:
+    import tree_sitter_language_pack  # lazy: only mining needs it
+
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root = tree_sitter_language_pack.get_parser("scala").parse(source).root_node
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type == "import_declaration":
+            key, token = _sc_import(node)
+            found.append(Shape(key, import_shape(token), line, anchor=_span(node)))
+        elif node.type in ("call_expression", "instance_expression") or (
+            node.type == "infix_expression"
+            and len(node.named_children) > 1
+            and node.named_children[1].type == "identifier"
+        ):
+            key, name = _sc_call(node, ancestors)
+            found.append(Shape(key, shape_family(lines[node.start_point[0]], name), line, _span(node)))
+    return found
+
+
+# ------------------------------------------------------------------------------------------------ lua
+
+_LUA_LOADS = frozenset({"require", "dofile", "loadfile"})
+_LUA_FUNCTIONS = {"function_declaration": "in-function", "function_definition": "in-closure"}
+
+
+def _lua_load(node: Any) -> tuple[str, str] | None:
+    """(shape key, the module token) of a `require` / `dofile` / `loadfile` call with a string argument, or None."""
+    callee = node.named_children[0]
+    arguments = node.named_children[1] if len(node.named_children) > 1 else None
+    if callee.type != "identifier" or _text(callee) not in _LUA_LOADS or arguments is None:
+        return None
+    given = arguments.named_children
+    if len(given) != 1 or given[0].type != "string":
+        return None
+    content = next((c for c in given[0].named_children if c.type == "string_content"), None)
+    token = _text(content)
+    word = _text(callee)
+    features = set()
+    if not any(c.type == "(" for c in arguments.children):
+        features.add("bare")
+    if word == "require" and "." in token:
+        features.add("dotted")
+    return _key("import", word, features), token
+
+
+def _lua_call(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the called name) of a function call."""
+    features = set()
+    for ancestor in reversed(ancestors):
+        if ancestor.type in _LUA_FUNCTIONS:
+            features.add(_LUA_FUNCTIONS[ancestor.type])
+            break
+    callee = node.named_children[0]
+    arguments = next((c for c in node.named_children[1:] if c.type == "arguments"), None)
+    if callee.type == "identifier":
+        head, name = "name", _text(callee)
+    elif callee.type in ("dot_index_expression", "method_index_expression"):
+        receiver = callee.named_children[0]
+        name = _text(callee.named_children[-1])
+        method = callee.type == "method_index_expression"
+        if receiver.type == "function_call":
+            head = "chained"
+        elif receiver.type == "identifier" and _text(receiver) == "self":
+            head = "self"
+        elif receiver.type in ("identifier", "dot_index_expression"):
+            head = "method" if method else "selector"
+        else:
+            head = "other"
+    else:
+        head, name = "other", ""
+    if arguments is not None:
+        first = arguments.named_children[0] if arguments.named_children else None
+        if (
+            first is not None
+            and first.type == "table_constructor"
+            and not any(c.type == "(" for c in arguments.children)
+        ):
+            features.add("table-arg")
+        elif first is not None and first.type == "string" and not any(c.type == "(" for c in arguments.children):
+            features.add("string-arg")
+        elif arguments.start_point[0] != arguments.end_point[0]:
+            features.add("multiline")
+    return _key("call", head, features), name
+
+
+def lua_shapes(source: bytes) -> list[Shape]:
+    import tree_sitter_language_pack  # lazy: only mining needs it
+
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root = tree_sitter_language_pack.get_parser("lua").parse(source).root_node
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        if node.type != "function_call" or not node.named_children:
+            continue
+        line = node.start_point[0] + 1
+        load = _lua_load(node)
+        if load is not None:  # a load is a call too: the span pairs it with tags.scm, the anchor with its token
+            found.append(Shape(load[0], import_shape(load[1]), line, _span(node), _span(node)))
+            continue
+        key, name = _lua_call(node, ancestors)
+        found.append(Shape(key, shape_family(lines[node.start_point[0]], name), line, _span(node)))
+    return found
+
+
+# ------------------------------------------------------------------------------------------------ dart
+
+_DART_FUNCTIONS = {"function_body": "in-function", "function_expression_body": "in-closure"}
+_DART_MEMBERS = ("unconditional_assignable_selector", "conditional_assignable_selector")
+_DART_DIRECTIVES = frozenset({"import", "export", "part"})
+
+
+def _dart_import(node: Any) -> tuple[str, str] | None:
+    """(shape key, the uri token) of an import, export, part or part of directive that names a uri, or None."""
+    if node.type == "library_import":
+        word = "import"
+    elif node.type == "library_export":
+        word = "export"
+    elif node.type == "part_directive":
+        word = "part"
+    else:
+        word = "part-of"
+    uri = next((n for n, _ in _walk(node) if n.type == "uri"), None)
+    if uri is None:
+        return None
+    token = _text(uri).strip("'\"")
+    features = set()
+    if token.startswith("package:"):
+        features.add("package")
+    elif token.startswith("dart:"):
+        features.add("sdk")
+    spec = next((n for n in node.children if n.type == "import_specification"), node)
+    kinds = {c.type for c in spec.children}
+    if "configuration_uri" in {c.type for n, _ in _walk(spec) for c in n.children}:
+        features.add("conditional")
+    if any(c.type == "deferred" for c in spec.children):
+        features.add("deferred")
+    if word == "import" and "identifier" in kinds:
+        features.add("as")
+    if "combinator" in kinds or any(c.type == "combinator" for c in node.children):
+        features.add("combinator")
+    return _key("import", word, features), token
+
+
+def _dart_member(node: Any) -> tuple[str, bool]:
+    """(the member's name, whether it is `?.`) of an assignable selector, or ("", False) when it is none."""
+    if node.type == "selector" and node.named_children:
+        node = node.named_children[0]
+    if node.type not in _DART_MEMBERS:
+        return "", False
+    name = next((c for c in node.named_children if c.type == "identifier"), None)
+    return (_text(name) if name is not None else ""), node.type == "conditional_assignable_selector"
+
+
+def _dart_receiver(node: Any) -> str:
+    """The head of a member call, from what stands before the member."""
+    if node is None:
+        return "other"
+    if node.type == "selector":
+        inner = node.named_children[0] if node.named_children else None
+        if inner is not None and inner.type == "argument_part":
+            return "chained"
+        return "selector" if inner is not None and inner.type in _DART_MEMBERS else "other"
+    if node.type in ("this", "super"):
+        return node.type
+    return "selector" if node.type == "identifier" else "other"
+
+
+def _dart_context(ancestors: list[Any]) -> set[str]:
+    for ancestor in reversed(ancestors):
+        if ancestor.type in _DART_FUNCTIONS:
+            return {_DART_FUNCTIONS[ancestor.type]}
+    return set()
+
+
+def _dart_call(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the called name) of an `argument_part`: Dart has no call node, the arguments follow the callee."""
+    features = _dart_context(ancestors)
+    if any(c.type == "type_arguments" for c in node.named_children):
+        features.add("generic")
+    arguments = next((c for c in node.named_children if c.type == "arguments"), None)
+    if arguments is not None and arguments.start_point[0] != arguments.end_point[0]:
+        features.add("multiline")
+    parent = ancestors[-1]
+    name = ""
+    if parent.type == "cascade_section":
+        head = "cascade"
+        selector = next((c for c in parent.named_children if c.type == "cascade_selector"), None)
+        name = _text(selector) if selector is not None else ""
+    elif parent.type != "selector" or len(ancestors) < 2:
+        head = "other"
+    else:
+        siblings = ancestors[-2].children
+        at = next(i for i, c in enumerate(siblings) if c == parent)
+        before = siblings[at - 1] if at else None
+        member, null_aware = _dart_member(before) if before is not None else ("", False)
+        if before is not None and before.type == "identifier":
+            head, name = "name", _text(before)
+        elif member:
+            head, name = _dart_receiver(siblings[at - 2] if at > 1 else None), member
+            if null_aware:
+                features.add("null-aware")
+        else:
+            head = "other"
+    return _key("call", head, features), name
+
+
+def _dart_construct(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the class name) of `new G(..)` / `const G(..)`."""
+    features = _dart_context(ancestors)
+    head = "new" if node.type == "new_expression" else "const"
+    if any(c.type == "type_arguments" for c in node.named_children):
+        features.add("generic")
+    names = [c for c in node.named_children if c.type in ("type_identifier", "identifier")]
+    if len(names) > 1:
+        features.add("named")
+    arguments = next((c for c in node.named_children if c.type == "arguments"), None)
+    if arguments is not None and arguments.start_point[0] != arguments.end_point[0]:
+        features.add("multiline")
+    return _key("call", head, features), _text(names[-1] if names else node)
+
+
+def dart_shapes(source: bytes) -> list[Shape]:
+    import tree_sitter_language_pack  # lazy: only mining needs it
+
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root = tree_sitter_language_pack.get_parser("dart").parse(source).root_node
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type in ("library_import", "library_export", "part_directive", "part_of_directive"):
+            load = _dart_import(node)
+            if load is not None:
+                found.append(Shape(load[0], import_shape(load[1]), line, anchor=_span(node)))
+        elif node.type == "argument_part" and ancestors:
+            key, name = _dart_call(node, ancestors)
+            found.append(Shape(key, shape_family(lines[node.start_point[0]], name), line, _span(node)))
+        elif node.type in ("new_expression", "const_object_expression"):
+            key, name = _dart_construct(node, ancestors)
+            found.append(Shape(key, shape_family(lines[node.start_point[0]], name), line, _span(node)))
+    return found
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -1561,6 +1899,9 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "csharp": ((".cs",), csharp_shapes),
     "kotlin": ((".kt", ".kts"), kotlin_shapes),
     "swift": ((".swift",), swift_shapes),
+    "scala": ((".scala", ".sc"), scala_shapes),
+    "lua": ((".lua",), lua_shapes),
+    "dart": ((".dart",), dart_shapes),
     "scheme": ((".scm", ".ss", ".sld", ".sls", ".sps", ".sch"), scheme_shapes),
 }
 
@@ -1577,6 +1918,7 @@ TAGS_QUERIES = {
     "java": ("java",),
     "rust": ("rust",),
     "php": ("php",),
+    "lua": ("lua",),
 }
 _TAGS_CALLS = ("reference.call", "reference.class")  # not reference.type / reference.implementation: no call
 
@@ -1661,10 +2003,13 @@ _HEAD_WORDS = {
     "csharp": frozenset({"using"}),
     "kotlin": frozenset({"import"}),
     "swift": frozenset({"import"}),
+    "scala": frozenset({"import"}),
+    "lua": _LUA_LOADS,
+    "dart": _DART_DIRECTIVES,
     "scheme": frozenset({"import", "use-modules", "define-module", "require", *_SCM_LOADS}),
 }
 # words that are a name, not a keyword: they head an import only as the thing called
-_CALLED_WORDS = frozenset({"__import__", "import_module", "require"}) | _RB_LOADS | _RB_MIXINS
+_CALLED_WORDS = frozenset({"__import__", "import_module", "require"}) | _RB_LOADS | _RB_MIXINS | _LUA_LOADS
 
 
 def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
@@ -1699,6 +2044,8 @@ def _call_of(node: Any, ancestors: list[Any]) -> Any:
     name, parent = node, ancestors[-1]
     if parent.type == "attribute" and parent.child_by_field_name("attribute") == node:
         name, parent = parent, ancestors[-2]
+    if parent.type == "function_call":  # Lua: the callee is the first child
+        return parent if parent.children and parent.children[0] == node else None
     if parent.type not in ("call", "call_expression"):
         return None
     return parent if name in (parent.child_by_field_name("function"), parent.child_by_field_name("method")) else None
@@ -1719,8 +2066,17 @@ def _scheme_reason(word: str, node: Any, ancestors: list[Any]) -> str:
 def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
     """Why an unpaired token heads no import or decorator, or UNSEEN."""
     parent = ancestors[-1]
+    if word == "@" and lang == "dart":
+        return "an annotation is metadata: it loads no module and is no call"
     if word == "@":
         return "UNSEEN" if parent.type == "decorator" else "`@` as an operator"
+    if lang == "dart" and parent.type not in (
+        "library_import",
+        "library_export",
+        "part_directive",
+        "import_specification",
+    ):
+        return f"`{word}` is a name here, not a directive"
     if parent.type == "meta_property":
         return "`import.meta` loads no module"
     if parent.type == "import_alias":
@@ -1751,6 +2107,10 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
     if call is None:
         defines = parent.type in ("method", "singleton_method") and parent.child_by_field_name("name") == node
         return "a method definition" if defines else f"`{word}` is named, not called"
+    if lang == "lua":
+        given = next((c for c in call.named_children if c.type == "arguments"), None)
+        if given is None or len(given.named_children) != 1 or given.named_children[0].type != "string":
+            return "the argument is not one string literal: no module is named"
     if lang == "ruby":
         receiver = call.child_by_field_name("receiver")
         if receiver is not None and (word in _RB_MIXINS or _text(receiver) != "Kernel"):

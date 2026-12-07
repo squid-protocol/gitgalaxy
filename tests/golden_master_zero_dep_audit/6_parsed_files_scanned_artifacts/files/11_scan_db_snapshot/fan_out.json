@@ -20937,10 +20937,10 @@
         "to_s@223": 2
       },
       "crystal/crystal_stdlib_http/formdata.cr": {
-        "build@189": 1,
-        "build@215": 1,
+        "build@189": 2,
+        "build@215": 3,
         "parse@118": 0,
-        "parse@95": 0,
+        "parse@95": 2,
         "parse_content_disposition@133": 2
       },
       "crystal/crystal_stdlib_http/formdata_builder.cr": {
@@ -38807,7 +38807,7 @@
         "responseObjectForResponse@332": 2,
         "responseObjectForResponse@377": 3,
         "responseObjectForResponse@464": 3,
-        "responseObjectForResponse@685": 2,
+        "responseObjectForResponse@685": 4,
         "responseObjectForResponse@780": 1,
         "serializer@211": 1,
         "serializer@313": 1,
@@ -52477,7 +52477,7 @@
         "inherited@18": 0,
         "initialize@332": 0,
         "install!@360": 6,
-        "install!@42": 0,
+        "install!@42": 1,
         "install_change_state!@395": 4,
         "install_formula!@547": 1,
         "install_verb@46": 1,
@@ -52492,7 +52492,7 @@
         "pinned_formulae@102": 0,
         "postinstall_change_state!@481": 1,
         "preinstall!@350": 3,
-        "preinstall!@38": 0,
+        "preinstall!@38": 1,
         "reset!@24": 0,
         "resolve_conflicts!@525": 2,
         "restart_service?@420": 0,

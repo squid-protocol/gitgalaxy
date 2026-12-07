@@ -1,0 +1,409 @@
+# The Dart graph shape catalog (#3641 step 4). Format and statuses: tests/graph_shapes/README.md.
+# Run: python tests/tools/graph_shapes.py dart
+# An id is permanent: never renumber or reuse one. Every fixture is our own code.
+
+[[case]]
+id = "IMP-DART-001"
+kind = "import"
+title = "import of a relative path"
+shape = "import:import"
+status = "supported"
+expect = ["lib/app.dart -> lib/helper.dart"]
+[case.files]
+"lib/app.dart" = "import 'helper.dart';\n\nint main() {\n  return 1;\n}\n"
+"lib/helper.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-002"
+kind = "import"
+title = "import of a path in a subdirectory"
+shape = "import:import"
+status = "supported"
+expect = ["lib/app.dart -> lib/src/helper.dart"]
+[case.files]
+"lib/app.dart" = "import 'src/helper.dart';\n"
+"lib/src/helper.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-003"
+kind = "import"
+title = "import of a parent-directory path"
+shape = "import:import"
+status = "supported"
+expect = ["lib/src/app.dart -> lib/helper.dart"]
+[case.files]
+"lib/src/app.dart" = "import '../helper.dart';\n"
+"lib/helper.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-004"
+kind = "import"
+title = "import with a prefix"
+shape = "import:import+as"
+status = "supported"
+expect = ["lib/app.dart -> lib/helper.dart"]
+[case.files]
+"lib/app.dart" = "import 'helper.dart' as h;\n\nint go() {\n  return h.run();\n}\n"
+"lib/helper.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-005"
+kind = "import"
+title = "import with show"
+shape = "import:import+combinator"
+status = "supported"
+expect = ["lib/app.dart -> lib/helper.dart"]
+[case.files]
+"lib/app.dart" = "import 'helper.dart' show run;\n"
+"lib/helper.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-006"
+kind = "import"
+title = "import with hide"
+shape = "import:import+combinator"
+status = "supported"
+expect = ["lib/app.dart -> lib/helper.dart"]
+[case.files]
+"lib/app.dart" = "import 'helper.dart' hide other;\n"
+"lib/helper.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-007"
+kind = "import"
+title = "deferred import"
+shape = "import:import+as+deferred"
+status = "supported"
+expect = ["lib/app.dart -> lib/helper.dart"]
+[case.files]
+"lib/app.dart" = "import 'helper.dart' deferred as h;\n"
+"lib/helper.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-008"
+kind = "import"
+title = "package import of a package in the repo"
+shape = "import:import+package"
+status = "supported"
+expect = ["app/lib/app.dart -> util/lib/helper.dart"]
+[case.files]
+"app/lib/app.dart" = "import 'package:util/helper.dart';\n"
+"app/pubspec.yaml" = "name: app\n"
+"util/pubspec.yaml" = "name: util\n"
+"util/lib/helper.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-009"
+kind = "import"
+title = "package import of the file's own package"
+shape = "import:import+package"
+status = "gap"
+issue = 10127
+expect = ["lib/app.dart -> lib/helper.dart"]
+observed = []
+[case.files]
+"pubspec.yaml" = "name: app\n"
+"lib/app.dart" = "import 'package:app/helper.dart';\n"
+"lib/helper.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-010"
+kind = "import"
+title = "conditional import"
+shape = "import:import+conditional"
+status = "supported"
+expect = ["lib/app.dart -> lib/helper.dart", "lib/app.dart -> lib/stub.dart"]
+[case.files]
+"lib/app.dart" = "import 'stub.dart' if (dart.library.io) 'helper.dart';\n"
+"lib/stub.dart" = "int run() {\n  return 1;\n}\n"
+"lib/helper.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-011"
+kind = "import"
+title = "export of a relative path"
+shape = "import:export"
+status = "supported"
+expect = ["lib/app.dart -> lib/helper.dart"]
+[case.files]
+"lib/app.dart" = "export 'helper.dart';\n"
+"lib/helper.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-012"
+kind = "import"
+title = "export with hide"
+shape = "import:export+combinator"
+status = "supported"
+expect = ["lib/app.dart -> lib/helper.dart"]
+[case.files]
+"lib/app.dart" = "export 'helper.dart' hide other;\n"
+"lib/helper.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-013"
+kind = "import"
+title = "part directive"
+shape = "import:part"
+status = "gap"
+issue = 10127
+expect = ["lib/app.dart -> lib/helper.dart"]
+observed = ["lib/app.dart -> lib/helper.dart", "lib/helper.dart -> lib/app.dart"]
+[case.files]
+"lib/app.dart" = "library app;\n\npart 'helper.dart';\n"
+"lib/helper.dart" = "part of app;\n\nint run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-014"
+kind = "import"
+title = "part of a uri"
+shape = "import:part-of"
+status = "supported"
+expect = ["lib/app.dart -> lib/helper.dart", "lib/helper.dart -> lib/app.dart"]
+[case.files]
+"lib/app.dart" = "part 'helper.dart';\n"
+"lib/helper.dart" = "part of 'app.dart';\n\nint run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-015"
+kind = "import"
+title = "dart: SDK import"
+shape = "import:import+sdk"
+status = "supported"
+expect = []
+[case.files]
+"lib/app.dart" = "import 'dart:io';\n"
+"lib/io.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-016"
+kind = "import"
+title = "an import in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"lib/app.dart" = "// import 'helper.dart';\nint x = 1;\n"
+"lib/helper.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-017"
+kind = "import"
+title = "an import in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"lib/app.dart" = "String s = \"import 'helper.dart';\";\n"
+"lib/helper.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-018"
+kind = "import"
+title = "identifiers named like directives"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"lib/app.dart" = "int importCount = 1;\nint part_it = 2;\nint exportAll = 3;\n"
+"lib/helper.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-DART-001"
+kind = "call"
+title = "unqualified call of a top-level function"
+shape = "call:name+in-function"
+status = "supported"
+expect = ["lib/main.dart:go -> lib/main.dart:helper"]
+[case.files]
+"lib/main.dart" = "int helper() {\n  return 1;\n}\n\nint go() {\n  return helper();\n}\n"
+
+[[case]]
+id = "CALL-DART-002"
+kind = "call"
+title = "call of a function imported from another file"
+shape = "call:name+in-function"
+status = "supported"
+expect = ["lib/main.dart:go -> lib/helper.dart:run"]
+[case.files]
+"lib/main.dart" = "import 'helper.dart';\n\nint go() {\n  return run();\n}\n"
+"lib/helper.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-DART-003"
+kind = "call"
+title = "call through an import prefix"
+shape = "call:selector+in-function"
+status = "gap"
+issue = 10127
+expect = ["lib/main.dart:go -> lib/helper.dart:run"]
+observed = []
+[case.files]
+"lib/main.dart" = "import 'helper.dart' as h;\n\nint go() {\n  return h.run();\n}\n"
+"lib/helper.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-DART-004"
+kind = "call"
+title = "call of a method on this"
+shape = "call:this+in-function"
+status = "supported"
+expect = ["lib/main.dart:go -> lib/main.dart:helper"]
+[case.files]
+"lib/main.dart" = "class P {\n  int helper() {\n    return 1;\n  }\n\n  int go() {\n    return this.helper();\n  }\n}\n"
+
+[[case]]
+id = "CALL-DART-005"
+kind = "call"
+title = "call of a sibling method with no receiver"
+shape = "call:name+in-function"
+status = "supported"
+expect = ["lib/main.dart:go -> lib/main.dart:helper"]
+[case.files]
+"lib/main.dart" = "class P {\n  int helper() {\n    return 1;\n  }\n\n  int go() {\n    return helper();\n  }\n}\n"
+
+[[case]]
+id = "CALL-DART-006"
+kind = "call"
+title = "call of a super method"
+shape = "call:super+in-function"
+status = "gap"
+issue = 10127
+expect = ["lib/main.dart:go -> lib/main.dart:helper"]
+observed = []
+[case.files]
+"lib/main.dart" = "class A {\n  int helper() {\n    return 1;\n  }\n}\n\nclass B extends A {\n  int go() {\n    return super.helper();\n  }\n}\n"
+
+[[case]]
+id = "CALL-DART-007"
+kind = "call"
+title = "call of a static method"
+shape = "call:selector+in-function"
+status = "supported"
+expect = ["lib/main.dart:go -> lib/helper.dart:make"]
+[case.files]
+"lib/main.dart" = "import 'helper.dart';\n\nint go() {\n  return Helper.make();\n}\n"
+"lib/helper.dart" = "class Helper {\n  Helper(int x);\n  int run() {\n    return 1;\n  }\n  static int make() {\n    return 2;\n  }\n}\n"
+
+[[case]]
+id = "CALL-DART-008"
+kind = "call"
+title = "new expression"
+shape = "call:new+in-function"
+status = "supported"
+expect = ["lib/main.dart:go -> lib/helper.dart:Helper"]
+[case.files]
+"lib/main.dart" = "import 'helper.dart';\n\nHelper go() {\n  return new Helper(1);\n}\n"
+"lib/helper.dart" = "class Helper {\n  Helper(int x);\n  int run() {\n    return 1;\n  }\n  static int make() {\n    return 2;\n  }\n}\n"
+
+[[case]]
+id = "CALL-DART-009"
+kind = "call"
+title = "constructor call without new"
+shape = "call:name+in-function"
+status = "supported"
+expect = ["lib/main.dart:go -> lib/helper.dart:Helper"]
+[case.files]
+"lib/main.dart" = "import 'helper.dart';\n\nHelper go() {\n  return Helper(1);\n}\n"
+"lib/helper.dart" = "class Helper {\n  Helper(int x);\n  int run() {\n    return 1;\n  }\n  static int make() {\n    return 2;\n  }\n}\n"
+
+[[case]]
+id = "CALL-DART-010"
+kind = "call"
+title = "const constructor call"
+shape = "call:const+in-function"
+status = "supported"
+expect = ["lib/main.dart:go -> lib/helper.dart:Helper"]
+[case.files]
+"lib/main.dart" = "import 'helper.dart';\n\nHelper go() {\n  return const Helper(1);\n}\n"
+"lib/helper.dart" = "class Helper {\n  Helper(int x);\n  int run() {\n    return 1;\n  }\n  static int make() {\n    return 2;\n  }\n}\n"
+
+[[case]]
+id = "CALL-DART-011"
+kind = "call"
+title = "cascade call"
+shape = "call:cascade+in-function"
+status = "supported"
+expect = ["lib/main.dart:go -> lib/main.dart:helper"]
+[case.files]
+"lib/main.dart" = "class P {\n  void helper() {}\n\n  void go(P p) {\n    p..helper();\n  }\n}\n"
+
+[[case]]
+id = "CALL-DART-012"
+kind = "call"
+title = "null-aware call"
+shape = "call:selector+in-function+null-aware"
+status = "supported"
+expect = ["lib/main.dart:go -> lib/main.dart:helper"]
+[case.files]
+"lib/main.dart" = "class P {\n  int helper() {\n    return 1;\n  }\n\n  int? go(P? p) {\n    return p?.helper();\n  }\n}\n"
+
+[[case]]
+id = "CALL-DART-013"
+kind = "call"
+title = "call with explicit type arguments"
+shape = "call:name+generic+in-function"
+status = "supported"
+expect = ["lib/main.dart:go -> lib/main.dart:helper"]
+[case.files]
+"lib/main.dart" = "T helper<T>(T x) {\n  return x;\n}\n\nint go() {\n  return helper<int>(1);\n}\n"
+
+[[case]]
+id = "CALL-DART-014"
+kind = "call"
+title = "call in a closure"
+shape = "call:name+in-closure"
+status = "supported"
+expect = ["lib/main.dart:go -> lib/main.dart:helper"]
+[case.files]
+"lib/main.dart" = "int helper(int x) {\n  return x;\n}\n\nList<int> go(List<int> xs) {\n  return xs.map((e) => helper(e)).toList();\n}\n"
+
+[[case]]
+id = "CALL-DART-015"
+kind = "call"
+title = "call with arguments over several lines"
+shape = "call:name+in-function+multiline"
+status = "supported"
+expect = ["lib/main.dart:go -> lib/main.dart:helper"]
+[case.files]
+"lib/main.dart" = "int helper(int a, int b) {\n  return a + b;\n}\n\nint go() {\n  return helper(\n    1,\n    2);\n}\n"
+
+[[case]]
+id = "CALL-DART-016"
+kind = "call"
+title = "call chained on a call result"
+shape = "call:chained+in-function"
+status = "supported"
+expect = ["lib/main.dart:go -> lib/main.dart:helper", "lib/main.dart:go -> lib/main.dart:self"]
+[case.files]
+"lib/main.dart" = "class P {\n  P self() {\n    return this;\n  }\n\n  int helper() {\n    return 1;\n  }\n}\n\nint go(P p) {\n  return p.self().helper();\n}\n"
+
+[[case]]
+id = "CALL-DART-017"
+kind = "call"
+title = "a call in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"lib/main.dart" = "int helper() {\n  return 1;\n}\n\nint go() {\n  // helper();\n  return 2;\n}\n"
+
+[[case]]
+id = "CALL-DART-018"
+kind = "call"
+title = "a call in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"lib/main.dart" = "int helper() {\n  return 1;\n}\n\nString go() {\n  return \"helper()\";\n}\n"
+
+[[case]]
+id = "CALL-DART-019"
+kind = "call"
+title = "a name that merely starts like a function"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"lib/main.dart" = "int helper() {\n  return 1;\n}\n\nint go() {\n  int helperCount = 2;\n  return helperCount;\n}\n"

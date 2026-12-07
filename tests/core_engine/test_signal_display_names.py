@@ -85,3 +85,12 @@ def test_coverage_verdicts_doc_uses_canonical_display_names():
     assert cells
     stale = [p for c in cells for p in c.split("; ") if p not in names and p != "Feature Flags"]
     assert not stale, f"not canonical display names: {stale}"
+
+
+def test_events_is_not_named_for_emitters_alone():
+    """gitgalaxy#8009: the events rule also counts subscribers and event-loop polling
+    (rust Sender/Receiver, go Subscribe, c epoll_wait/select/poll), so "Event Emitters"
+    misdescribed it."""
+    name = signal_display_name("events")
+    assert name == "Event Channels (emit/subscribe/poll)"
+    assert "Emitters" not in name

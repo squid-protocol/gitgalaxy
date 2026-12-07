@@ -365,7 +365,7 @@ DEFINITION: dict[str, Any] = {
             r"(?:^|[,;])[ \t]*(?:clear|clearvars|close|fclose|delete)\b(?![ \t]*=(?!=))|\b(?:delete|close|fclose|onCleanup)[ \t]*\(",
             re.M,
         ),  # #2888 C3: command form at statement position or call form; a bare token mid-expression is a name
-        # 47. encapsulation (Encapsulation / Access Modifiers)
+        # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"Access[ \t]*=[ \t]*(?:private|protected)"),
         # 48. listeners (Event Listeners / Observers)
         "listeners": re.compile(r"\b(?:addlistener|event\.listener|event\.proplistener)\b"),

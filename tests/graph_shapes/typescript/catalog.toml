@@ -1628,3 +1628,35 @@ expect = ["app.ts:main -> helpers.ts:Chain", "app.ts:main -> helpers.ts:if"]
 [case.files]
 "app.ts" = "import { Chain } from './helpers';\nexport function main(x: any) {\n  const c = new Chain();\n  return c.if(x);\n}\n"
 "helpers.ts" = "export class Chain {\n  if(a: any): () => void {\n    return a;\n  }\n}\n"
+
+[[case]]
+id = "CALL-TS-117"
+kind = "call"
+title = "object-literal shorthand if method"
+shape = "call:attribute+name-argument"
+status = "supported"
+expect = ["app.ts:main -> app.ts:if"]
+[case.files]
+"app.ts" = "const chain = {\n  if(a: any): any {\n    return a;\n  },\n};\nexport function main(x: any) {\n  return chain.if(x);\n}\n"
+
+[[case]]
+id = "CALL-TS-118"
+kind = "call"
+title = "keyword-named interface signature draws no edge"
+decoy = "name"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:run"]
+[case.files]
+"app.ts" = "import { run, Chain } from './helpers';\nexport function main(c: Chain, x: any) {\n  c.if(x);\n  return run(x);\n}\n"
+"helpers.ts" = "export interface Chain {\n  if(a: any): any;\n}\nexport function run(a: any) {\n  return a;\n}\n"
+
+[[case]]
+id = "CALL-TS-119"
+kind = "call"
+title = "keyword-named type-literal signature draws no edge"
+decoy = "name"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:run"]
+[case.files]
+"app.ts" = "import { run, Chain } from './helpers';\nexport function main(c: Chain, x: any) {\n  c.if(x);\n  return run(x);\n}\n"
+"helpers.ts" = "export type Chain = {\n  if(a: any): any;\n};\nexport function run(a: any) {\n  return a;\n}\n"

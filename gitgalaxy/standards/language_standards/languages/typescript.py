@@ -495,7 +495,7 @@ DEFINITION: dict[str, Any] = {
             # method/signature named `with` (`Array.prototype.with` ES2023,
             # Temporal's `.with()` -- ubiquitous in `.d.ts`) never has that space,
             # exactly the discriminator this group already relies on.
-            r"(?!(?:class|interface|enum|if|for|while|switch|new|typeof|jQuery|function|yield|await|void)\b|type\b(?![ \t\n]*\()|\$|(?:catch|return|throw|with)\b[ \t\n]+(?:\(|<))(\[[^\]]+\]|[#]?["
+            r"(?!(?:class|interface|enum|if|for|while|switch|new|typeof|function|yield|await|void)\b|type\b(?![ \t\n]*\()|catch\b[ \t]*\([^()]*\)[ \t]*\{|(?:catch|return|throw|with)\b[ \t\n]+(?:\(|<))(\[[^\]]+\]|[#]?["
             + ID_START
             + r"$]["
             + ID_CONTINUE
@@ -586,7 +586,7 @@ DEFINITION: dict[str, Any] = {
             # blank line indented by 4..40 columns is skipped too (still fixed-width).
             r"(?:^(?<![?:]\n)(?<![?:]\r\n)"
             + "".join(rf"(?<![?:]\n[ ]{{{n}}}\n)" for n in range(4, 41, 4))
-            + r"[ \t]*|(?<=[,{])[ \t\n]*)(?!(?:class|interface|enum|if|for|while|switch|new|typeof|jQuery|function|yield|await|void|constructor)\b|type\b(?![ \t\n]*\()|\$|(?:catch|return|throw|with)\b[ \t\n]+(?:\(|<))(\[[^\]]+\]|[#]?["
+            + r"[ \t]*|(?<=[,{])[ \t\n]*)(?!(?:class|interface|enum|if|for|while|switch|new|typeof|function|yield|await|void|constructor)\b|type\b(?![ \t\n]*\()|catch\b[ \t]*\([^()]*\)[ \t]*\{|(?:catch|return|throw|with)\b[ \t\n]+(?:\(|<))(\[[^\]]+\]|[#]?["
             + ID_START
             + r"$]["
             + ID_CONTINUE
@@ -666,7 +666,7 @@ DEFINITION: dict[str, Any] = {
             r"|\brequire\(\s*['\"](?:https?|net|dgram|dns|tls|fs)['\"]\s*\)"
             r"|(?<!function )\b(?:readFile|writeFile|createReadStream|createWriteStream)(?:Sync)?\s*\("
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Captures explicit exports and public visibility.
         # BUG FIX #2730 (api contract): a bare `\bexport|public|module.exports|exports.\b` counted the
         # access modifier ANYWHERE in the code stream -- inside a string
@@ -964,7 +964,7 @@ DEFINITION: dict[str, Any] = {
         "cleanup": re.compile(
             r"\b(?:clearTimeout|clearInterval|removeEventListener)\s*\(|\b(?<!function )(?:dispose|close|destroy)\s*\((?!\s*\)\s*(?::|\{))"
         ),  # #2888 C1: `dispose(): void;` / `dispose() {` declare; C5: .delete( is state_mutation\'s (#2765)
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # `#` needed its own un-bounded branch: \b#\b can only match when
         # `#` is directly sandwiched between two word characters with no
         # separator (e.g. "x#y"), which never happens in real private-

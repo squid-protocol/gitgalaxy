@@ -125,7 +125,7 @@ DEFINITION: dict[str, Any] = {
             r"^[ \t]*(SELECT|INSERT\s+(?:INTO\b)?|UPDATE\b|MODIFY\b|OPEN\s+DATASET|TRANSFER|READ\s+DATASET|CL_HTTP_CLIENT|CL_WEB_HTTP_CLIENT)\b",
             re.I | re.M,
         ),
-        # 10. api: Public Surface Area. Exposed RFCs, OData publishing, and Public sections.
+        # 10. api (Public / Exported Surface). Exposed RFCs, OData publishing, and Public sections.
         # BUG FIX: `@OData\.publish` is `@`-prefixed -- the shared
         # leading \b could only fire when a word char immediately
         # preceded the `@`, never true for how this annotation is
@@ -311,7 +311,7 @@ DEFINITION: dict[str, Any] = {
         "cleanup": re.compile(
             r"^[ \t]*(FREE|CLEAR|CLOSE\s+DATASET)\b(?![ \t]+FOR\b)", re.I | re.M
         ),  # #2888 C1: `clear FOR zif~clear` on an ALIASES continuation line declares an alias
-        # 47. encapsulation (Encapsulation / Access Modifiers)
+        # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(PRIVATE\s+SECTION|PROTECTED\s+SECTION)\b", re.I),
         # 48. listeners (Event Listeners / Observers)
         "listeners": re.compile(r"\bFOR\s+EVENT\s+[^\n;]+\s+OF\b", re.I),

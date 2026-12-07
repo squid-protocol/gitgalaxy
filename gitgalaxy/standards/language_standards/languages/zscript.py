@@ -59,7 +59,7 @@ DEFINITION: dict[str, Any] = {
             r"(\((?:[^)(]|\((?:[^)(]|\([^)(]*\))*\))*\))(?=[ \t\n]*(?:const[ \t\n]+)?\{)",
             re.M | re.I,
         ),
-        # 3. structural_boundaries: unconditional transfers. Access modifiers excluded.
+        # 3. structural_boundaries (Structural Keywords): unconditional transfers. Access modifiers excluded.
         "structural_boundaries": re.compile(r"\b(?:return|break|continue)\b", re.I),
         # 4. func_start: methods with a body. Bodiless `native`/`abstract` declarations end in `;` and are not
         # executable logic; a call statement never has a `{` after its `)`.

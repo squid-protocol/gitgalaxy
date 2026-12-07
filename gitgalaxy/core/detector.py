@@ -3492,16 +3492,22 @@ def _python_receiver_types(text: str, receivers: set[str]) -> dict[str, str]:
 # bounded; the text is the literal-shielded unit. A name bound anywhere else in the unit (a parameter, a block
 # parameter, a destructuring, `for`, `rescue => g`, `g ||= x`, `g = other`) or to two classes has no single class.
 _RB_CONST_PATH = r"[A-Z]\w{0,63}(?:::[A-Z]\w{0,63}){0,6}"
+# A Crystal annotation (`g : Foo = Foo.new`) takes only a plain `=`, so it is its own branch: the two never
+# compete for the same whitespace.
 _RB_ASSIGN = re.compile(
-    r"(?<![\w@$.:&])([a-z_]\w{0,63})(?:[ \t]*:[ \t]*[^=\n]{1,80}?)?[ \t]*(\|\||&&|<<|>>|[-+*/%|&^])?=(?![=~>])[ \t]*"
+    r"(?<![\w@$.:&])([a-z_]\w{0,63})"
+    r"(?:[ \t]{0,40}:[ \t]{0,40}[A-Z({:][^=\n]{0,80}=|[ \t]{0,40}(\|\||&&|<<|>>|[-+*/%|&^])?=)"
+    r"(?![=~>])[ \t]{0,40}"
 )
 _RB_NEW = re.compile(r"(?:::)?(" + _RB_CONST_PATH + r")\.new\b")
-_RB_MULTI_ASSIGN = re.compile(r"(?m)^[ \t]*\*?([a-z_]\w*(?:[ \t]*,[ \t]*\*?[a-z_]\w*)+)[ \t]*=(?![=~>])")
+_RB_MULTI_ASSIGN = re.compile(
+    r"(?m)^[ \t]{0,200}\*?([a-z_]\w{0,63}(?:[ \t]{0,40},[ \t]{0,40}\*?[a-z_]\w{0,63}){1,20})[ \t]{0,40}=(?![=~>])"
+)
 _RB_BLOCK_PARAMS = re.compile(r"\|([^|\n]{1,100})\|")
-_RB_FOR = re.compile(r"\bfor[ \t]+([a-z_][^\n]{0,80}?)[ \t]+in\b")
-_RB_RESCUE_AS = re.compile(r"=>[ \t]*([a-z_]\w*)")
-_RB_NAME = re.compile(r"[a-z_]\w*")
-_RB_DEF_HEADER = re.compile(r"[ \t]*def\b[^\n]*")
+_RB_FOR = re.compile(r"\bfor[ \t]{1,8}([a-z_][^\n]{0,80}?)[ \t]{1,8}in\b")
+_RB_RESCUE_AS = re.compile(r"=>[ \t]{0,40}([a-z_]\w{0,63})")
+_RB_NAME = re.compile(r"[a-z_]\w{0,63}")
+_RB_DEF_HEADER = re.compile(r"[ \t]{0,200}def\b[^\n]{0,2000}")
 
 
 def _ruby_ctor_ends_expression(text: str, pos: int) -> bool:

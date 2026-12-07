@@ -297,6 +297,19 @@ def _declared_type(text: str, brace: int) -> tuple[str | None, bool]:
     return " ".join(((declared.group(1) or "") + declared.group(2)).split()), bool(declared.group(3))
 
 
+def _tokens(text: str, begin: int, end: int) -> tuple[list[str], list[int]]:
+    """The tokens of `text[begin:end]` and their offsets.
+
+    No `re.Match` is kept: one per token is GC-tracked and several times the memory, which on a large body made this
+    linear pass time out its linearity test on a loaded runner (#10451)."""
+    parts: list[str] = []
+    starts: list[int] = []
+    for token in _TOKEN.finditer(text, begin, end):
+        parts.append(token.group(0))
+        starts.append(token.start())
+    return parts, starts
+
+
 def _entry_names(text: str, begin: int, end: int) -> list[tuple[str, int, str | None, str | None]]:
     """(name, offset, designated field, struct type) of each name that is a whole entry of the initializer
     `text[begin:end]`: `fn`, `&fn`, `(cast) fn`, `.field = fn`.
@@ -304,8 +317,7 @@ def _entry_names(text: str, begin: int, end: int) -> list[tuple[str, int, str | 
     A field designator, a struct tag, an operand (`a | b`, `fn(x)`, `x->fn`) and a macro's argument are not. A span
     holding a `;` is no initializer (the braces were misread): nothing is read. The struct type is given only for a
     field of the declared variable itself (or of an element of the declared array), never of a nested member."""
-    tokens = list(_TOKEN.finditer(text, begin, end))
-    parts = [t.group(0) for t in tokens]
+    parts, starts = _tokens(text, begin, end)
     if ";" in parts:
         return []
     struct_type, is_array = _declared_type(text, begin)
@@ -341,7 +353,7 @@ def _entry_names(text: str, begin: int, end: int) -> list[tuple[str, int, str | 
                 field = None
                 if at >= 3 and parts[at] == "=" and parts[at - 2] == "." and parts[at - 3] in ("{", ","):
                     field = parts[at - 1]
-                entries.append((part, tokens[i].start(), field, struct_type if braces == own_depth else None))
+                entries.append((part, starts[i], field, struct_type if braces == own_depth else None))
     return entries
 
 
@@ -402,8 +414,7 @@ def _argument_values(
 
     A call's `(` follows a name that is no keyword and no known macro, a `]`, or a `(*...)`: a cast, a condition and
     a grouping open none. A list holding a `;` or never closed is not read."""
-    tokens = list(_TOKEN.finditer(text, begin, end))
-    parts = [t.group(0) for t in tokens]
+    parts, starts = _tokens(text, begin, end)
     found: list[tuple[str, int, str | None, str | None]] = []
     # open brackets: (bracket, index of its opener, arguments seen if it is a call's `(`, else None)
     stack: list[tuple[str, int, list[int] | None]] = []
@@ -437,7 +448,7 @@ def _argument_values(
             if arguments is None and not _NAME.fullmatch(parts[opener - 1] if opener else ""):
                 casts[i] = opener
             elif opener not in typed:
-                found.extend((parts[at], tokens[at].start(), None, None) for at in arguments or ())
+                found.extend((parts[at], starts[at], None, None) for at in arguments or ())
         elif stack and stack[-1][2] is not None:
             if part in ("struct", "union"):
                 typed.add(stack[-1][1])

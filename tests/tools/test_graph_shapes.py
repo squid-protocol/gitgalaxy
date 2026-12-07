@@ -698,6 +698,47 @@ def test_mining_a_tree_reports_uncovered_shapes(tmp_path):
     assert "2 shapes, 1 uncovered; 1 of 2 occurrences" in text
 
 
+def test_perl_keys_cover_loads_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b'use 5.010;\nrequire $name;\ndo { 1 };\ndo "a.pl";\nrequire "lib/b.pl";\nuse parent -norequire, "Base";\n'
+        b"sub f {\n    g();\n    g 1;\n    g;\n    &g;\n    &$code;\n    goto &g;\n    A::g();\n    $c->();\n"
+        b"    A->new();\n    __PACKAGE__->new;\n    $self->m();\n    $o->m;\n    $self->SUPER::m();\n    $o->$m();\n"
+        b"    $o->m->n;\n    new A;\n    new A(1);\n    my @s = sort by_name @x;\n    my $r = \\&g;\n"
+        b'    defined &g;\n    my $z = sub { g() };\n    "@{[ g() ]}";\n    g(\n        1,\n    );\n}\n'
+    )
+    keys = [s.key for s in miner.perl_shapes(source)]
+    assert sorted(keys) == sorted(
+        [
+            "import:do-file+string",
+            "import:require+string",
+            "import:use+norequire+parent+string-arg",
+            "call:name+in-sub",
+            "call:name+in-sub+no-parens",
+            "call:bareword+in-sub",
+            "call:amp+in-sub",
+            "call:amp-deref+in-sub",
+            "call:amp+goto+in-sub",
+            "call:qualified+in-sub",
+            "call:coderef+in-sub",
+            "call:class-method+in-sub",
+            "call:package-method+in-sub+no-parens",
+            "call:self-method+in-sub",
+            "call:method+in-sub+no-parens",
+            "call:super+in-sub",
+            "call:dynamic-method+in-sub",
+            "call:method+in-sub+no-parens",
+            "call:chained-method+in-sub+no-parens",
+            "call:indirect-object+in-sub",
+            "call:indirect-object+in-sub",
+            "call:sort-sub+in-sub",
+            "call:name+in-closure+in-sub",
+            "call:name+in-string+in-sub",
+            "call:name+in-sub+multiline",
+        ]
+    )
+
+
 # ------------------------------------------------------------------------------------------------ tags.scm
 
 # Bare, member, chained, constructor and multi-line calls, in each language's spelling.
@@ -730,6 +771,7 @@ CALL_FIXTURES = {
         b"fn f(self: *S) void {\n    g();\n    a.b();\n    self.g();\n    a.b().c();\n    .init();\n"
         b"    @intCast(1);\n    @call(.auto, g, .{});\n    g(\n        1,\n    );\n}\n"
     ),
+    "perl": b"sub f {\n    g();\n    A::g();\n    $a->b;\n    $a->b->c;\n    A->new(1);\n    g(\n      1);\n}\n",
     "csharp": (
         b"class P {\n  void f() {\n    g();\n    a.b();\n    a?.b();\n    a.b().c();\n    this.g();\n    base.g();\n"
         b"    new G(1);\n    run(\n      1);\n  }\n}\n"
@@ -852,6 +894,11 @@ HEAD_FIXTURES = {
         b'const m = @import("mod");\nconst z = @import("p.zon");\npub usingnamespace @import("u.zig");\n'
         b'const c = @cImport({\n    @cInclude("x.h");\n    @cInclude("y.h");\n});\n'
         b'fn f() void {\n    _ = @import("f.zig");\n}\ntest "t" {\n    _ = @import("t.zig");\n}\n'
+    ),
+    "perl": (
+        b"use strict;\nuse A::B;\nuse C qw(d);\nuse E 1.5 ();\nno warnings;\nrequire F;\nrequire G::H;\n"
+        b'require "i.pl";\ndo "j.pl";\nuse parent -norequire, "K";\nuse base qw(L);\n'
+        b"sub f {\n    my @x = @_;\n    eval { require M };\n}\n"
     ),
     "csharp": b"using A.B;\nusing a.b.C;\nusing static A.C;\nusing static a.b.C;\nusing D = A.E;\nusing G = a.b.H;\nglobal using F;\nglobal using static A.C;\nclass P {}\n",
     "php": (
@@ -993,6 +1040,11 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
         ),
         ("rust", b"mod inline { fn q() {} }\n", "mod/mod_item", "an inline module loads no file"),
         ("rust", b'extern "C" { fn c(); }\n', "extern/extern_modifier", "`extern` ABI or block loads no crate"),
+        ("perl", b"use v5.36;\n", "use/use_version_statement", "a version requirement loads no module"),
+        ("perl", b"require 5.006;\n", "require/require_version_expression", "a version requirement loads no module"),
+        ("perl", b"do { 1 };\n", "do/do_expression", "`do` runs a block: no file is loaded"),
+        ("perl", b"require $f;\n", "require/require_expression", "the operand is an expression: no module is named"),
+        ("perl", b'do "$d/a.pl";\n', "do/eval_expression", "the string interpolates: no module is named"),
     ],
 )
 def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tmp_path):
@@ -1027,6 +1079,11 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
         ),
         ("swift", b'// import A\nlet s = "import A"\nlet importCount = 1\nlet import_it = 2\n'),
         ("java", b'// import a.B;\nclass P { String s = "import a.B;"; int importCount; }\n'),
+        (
+            "perl",
+            b"# use A;\nmy $s = 'require B;';\nmy %h = (use => 1, no => 2, do => 3);\n$o->require(1);\n"
+            b"=pod\n\nuse C;\n\n=cut\n__END__\nuse D;\n",
+        ),
         ("go", b'package p\n// import "a"\nvar x = "import \\"b\\""\nvar y = `import "c"`\nvar importPath = 1\n'),
     ],
 )

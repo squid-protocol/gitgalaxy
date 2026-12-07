@@ -1292,6 +1292,75 @@ def test_eib_calen_is_not_settled_when_anything_reads_it_or_the_edit_leaves_the_
     assert not _calen(_CALEN_TXT, _CL, _CL.replace("calen =", "calen +="))
 
 
+_LINK = "            calen = DetCics.eibCalen(task, task.linkArea().length);"
+
+
+def test_eib_calen_link_area_fallback_deleted_is_settled_9630():
+    assert _calen(_CALEN_TXT, _LINK, "            /* " + _LINK.strip() + " */")
+    assert not _calen(_CALEN_TXT, _LINK, _LINK.replace("length", "length + 1"))  # a changed fallback is not settled
+    read = _CALEN_TXT.replace("f142_EIBRESP.get(); }", "f142_EIBRESP.get(); f121_EIBCALEN.get(); }")
+    assert not _calen(read, _LINK, "            /* " + _LINK.strip() + " */")
+
+
+_CABACK_TXT = (
+    "class P {\n"
+    "    private Runnable caBack = () -> { };\n"
+    "    void runTask() {\n"
+    "        caBack = () -> { };\n"
+    "        caBack.run();\n"
+    "    }\n"
+    "}\n"
+)
+_CB = "        caBack.run();"
+
+
+def _caback(text, before, after):
+    got = _plumb(text, before, after)
+    return bool(got) and got["result"] == "caback-noop"
+
+
+def test_caback_run_deleted_is_settled_only_while_caback_is_always_the_noop_9630():
+    assert _caback(_CABACK_TXT, _CB, "        /* caBack.run(); */")
+    assert not _caback(_CABACK_TXT, _CB, "        caBack.run(); caBack.run();")  # not a deletion
+    live = _CABACK_TXT.replace(
+        "caBack = () -> { };\n        caBack.run", "caBack = () -> { copyBack(); };\n        caBack.run"
+    )
+    assert not _caback(live, _CB, "        /* caBack.run(); */")  # a real assignment makes it a copy-back
+    other = _CABACK_TXT.replace("        caBack.run();", "        caBack = this::copy;\n        caBack.run();")
+    assert not _caback(other, _CB, "        /* caBack.run(); */")
+
+
+_TAIL = _PLUMB.replace(
+    "        perform(0, 1);\n    }",
+    "        perform(0, 1);\n        if (!task.ended()) {\n            caBack.run();\n            task.returnTransid(null, null);\n        }\n    }",
+).replace(
+    "        perform(1, 1);\n        if (true)",
+    '        perform(1, 1);\n        task.returnTransid("X", null);\n        if (true)',
+)
+
+
+def _after_end(text, before="            caBack.run();", after="            /* caBack.run(); */"):
+    got = _plumb(text, before, after)
+    return bool(got) and got["result"] == "caback-after-end"
+
+
+def test_caback_tail_deleted_is_settled_while_every_goback_ends_the_task_9630():
+    assert _after_end(_TAIL)
+    xctl = _TAIL.replace(
+        "    private int p1() {\n        return 2;",
+        '    private int p1() {\n        String xr1 = task.xctl("Y", null);\n        if ("NORMAL".equals(xr1)) throw new Goback();\n        return 2;',
+    )
+    assert _after_end(xctl)
+    assert not _after_end(_TAIL.replace('        task.returnTransid("X", null);\n', ""))  # a Goback that ends nothing
+    assert not _after_end(xctl.replace("task.xctl", "task.link"))
+    assert not _after_end(_TAIL.replace("    int rc()", "    Goback g() { throw abended(); }\n    int rc()"))
+    assert not _after_end(_TAIL, after="            caBack.run(); caBack.run();")  # not a deletion
+    assert not _after_end(_TAIL.replace("if (!task.ended()) {", "if (task.ended()) {"))  # another guard
+    assert not _after_end(
+        _TAIL.replace("perform(1, 1);\n        task.returnTransid", "perform(1, 5);\n        task.returnTransid")
+    )
+
+
 def test_input_layout_reads_a_program_the_case_carries_8885(tmp_path, monkeypatch):
     """`program_source: @case/<file>` (a lowered JCL SORT step) is in no corpus: input_layout found no file for it."""
     import equivalence_common as common

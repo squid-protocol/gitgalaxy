@@ -92,12 +92,13 @@ Ruby and Crystal write a construction as `Const.new` (#3641): the recorded calle
 resolver reads it as a call to the class when every segment of `Const` names a repository class or module,
 so it reaches `initialize`, else the class. It draws nothing for a variable or unknown receiver, an
 unscoped core class name (`Hash.new`), a scoped name whose namespaces are not in the class's file, or
-classes of one name it cannot tell apart; a class's own
-`def self.new` keeps the call.
+classes of one name it cannot tell apart; a class's own class-level `new` keeps the call (`def self.new`,
+`def Const.new`, one in `class << self`, `define_singleton_method(:new)`). An instance method named `new` is not
+one (#10123).
 A construction through the surrounding class is the same call (#10123): `self.class.new` in a method, and a bare
-`new` or `self.new` in a `def self.x` (or `def Cls.x`), reach the owner class's `initialize`; `::Foo.new` and
+`new` or `self.new` in a `def self.x` (or `def Cls.x`, or in `class << self`), reach the owner class's `initialize`; `::Foo.new` and
 `::Api::Client.new` read as `Foo` and `Api::Client` (the root `::` joins nothing before it). A bare `new` in an
-instance method is an instance-method call and draws no construction. Known misses: `class << self` bodies, a local
+instance method is an instance-method call and draws no construction. Known misses: a local
 variable named `new`, and an owner that is a module (a module and a class cannot be told apart).
 A *pattern* is not a call, even though it is spelled like one (#3641, decided by Joe
 2026-09-25): rust `Data::Struct(x) =>` and `Ok(t) =>` in a `match`, and any destructuring
@@ -118,7 +119,8 @@ Scala writes a call whose argument is a block without parentheses (#3641): `xs.f
 library names included (unlike Kotlin's trailing lambda, #6266); a dotted type name before a template body
 (`package a.b {`, `extends a.B {`) is not a call. The receiver-less form (`synchronized {..}`, `intercept[E] {..}`,
 #10126) is read where an expression may start: not a declaration, parent, type ascription or refinement, and not after
-another operand. Infix `xs map {..}` (also `lock synchronized {..}`), `xs.map:`, a `{` on the next line and a bare
+another operand. Infix `xs map {..}` (also `lock synchronized {..}`, `"a" in {..}`) is read when a non-keyword operand (a name, a
+closing `)` `]` `}` or a literal) and a space precede the name on its line; it carries no receiver. `xs.map:`, a `{` on the next line and a bare
 call after a line ending in `,` are not read. A leading infix word on a continuation line is told apart by its deeper
 indent; one written at the same indent is read as a call.
 

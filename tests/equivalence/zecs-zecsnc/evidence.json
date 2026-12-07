@@ -74,7 +74,7 @@
     "tests/equivalence/ims/ggdli.c"
    ],
    "files": 60,
-   "sha256": "d5df8b9938d33ca12402844a8300c2284eba00f0861216e20a4a3aa321a7d97f",
+   "sha256": "5daaf629f1477f33df62561fab1b5a1a6e46efc25e77072093d5389f3b3e0a09",
    "components": {
     "oracle:cics-stub": "c285a28195d430a065adcc2819616cfb3414b754eb0212ffb032620777133380",
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
@@ -86,9 +86,9 @@
     "gitgalaxy/tools/cobol_to_java/**"
    ],
    "files": 154,
-   "sha256": "a3b014c4bf464f9b9a747fa7de6c6f6071b89f53d60ee4d0f454d13573bdee52",
+   "sha256": "9713fd3fc4272e346f55946b1fa20dea2bee55a3ea9be506187e0d074b146773",
    "components": {
-    "generator:core": "3e9152414b18e522691e66b431b5584e65539d9fac6b23c8e9897bcbfeb41c90",
+    "generator:core": "b83cdd7e36bab4ce00bfd3c1e4117900d74a428fb51f0010656afd75fff67155",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/cics": "582fbb02177f308cebb8ec9f43e0bbfb4dca339f5aca0e7657acc3aced19a3d9",
     "generator:det/cics_common": "a55f2a400f77af7e41d97b0762e788cb6a13210846920e8b2b0a0bba0dd19fd7",
@@ -180,10 +180,10 @@
    },
    "runtime_sha256": "2e95aa6a2e154fc7484ae5d8606234b3805b29adfb9904a541b19799806537c3"
   },
-  "digest": "51216af23f0613395b657692c128104f19926b273bfe2ca666edd001c1d2cfd6"
+  "digest": "9f5ddb464692287b493fa4d6079af82437b7e54e0d22b9c8997b7445ccf7344f"
  },
  "proof": {
-  "at": "2026-12-06T12:39:10Z",
+  "at": "2026-12-07T13:55:18Z",
   "verdict": "proven",
   "source": "det-sweep",
   "runs": 15,
@@ -201,8 +201,8 @@
    ],
    "scenarios": 15
   },
-  "harness_commit": "b4d1da613e5c5805dc5610a58d406af8d46a9267+uncommitted",
-  "inputs_digest": "51216af23f0613395b657692c128104f19926b273bfe2ca666edd001c1d2cfd6",
+  "harness_commit": "975c93c80d2a466f09dfe4ba93198fa986d72a48+uncommitted",
+  "inputs_digest": "9f5ddb464692287b493fa4d6079af82437b7e54e0d22b9c8997b7445ccf7344f",
   "det_mutation": {
    "score": 0.4979,
    "survived": 242,
@@ -227,7 +227,7 @@
    "total": null
   },
   "source": "det sweep at 57a9ca5f11f3de9f2c663c6bee0fa66d5661e5b4 (det_coverage_ledger.py)",
-  "inputs_digest": "51216af23f0613395b657692c128104f19926b273bfe2ca666edd001c1d2cfd6"
+  "inputs_digest": "9f5ddb464692287b493fa4d6079af82437b7e54e0d22b9c8997b7445ccf7344f"
  },
  "reach": null,
  "mutation": null,

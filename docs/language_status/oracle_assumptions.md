@@ -7141,7 +7141,7 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     per-code IBM trace is in I5): `L` anywhere but the last SSA of the call, `L` on a root SSA of a GN / GNP, a qualified
     `L` on a root SSA or on an ISRT, and `L` beside `U` or `V` (until #10239 lands); a GNP after a
     GE / GB whose `P` level was satisfied; `C` on any SSA but the first, a second `C`, `C` with `L` or any other
-    command code in the call, `C` on an ISRT's object segment, and `C` on a GNP beside another code. IBM's Table 57
+    command code in the call (but L, P or Q on its own SSA of a get), and `C` on an ISRT's object segment. IBM's Table 57
     allows `P` on every get and ISRT, `L` on every get, and `C` on every get and on ISRT ("You can use the C command
     code for all Get calls and for the ISRT call"). Accepted since #4893's command-code PRs (both runtimes, fixtures
     `DLICMD` and the `test_det_dli.py` step lists, in I5): `L` on the last SSA of a GU / GN / GNP (unqualified or
@@ -7546,8 +7546,8 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     alone (not on an ISRT) or followed by SSAs for lower levels, each qualified or unqualified as in any call;
     both runtimes read it as one SSA per level qualified EQ on that level's key, so position, parentage, feedback and GE are
     those of the ordinary path call (so a GN whose key names nothing ahead of position is refused as any qualified GN that
-    finds nothing is). Also on a GNP / GHNP, alone or before lower-level SSAs (below). Refused by name: C on a GNP / GHNP beside another command code, C on an SSA other than the first (but for unqualified D SSAs of its ancestors before it on a get, below), a second C, C with L unless the C SSA is the call's only SSA on a get, a C
-    SSA followed by others when any SSA of the call carries another command code (but P or L on the C SSA of a get, below), C on an ISRT's object segment; a C with no
+    finds nothing is). Also on a GNP / GHNP, alone or before lower-level SSAs (below). Refused by name: C beside a code other than L, P, Q on its own SSA of a get (and U, V, F, N, D beside it), C on an SSA other than the first (but for unqualified D SSAs of its ancestors before it on a get, below), a second C, C with L unless the C SSA is the call's only SSA on a get, a C
+    SSA followed by others when any SSA of the call carries another command code (but P, L or Q on the C SSA of a get, below), C on an ISRT's object segment; a C with no
     parentheses is AJ. IBM check (#4893):
     - MATCHED, C followed by lower levels (IMS 13 Application Programming APIs, "C command code", pp.213-215, and
       Table 52): C is allowed on GU / GHU, GN / GHN, GNP / GHNP and ISRT; IBM's example reads `PATIENT(PATNO EQ ...)`,
@@ -7598,6 +7598,11 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
       the P onto the expanded C level. Also accepted on a GNP / GHNP, alone or before lower-level SSAs (APIs p.208: the call runs on the
       old parentage, then parentage is set at the P level, here the C segment). Still refused: P on an ISRT's C and on a lower SSA after C. The proof
       is `test_det_dli.py` (`CP_LOWER_STEPS`, `GNP_CP_STEPS`), expected output written from that text before either runtime ran it.
+    - MATCHED, Q on the C SSA of a get, alone on a GNP / GHNP or before lower-level SSAs (#4893; APIs 15.4, Table 57 marks Q and C for
+      every get; Q "stops another program from updating a segment until your program reaches a commit point" and "IMS
+      ignores Q in non-data sharing batch programs"): with one program the call answers as without Q, so both runtimes drop it
+      from the expanded path. Still refused: Q on a lower SSA after C, Q on an ISRT. The proof is `test_det_dli.py`
+      (`CQ_STEPS`), expected output written from that text before either runtime ran it.
     - Refused, no status stated: C on an ISRT's object segment (IBM says it must be unqualified, not how the call answers).
     - ASSUMPTION: both runtimes answer AJ for a key that does not end at its `)`; no IBM text for a short key was found
       (searched: APIs command code reference, a concatenated-key search of APIs and Messages and Codes vol. 4).

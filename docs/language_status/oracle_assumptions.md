@@ -7619,8 +7619,8 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
       take it so (it names every level's key), so the call answers as without U / V, also with no established position.
       F is none on a GU (it starts from the first twin), so `*CF(` on a GU answers as without it; F on a GN / GNP stays
       refused as F alone is. F on an ISRT's C is accepted too (APIs Table 57 allows F on ISRT and C on ISRT; the C SSA names the parent by its whole
-      key path, so it is unique and F changes nothing). Still refused: U / V on a lower SSA after C, U / V on an ISRT's C. The proof is
-      `test_det_dli.py` (`CUVF_STEPS`, `CF_ISRT_STEPS`), expected output written from that text before either runtime ran it.
+      key path, so it is unique and F changes nothing). U / V on an ISRT's C are accepted too (Table 57 marks U and V for ISRT; the same ignore-on-qualified text, so the ISRT answers as with *C). Still refused: U / V on a lower SSA after C, U / V on an ISRT's other SSAs. The proof is
+      `test_det_dli.py` (`CUVF_STEPS`, `CF_ISRT_STEPS`, `CUV_ISRT_STEPS`), expected output written from that text before either runtime ran it.
     - ASSUMPTION, D on a lone C SSA of a get (#4893; APIs, "D command code": "The D command code has no effect on the IMS
       retrieval logic"; D on the last SSA adds nothing): `EMP *CD(key)` answers as `EMP *C(key)`, only the segment the key
       names coming back, also on a GHU / GHN (the hold is that one segment). The text read does not say what D on a

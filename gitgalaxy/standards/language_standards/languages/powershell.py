@@ -405,7 +405,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(Get-Content|Set-Content|Out-File|Invoke-WebRequest|iwr|Invoke-RestMethod|irm|TcpClient|HttpListener|HTLoad|HTGet|ENQUIRE)\b",
             re.I,
         ),
-        # api: Public Surface Area. Exposed surface area (Module exports and non-hidden functions).
+        # api (Public / Exported Surface). Exposed surface area (Module exports and non-hidden functions).
         # BUG FIX: Issue #2656. The bare-identifier alternative lacked the keyword-exclusion
         # negative lookahead that func_start and args carry, causing 'param(', 'if (',
         # and 'switch (' lines to miscount as API surface. Added the exclusion set.

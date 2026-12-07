@@ -545,7 +545,7 @@ DEFINITION: dict[str, Any] = {
         "io": re.compile(
             r"\b(readFile|writeFile|appendFile|hGetContents|hGetLine|hGetChar|hPutStr|hPutStrLn|putStrLn|putStr|getContents|interact|openFile|withFile|getLine|getChar|Socket|Connection|runDB)\b"
         ),
-        # api: Public Surface Area. Captured via module headers. Captures both explicit lists and implicit "all" exports.
+        # api (Public / Exported Surface). Captured via module headers. Captures both explicit lists and implicit "all" exports.
         "api": re.compile(
             r"^[ \t]*module\s+[A-Z][" + ID_CONTINUE + r".]*(?:\s*\([^)]*\))?\s*where|\bforeign\s+export\b",
             re.M,

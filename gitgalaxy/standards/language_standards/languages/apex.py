@@ -207,7 +207,7 @@ DEFINITION: dict[str, Any] = {
             r"\[\s*(?:SELECT|FIND)\b[^\]]*\]|\b(Http|HttpRequest|HttpResponse|Database\.executeBatch|HTLoad|HTGet|ENQUIRE)\b",
             re.I,
         ),
-        # 10. api: Public Surface Area. Exposed global interfaces, REST resources, and UI hooks.
+        # 10. api (Public / Exported Surface). Exposed global interfaces, REST resources, and UI hooks.
         "api": re.compile(
             r"\b(global|webservice)\b|@(?:RestResource|HttpGet|HttpPost|HttpPut|HttpDelete|HttpPatch|AuraEnabled|InvocableMethod|RemoteAction)\b",
             re.I,

@@ -3136,7 +3136,7 @@
       "nix/angular_nix/adev_src_content_tutorials_signals_common_idx_dev.nix": -28.26
     },
     "nix/bun": {
-      "nix/bun/LICENSE.md": 111.29,
+      "nix/bun/LICENSE.md": 111.3,
       "nix/bun/flake.nix": 96.0,
       "nix/bun/shell.nix": 86.12
     },

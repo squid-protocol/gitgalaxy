@@ -204,7 +204,7 @@ def test_objectivec_address_of_is_not_bitwise_8907():
     "text",
     [
         "void (^blk)(void) = ^{ int x = 1; };",
-        "NSString *(^b)(int) = ^NSString *(int i) { return @\"\"; };",
+        'NSString *(^b)(int) = ^NSString *(int i) { return @""; };',
         "[x foo:^{ }];",
         "dispatch_async(q, ^(void){ });",
         "return ^{ };",
@@ -449,7 +449,10 @@ def test_objectivec_calls_out():
     assert callees("abort()") == ["abort"]
     assert callees("exit(payload)") == ["exit"]
 
-    assert "self" in ignore_set
+    # #10128: `self` is a receiver (group 2), not an ignored name; as a selector `[Cls self]` it is a send.
+    assert "self" not in ignore_set
+    assert callees("[Cls self]") == ["self"]
+    assert callees("[self foo]") == ["foo"]
 
     # Negatives
     assert callees("id x = condition ? self: other;") == []  # a ternary colon is not a send

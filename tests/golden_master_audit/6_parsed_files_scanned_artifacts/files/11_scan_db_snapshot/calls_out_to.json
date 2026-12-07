@@ -133190,6 +133190,7 @@
         ],
         "currentModelPath@139": [],
         "initialize@89": [
+          "self",
           "pathForResource"
         ],
         "invokeAdd@175": [
@@ -134119,6 +134120,7 @@
           "newAnchor",
           "setupWindow",
           "window",
+          "setTitle",
           "setEditable",
           "HTTP_Get",
           "NXOpenFile",

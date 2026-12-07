@@ -506,6 +506,7 @@ static int expand_cat(Ssa *s, int k) {
             if (s[i].seg == src.pre[j]) s[i].path = 1; /* #4893: PATIENT *D then ILLNESS *C(key): the path call returns PATIENT too */
     s[0].cat = src.cat; /* a GNP reads the levels at and above its parent from position (#4893) */
     s[depth - 1].par = src.par;
+    s[depth - 1].path = src.path; /* #4893: D on the C SSA codes the C segment's own level */
     s[depth - 1].first = src.first;
     return depth + k - 1;
 }
@@ -653,7 +654,7 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
     int is_gnp = !strncmp(fn, "GNP ", 4) || !strncmp(fn, "GHNP", 4);
     if (k > 1 && s[0].cat)
         for (int i = 0; i < k; i++)
-            if ((s[i].par && (i > 0 || is)) || (s[i].first && (i > 0 || !gu)) || (s[i].last && i > 0) || s[i].path || (s[i].enq && (i > 0 || is)) || ((s[i].up || s[i].vee) && (i > 0 || is)) || s[i].norepl) /* #4893: L, P, Q, U and V on the C SSA of a get are accepted, F too on a GU */
+            if ((s[i].par && (i > 0 || is)) || (s[i].first && (i > 0 || !gu)) || (s[i].last && i > 0) || (s[i].path && (i > 0 || is)) || (s[i].enq && (i > 0 || is)) || ((s[i].up || s[i].vee) && (i > 0 || is)) || s[i].norepl) /* #4893: L, P, Q, U and V on the C SSA of a get are accepted, F too on a GU */
                 refuse("the command code C beside another SSA with a command code");
     for (int i = 0; i < k; i++) {
         /* #4893: L beside C on the C SSA of a get is accepted (lower SSAs may follow): every key is unique, so the last twin that satisfies it is the only one */
@@ -665,7 +666,7 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
             snprintf(what, sizeof what, "the command code D on a %.4s", fn);
             refuse(what);
         }
-        if (s[i].path && s[i].cat && (k > 1 || is)) refuse("the command code D beside C"); /* #4893: D on a lone C SSA of a get is D on the last segment: no effect */
+        if (s[i].path && s[i].cat && is) refuse("the command code D beside C"); /* #4893: D on the C SSA of a get codes the C segment's own level (no effect when it is the last SSA) */
         if (s[i].norepl && (fn[0] != 'G' || fn[1] != 'H' || !s[i].path)) {
             char what[64];
             snprintf(what, sizeof what, "the command code N other than with D on a get-hold call (%.4s)", fn);

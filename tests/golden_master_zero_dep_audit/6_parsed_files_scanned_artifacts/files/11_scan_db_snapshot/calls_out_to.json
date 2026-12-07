@@ -104103,7 +104103,6 @@
           "toResultValue",
           "lbsToTokens",
           "ifromJSON",
-          "ISuccess",
           "lbsSpace",
           "Just"
         ],
@@ -104112,7 +104111,6 @@
           "toResultValue",
           "bsToTokens",
           "ifromJSON",
-          "ISuccess",
           "bsSpace",
           "Just"
         ],
@@ -104121,7 +104119,6 @@
           "toResultValue",
           "textToTokens",
           "ifromJSON",
-          "ISuccess",
           "textSpace",
           "Just"
         ],
@@ -104130,7 +104127,6 @@
           "toResultValue",
           "lbsToTokens",
           "ifromJSON",
-          "ISuccess",
           "lbsSpace",
           "Right",
           "Left",
@@ -104141,7 +104137,6 @@
           "toResultValue",
           "bsToTokens",
           "ifromJSON",
-          "ISuccess",
           "bsSpace",
           "Right",
           "Left",
@@ -104152,7 +104147,6 @@
           "toResultValue",
           "textToTokens",
           "ifromJSON",
-          "ISuccess",
           "textSpace",
           "Right",
           "Left",
@@ -104163,7 +104157,6 @@
           "toResultValue",
           "lbsToTokens",
           "ifromJSON",
-          "ISuccess",
           "lbsSpace",
           "pure",
           "throwM",
@@ -104175,7 +104168,6 @@
           "toResultValue",
           "bsToTokens",
           "ifromJSON",
-          "ISuccess",
           "bsSpace",
           "pure",
           "throwM",
@@ -104187,7 +104179,6 @@
           "toResultValue",
           "textToTokens",
           "ifromJSON",
-          "ISuccess",
           "textSpace",
           "pure",
           "throwM",
@@ -104295,7 +104286,6 @@
           "checkValue"
         ],
         "isUntaggedValueETI@233": [
-          "String",
           "length"
         ],
         "modifyFailureProp@131": [
@@ -104340,9 +104330,6 @@
         ],
         "roundTripNoEnc@92": [
           "toJSON",
-          "ISuccess",
-          "i",
-          "IError",
           "failure",
           "formatError"
         ],
@@ -104451,7 +104438,6 @@
           "optOutputFile",
           "optFilters",
           "optInputFiles",
-          "Just",
           "not",
           "optIgnoreArgs",
           "optFrom",
@@ -104472,7 +104458,6 @@
           "optSandbox",
           "runPure",
           "getReader",
-          "Right",
           "makeSandboxed",
           "optToOutputSettings",
           "outputFormat",
@@ -104480,6 +104465,7 @@
           "outputWriterOptions",
           "takeExtension",
           "optTo",
+          "Just",
           "isJust",
           "writerTemplate",
           "when",
@@ -104524,7 +104510,6 @@
           "optExtractMedia",
           "createPngFallbacks",
           "writerDpi",
-          "ByteStringWriter",
           "f",
           "outputPdfProgram",
           "makePDF",
@@ -104557,7 +104542,6 @@
           "runIO",
           "convertWithOpts'",
           "throwIO",
-          "Right",
           "optLogFile",
           "writeFile",
           "encodeLogMessages",
@@ -104568,7 +104552,6 @@
           "createDirectoryIfMissing",
           "writerFn",
           "writeFnBinary",
-          "ZipOutput",
           "null",
           "takeExtension",
           "createDirectory",
@@ -104836,8 +104819,8 @@
           "last",
           "reverse",
           "toList",
-          "Para",
           "null",
+          "Para",
           "concatMap",
           "fromList",
           "Plain",
@@ -104847,7 +104830,6 @@
         "compactifyDL@424": [
           "reverse",
           "map",
-          "Para",
           "not",
           "any",
           "fromList",
@@ -105113,8 +105095,8 @@
         ],
         "stripFirstAndLast@210": [
           "uncons",
-          "Just",
-          "unsnoc"
+          "unsnoc",
+          "Just"
         ],
         "stripTrailingNewlines@174": [
           "dropWhileEnd"
@@ -105292,7 +105274,6 @@
           "writerTableOfContents"
         ],
         "addMedia@112": [
-          "Image",
           "not",
           "isURI",
           "normalise",
@@ -105452,7 +105433,6 @@
           "isTightList",
           "listItemsToDocBook",
           "deflistItemsToDocBook",
-          "RawBlock",
           "toLegacyTable",
           "isEmpty",
           "vcat",
@@ -105467,8 +105447,6 @@
           "query",
           "figureDiv",
           "blocksToInlines",
-          "Plain",
-          "Image",
           "pure",
           "imageToDocBook",
           "mconcat"
@@ -105537,7 +105515,6 @@
           "null",
           "selfClosingTag",
           "idName",
-          "Math",
           "isMathML",
           "writerHTMLMathMethod",
           "convertMath",
@@ -105549,10 +105526,8 @@
           "const",
           "everywhere",
           "mkT",
-          "RawInline",
           "report",
           "InlineNotRendered",
-          "Link",
           "stripPrefix",
           "escapeURI",
           "char",
@@ -105660,7 +105635,6 @@
           "inlineListToDokuWiki",
           "replicate",
           "linesToPara",
-          "RawBlock",
           "Format",
           "isEnabled",
           "report",
@@ -105723,7 +105697,6 @@
           "inlineListToDokuWiki",
           "return",
           "escapeString",
-          "RawInline",
           "Format",
           "isEnabled",
           "report",
@@ -105733,19 +105706,15 @@
           "escapeURI",
           "isURI",
           "uncons",
-          "Just",
-          "alt",
           "imageDims",
           "local",
           "blockListToDokuWiki"
         ],
         "isPlainOrPara@300": [],
         "isSimpleList@292": [
-          "all",
-          "OrderedList"
+          "all"
         ],
         "isSimpleListItem@283": [
-          "CodeBlock",
           "isPlainOrPara",
           "all"
         ],
@@ -105811,7 +105780,6 @@
       },
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs": {
         "addAttachment@93": [
-          "Image",
           "not",
           "isURI",
           "fetchItem",
@@ -105820,7 +105788,8 @@
           "insert",
           "MimeBundle",
           "BinaryData",
-          "return"
+          "return",
+          "Image"
         ],
         "blockToOutput@212": [
           "return",
@@ -105844,7 +105813,6 @@
         ],
         "extractCells@105": [
           "return",
-          "Div",
           "pairsToJSONMeta",
           "runStateT",
           "walkM",
@@ -105858,18 +105826,16 @@
           "null",
           "Just",
           "MimeAttachments",
-          "CodeBlock",
           "mapM",
           "lookup",
           "Code",
           "consolidateAdjacentRawBlocks",
-          "RawBlock",
-          "Format",
           "toLower",
           "JSONMeta",
           "insert",
           "String",
-          "break"
+          "break",
+          "Div"
         ],
         "extractData@236": [
           "foldM",
@@ -105918,11 +105884,7 @@
         ],
         "pandocToNotebook@59": [
           "lookupMeta",
-          "Just",
-          "MetaMap",
           "Meta",
-          "MetaInlines",
-          "Str",
           "safeRead",
           "metaToContext'",
           "deleteMeta",
@@ -105962,8 +105924,7 @@
           "return"
         ],
         "dropTilde@285": [
-          "uncons",
-          "Just"
+          "uncons"
         ],
         "escapeSpecialChars@246": [
           "plainText",
@@ -106231,16 +106192,12 @@
           "return"
         ],
         "inMultiColumn@358": [
-          "ColSpan",
-          "x",
           "multicolumnDescriptor",
           "braces",
           "literal",
           "tshow"
         ],
         "inMultiRow@376": [
-          "RowSpan",
-          "x",
           "literal",
           "tshow",
           "braces"
@@ -106504,7 +106461,6 @@
         ],
         "fixOrEscapeStr@492": [
           "uncons",
-          "Just",
           "null",
           "isSpace",
           "head",
@@ -106581,8 +106537,6 @@
           "urlEscapeBrackets",
           "Image",
           "dimension",
-          "Just",
-          "Percent",
           "tshow",
           "round",
           "length",
@@ -106716,7 +106670,6 @@
         "startsWithMarker@355": [
           "uncons",
           "dropWhile",
-          "Just",
           "null",
           "isSpace",
           "head",
@@ -106769,7 +106722,6 @@
           "mapM",
           "nest",
           "literal",
-          "RawBlock",
           "isRawFormat",
           "report",
           "BlockNotRendered",
@@ -106822,8 +106774,6 @@
           "gets",
           "blockListToOrg",
           "taskListItemToOrg",
-          "Plain",
-          "Para",
           "chomp",
           "return",
           "hang",
@@ -106845,14 +106795,12 @@
         ],
         "divToOrg@405": [
           "divBlockType",
-          "Div",
           "isAdmonition",
           "blockListToOrg",
           "return",
           "attrHtml",
           "literal",
           "chomp",
-          "Drawer",
           "vcat",
           "map",
           "text",
@@ -106899,7 +106847,6 @@
           "replaceSpecialStrings",
           "escapeString",
           "modify",
-          "RawInline",
           "elem",
           "isPrefixOf",
           "isRawFormat",
@@ -106949,8 +106896,6 @@
           "gets",
           "blockListToOrg",
           "taskListItemToOrg",
-          "Plain",
-          "Para",
           "chomp",
           "maybe",
           "literal",
@@ -106963,7 +106908,6 @@
         ],
         "orgPath@593": [
           "uncons",
-          "Just",
           "isUrl",
           "isFilePath"
         ],
@@ -107009,7 +106953,6 @@
           "concatMap"
         ],
         "shouldFix@476": [
-          "Str",
           "unsnoc",
           "all"
         ],
@@ -107017,7 +106960,6 @@
           "break"
         ],
         "tagName@173": [
-          "Span",
           "lookup"
         ],
         "taskListItemToOrg@333": [
@@ -107061,11 +107003,9 @@
           "hFlush"
         ],
         "catchX@195": [
-          "ask",
           "io",
           "runX",
           "fromException",
-          "Just",
           "throw",
           "hPrint",
           "put",
@@ -107394,7 +107334,6 @@
           "grabModeAsync"
         ],
         "handle@284": [
-          "KeyEvent",
           "withDisplay",
           "io",
           "keycodeToKeysym",
@@ -107419,10 +107358,8 @@
           "gets",
           "fromMaybe",
           "update",
-          "Just",
           "refreshKeyboardMapping",
           "ev_request",
-          "ButtonEvent",
           "d",
           "fromIntegral",
           "isRoot",
@@ -107433,7 +107370,6 @@
           "unless",
           "ctf",
           "allowEvents",
-          "CrossingEvent",
           "ev_mode",
           "queryPointer",
           "ev_window",
@@ -107462,7 +107398,6 @@
           "none",
           "sendEvent",
           "sync",
-          "PropertyEvent",
           "getAtom",
           "restart"
         ],
@@ -107541,7 +107476,6 @@
           "getWindowAttributes",
           "internAtom",
           "getWindowProperty32",
-          "Just",
           "return",
           "not",
           "wa_override_redirect",
@@ -107734,7 +107668,6 @@
         ],
         "initColor@639": [
           "handle",
-          "SomeException",
           "return",
           "allocNamedColor",
           "defaultColormap",
@@ -107799,7 +107732,6 @@
           "getWMNormalHints",
           "try",
           "getWindowAttributes",
-          "Left",
           "return",
           "fromIntegral",
           "wa_border_width",
@@ -108058,8 +107990,6 @@
           "setWindowBorder"
         ],
         "setLayout@540": [
-          "StackSet",
-          "Screen",
           "gets",
           "handleMessage",
           "layout",
@@ -108086,11 +108016,11 @@
           "withWindowAttributes",
           "fromIntegral",
           "wa_border_width",
-          "least",
           "io",
           "moveResizeWindow",
           "rect_x",
           "rect_y",
+          "least",
           "rect_width",
           "rect_height"
         ],

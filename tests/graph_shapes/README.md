@@ -2,7 +2,7 @@
 
 Numbered syntactic shapes of imports and calls, each a tiny multi-file fixture with the edges it should produce
 (#3641 step 4). The accuracy tools measure rates on pinned repositories; this catalog pins behaviour per shape, so a
-change that moves one shape fails by its ID. Python, JavaScript, TypeScript, Ruby, Go, Java, Rust, PHP, Scheme, C, C++, C#, Kotlin, Swift, Scala, Lua and Dart are seeded. A language with no extractor or catalog yet (Zig, Perl, ...) is a gap on #10127.
+change that moves one shape fails by its ID. Python, JavaScript, TypeScript, Ruby, Go, Java, Rust, PHP, Scheme, C, C++, C#, Kotlin, Swift, Scala, Lua, Dart and Zig are seeded. A language with no extractor or catalog yet (Perl, shell, ...) is a gap on #10127.
 
 ```bash
 python tests/tools/graph_shapes.py python                  # the grid
@@ -76,7 +76,7 @@ listed by node types, as `UNSEEN` (the miner has a blind spot: fix the extractor
 `raise` and `attr_*`). It checks calls only: no query captures an import statement or a decorator without arguments.
 
 **Token check** (run with it). For imports and decorators it reads the grammar's leaf tokens (`import`, the `from` of a
-re-export, `require` and the Ruby load and mixin words, `@`), not the node types the extractors switch on. Each is paired
+re-export, `require` and the Ruby load and mixin words, `@`, Zig's `@import` and `@cInclude`), not the node types the extractors switch on. Each is paired
 with the shape that holds it; one with no shape is listed as `UNSEEN` or with the reason (`import.meta`, a method with a
 receiver, ...). `test_the_recorded_report_leaves_no_token_unseen` fails the committed report if any
 `UNSEEN` row is recorded. Both checks share the grammar's parse, so neither can show what the walk and the check both miss.

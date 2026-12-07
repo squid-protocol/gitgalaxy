@@ -215,24 +215,23 @@
   },
   "haskell": {
     "families": {
-      "fn:?": 5,
+      "fn:?": 6,
       "fn:bare-name-call": 4,
-      "fn:constructor-call": 3,
-      "fn:engine-attributes-to-another-function": 33,
+      "fn:constructor-call": 4,
+      "fn:engine-attributes-to-another-function": 31,
       "fn:no-callee-field": 5,
       "fn:no-callee-field+generic": 5,
       "fn:receiver-qualified-call": 4,
       "fn:receiver-qualified-call+generic": 1,
       "fp:callback-attribution": 5,
-      "fp:not-a-call-in-ts": 81,
-      "fp:outside-ts-function": 52,
-      "fp:record-pattern": 2
+      "fp:not-a-call-in-ts": 40,
+      "fp:outside-ts-function": 30
     },
     "fn": 60,
-    "fp": 140,
+    "fp": 75,
     "matched_functions": 580,
     "parse_failures": 0,
-    "precision_pct": 94.5,
+    "precision_pct": 97.0,
     "recall_pct": 97.6,
     "tp": 2392
   },

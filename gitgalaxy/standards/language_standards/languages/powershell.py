@@ -641,7 +641,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(dispose|Remove-Variable|Remove-Item|Remove-Module|Stop-Transcript)\b",
             re.I,
         ),
-        # 47. encapsulation (Encapsulation / Access Modifiers)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # #2766: anchored to declaration shapes -- the bare words matched string
         # literals ('Private') and prose. `hidden` is the class-member modifier;
         # private: is the scope qualifier on variables and function names.

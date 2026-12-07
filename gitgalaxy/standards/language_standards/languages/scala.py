@@ -295,7 +295,7 @@ DEFINITION: dict[str, Any] = {
             r"|Socket|ServerSocket|URL)\b"
             r"|\.(?:listFiles|openStream|openConnection)\b|\breadLine\s*\("
         ),
-        # 10. api: Public Surface Area. Implicit public visibility and Scala 3 @main entry points.
+        # 10. api (Public / Exported Surface). Implicit public visibility and Scala 3 @main entry points.
         "api": re.compile(
             r"\b(export)\b|@(?:main|GetMapping|PostMapping|Endpoint|Path)\b|^[ \t]*(?:override\s+|inline\s+|transparent[ \t]+)?def\s+[^_]["
             + ID_CONTINUE
@@ -559,7 +559,7 @@ DEFINITION: dict[str, Any] = {
         "cleanup": re.compile(
             r"\b(?<!def )(?:dispose|close|cleanup|cancel|free)\b[ \t]*\(|\.(?:dispose|close|cleanup|cancel|free)\b|\b(?:bracket|finally|onException)\b"
         ),  # #2888 C1/C3: `def close():` declares and a token in a log string is a name; call or receiver form only
-        # 47. encapsulation (Encapsulation / Access Modifiers)
+        # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|protected)\b|private\[[^\]]+\]"),
         # 48. listeners (Event Listeners / Observers) Waiting for state broadcasts.
         # BUG FIX: `on\(` ends on `(` (non-word), so the shared

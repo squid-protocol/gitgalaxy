@@ -90,7 +90,7 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch (Control Flow / Branching)
         # Decisions and logical jumps. Includes modern 'when' and Elvis operator.
-        # EXCLUDES throw (bailout_hits).
+        # EXCLUDES throw (Error Exits).
         # #2545: `return` was previously counted here, making every early-return function
         # phantom-count branch mass with no real decision point -- kotlin's own JVM sibling
         # java doesn't count `return` as branch (nor do 10 other checked languages across
@@ -217,7 +217,7 @@ DEFINITION: dict[str, Any] = {
         "safety": re.compile(
             r"\?\.(?!.)|as\?|(?:\b(?:require|requireNotNull|check|checkNotNull|is|onSuccess|onFailure|runCatching)|(?<![\w-])!is)\b|\?:"
         ),
-        # 7. safety_neg: safety_bypasses (Unsafe Constructs: !! force unwrap, unsafe casts, lateinit, @Suppress)
+        # 7. safety_bypasses (Unsafe Constructs: !! force unwrap, unsafe casts, lateinit, @Suppress)
         # Force unwrapping, unsafe casts, and suppression.
         "safety_bypasses": re.compile(r"!!|as(?!\?)\b|\blateinit\s+var\b|@Suppress\b"),
         # 8. danger (High-Risk Execution / System Calls)

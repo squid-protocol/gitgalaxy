@@ -34809,7 +34809,7 @@
         "fn:bare-name-call": 7,
         "fn:compiler-directive-read-as-call": 1,
         "fn:engine-attributes-to-another-function": 2,
-        "fp:not-a-call-in-ts": 100,
+        "fp:not-a-call-in-ts": 98,
         "fp:outside-ts-function": 2,
         "fp:ts-parse-error": 74
       },

@@ -1768,6 +1768,53 @@ def test_command_code_l_before_the_last_ssa_of_a_gu_answers_the_same_on_both_run
     assert cobol_db == java_db
 
 
+# #4893: command code L before the last SSA of a GN / GHN, calls appended to DLICMD (after Q82). A GN from the start of the
+# database (after a GB) searches the whole database, as a GU does, so the walk of L_MID_STEPS applies (IMS 15.4 APIs, "L
+# command code", p. 206: "the last segment occurrence that satisfies the SSA"; "IMS disregards L at the root level").
+# With position elsewhere the text does not say which twin L picks, so both runtimes refuse it by name (register I5).
+# Written from that text before either runtime ran it.
+L_MID_GN_STEPS = [
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GN", "S-PROJ", "IOA", "SHOW1", "[  ] P1ALPHA"),
+    ("GN", "S-PROJ", "IOA", "SHOW1", "[GB]"),  # position is now the start of the database
+    ("GN", "C-DQ C-EL S-SKL", "IOA", "SHOW1", "[  ] S8X"),  # D200's last EMP (E030), its skill
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GN", "S-PROJ", "IOA", "SHOW1", "[  ] P1ALPHA"),
+    ("GN", "S-PROJ", "IOA", "SHOW1", "[GB]"),
+    ("GHN", "C-DL C-EL", "IOA", "SHOW1", "[  ] E011ABEL"),  # L at the root disregarded: the first DEPT, its last EMP
+    ("REPL", "", "IOA", "SHOW1", "[  ] E011ABEL"),
+]
+L_MID_GN_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(L_MID_GN_STEPS, 83)]
+
+
+def _l_mid_gn(s: str) -> str:
+    s = _appended(L_MID_GN_STEPS)(s)
+    return _swap("       LINKAGE SECTION.", L_MID_SSAS + "       LINKAGE SECTION.")(s)
+
+
+@E2E
+def test_command_code_l_before_the_last_ssa_of_a_gn_from_the_start_answers_the_same_on_both_runtimes(tmp_path):
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=_l_mid_gn)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=_l_mid_gn)
+    assert _lines(cobol_out) == CMD_EXPECTED + L_MID_GN_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + L_MID_GN_EXPECTED
+    assert cobol_db == java_db
+
+
+@E2E
+def test_command_code_l_before_the_last_ssa_of_a_gn_not_at_the_start_is_refused_by_name_on_both_runtimes(tmp_path):
+    why = "the command code L before the last SSA of a GN / GHN unless position is the start of the database"
+
+    def edit(s: str) -> str:
+        return _appended([("GU", "S-DEPT", "IOA", "SHOW1", ""), ("GN", "C-DQ C-EL S-SKL", "IOA", "SHOW1", "")])(s)
+
+    with pytest.raises(AssertionError, match=re.escape(why)):
+        _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert why in (e.value.stderr or b"").decode("utf-8")
+
+
 def _swap(old: str, new: str):
     def edit(s: str) -> str:
         assert old in s
@@ -1826,11 +1873,9 @@ def _swaps(*pairs: tuple[str, str]):
         (_swap("F-ISRT PCB1 IOA C-DQ C-EF", "F-ISRT PCB1 IOA C-CE2"), "the command code C on an ISRT's object segment"),
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-CE2", "CALL 'CBLTDLI' USING F-GU PCB1 IOA C-CDE"),
          "the command code D beside C"),
-        # L before the last SSA is modelled on a GU only (#4893), and not beside U / V
-        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA S-DEPT C-EL", "CALL 'CBLTDLI' USING F-GN PCB1 IOA C-DL C-EL"),
-         "the command code L other than"),  # L on a path SSA of a GN
-        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DQ C-EL", "CALL 'CBLTDLI' USING F-GN PCB1 IOA C-DQL C-EL"),
-         "the command code L other than"),  # qualified L on a path SSA of a GN
+        # L before the last SSA is modelled on a GU and a GN from the start (#4893), not on a GNP, and not beside U / V
+        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA S-DEPT C-EL", "CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-DL C-EL"),
+         "the command code L other than"),  # L on a path SSA of a GNP
         (_swap("IOA S-DEPT C-EL", "IOA C-DL C-EU"), "the command code L other than"),  # L before an SSA with U
         # a qualified L on an ISRT
         (_swap("F-ISRT PCB1 IOA C-DQ C-EF", "F-ISRT PCB1 IOA C-DQ C-EQL"), "the command code L other than"),

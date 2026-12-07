@@ -1879,6 +1879,11 @@ public class DatasetResolver {
     /** #4891: the datasets of a concatenated DD in the order coded, null for any other path (the reader of what
      *  `concatenation` writes). It is read only. */
     public static List<Path> parts(String dd, String mode, Path p) {
+        if (p != null && p.getFileName() != null && p.getFileName().toString().startsWith("SYSOUT." + dd + ".")
+                && (mode.equals("INPUT") || mode.equals("I-O"))) {
+            throw new UnsupportedOperationException("OPEN " + mode + " of " + dd + ", a SYSOUT DD: IBM refuses a read "
+                    + "of a spool, so what the job's own file holds is no claim (#10086)");
+        }
         Path list = p == null ? null : p.resolve(".concatenation");
         if (list == null || !Files.isRegularFile(list)) {
             return null;
@@ -1944,8 +1949,8 @@ public class DatasetResolver {
 
     /** SYSOUT: the spool, a file of the job's own per step that allocates the DD name (`SYSOUT.<dd>.<n>` beside the
      *  DUMMY files, n counting the steps), so an earlier step's output is still there after a later step's DD of the
-     *  same name, as IBM's separate SYSOUT data sets are (#10086). Output only: IBM refuses an OPEN INPUT of a
-     *  SYSOUT DD, which is not modelled, so what a reader would see here is no claim. */
+     *  same name, as IBM's separate SYSOUT data sets are (#10086). Output only: `parts` refuses an OPEN INPUT / I-O
+     *  of it by name (IBM refuses that OPEN), so what a reader would see here is no claim. */
     private Path spool(Dd dd) {
         try {
             long id = job.get() == null ? 0L : job.get();

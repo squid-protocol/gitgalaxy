@@ -229,6 +229,13 @@ def test_own_class_and_root_scoped_construction(method, lang, ext):
     assert ("copy", f"node.{ext}:initialize") in _edges({f"node.{ext}": code}, lang)
 
 
+@pytest.mark.parametrize("call", ["new", "new(1)", "self.new", "x = new"])
+def test_singleton_class_body_constructs_the_enclosing_class(call):
+    """`class << self` is Ruby only (Crystal writes `def self.x`)."""
+    code = _NODE.format(body=f"  class << self\n    def copy\n      {call}\n    end\n  end\n")
+    assert ("copy", "node.rb:initialize") in _edges({"node.rb": code})
+
+
 def test_own_class_construction_without_initialize_is_the_class():
     code = _PLAIN_NODE.format(body="  def self.copy\n    new\n  end\n")
     assert _edges({"node.rb": code}) == {("copy", "node.rb:Node")}
@@ -248,6 +255,8 @@ def test_root_scoped_namespace_reaches_initialize():
         "  def copy\n    self.new\n  end\n",
         "  def copy\n    # self.class.new\n    'self.class.new'\n  end\n",
         "  def self.copy\n    # new\n    'new'\n  end\n",
+        "  def self.copy\n    self.class.new\n  end\n",  # `self.class` of a class is Class
+        "  class << self\n    def copy\n      self.class.new\n    end\n  end\n",
         "  def self.copy\n    :new\n  end\n",
         "  def self.copy\n    {new: 1}\n  end\n",
         "  def copy\n    ::Other.new\n  end\n",

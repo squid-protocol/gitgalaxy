@@ -300,7 +300,7 @@ DEFINITION: dict[str, Any] = {
             r"\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)",
             re.I,
         ),
-        # structural_boundaries: procedure/function/begin/end (per #76's
+        # structural_boundaries (Structural Keywords): procedure/function/begin/end (per #76's
         # explicit checklist) plus package (Ada's module/namespace
         # boundary keyword) and return (statement form, distinct from
         # func_start's own "return TYPE" clause).

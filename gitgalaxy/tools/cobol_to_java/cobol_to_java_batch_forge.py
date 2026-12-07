@@ -443,6 +443,9 @@ class BatchForge:
         if not why and bias != "JOB" and any(d.get("generation") for st in steps for d in st.dds):
             why = (f"the JOB statement codes GDGBIAS={bias}, and the generated job resolves a relative generation "
                    "number once per job (GDGBIAS=JOB) only")  # fmt: skip
+        if not why and (typrun := str(j.get("typrun") or "")) and typrun != "RUN":  # #10065
+            why = (f"the JOB statement codes TYPRUN={typrun}, and the generated job always runs its steps "
+                   "(SCAN checks the JCL and runs nothing; HOLD and JCLHOLD delay the job)")  # fmt: skip
         if not why and j.get("restart"):  # #4891: the generated job always starts at the first step
             why = (f"the JOB statement codes RESTART={j['restart']}, and the generated job runs from its first step "
                    "(a restart is answered by jcl_restart, not forged)")  # fmt: skip

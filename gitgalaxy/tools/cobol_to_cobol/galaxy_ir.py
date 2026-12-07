@@ -792,6 +792,7 @@ class EngineJobFlow:
     disp_abnormal: str | None = None  # #4891: DISP's abnormal-end disposition, None when not coded
     gdgbias: str | None = None  # #4891: a JOB row's GDGBIAS=, as written
     restart: str | None = None  # #4891: a JOB row's RESTART= step, as written (no checkid)
+    typrun: str | None = None  # #10065: a JOB row's TYPRUN=, upper-cased
     rd: str | None = None  # #4891: an EXEC row's RD=, as written
     # #3710: a runner step (IKJEFT01 / DFSRRC00): the programs it runs and how (comma-joined,
     # in order: RUN PROGRAM / TSO CALL / TSO EXEC / DFSRRC00), and a SYSTSIN read from a member.
@@ -5053,6 +5054,8 @@ class GalaxyIR:
             for job_key, job, rows in self._jobs_of(f):
                 if job.gdgbias:  # #4891: presence-keyed, carried on the job's own entry
                     job_key = {**job_key, "gdgbias": job.gdgbias}
+                if job.typrun:  # #10065: presence-keyed; the forge refuses the job by name
+                    job_key = {**job_key, "typrun": job.typrun}
                 if job.restart:  # #4891: presence-keyed; the forge refuses the job by name
                     job_key = {**job_key, "restart": job.restart}
                 steps = []
@@ -7635,9 +7638,13 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
         # #3451: JCL job flow. A pre-#3451 database has none.
         if _has_table(cur, "job_flow_data"):
             normal_col = "disp_normal" if _has_column(cur, "job_flow_data", "disp_normal") else "NULL"  # #3622
-            end_cols = (  # #4891
-                "disp_abnormal, gdgbias" if _has_column(cur, "job_flow_data", "disp_abnormal") else "NULL, NULL"
-            ) + (", restart, rd" if _has_column(cur, "job_flow_data", "restart") else ", NULL, NULL")
+            end_cols = (
+                (  # #4891
+                    "disp_abnormal, gdgbias" if _has_column(cur, "job_flow_data", "disp_abnormal") else "NULL, NULL"
+                )
+                + (", restart, rd" if _has_column(cur, "job_flow_data", "restart") else ", NULL, NULL")
+                + (", typrun" if _has_column(cur, "job_flow_data", "typrun") else ", NULL")
+            )
             runner_cols = (  # #3710
                 "runs, runs_via, systsin_member" if _has_column(cur, "job_flow_data", "runs") else "NULL, NULL, NULL"
             )
@@ -7697,6 +7704,7 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
                             gdgbias=row[30],
                             restart=row[31],
                             rd=row[32],
+                            typrun=row[33],
                         )
                     )
         # #3455: file definitions. A pre-#3455 database has neither table.

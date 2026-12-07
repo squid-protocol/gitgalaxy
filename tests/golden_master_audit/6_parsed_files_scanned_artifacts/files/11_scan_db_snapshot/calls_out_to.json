@@ -189205,6 +189205,7 @@
           "ProducerStateManagerConfig"
         ],
         "asyncDelete@1299": [
+          "synchronized",
           "removeLogAndMetrics",
           "abortCleaning",
           "updateCheckpoints",
@@ -189374,6 +189375,7 @@
           "get"
         ],
         "getOrCreateLog@1028": [
+          "synchronized",
           "getLog",
           "getOrElse",
           "KafkaStorageException",
@@ -189408,6 +189410,7 @@
         "handleLogDirFailure@235": [
           "handleLogDirFailure",
           "warn",
+          "synchronized",
           "remove",
           "File",
           "fatal",
@@ -189582,6 +189585,7 @@
           "closeHandlers"
         ],
         "replaceCurrentWithFutureLog@1222": [
+          "synchronized",
           "get",
           "KafkaStorageException",
           "info",
@@ -190274,6 +190278,7 @@
         ],
         "adjustForLargeFileSystems@1277": [],
         "alterReplicaLogDirs@1126": [
+          "synchronized",
           "map",
           "logFutureDirName",
           "InvalidTopicException",
@@ -190732,6 +190737,7 @@
           "isLogDirOnline",
           "directoryId",
           "warn",
+          "synchronized",
           "filter",
           "exists",
           "map",
@@ -190828,6 +190834,7 @@
           "getPartitionOrException"
         ],
         "markPartitionOffline@2140": [
+          "synchronized",
           "get",
           "put",
           "Offline",

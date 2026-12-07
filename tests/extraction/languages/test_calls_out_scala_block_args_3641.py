@@ -72,6 +72,16 @@ def test_block_argument_call_keeps_its_qualifier():
         ("val t = xs.size\n    { t }", "size"),  # a block on the next line is its own expression
         ("if (ok) { 1 } else { 2 }", "else"),
         ("class Box[T] {\n    }", "Box"),
+        ("class A extends B with C {\n    }", "C"),
+        ("class A(x: Int) extends B(x) with C {\n    }", "C"),
+        ("case class A(x: Int) extends B {\n    }", "B"),
+        ("sealed trait A extends B {\n    }", "B"),
+        ("val o = new A with B {\n    }", "B"),
+        ("type T = A with B { def x: Int }", "B"),
+        ("given Show[Int] with {\n    }", "with"),
+        ("private object Local {\n    }", "Local"),
+        ("inline given Local {\n    }", "Local"),
+        ("opaque type T = Int\n    object X {\n    }", "X"),
         ("// xs.foreach { x => x }", "foreach"),
         ('val s = "xs.foreach { x }"', "foreach"),
     ],
@@ -103,7 +113,7 @@ def test_types_keywords_and_text_are_not_calls(body, absent):
         ("val a = 1\n    synchronized { a }", {"synchronized"}),
         ("xs.foreach { x =>\n      x\n    }\n    synchronized { 1 }", {"synchronized"}),
         ("val s = xs\n      .mkString\n    synchronized { s }", {"synchronized"}),
-        ("val s = \"a\"\n\n    // note\n    synchronized { s }", {"synchronized"}),
+        ('val s = "a"\n\n    // note\n    synchronized { s }', {"synchronized"}),
         ("object Inner:\n      before { 1 }", {"before"}),
         ("new Base { }", {"Base"}),
         ("new Base[Int] { }", {"Base"}),
@@ -115,6 +125,34 @@ def test_bare_block_argument_calls_are_recorded(body, callees):
 
 def test_bare_block_argument_call_has_no_qualifier():
     assert _unit("intercept[Error] { 1 }")["calls_out_qualifiers"]["intercept"] == [""]
+
+
+@pytest.mark.parametrize(
+    "body, callees",
+    [
+        ("xs map { x => x }", {"map"}),
+        ("xs map{ x => x }", {"map"}),
+        ("lock synchronized { 1 }", {"synchronized"}),
+        ("xs filter { x => x } map { x => x }", {"filter", "map"}),
+        ("foo(1) map { x => x }", {"map"}),
+        ("xs.toList map { x => x }", {"map"}),
+        ("xs(0) flatMap { x => x }", {"flatMap"}),
+        ("val ys = arr[Int] map { x => x }", {"map"}),
+        ("val y = xs map[Int] { x => x }", {"map"}),
+        ('"a list" in { 1 }', {"in"}),
+        ('s"a ${xs}" should { 1 }', {"should"}),
+        ("1 to { 3 }", {"to"}),
+        ("val y = if (xs.isEmpty) a map { x => x } else b", {"map"}),
+        ("xs foreach { x => x map { y => y } }", {"foreach", "map"}),
+        ("val ys = for (x <- xs) yield x map { y => y }", {"map"}),
+    ],
+)
+def test_infix_block_argument_calls_are_recorded(body, callees):
+    assert callees <= set(_unit(body)["calls_out_to"])
+
+
+def test_infix_call_has_no_qualifier():
+    assert _unit("xs map { x => x }")["calls_out_qualifiers"]["map"] == [""]
 
 
 @pytest.mark.parametrize(
@@ -140,10 +178,6 @@ def test_bare_block_argument_call_has_no_qualifier():
         ("try { 1 } finally { 2 }", "finally"),
         ("val y = for (x <- xs) yield { x }", "yield"),
         ("xs.head match { case x => x }", "match"),
-        ('"a list" in { 1 }', "in"),
-        ('s"a ${xs}" should { 1 }', "should"),
-        ('"a long name" +\n      "and more"\n        should { 1 }', "should"),
-        ("lock synchronized { 1 }", "synchronized"),  # infix: its own #10126 line
         ("// synchronized { 1 }", "synchronized"),
         ('val s = "synchronized { 1 }"', "synchronized"),
         ("@volatile { }", "volatile"),
@@ -158,7 +192,8 @@ def test_declarations_types_infix_and_text_are_not_bare_calls(body, absent):
     [
         ("log match { case _ => 1 }", "log"),  # the word before `match {` is not the call
         ("lock synchronized { 1 }", "lock"),
-        ('xs should have { 1 }', "should"),
+        ("xs map { x => x }", "xs"),
+        ("xs should have { 1 }", "should"),
         ("leader.log match { case _ => 1 }\n    x match {\n    }", "x"),
         ('s"a" + error should { 1 }', "error"),
     ],
@@ -177,7 +212,7 @@ def test_pattern_and_rewrite_are_redos_immune(payload):
 
 def test_rewrite_scales_linearly():
     rewrite = _RULES["_calls_out_rewrite"]
-    assert_scales_linearly(lambda n: rewrite("x extends a.b { y.f { " * n), 4000, 16000, what="scala rewrite")
+    assert_scales_linearly(lambda n: rewrite("x extends a.b { y.f { z map { " * n), 4000, 16000, what="scala rewrite")
 
 
 @pytest.mark.parametrize("unit", ["a b { c { ", "x\n  f {\n", "\n\n\n\nf {"])

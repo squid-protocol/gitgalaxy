@@ -32,6 +32,8 @@ from .._shared_patterns import (
 # `__typeof` alone leaves `__weak (`, a new false call).
 # And the `in` of a for-in loop before a parenthesised collection (`for (id v in (NSArray *)x)`): it follows the loop
 # variable, so `for (i = in(x);` stays a call. The whole `for (... in` is blanked; the collection is still read.
+# The variable's declaration may hold parentheses nested two deep (`__typeof(a) v`, a block type `void (^b)(void)`),
+# and holds no `=`, which a C-style loop's initializer does.
 _NON_CALL_WORDS = re.compile(
     BLOCK_SYNTAX_TYPE_NAME.pattern + r"|:\s*(?:@?\[(?:[^\[\]]|\[[^\[\]]{0,120}\]){0,200}\]"
     r"|(?:[&*]\s*)?["
@@ -48,7 +50,8 @@ _NON_CALL_WORDS = re.compile(
     r"\((?:[^()]|\([^()]*\)){0,200}\)"
     r"|(?<![" + ID_CONTINUE + r"])(?:(?:__weak|__strong|__unsafe_unretained|__autoreleasing|__block|__unused"
     r"|const|volatile|static|register)\s+){0,4}__typeof(?:__)?(?=\s*\()"
-    r"|(?<![" + ID_CONTINUE + r"])for\s*\([^;(){}\[\]]{0,200}?(?<=[" + ID_CONTINUE + r"*>])\s{1,80}in(?=\s*\()"
+    r"|(?<![" + ID_CONTINUE + r"])for\s*\((?:[^;(){}\[\]=]|\((?:[^;(){}=]|\([^;(){}=]{0,80}\)){0,100}\)){0,200}?"
+    r"(?<=[" + ID_CONTINUE + r"*>)])\s{1,80}in(?=\s*\()"
 )
 
 _DICT_RECEIVER_RE = re.compile(r"\[[ \t\r\n]*@\{")

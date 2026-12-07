@@ -85,6 +85,9 @@ def test_what_is_not_answered_is_refused_by_name():
         "after the EXEC",
     ):
         assert name in refused, name
+    # the nested expansion runs (test_nested_calls_are_flattened_under_the_outer_call_in_if_flow): only the naming is open
+    assert "procedure called from a procedure is named in IF flow" in refused
+    assert "nested procedure calls evaluated in IF flow" not in refused
     invalid = " ".join(r["construct"] for r in DOC["invalid"])
     for name in ("15 levels", "JOB, PROC, PEND or JCLLIB", "assigned nowhere"):
         assert name in invalid, name

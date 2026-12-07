@@ -653,7 +653,7 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
     int is_gnp = !strncmp(fn, "GNP ", 4) || !strncmp(fn, "GHNP", 4);
     if (k > 1 && s[0].cat)
         for (int i = 0; i < k; i++)
-            if (s[i].par || s[i].first || (s[i].last && i > 0) || s[i].path || s[i].enq || s[i].up || s[i].vee || s[i].norepl) /* #4893: L on the C SSA itself is accepted */
+            if ((s[i].par && (i > 0 || is_gnp || is)) || s[i].first || (s[i].last && i > 0) || s[i].path || s[i].enq || s[i].up || s[i].vee || s[i].norepl) /* #4893: L on the C SSA itself is accepted */
                 refuse("the command code C beside another SSA with a command code");
     for (int i = 0; i < k; i++) {
         /* #4893: L beside C on the C SSA of a get is accepted (lower SSAs may follow): every key is unique, so the last twin that satisfies it is the only one */

@@ -958,6 +958,64 @@ def test_command_code_c_after_unqualified_d_ssas_answers_the_same_on_both_runtim
     assert cobol_db == java_db
 
 
+# #4893: command code P on the C SSA of a GU / GHU / GN / GHN with SSAs for lower levels after it, calls appended to
+# DLICMD (so after Q82). IBM IMS 15.4 Application Programming APIs, Table 57 marks P and C for every get; "P command
+# code": parentage is set "at the level of the SSA" it is coded on, a higher level than the segment retrieved; "C command
+# code": the key is the path "qualified on their keys", so the C SSA is the EMP level. The GNP after each call walks the
+# EMP's skills (S2JAVA after S1COBOL); without P parentage would be the childless SKILL and the GNP would answer GE.
+CP_LOWER_STEPS = [
+    ("GU", "C-CE1P S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GN", "C-CE1P S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GU", "C-CE1 S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),  # no P: parentage is the SKILL, which has no children
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
+    ("GU", "C-CE1P S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),  # a get that fails answers GE as ever
+    ("GU", "C-CX9P S-SKL", "IOA", "SHOW1", "[GE]"),
+]
+CP_LOWER_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CP_LOWER_STEPS, 83)]
+
+
+def _cp_lower(steps):
+    cpath = _cpath(steps)
+    item = """       01  C-CE1P.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CP('.
+           05 FILLER             PIC X(9) VALUE 'D100E001)'.
+       01  C-CX9P.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CP('.
+           05 FILLER             PIC X(9) VALUE 'D100E999)'.
+"""
+
+    def edit(s: str) -> str:
+        return cpath(_swap("       LINKAGE SECTION.", item + "       LINKAGE SECTION.")(s))
+
+    return edit
+
+
+@E2E
+def test_command_code_p_on_the_c_ssa_before_lower_levels_answers_the_same_on_both_runtimes(tmp_path):
+    edit = _cp_lower(CP_LOWER_STEPS)
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CP_LOWER_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CP_LOWER_EXPECTED
+    assert cobol_db == java_db
+
+
+@E2E
+def test_p_on_a_c_ssa_before_lower_levels_of_a_gnp_is_refused_by_both_runtimes(tmp_path):
+    edit = _cp_lower(
+        [("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA")] + [("GNP", "C-CE1P S-SKL", "IOA", "SHOW1", "x")]
+    )
+    why = "the command code C beside another SSA with a command code"
+    with pytest.raises(AssertionError, match=why):
+        _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert why in e.value.stderr.decode("utf-8")
+
+
 # #4893: command code C after unqualified D SSAs on a GNP / GHNP, calls appended to DLICMD (so after Q82). IBM IMS 15.4
 # Application Programming APIs, "C command code": "To return segments to your program in the path to the segment specified by
 # the concatenated key, you can use unqualified SSA containing the D command code" (`PATIENT *D` then `ILLNESS *C(key)`);

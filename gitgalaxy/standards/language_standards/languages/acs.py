@@ -49,7 +49,7 @@ DEFINITION: dict[str, Any] = {
             r"(\([^)\n]{0,300}\))",
             re.M | re.I,
         ),
-        # 3. structural_boundaries: unconditional transfers; `terminate` / `restart` end or rerun a script.
+        # 3. structural_boundaries (Structural Keywords): unconditional transfers; `terminate` / `restart` end or rerun a script.
         "structural_boundaries": re.compile(r"\b(?:return|break|continue|goto|terminate|restart)\b", re.I),
         # 4. func_start: a `script` or `function` header. A call statement never starts with either keyword.
         "func_start": re.compile(

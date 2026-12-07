@@ -291,7 +291,7 @@ DEFINITION: dict[str, Any] = {
             re.I,
         ),
         "short_circuit": re.compile(r"\b(?:and[ \t]+then|or[ \t]+else)\b", re.I),
-        # args: parameter profile following a procedure/function name.
+        # args (Calls & Signatures With Arguments): parameter profile following a procedure/function name.
         # Bounded 3-level nested-paren capture (Rule 11) since default
         # expressions routinely contain nested calls/aggregates, e.g.
         # `Y : Integer := Compute(A, (B + C))`.
@@ -384,7 +384,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bAda\.Sequential_IO\b|\bGNAT\.Sockets\b",
             re.I,
         ),
-        # api: per #76's explicit ask -- package specifications. EXCLUDES
+        # api (Public / Exported Surface): per #76's explicit ask -- package specifications. EXCLUDES
         # "package body" (private implementation, not a public spec) and
         # "package X is new ..." (generic package instantiation, not a
         # spec declaration -- both use negative lookaheads, not an
@@ -408,7 +408,7 @@ DEFINITION: dict[str, Any] = {
             r"^(?:procedure|function)[ \t]+[" + ID_START + r"]",
             re.M | re.I,
         ),
-        # state_mutation: Ada's assignment operator `:=` is lexically
+        # state_mutation (State Mutation): Ada's assignment operator `:=` is lexically
         # distinct from `=` (equality) -- no ambiguity to guard against.
         "state_mutation": re.compile(
             # #2765 contract: `X := v` at statement start writes; `X : T := v` declares
@@ -612,11 +612,11 @@ DEFINITION: dict[str, Any] = {
         "explicit_casts": re.compile(
             r"\b(?<![" + ID_CONTINUE + r"])[" + ID_START + r"][" + ID_CONTINUE + r".]*'\(", re.I
         ),
-        # panics_and_aborts: `raise` (exception propagation) and
+        # panics_and_aborts (Error Exits): `raise` (exception propagation) and
         # `abort` (forceful task termination -- the schema's own
         # baseline definition lists "abort()" as a canonical example).
         "panics_and_aborts": re.compile(r"\braise\b|\babort\b", re.I),
-        # thread_sleeps: the `delay` statement.
+        # thread_sleeps (Sleeps & Timed Waits): the `delay` statement.
         "thread_sleeps": re.compile(r"\bdelay\b", re.I),
         # bitwise_ops: Interfaces' Shift_Left/Shift_Right/Rotate_Left/
         # Rotate_Right, and `xor` (unlike bare `and`/`or`, `xor` has no
@@ -627,7 +627,7 @@ DEFINITION: dict[str, Any] = {
         # sync_locks: protected objects/types are Ada's built-in
         # monitor/mutex primitive. Intentionally overlaps concurrency.
         "sync_locks": re.compile(r"\bprotected\b|\bSuspension_Object\b", re.I),
-        # immutability_locks: the `constant` keyword.
+        # immutability_locks (Immutability): the `constant` keyword.
         "immutability_locks": re.compile(r"\bconstant\b", re.I),
         # cleanup: Ada.Unchecked_Deallocation (the generic instantiated
         # to build a "Free" procedure) and Ada.Finalization/Finalize
@@ -636,7 +636,7 @@ DEFINITION: dict[str, Any] = {
         # C's free()/dispose(), a normal cleanup action, not a type-
         # safety bypass.
         "cleanup": re.compile(r"\bAda\.Unchecked_Deallocation\b|\bFinalize\b|\bAda\.Finalization\b", re.I),
-        # encapsulation: the `private` keyword (package private parts,
+        # encapsulation (Private Scope): the `private` keyword (package private parts,
         # private type declarations).
         "encapsulation": re.compile(r"\bprivate\b", re.I),
         # listeners: a task entry declaration -- the endpoint waiting to

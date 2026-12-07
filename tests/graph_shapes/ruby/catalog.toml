@@ -2228,7 +2228,7 @@ expect = []
 id = "CALL-RB-139"
 kind = "call"
 title = "bare new inside class << self"
-shape = "call:name+no-parens"
+shape = "call:bare"
 status = "supported"
 expect = ["app.rb:build -> app.rb:initialize"]
 [case.files]
@@ -2248,7 +2248,7 @@ expect = []
 id = "CALL-RB-141"
 kind = "call"
 title = "root-scoped construction of a class in another file"
-shape = "call:new+scoped"
+shape = "call:new+no-parens"
 status = "supported"
 expect = ["app.rb:main -> greeter.rb:initialize"]
 [case.files]

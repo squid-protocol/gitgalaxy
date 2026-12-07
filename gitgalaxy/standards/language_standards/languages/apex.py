@@ -397,7 +397,7 @@ DEFINITION: dict[str, Any] = {
         "cleanup": re.compile(
             r"\b(Database\.rollback|clear)\s*\(", re.I
         ),  # #2878 C6: emptyRecycleBin is high_risk_execution\'s
-        # 47. encapsulation (Encapsulation / Access Modifiers)
+        # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|protected)\b", re.I),
         # 48. listeners (Event Listeners / Observers) Triggers listening for events.
         "listeners": re.compile(r"^[ \t]*trigger\s+[a-z_]\w*\s+on\b", re.I | re.M),

@@ -508,6 +508,7 @@ static int expand_cat(Ssa *s, int k) {
     s[depth - 1].par = src.par;
     s[depth - 1].path = src.path; /* #4893: D on the C SSA codes the C segment's own level */
     s[depth - 1].first = src.first;
+    s[depth - 1].norepl = src.norepl; /* #4893: N beside D on the C SSA (a get-hold) leaves the C segment out of the path REPL */
     return depth + k - 1;
 }
 
@@ -661,7 +662,7 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
     int is_gnp = !strncmp(fn, "GNP ", 4) || !strncmp(fn, "GHNP", 4);
     if (k > 1 && s[0].cat)
         for (int i = 0; i < k; i++)
-            if ((s[i].par && (i > 0 || is)) || (s[i].first && (i > 0 || !(gu || is))) || (s[i].last && i > 0) || (s[i].path && (i > 0 || is)) || (s[i].enq && (i > 0 || is)) || ((s[i].up || s[i].vee) && i > 0) || s[i].norepl) /* #4893: L, P, Q, U and V on the C SSA of a get are accepted, F too on a GU and an ISRT */
+            if ((s[i].par && (i > 0 || is)) || (s[i].first && (i > 0 || !(gu || is))) || (s[i].last && i > 0) || (s[i].path && (i > 0 || is)) || (s[i].enq && (i > 0 || is)) || ((s[i].up || s[i].vee) && i > 0) || (s[i].norepl && i > 0)) /* #4893: L, P, Q, U and V on the C SSA of a get are accepted, F too on a GU and an ISRT */
                 refuse("the command code C beside another SSA with a command code");
     for (int i = 0; i < k; i++) {
         /* #4893: L beside C on the C SSA of a get or ISRT is accepted (lower SSAs may follow): every key is unique, so the last twin that satisfies it is the only one */

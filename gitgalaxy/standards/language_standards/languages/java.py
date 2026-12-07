@@ -160,7 +160,7 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch (Control Flow / Branching)
         # Includes modern switch expressions (yield) and pattern guards (when).
-        # EXCLUDES: Exceptions (throw) - moved to bailout_hits. A `catch` (and `try`/`finally`) is a
+        # EXCLUDES: Exceptions (throw) - moved to Error Exits. A `catch` (and `try`/`finally`) is a
         # handler, not a decision (branch_rule_contract.md corollary 1; #8867): it stays out.
         # The short-circuit `&&` / `||` open a runtime choice and count, as in every sibling C-style rule (#8867).
         # A ternary is one decision, counted at its `?`. A `:` is never one: the
@@ -248,7 +248,7 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 3. structural_boundaries (Structural Keywords)
-        # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and final (freeze_hits).
+        # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and final (Immutability).
         "structural_boundaries": re.compile(
             r"\b(void|return|break|continue|import|package|class|interface|enum|record|extends|implements|var|sealed|non-sealed|permits|new|throws|module|requires|exports|opens|provides|uses)\b"
         ),
@@ -420,7 +420,7 @@ DEFINITION: dict[str, Any] = {
             r"|@(RestController|Controller|Service|Component|Bean|Produces|Consumes|RequestMapping|GetMapping|PostMapping|PutMapping|DeleteMapping|PatchMapping|Endpoint|WebFilter)\b"
         ),
         # 11. flux (State Mutation)
-        # Mutation of state. EXCLUDES final (freeze_hits).
+        # Mutation of state. EXCLUDES final (Immutability).
         # BUG FIX (ReDoS): confirmed genuine O(n^2) scaling (0.045s/
         # 0.18s/0.71s/2.85s/11.2s for n=5k/10k/20k/40k/80k, ~4x per
         # doubling) against a long run of plain word characters with

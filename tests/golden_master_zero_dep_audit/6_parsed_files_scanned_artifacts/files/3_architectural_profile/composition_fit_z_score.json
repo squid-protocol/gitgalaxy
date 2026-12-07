@@ -4246,7 +4246,7 @@
       "shell/curl/ech_tests.sh": 2.34,
       "shell/curl/firefox-db2pem.sh": 0.279,
       "shell/curl/gnv_curl_configure.sh": 0.276,
-      "shell/curl/initscript.sh": 0.497,
+      "shell/curl/initscript.sh": 0.521,
       "shell/curl/make-docs.sh": 0.208,
       "shell/curl/make-include.sh": -0.015,
       "shell/curl/make-lib.sh": 0.567,

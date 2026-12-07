@@ -310,15 +310,15 @@
       "fn:bare-name-call": 7,
       "fn:compiler-directive-read-as-call": 1,
       "fn:engine-attributes-to-another-function": 2,
-      "fp:not-a-call-in-ts": 100,
+      "fp:not-a-call-in-ts": 98,
       "fp:outside-ts-function": 2,
       "fp:ts-parse-error": 74
     },
     "fn": 10,
-    "fp": 176,
+    "fp": 174,
     "matched_functions": 619,
     "parse_failures": 0,
-    "precision_pct": 89.9,
+    "precision_pct": 90.0,
     "recall_pct": 99.4,
     "tp": 1573
   },

@@ -133,8 +133,9 @@ def job_cases(jobs_dir: Path = JOB_CASES, cases_dir: Path = CASES_DIR) -> dict[s
         if job.get("kind") != "job" or not steps:
             continue
         case = cases_dir / steps[0]["case"] / "case.json"
-        if case.is_file():
-            out.setdefault(_load(case)["corpus"], []).append(str(job.get("job") or f.stem))
+        corpus = (_load(case) if case.is_file() else job).get("corpus")  # utility steps only: the job's own (#10497)
+        if corpus:
+            out.setdefault(corpus, []).append(str(job.get("job") or f.stem))
     return {k: sorted(set(v)) for k, v in out.items()}
 
 

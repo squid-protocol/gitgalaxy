@@ -22,7 +22,18 @@ import progress_report
 import s2_job_proofs
 
 CASES = sorted((TOOLS.parent / "equivalence" / "jobs").glob("carddemo-job-*.json"))
-LOADS = {"acctfile", "cardfile", "custfile", "discgrp", "tcatbalf", "trancatg", "tranfile", "trantype", "xreffile"}
+LOADS = {
+    "acctfile",
+    "cardfile",
+    "custfile",
+    "discgrp",
+    "tcatbalf",
+    "trancatg",
+    "tranfile",
+    "trantype",
+    "xreffile",
+    "esdsrrds",
+}
 
 JCL = """//LOAD    JOB 'X'
 //S1      EXEC PGM=IDCAMS
@@ -124,7 +135,6 @@ def test_a_java_difference_stops_the_case(tmp_path, monkeypatch):
         ("DSN=APP.IN.PS", "DSN=APP.OTHER.PS", "the case feeds it APP.IN.PS"),
         ("DSN=APP.K\n", "DSN=APP.J\n", "the case the cluster APP.K"),
         ("//INDD     DD", "//EXTRA    DD DSN=APP.E\n//INDD     DD", "the case declares"),
-        ("//S4      EXEC PGM=IDCAMS\n", "//S4      EXEC PGM=IDCAMS\n//INDD DD DSN=APP.IN.PS\n", "two JCL steps"),
         ("//OUTDD    DD", "//         DD DSN=APP.MORE\n//OUTDD    DD", "concatenated DD"),
     ],
 )
@@ -228,3 +238,74 @@ def test_the_committed_file_loads_are_job_cases_both_readers_find():
         corpus = job["corpus"]
         assert any(c["job"] == name.upper() for c in s2_job_proofs.discover_job_cases() if c["corpus"] == corpus), name
         assert name.upper() in progress_report.job_cases()[corpus], name
+
+
+def test_a_sequential_dd_two_jcl_steps_only_read_is_accepted(tmp_path, monkeypatch):
+    jcl = JCL.replace("//S4      EXEC PGM=IDCAMS\n", "//S4      EXEC PGM=IDCAMS\n//INDD DD DSN=APP.IN.PS\n")
+    rc, report, seen = _run(tmp_path, monkeypatch, _job(), jcl=jcl)
+    assert rc == 0 and report["proven"] is True, report["steps"][0]
+    assert sorted(seen[0][3][-1][1]) == ["INDD"]
+
+
+def test_a_sequential_dd_one_step_writes_and_another_uses_is_refused(tmp_path, monkeypatch):
+    # S4 copies the ESDS, which holds the input twice over, back onto INDD: S3 would not be handed what S4 wrote
+    twice = "   REPRO INFILE(INDD) OUTDATASET(APP.E)\n"
+    jcl = JCL.replace(
+        "   DEFINE AIX (NAME(APP.AIX) RELATE(APP.K) KEYS(4 4) RECORDSIZE(40 40))\n",
+        "   DEFINE CLUSTER (NAME(APP.E) NONINDEXED RECORDSIZE(8 8))\n"
+        + twice
+        + twice
+        + "   REPRO INDATASET(APP.E) OUTFILE(INDD)\n",
+    ).replace("//S4      EXEC PGM=IDCAMS\n", "//S4      EXEC PGM=IDCAMS\n//INDD DD DSN=APP.IN.PS\n")
+    rc, report, seen = _run(tmp_path, monkeypatch, _job(), jcl=jcl)
+    assert rc == 1 and not seen and "two JCL steps" in report["steps"][0]["stopped"], report["steps"][0]
+
+
+def _keyless_jcl(second="NUMBERED"):
+    """As ESDSRRDS: a step defines a cluster, the next loads it (its DD is allocated, so it must exist by then)."""
+    define = "//D{0}      EXEC PGM=IDCAMS\n//SYSIN DD *\n   DEFINE CLUSTER (NAME(APP.{1}) {2} RECORDSIZE(8 8))\n/*\n"
+    load = "//{0}      EXEC PGM=IDCAMS\n//IN DD DSN=APP.IN.PS\n//OUT DD DSN=APP.{1}\n//SYSIN DD *\n"
+    load += "   REPRO INFILE(IN) OUTFILE(OUT)\n/*\n"
+    return "//LOAD    JOB 'X'\n" + "".join(
+        define.format(step, name, how) + load.format(step, name)
+        for step, name, how in (("S1", "E", "NONINDEXED"), ("S2", "R", second))
+    )
+
+
+def _keyless_job(**changes):
+    dds = {
+        "IN": {"reclen": 8},
+        "S1.OUT": {"cluster": "APP.E", "reclen": 8, "organization": "ESDS"},
+        "S2.OUT": {"cluster": "APP.R", "reclen": 8, "organization": "RRDS"},
+    }
+    dds["S2.OUT"].update(changes)
+    return _job(idcams={"deck": "@corpus/jcl/LOAD.jcl", "dds": dds}, inputs={"IN": "@corpus/data/APP.IN.PS"})
+
+
+def test_keyless_clusters_under_one_dd_name_in_two_steps(tmp_path, monkeypatch):
+    rc, report, seen = _run(tmp_path, monkeypatch, _keyless_job(), jcl=_keyless_jcl())
+    step = report["steps"][0]
+    assert rc == 0 and report["proven"] is True, step
+    assert step["records"] == {"IN": 2, "S1.OUT": 2, "S2.OUT": 2}
+    assert [sorted(d) for _, d in seen[0][3]] == [["IN", "OUT"], [], ["IN", "OUT"]]  # each step sees OUT
+
+
+@pytest.mark.parametrize(
+    ("changes", "second", "why"),
+    [
+        ({}, "NONINDEXED", "ends as a ESDS"),
+        ({"organization": "ESDS"}, "NUMBERED", "ends as a RRDS"),
+        ({"reclen": 4}, "NUMBERED", "APP.R"),
+        ({"cluster": "APP.X"}, "NUMBERED", "the case the cluster APP.X"),
+    ],
+)
+def test_a_keyless_cluster_that_is_not_as_declared_stops_the_case(changes, second, why, tmp_path, monkeypatch):
+    rc, report, _ = _run(tmp_path, monkeypatch, _keyless_job(**changes), jcl=_keyless_jcl(second))
+    assert rc == 1 and report["proven"] is False and why in report["steps"][0]["stopped"], report["steps"][0]
+
+
+@pytest.mark.parametrize("changes", [{"organization": "LDS"}, {"keys": [_KEY]}])
+def test_the_organization_rules(changes):
+    _check(_keyless_job())
+    with pytest.raises(ej_job.Unsupported, match="organization is ESDS or RRDS"):
+        _check(_keyless_job(**changes))

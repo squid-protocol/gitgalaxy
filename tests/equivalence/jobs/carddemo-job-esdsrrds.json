@@ -1,0 +1,19 @@
+{
+  "kind": "job",
+  "job": "ESDSRRDS",
+  "corpus": "aws-mainframe-modernization-carddemo",
+  "steps": [
+    {
+      "case": "carddemo-esdsrrds-idcams",
+      "idcams": {
+        "deck": "@corpus/app/jcl/ESDSRRDS.jcl",
+        "dds": {
+          "IN": {"reclen": 80},
+          "STEP03.OUT": {"cluster": "AWS.M2.CARDDEMO.USRSEC.VSAM.ESDS", "reclen": 80, "organization": "ESDS"},
+          "STEP05.OUT": {"cluster": "AWS.M2.CARDDEMO.USRSEC.VSAM.RRDS", "reclen": 80, "organization": "RRDS"}
+        }
+      }
+    }
+  ],
+  "notes": "#10497: ESDSRRDS.jcl. PREDEL (IEFBR14) and STEP01 (IEBGENER of 10 in-stream user records) run in the harness; STEP02-STEP05 are IDCAMS, compared with Java: DELETE / DEFINE of an ESDS and an RRDS, each loaded by REPRO. IN is read by STEP03 and STEP05. RRDS record numbers 1..n are assumed (register F6)."
+}

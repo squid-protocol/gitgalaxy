@@ -2002,6 +2002,19 @@
       "refused_by_name": false,
       "new_class": false,
       "summary": "The CARDFILE, CUSTFILE and TRANFILE jobs could not be job cases: the harness refused their two SDSF steps, which close and re-open CICS files around the IDCAMS load. Fix: an SDSF step of CEMT SET FILE state commands runs on neither side and is reported as not issued (register X79, assumed); any other SDSF step is still refused."
+    },
+    {
+      "id": "P133",
+      "estate": "aws-mainframe-modernization-carddemo",
+      "after_round": 3,
+      "side": "harness",
+      "class": "vsam",
+      "programs": [],
+      "issue": null,
+      "fixed_by": "#10534",
+      "refused_by_name": false,
+      "new_class": false,
+      "summary": "The ESDSRRDS job could not be a job case: both IDCAMS implementations refused DEFINE CLUSTER NUMBERED, and the harness needed a key on every cluster DD, one dataset per DD name and one JCL step per sequential DD. Fix: NUMBERED is a fixed-length RRDS (register F6, record placement assumed), an ESDS or RRDS DD declares its organization, a DD can be declared per step, and a sequential DD no step changes may serve two steps."
     }
   ]
 }

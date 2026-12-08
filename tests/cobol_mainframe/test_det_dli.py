@@ -1227,6 +1227,52 @@ def test_command_code_q_on_a_lower_ssa_after_c_answers_the_same_on_both_runtimes
     assert cobol_db == java_db
 
 
+# #4893: command code F on a lower SSA after the C SSA of a GU / GHU (`EMP *C(key)` then `SKILL *F`), calls appended to
+# DLICMD (so after Q82). IBM IMS 15.4 Application Programming APIs, Table 57 marks F for GU / GHU; "F command code": F
+# "starts the search at the first occurrence" under the parent, which is where a GU always starts (F is "none on a GU"),
+# and "C command code": the key is the path "qualified on their keys", so the SSAs after it keep their own codes. The call
+# answers as the same call without F. On a GN the F stays refused by name. Written from that text before either runtime ran it.
+CF_LOWER_STEPS = [
+    ("GU", "C-CE1 S-SKF", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GHU", "C-CE1 S-SKF", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GN", "S-DEPT", "IOA", "SHOW1", "[  ] D200OPS"),  # position stayed on the GHU's skill: the next DEPT after D100
+    ("GU", "C-CX9 S-SKF", "IOA", "SHOW1", "[GE]"),  # a get that fails answers GE as ever
+]
+CF_LOWER_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CF_LOWER_STEPS, 83)]
+CF_LOWER_ITEM = """       01  S-SKF.
+           05 FILLER             PIC X(11) VALUE 'SKILL   *F '.
+"""
+
+
+@E2E
+def test_command_code_f_on_a_lower_ssa_after_c_answers_the_same_on_both_runtimes(tmp_path):
+    cpath = _cpath(CF_LOWER_STEPS)  # CPATH_ITEMS already holds C-CE1 and C-CX9
+
+    def edit(s: str) -> str:
+        return cpath(_swap("       LINKAGE SECTION.", CF_LOWER_ITEM + "       LINKAGE SECTION.")(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CF_LOWER_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CF_LOWER_EXPECTED
+    assert cobol_db == java_db
+
+
+@E2E
+def test_command_code_f_on_a_lower_ssa_after_c_of_a_gn_is_refused_by_name_on_both_runtimes(tmp_path):
+    cpath = _cpath([("GN", "C-CE1 S-SKF", "IOA", "SHOW1", "[  ] S1COBOL")])
+
+    def edit(s: str) -> str:
+        return cpath(_swap("       LINKAGE SECTION.", CF_LOWER_ITEM + "       LINKAGE SECTION.")(s))
+
+    why = "the command code C beside another SSA with a command code"
+    with pytest.raises(AssertionError, match=re.escape(why)):
+        _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert why in (e.value.stderr or b"").decode("utf-8")
+
+
 # #4893: U or V on a lower SSA after C stays refused by name on both runtimes (only the C SSA itself takes them: it is
 # qualified, so IBM ignores them there; a lower SSA beside C is not modelled).
 @E2E

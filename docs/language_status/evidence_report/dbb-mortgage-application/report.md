@@ -4,9 +4,9 @@
 
 > **Burned estate.** Its ports and the translator were developed against this estate, so its numbers describe a development estate, not a blind one.
 
-Translation measured by `cics_census.py survey` at translator commit `8dad64d07a7a8be1836b235b4c7938dbce490639` (burned + local corpora (no census) + cics-crucible); evidence record status: evidence.py status at build time; coverage: det-sweep coverage ledger, freshness at build time.
+Translation measured by `cics_census.py survey` at translator commit `c523afa46491cd9d5a7d5fa8cee170654734c28d` (burned + local corpora (no census) + cics-crucible); evidence record status: evidence.py status at build time; coverage: det-sweep coverage ledger, freshness at build time.
 
-The translation survey matches the translator in the tree (translator fingerprint `769bd7436f2c`).
+The translation survey matches the translator in the tree (translator fingerprint `76ebfa79b92f`).
 
 ## How to read this report
 
@@ -256,7 +256,7 @@ From the spec entries of the commands the programs use, with the register's stat
 
 ## Reproducibility
 
-- translator commit (the survey's): `8dad64d07a7a8be1836b235b4c7938dbce490639`
+- translator commit (the survey's): `c523afa46491cd9d5a7d5fa8cee170654734c28d`
 - corpus pin: `dbb-mortgage-application` at `ce2c1be58eb049e000c6627bd8273263fef0c606`
 - crucible pins: cics `v0.19.0`, estate `v0.11.0`, language `v1.9.0`; cics crucible baseline measured at `v0.19.0 (d0e7ebe9)`; crucible cases per command measured at `v0.5.0`
 - crucible pin manifest: tests/crucible_pins.toml
@@ -266,8 +266,8 @@ From the spec entries of the commands the programs use, with the register's stat
 Regenerate this report and re-run its proofs:
 
 ```sh
-python tests/tools/cics_census.py survey --baseline --sha 8dad64d07a7a8be1836b235b4c7938dbce490639
-python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha 8dad64d07a7a8be1836b235b4c7938dbce490639
+python tests/tools/cics_census.py survey --baseline --sha c523afa46491cd9d5a7d5fa8cee170654734c28d
+python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha c523afa46491cd9d5a7d5fa8cee170654734c28d
 python tests/tools/evidence_report.py --refresh
 python tests/tools/proof_sweep.py --det-only --work DIR --cases mortgage-cmort,mortgage-csmrt,mortgage-mlist,mortgage-mlist-generated,mortgage-mpmt,mortgage-nbrvl  # Db2 cases (1) need the Db2 container
 python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin

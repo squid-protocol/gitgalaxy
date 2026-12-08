@@ -100,6 +100,10 @@ A construction through the surrounding class is the same call (#10123): `self.cl
 `::Api::Client.new` read as `Foo` and `Api::Client` (the root `::` joins nothing before it). A bare `new` in an
 instance method is an instance-method call and draws no construction. Known misses: a local
 variable named `new`, and an owner that is a module (a module and a class cannot be told apart).
+Classes of one name in different modules are told apart by their full module path (#10123): `Alpha::Widget.new`
+reaches `Alpha::Widget`, written nested or as `class Alpha::Widget`, when exactly one class has that path and no
+longer path ends in it. An unscoped or partly scoped name, a path declared in two files, two such classes in one
+file, and a message sent to the object built are not told apart.
 A *pattern* is not a call, even though it is spelled like one (#3641, decided by Joe
 2026-09-25): rust `Data::Struct(x) =>` and `Ok(t) =>` in a `match`, and any destructuring
 pattern that only tests or binds, construct nothing. The same `Ok(t)` in an expression is a

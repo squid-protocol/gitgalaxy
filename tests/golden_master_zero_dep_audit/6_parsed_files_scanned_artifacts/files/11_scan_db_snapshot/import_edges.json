@@ -1292,6 +1292,7 @@
     "crystal/crystal_stdlib_http": {
       "crystal/crystal_stdlib_http/client.cr": [
         "fcall:crystal/crystal_stdlib_http/client_response.cr",
+        "fcall:crystal/crystal_stdlib_http/headers.cr",
         "fcall:crystal/crystal_stdlib_http/request.cr",
         "import:crystal/crystal_stdlib_http/common.cr",
         "import:nim/nim_stdlib/base64.nim"
@@ -1324,7 +1325,11 @@
         "fcall:crystal/crystal_stdlib_http/formdata_parser.cr"
       ],
       "crystal/crystal_stdlib_http/formdata_builder.cr": [
-        "fcall:crystal/crystal_stdlib_http/common.cr"
+        "fcall:crystal/crystal_stdlib_http/common.cr",
+        "fcall:crystal/crystal_stdlib_http/headers.cr"
+      ],
+      "crystal/crystal_stdlib_http/formdata_parser.cr": [
+        "fcall:crystal/crystal_stdlib_http/formdata_part.cr"
       ],
       "crystal/crystal_stdlib_http/formdata_part.cr": [
         "fcall:crystal/crystal_stdlib_http/formdata.cr"
@@ -1363,6 +1368,7 @@
         "fcall:crystal/crystal_stdlib_http/request.cr",
         "fcall:crystal/kemal_framework/kemal_config.cr",
         "fcall:crystal/kemal_framework/kemal_event_stream.cr",
+        "fcall:crystal/kemal_framework/kemal_ext_response.cr",
         "fcall:crystal/kemal_framework/kemal_filter_handler.cr"
       ],
       "crystal/kemal_framework/kemal_exception_handler.cr": [

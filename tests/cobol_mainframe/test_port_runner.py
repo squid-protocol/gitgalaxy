@@ -12,7 +12,7 @@ import json
 import shlex
 import shutil
 import sys
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 import pytest
 
@@ -51,6 +51,20 @@ def test_the_prompt_carries_the_ticket(project):
     assert "   14 |        PROCEDURE DIVISION." in user and "TR-AMT" in user
 
 
+def test_the_prompt_names_classes_with_slashes_and_sends_each_once_on_windows(project, monkeypatch):
+    """#10511: a ticket's paths are '/'-separated; a runtime helper's path must be spelled the same on Windows."""
+    ticket = pr.load_ticket(project, "POSTIT")
+    helper = "src/main/java/com/gitgalaxy/modernized/batch/Sysout.java"
+    ticket["generated"]["imports"].append({"class": "com.gitgalaxy.modernized.batch.Sysout", "file": helper})
+    monkeypatch.setattr(pr, "Path", PureWindowsPath)  # so every OS sees what `str(path)` gives on Windows
+    _, user = pr.build_prompt(project, ticket)
+    heading = "## Generated class it may use: "
+    sent = [line[len(heading) :] for line in user.splitlines() if line.startswith(heading)]
+    assert helper in sent and "src/main/java/com/gitgalaxy/modernized/batch/CobolAbend.java" in sent
+    assert not [f for f in sent if "\\" in f]
+    assert len(sent) == len(set(sent))
+
+
 def test_extract_java_takes_the_last_java_block_and_the_notes():
     assert pr.extract_java(ANSWER) == ("package com.gitgalaxy.modernized.service;\n// ported\n", "none")
     assert pr.extract_java("no code here") == (None, "")
@@ -64,6 +78,7 @@ def test_the_loop_proposes_proves_and_needs_a_person(project, tmp_path):
                     "--command", _fake_backend(tmp_path)]) == 0  # fmt: skip
     port = proj / "ai_agent_jobs/ports/POSTIT/overlay/service/PostitService.java"
     assert port.read_text().endswith("// ported\n")
+    assert pr.events(proj)[-1]["port"] == "ai_agent_jobs/ports/POSTIT/overlay/service/PostitService.java"
     assert (proj / "src/main/java/com/gitgalaxy/modernized/service/PostitService.java").read_text() == generated
     assert pr.status(proj)["tickets"]["POSTIT"]["state"] == "proposed"
 

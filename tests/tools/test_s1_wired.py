@@ -18,7 +18,11 @@ PROG = """       IDENTIFICATION DIVISION.
 """
 RUNS = "//RUNJOB   JOB (A),'X'\n//STEP1    EXEC PGM=HELLO\n"
 CONDJOB = "//CONDJOB  JOB (A),'X'\n//S1       EXEC PGM=HELLO\n//S2       EXEC PGM=HELLO,COND=(4,LT,S1)\n"
-UTIL = "//UTILJOB  JOB (A),'X'\n//DEL      EXEC PGM=IEFBR14\n//DEF      EXEC PGM=IDCAMS\n//SYSIN DD *\n  LISTCAT\n/*\n"
+# ADRDSSU has no forge model, so this utility job is not generated (#10492 generates one of modelled utilities only)
+UTIL = (
+    "//UTILJOB  JOB (A),'X'\n//DEL      EXEC PGM=IEFBR14\n//DEF      EXEC PGM=IDCAMS\n//SYSIN DD *\n  LISTCAT\n/*\n"
+    "//DSS      EXEC PGM=ADRDSSU\n"
+)
 TWO = "//ONE JOB (A)\n//A EXEC PGM=HELLO\n//TWO JOB (A)\n//B EXEC PGM=HELLO\n"
 PROC = "//MYPROC PROC\n//P1 EXEC PGM=HELLO\n//  PEND\n"
 

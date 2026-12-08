@@ -95,7 +95,7 @@
         "source": "gitgalaxy#7065"
       },
       "latest_translate": {"date": "2026-12-07", "engine": "f33d19a11", "key": "v0.11.0", "programs": 21, "whole": 0, "holes": 21, "refused": 0, "statements": 501, "translated": 384, "detail": "development data, not the first-time number. No program whole: every one still has its batch MQI calls as holes (MQCONN, MQOPEN and the rest outside CICS: a connection of its own, register W6, not modelled). Translate only (det_survey.py --no-compile): nothing run or proven"},
-      "members_at_pin": {"cobol": 31, "jcl": 2},
+      "members_at_pin": {"cobol": 38, "jcl": 2},
       "constructs": [
         {"name": "MQPUT1", "horrors": ["H-0086"]},
         {"name": "MQGET with a wait interval in a loop", "horrors": ["H-0087"]},

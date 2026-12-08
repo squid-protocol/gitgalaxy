@@ -12094,6 +12094,10 @@ class StructuralExtractor:
             line_start_idx = safe_code.rfind("\n", 0, start_idx) + 1
             first_line = safe_code[line_start_idx : match.end()]
             base_indent = len(first_line) - len(first_line.lstrip())
+            # #10128: `where f x = ..` / `let f x = ..` opens a layout block at the NAME's column, so a sibling
+            # binding there ends `f`. The line's own indent is the keyword's.
+            if lang_id == "haskell" and match.group(3) is not None:
+                base_indent = match.start(4) - line_start_idx
 
             # #1564 (follow-up): dropped the `base_indent == last_hs_group_indent`
             # requirement this skip used to carry. It assumed every clause of a

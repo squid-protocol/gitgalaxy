@@ -30759,7 +30759,7 @@
         "dropTilde@285": "Compute Cores",
         "escapeSpecialChars@246": "Parameter Forwarders",
         "imageToJira@251": "Compute Cores",
-        "imageWithParams@255": "Parameter Forwarders",
+        "imageWithParams@255": "Interface Declarations",
         "inlineListToJira@84": "Generic / Templated Code",
         "mathToJira@289": "Parameter Forwarders",
         "pandocToJira@65": "Defensive Guards",

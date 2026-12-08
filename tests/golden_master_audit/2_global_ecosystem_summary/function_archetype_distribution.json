@@ -12,9 +12,9 @@
     "Encapsulated Accessors": "4.5% (2805)",
     "Generic / Templated Code": "5.2% (3249)",
     "I/O & Config Routines": "15.1% (9357)",
-    "Interface Declarations": "15.3% (9509)",
+    "Interface Declarations": "15.3% (9510)",
     "Many-Argument Workhorses": "6.6% (4106)",
-    "Parameter Forwarders": "12.8% (7955)",
+    "Parameter Forwarders": "12.8% (7954)",
     "State Mutators": "9.0% (5595)",
     "Stateful Encapsulated Methods": "4.1% (2567)",
     "Type Conversions": "3.2% (1984)"

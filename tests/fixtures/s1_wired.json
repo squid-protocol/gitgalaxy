@@ -10,9 +10,10 @@
         "holes_by_kind": {
           "application": 2,
           "build": 6,
+          "db2-sql": 1,
           "ftp": 1,
           "runner": 2,
-          "utility": 7
+          "utility": 6
         },
         "flow_matches": 55,
         "flow": {
@@ -141,7 +142,8 @@
         "holes_by_kind": {
           "application": 1,
           "build": 9,
-          "utility": 36
+          "db2-sql": 30,
+          "utility": 6
         },
         "flow_matches": 41,
         "flow": {
@@ -210,7 +212,8 @@
         "no_hole": 0,
         "holes_by_kind": {
           "build": 21,
-          "utility": 8
+          "db2-sql": 3,
+          "utility": 5
         },
         "flow_matches": 29,
         "flow": {
@@ -272,7 +275,7 @@
         "no_hole": 0,
         "holes_by_kind": {
           "build": 4,
-          "utility": 4
+          "db2-sql": 4
         },
         "flow_matches": 8,
         "flow": {

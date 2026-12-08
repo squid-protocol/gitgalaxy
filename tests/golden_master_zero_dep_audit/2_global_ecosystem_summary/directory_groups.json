@@ -2880,7 +2880,7 @@
         "cognitive_load": 3.86,
         "concurrency": 0.0,
         "dead_code": 0.72,
-        "documentation": 43.19,
+        "documentation": 43.33,
         "safety_score": 29.81,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -2890,7 +2890,7 @@
         "verification": 21.73
       },
       "file_count": 12,
-      "total_mass": 642.72
+      "total_mass": 644.52
     },
     "hcl": {
       "avg_exposures": {

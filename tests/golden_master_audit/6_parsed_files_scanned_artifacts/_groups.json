@@ -5865,7 +5865,7 @@
         "Cognitive Load Exposure": "3.86%",
         "Commented Logic Exposure": "0.72%",
         "Concurrency Exposure": "0.0%",
-        "Documentation Exposure": "43.19%",
+        "Documentation Exposure": "43.33%",
         "Error & Exception Exposure": "29.81%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
@@ -5875,7 +5875,7 @@
         "Testing Exposure": "21.73%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 642.72,
+      "Directory Group Magnitude": 644.52,
       "Ecosystem Fingerprint (Archetypes)": {
         "file_cluster_0": "8.3%",
         "file_cluster_10": "25.0%",

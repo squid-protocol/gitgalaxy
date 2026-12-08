@@ -1539,6 +1539,118 @@ Import and decorator tokens with no shape: 6.
 |---:|---|---|
 | 6 | `#include/ERROR` | the grammar did not parse the directive (a syntax error in the file) |
 
+## objective-c
+
+Source: `language-crucible@v1.9.0`, `SDWebImage/SDWebImage@c3ad5e1a9bf55c9b76d4c362430b5fcded96c502`, `TextureGroup/Texture@d8aa8c796dd7770ea177989253ef1cf8878cd50a` (1085 files).
+
+99 shapes, 77 uncovered; 31759 of 41051 occurrences (77.4%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 10820 | 0 | 0 | `call:name+in-fn` | bare-name-call | CALL-OC-001, CALL-OC-002, CALL-OC-003 |
+| 3672 | 0 | 0 | `call:send-class+in-fn` | other-call-shape | CALL-OC-007 |
+| 3498 | 0 | 0 | `call:send-name+in-fn+keyword` | other-call-shape | CALL-OC-013 |
+| 2401 | 0 | 2401 | `import:import-sys` | path-with-dirs | IMP-OC-005, IMP-OC-006, IMP-OC-007, IMP-OC-012 |
+| 2063 | 0 | 0 | `call:send-self+in-fn+keyword` | other-call-shape | CALL-OC-018, CALL-OC-029 |
+| 1689 | 0 | 0 | `call:send-class+in-fn+keyword` | other-call-shape | **UNCOVERED** |
+| 1404 | 0 | 0 | `call:name+in-block+in-fn` | bare-name-call | CALL-OC-017 |
+| 1390 | 0 | 0 | `call:send-self+in-fn` | other-call-shape | CALL-OC-004, CALL-OC-006, CALL-OC-015, CALL-OC-019 |
+| 1302 | 0 | 0 | `call:send-chained+in-fn` | other-call-shape | CALL-OC-010, CALL-OC-011 |
+| 1288 | 0 | 0 | `call:send-name+in-fn` | other-call-shape | CALL-OC-008, CALL-OC-009, CALL-OC-024 |
+| 1210 | 0 | 0 | `call:send-chained+in-fn+keyword` | other-call-shape | **UNCOVERED** |
+| 992 | 0 | 992 | `import:import-local` | dotted-module | IMP-OC-001, IMP-OC-002, IMP-OC-003, IMP-OC-004, IMP-OC-010, IMP-OC-011 |
+| 923 | 0 | 0 | `call:send-member+in-fn+keyword` | other-call-shape | **UNCOVERED** |
+| 856 | 0 | 0 | `call:selector+dot+in-fn` | receiver-qualified-call | CALL-OC-020 |
+| 853 | 0 | 0 | `call:name` | bare-name-call | **UNCOVERED** |
+| 639 | 0 | 0 | `call:name+in-fn+multiline` | bare-name-call | CALL-OC-022 |
+| 598 | 0 | 0 | `call:send-name+in-block+in-fn+keyword` | other-call-shape | **UNCOVERED** |
+| 531 | 0 | 0 | `call:send-super+in-fn` | other-call-shape | CALL-OC-005 |
+| 391 | 0 | 0 | `call:send-member+in-fn` | other-call-shape | CALL-OC-012 |
+| 377 | 0 | 0 | `call:selector+dot+in-block+in-fn` | chained-call | **UNCOVERED** |
+| 377 | 0 | 0 | `call:send-class+in-block+in-fn` | other-call-shape | **UNCOVERED** |
+| 366 | 0 | 0 | `call:send-name+in-block+in-fn` | other-call-shape | **UNCOVERED** |
+| 291 | 0 | 0 | `call:send-name+in-fn+keyword+multiline` | other-call-shape | **UNCOVERED** |
+| 281 | 0 | 0 | `call:send-super+in-fn+keyword` | other-call-shape | **UNCOVERED** |
+| 254 | 0 | 0 | `call:send-class+in-fn+keyword+multiline` | other-call-shape | CALL-OC-014 |
+| 214 | 0 | 0 | `call:send-chained+in-fn+keyword+multiline` | other-call-shape | **UNCOVERED** |
+| 207 | 0 | 0 | `call:send-self+in-fn+keyword+multiline` | other-call-shape | **UNCOVERED** |
+| 191 | 0 | 0 | `call:send-class+in-block+in-fn+keyword` | other-call-shape | **UNCOVERED** |
+| 152 | 0 | 0 | `call:send-member+in-block+in-fn+keyword` | other-call-shape | **UNCOVERED** |
+| 137 | 0 | 0 | `call:send-other+in-fn` | other-call-shape | CALL-OC-023 |
+| 130 | 0 | 0 | `call:send-chained+in-block+in-fn` | other-call-shape | **UNCOVERED** |
+| 124 | 0 | 0 | `call:send-self+in-block+in-fn+keyword` | other-call-shape | **UNCOVERED** |
+| 119 | 0 | 0 | `call:send-name+keyword` | other-call-shape | **UNCOVERED** |
+| 112 | 0 | 0 | `call:send-chained+in-block+in-fn+keyword` | other-call-shape | **UNCOVERED** |
+| 84 | 0 | 0 | `call:name+in-block+in-fn+multiline` | bare-name-call | **UNCOVERED** |
+| 84 | 0 | 0 | `call:send-other+in-fn+keyword` | other-call-shape | **UNCOVERED** |
+| 80 | 0 | 0 | `call:send-self+in-block+in-fn` | other-call-shape | CALL-OC-016 |
+| 67 | 0 | 0 | `call:send-member+in-fn+keyword+multiline` | other-call-shape | **UNCOVERED** |
+| 65 | 0 | 0 | `call:send-self` | other-call-shape | **UNCOVERED** |
+| 64 | 0 | 0 | `call:send-class` | other-call-shape | **UNCOVERED** |
+| 63 | 0 | 0 | `call:send-name+in-block+in-fn+keyword+multiline` | other-call-shape | **UNCOVERED** |
+| 54 | 0 | 0 | `call:send-member+in-block+in-fn` | other-call-shape | **UNCOVERED** |
+| 47 | 0 | 0 | `call:send-class+in-block+in-fn+keyword+multiline` | other-call-shape | **UNCOVERED** |
+| 47 | 0 | 0 | `call:send-name` | other-call-shape | **UNCOVERED** |
+| 43 | 0 | 0 | `call:send-chained+in-block+in-fn+keyword+multiline` | other-call-shape | **UNCOVERED** |
+| 37 | 0 | 0 | `call:send-self+keyword` | other-call-shape | **UNCOVERED** |
+| 34 | 0 | 0 | `call:send-chained+keyword` | other-call-shape | **UNCOVERED** |
+| 32 | 0 | 0 | `call:send-class+keyword` | other-call-shape | **UNCOVERED** |
+| 30 | 0 | 0 | `call:selector+dot` | receiver-qualified-call | **UNCOVERED** |
+| 26 | 0 | 0 | `call:send-chained` | other-call-shape | **UNCOVERED** |
+| 22 | 0 | 0 | `call:send-member+in-block+in-fn+keyword+multiline` | other-call-shape | **UNCOVERED** |
+| 21 | 0 | 0 | `call:name+multiline` | bare-name-call | **UNCOVERED** |
+| 20 | 0 | 0 | `call:other+in-fn` | bare-name-call | **UNCOVERED** |
+| 20 | 0 | 0 | `call:send-other+in-fn+keyword+multiline` | other-call-shape | **UNCOVERED** |
+| 20 | 0 | 0 | `call:send-super` | other-call-shape | **UNCOVERED** |
+| 17 | 0 | 0 | `call:chained` | bare-name-call | **UNCOVERED** |
+| 17 | 0 | 0 | `call:send-self+in-block+in-fn+keyword+multiline` | other-call-shape | **UNCOVERED** |
+| 15 | 0 | 0 | `call:send-other+in-block+in-fn` | other-call-shape | **UNCOVERED** |
+| 14 | 0 | 14 | `import:include-local` | path-with-dirs | IMP-OC-008 |
+| 13 | 0 | 0 | `call:send-member` | other-call-shape | **UNCOVERED** |
+| 12 | 0 | 0 | `call:other` | bare-name-call | **UNCOVERED** |
+| 12 | 0 | 0 | `call:send-super+in-block+in-fn+keyword` | other-call-shape | **UNCOVERED** |
+| 12 | 0 | 12 | `import:include-sys` | bare-name | IMP-OC-009 |
+| 9 | 0 | 0 | `call:selector+arrow+in-fn` | receiver-qualified-call | CALL-OC-021 |
+| 8 | 0 | 0 | `call:selector+dot+in-fn+multiline` | bare-name-call | **UNCOVERED** |
+| 8 | 0 | 0 | `call:send-member+keyword` | other-call-shape | **UNCOVERED** |
+| 8 | 0 | 0 | `call:send-super+keyword` | other-call-shape | **UNCOVERED** |
+| 7 | 0 | 0 | `call:send-name+in-block` | other-call-shape | **UNCOVERED** |
+| 6 | 0 | 0 | `call:send-chained+in-fn+multiline` | other-call-shape | **UNCOVERED** |
+| 6 | 0 | 0 | `call:send-name+keyword+multiline` | other-call-shape | **UNCOVERED** |
+| 6 | 0 | 0 | `call:send-other` | other-call-shape | **UNCOVERED** |
+| 5 | 0 | 0 | `call:other+in-block+in-fn` | bare-name-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:selector+arrow` | receiver-qualified-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:send-class+in-block` | other-call-shape | **UNCOVERED** |
+| 4 | 0 | 0 | `call:send-name+in-block+keyword` | other-call-shape | **UNCOVERED** |
+| 4 | 0 | 0 | `call:send-other+in-block+in-fn+keyword` | other-call-shape | **UNCOVERED** |
+| 4 | 0 | 0 | `call:send-other+in-block+in-fn+keyword+multiline` | other-call-shape | **UNCOVERED** |
+| 4 | 0 | 0 | `call:send-other+keyword` | other-call-shape | **UNCOVERED** |
+| 4 | 0 | 0 | `call:send-super+in-fn+keyword+multiline` | other-call-shape | **UNCOVERED** |
+| 4 | 0 | 4 | `import:module` | bare-name | IMP-OC-014 |
+| 3 | 0 | 0 | `call:chained+in-fn` | bare-name-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:name+in-block` | bare-name-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:send-member+keyword+multiline` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:chained+multiline` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:selector+arrow+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:selector+dot+in-block+in-fn+multiline` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:send-other+in-fn+multiline` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:send-self+keyword+multiline` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:send-super+in-block+in-fn` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 2 | `import:import+dynamic` | bare-name | IMP-OC-013 |
+| 1 | 0 | 0 | `call:other+in-fn+multiline` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:selector+arrow+in-block+in-fn` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:selector+dot+in-block` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:send-chained+in-block` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:send-chained+keyword+multiline` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:send-class+keyword+multiline` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:send-other+multiline` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:send-self+in-block` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:send-self+in-block+keyword` | other-call-shape | **UNCOVERED** |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 0.
+
 ## csharp
 
 Source: `language-crucible@v1.9.0`, `JamesNK/Newtonsoft.Json@52fa3aef1f2cadcd3a3f874251eddc98d3efbbaa`, `xunit/xunit@41e7bc69452e3beff96b96c6be77ae497f832e39` (2545 files).
@@ -2030,7 +2142,7 @@ Source: `language-crucible@v1.9.0`, `circe/circe@4e8d5262f0f2c49589739edbcd0d80b
 | 7 | 0 | 0 | `call:selector+in-lambda+multiline+type-args` | other-call-shape | **UNCOVERED** |
 | 7 | 0 | 0 | `call:selector+multiline` | receiver-qualified-call | **UNCOVERED** |
 | 6 | 0 | 0 | `call:curried+in-given` | bare-name-call | **UNCOVERED** |
-| 6 | 0 | 0 | `call:this+in-method` | self-receiver-call | CALL-SCA-002 |
+| 6 | 0 | 0 | `call:this+in-method` | self-receiver-call | CALL-SCA-002, CALL-SCA-015 |
 | 5 | 0 | 0 | `call:chained+in-body+trailing-block` | other-call-shape | **UNCOVERED** |
 | 5 | 0 | 0 | `call:chained+in-lambda+type-args` | other-call-shape | **UNCOVERED** |
 | 5 | 0 | 0 | `call:other+in-body+trailing-block` | other-call-shape | **UNCOVERED** |

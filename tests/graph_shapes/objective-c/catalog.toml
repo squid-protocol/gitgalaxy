@@ -1,0 +1,624 @@
+# The Objective-C graph shape catalog (#3641 step 4, #10127). Format and statuses: tests/graph_shapes/README.md.
+# Run: python tests/tools/graph_shapes.py objective-c
+# An id is permanent: never renumber or reuse one. Every fixture is our own code.
+
+[[case]]
+id = "IMP-OC-001"
+kind = "import"
+title = "#import of a header beside the file"
+shape = "import:import-local"
+status = "supported"
+expect = ["app/main.m -> app/X.h"]
+[case.files]
+"app/main.m" = "#import \"X.h\"\n\nint main(void) { return 0; }\n"
+"app/X.h" = "#import <Foundation/Foundation.h>\n@interface X : NSObject\n@end\n"
+
+[[case]]
+id = "IMP-OC-002"
+kind = "import"
+title = "#import of a header in a subdirectory"
+shape = "import:import-local"
+status = "supported"
+expect = ["app/main.m -> app/sub/X.h"]
+[case.files]
+"app/main.m" = "#import \"sub/X.h\"\n\nint main(void) { return 0; }\n"
+"app/sub/X.h" = "#import <Foundation/Foundation.h>\n@interface X : NSObject\n@end\n"
+
+[[case]]
+id = "IMP-OC-003"
+kind = "import"
+title = "#import of a header up a directory"
+shape = "import:import-local"
+status = "supported"
+expect = ["app/sub/main.m -> app/X.h"]
+[case.files]
+"app/sub/main.m" = "#import \"../X.h\"\n\nint main(void) { return 0; }\n"
+"app/X.h" = "#import <Foundation/Foundation.h>\n@interface X : NSObject\n@end\n"
+
+[[case]]
+id = "IMP-OC-004"
+kind = "import"
+title = "#import of a header in another directory by name"
+shape = "import:import-local"
+status = "supported"
+expect = ["app/main.m -> lib/X.h"]
+[case.files]
+"app/main.m" = "#import \"X.h\"\n\nint main(void) { return 0; }\n"
+"lib/X.h" = "#import <Foundation/Foundation.h>\n@interface X : NSObject\n@end\n"
+
+[[case]]
+id = "IMP-OC-005"
+kind = "import"
+title = "angle #import of a project header"
+shape = "import:import-sys"
+status = "supported"
+expect = ["app/main.m -> include/X.h"]
+[case.files]
+"app/main.m" = "#import <X.h>\n\nint main(void) { return 0; }\n"
+"include/X.h" = "#import <Foundation/Foundation.h>\n@interface X : NSObject\n@end\n"
+
+[[case]]
+id = "IMP-OC-006"
+kind = "import"
+title = "angle #import with a directory"
+shape = "import:import-sys"
+status = "supported"
+expect = ["app/main.m -> include/proj/X.h"]
+[case.files]
+"app/main.m" = "#import <proj/X.h>\n\nint main(void) { return 0; }\n"
+"include/proj/X.h" = "#import <Foundation/Foundation.h>\n@interface X : NSObject\n@end\n"
+
+[[case]]
+id = "IMP-OC-007"
+kind = "import"
+title = "framework header of a framework the repo builds, headers flattened"
+shape = "import:import-sys"
+status = "supported"
+expect = ["app/main.m -> Source/X.h"]
+[case.files]
+"app/main.m" = "#import <MyKit/X.h>\n\nint main(void) { return 0; }\n"
+"Source/X.h" = "#import <Foundation/Foundation.h>\n@interface X : NSObject\n@end\n"
+"MyKit.podspec" = "Pod::Spec.new do |s|\n  s.name = 'MyKit'\nend\n"
+
+[[case]]
+id = "IMP-OC-008"
+kind = "import"
+title = "#include of a local header"
+shape = "import:include-local"
+status = "supported"
+expect = ["app/main.m -> app/X.h"]
+[case.files]
+"app/main.m" = "#include \"X.h\"\n\nint main(void) { return 0; }\n"
+"app/X.h" = "#import <Foundation/Foundation.h>\n@interface X : NSObject\n@end\n"
+
+[[case]]
+id = "IMP-OC-009"
+kind = "import"
+title = "angle #include of a project header"
+shape = "import:include-sys"
+status = "supported"
+expect = ["app/main.m -> include/X.h"]
+[case.files]
+"app/main.m" = "#include <X.h>\n\nint main(void) { return 0; }\n"
+"include/X.h" = "#import <Foundation/Foundation.h>\n@interface X : NSObject\n@end\n"
+
+[[case]]
+id = "IMP-OC-010"
+kind = "import"
+title = "#import from an Objective-C++ file"
+shape = "import:import-local"
+status = "supported"
+expect = ["app/main.mm -> app/X.h"]
+[case.files]
+"app/main.mm" = "#import \"X.h\"\n\nint main(void) { return 0; }\n"
+"app/X.h" = "#import <Foundation/Foundation.h>\n@interface X : NSObject\n@end\n"
+
+[[case]]
+id = "IMP-OC-011"
+kind = "import"
+title = "#import from a header"
+shape = "import:import-local"
+status = "supported"
+expect = ["app/A.h -> app/X.h"]
+[case.files]
+"app/A.h" = "#import \"X.h\"\n#import <Foundation/Foundation.h>\n@interface A : NSObject\n@end\n"
+"app/X.h" = "#import <Foundation/Foundation.h>\n@interface X : NSObject\n@end\n"
+
+[[case]]
+id = "IMP-OC-012"
+kind = "import"
+title = "#import behind __has_include"
+shape = "import:import-sys"
+status = "supported"
+expect = ["app/main.m -> include/X.h"]
+[case.files]
+"app/main.m" = "#if __has_include(<X.h>)\n#import <X.h>\n#endif\n\nint main(void) { return 0; }\n"
+"include/X.h" = "#import <Foundation/Foundation.h>\n@interface X : NSObject\n@end\n"
+
+[[case]]
+id = "IMP-OC-013"
+kind = "import"
+title = "macro-named #import"
+shape = "import:import+dynamic"
+status = "gap"
+issue = 10127
+why = "a macro-named #import is not followed"
+expect = ["app/main.m -> app/X.h"]
+observed = []
+[case.files]
+"app/main.m" = "#define HDR \"X.h\"\n#import HDR\n\nint main(void) { return 0; }\n"
+"app/X.h" = "#import <Foundation/Foundation.h>\n@interface X : NSObject\n@end\n"
+
+[[case]]
+id = "IMP-OC-014"
+kind = "import"
+title = "@import of a system framework beside a same-named header"
+shape = "import:module"
+status = "gap"
+issue = 10127
+why = "@import names a module, never a header file"
+expect = []
+observed = ["app/main.m -> app/Foundation.h"]
+[case.files]
+"app/main.m" = "@import Foundation;\n\nint main(void) { return 0; }\n"
+"app/Foundation.h" = "#import <Foundation/Foundation.h>\n@interface X : NSObject\n@end\n"
+
+[[case]]
+id = "IMP-OC-015"
+kind = "import"
+title = "@import of a submodule"
+shape = "import:module+submodule"
+status = "gap"
+issue = 10127
+why = "@import names a module, never a header file"
+expect = []
+observed = ["app/main.m -> app/UIView.h"]
+[case.files]
+"app/main.m" = "@import UIKit.UIView;\n\nint main(void) { return 0; }\n"
+"app/UIView.h" = "#import <Foundation/Foundation.h>\n@interface X : NSObject\n@end\n"
+
+[[case]]
+id = "IMP-OC-016"
+kind = "import"
+title = "a string that spells an #import"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app/main.m" = "static const char *s = \"#import \\\"X.h\\\"\";\n\nint main(void) { return 0; }\n"
+"app/X.h" = "#import <Foundation/Foundation.h>\n@interface X : NSObject\n@end\n"
+
+[[case]]
+id = "IMP-OC-017"
+kind = "import"
+title = "a commented-out #import"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app/main.m" = "// #import \"X.h\"\n/* #import \"X.h\" */\n\nint main(void) { return 0; }\n"
+"app/X.h" = "#import <Foundation/Foundation.h>\n@interface X : NSObject\n@end\n"
+
+[[case]]
+id = "IMP-OC-018"
+kind = "import"
+title = "@class forward declaration named like a header"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app/main.m" = "@class X;\n\nint main(void) { return 0; }\n"
+"app/X.h" = "#import <Foundation/Foundation.h>\n@interface X : NSObject\n@end\n"
+
+[[case]]
+id = "CALL-OC-001"
+kind = "call"
+title = "C function in another file"
+shape = "call:name+in-fn"
+status = "supported"
+expect = ["App.m:run -> util.m:assist"]
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n#import \"util.h\"\n@implementation App\n- (void)run {\n    assist();\n}\n@end\n"
+"util.h" = "void assist(void);\n"
+"util.m" = "#import \"util.h\"\nvoid assist(void) {}\n"
+
+[[case]]
+id = "CALL-OC-002"
+kind = "call"
+title = "static C function in the same file"
+shape = "call:name+in-fn"
+status = "supported"
+expect = ["App.m:run -> App.m:assist"]
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n@implementation App\nstatic void assist(void) {}\n- (void)run {\n    assist();\n}\n@end\n"
+
+[[case]]
+id = "CALL-OC-003"
+kind = "call"
+title = "C function called from a C function"
+shape = "call:name+in-fn"
+status = "supported"
+expect = ["main.m:main -> util.m:assist"]
+[case.files]
+"main.m" = "#import \"util.h\"\nint main(void) {\n    assist();\n    return 0;\n}\n"
+"util.h" = "void assist(void);\n"
+"util.m" = "#import \"util.h\"\nvoid assist(void) {}\n"
+
+[[case]]
+id = "CALL-OC-004"
+kind = "call"
+title = "message to self"
+shape = "call:send-self+in-fn"
+status = "supported"
+expect = ["App.m:run -> App.m:assist"]
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n@implementation App\n- (void)assist {\n    return;\n}\n- (void)run {\n    [self assist];\n}\n@end\n"
+
+[[case]]
+id = "CALL-OC-005"
+kind = "call"
+title = "message to super, defined by the parent class"
+shape = "call:send-super+in-fn"
+status = "gap"
+issue = 10127
+why = "a method inherited from the parent class is not followed"
+expect = ["App.m:run -> Base.m:assist"]
+observed = []
+[case.files]
+"App.h" = "#import \"Base.h\"\n#import <Foundation/Foundation.h>\n@interface App : Base\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n@implementation App\n- (void)run {\n    [super assist];\n}\n@end\n"
+"Base.h" = "#import <Foundation/Foundation.h>\n@interface Base : NSObject\n- (void)assist;\n@end\n"
+"Base.m" = "#import \"Base.h\"\n@implementation Base\n- (void)assist {\n    return;\n}\n@end\n"
+
+[[case]]
+id = "CALL-OC-006"
+kind = "call"
+title = "message to self, inherited from the parent class"
+shape = "call:send-self+in-fn"
+status = "gap"
+issue = 10127
+why = "a method inherited from the parent class is not followed"
+expect = ["App.m:run -> Base.m:assist"]
+observed = []
+[case.files]
+"App.h" = "#import \"Base.h\"\n#import <Foundation/Foundation.h>\n@interface App : Base\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n@implementation App\n- (void)run {\n    [self assist];\n}\n@end\n"
+"Base.h" = "#import <Foundation/Foundation.h>\n@interface Base : NSObject\n- (void)assist;\n@end\n"
+"Base.m" = "#import \"Base.h\"\n@implementation Base\n- (void)assist {\n    return;\n}\n@end\n"
+
+[[case]]
+id = "CALL-OC-007"
+kind = "call"
+title = "class method"
+shape = "call:send-class+in-fn"
+status = "gap"
+issue = 10127
+why = "the edge reaches the method's declaration in the @interface header, not its definition in the .m"
+expect = ["App.m:run -> Helper.m:assist"]
+observed = ["App.m:run -> Helper.h:assist"]
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n@implementation App\n- (void)run {\n    [Helper assist];\n}\n@end\n"
+"Helper.h" = "#import <Foundation/Foundation.h>\n@interface Helper : NSObject\n+ (void)assist;\n@end\n"
+"Helper.m" = "#import \"Helper.h\"\n@implementation Helper\n+ (void)assist {\n    return;\n}\n@end\n"
+
+[[case]]
+id = "CALL-OC-008"
+kind = "call"
+title = "message to a typed local"
+shape = "call:send-name+in-fn"
+status = "gap"
+issue = 10127
+why = "the edge reaches the method's declaration in the @interface header, not its definition in the .m"
+expect = ["App.m:run -> Helper.m:assist"]
+observed = ["App.m:run -> Helper.h:assist"]
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n@implementation App\n- (void)run {\n    Helper *h = nil;\n    [h assist];\n}\n@end\n"
+"Helper.h" = "#import <Foundation/Foundation.h>\n@interface Helper : NSObject\n- (void)assist;\n@end\n"
+"Helper.m" = "#import \"Helper.h\"\n@implementation Helper\n- (void)assist {\n    return;\n}\n@end\n"
+
+[[case]]
+id = "CALL-OC-009"
+kind = "call"
+title = "message to a typed parameter"
+shape = "call:send-name+in-fn"
+status = "gap"
+issue = 10127
+why = "the edge reaches the method's declaration in the @interface header, not its definition in the .m"
+expect = ["App.m:run -> Helper.m:assist"]
+observed = ["App.m:run -> Helper.h:assist"]
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n@implementation App\n- (void)run:(Helper *)h {\n    [h assist];\n}\n@end\n"
+"Helper.h" = "#import <Foundation/Foundation.h>\n@interface Helper : NSObject\n- (void)assist;\n@end\n"
+"Helper.m" = "#import \"Helper.h\"\n@implementation Helper\n- (void)assist {\n    return;\n}\n@end\n"
+
+[[case]]
+id = "CALL-OC-010"
+kind = "call"
+title = "alloc then init: the nested send"
+shape = "call:send-chained+in-fn"
+status = "gap"
+issue = 10127
+why = "the edge reaches the method's declaration in the @interface header, not its definition in the .m"
+expect = ["App.m:run -> Helper.m:init"]
+observed = ["App.m:run -> Helper.h:init"]
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n@implementation App\n- (void)run {\n    (void)[[Helper alloc] init];\n}\n@end\n"
+"Helper.h" = "#import <Foundation/Foundation.h>\n@interface Helper : NSObject\n- (instancetype)init;\n@end\n"
+"Helper.m" = "#import \"Helper.h\"\n@implementation Helper\n- (instancetype)init {\n    return;\n}\n@end\n"
+
+[[case]]
+id = "CALL-OC-011"
+kind = "call"
+title = "message to the result of a class method"
+shape = "call:send-chained+in-fn"
+status = "gap"
+issue = 10127
+why = "the edge reaches the method's declaration in the @interface header, not its definition in the .m"
+expect = ["App.m:run -> Helper.m:assist", "App.m:run -> Helper.m:shared"]
+observed = ["App.m:run -> Helper.h:assist", "App.m:run -> Helper.h:shared"]
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n@implementation App\n- (void)run {\n    [[Helper shared] assist];\n}\n@end\n"
+"Helper.h" = "#import <Foundation/Foundation.h>\n@interface Helper : NSObject\n+ (Helper *)shared;\n- (void)assist;\n@end\n"
+"Helper.m" = "#import \"Helper.h\"\n@implementation Helper\n+ (Helper *)shared {\n    return;\n}\n- (void)assist {\n    return;\n}\n@end\n"
+
+[[case]]
+id = "CALL-OC-012"
+kind = "call"
+title = "message to a property"
+shape = "call:send-member+in-fn"
+status = "gap"
+issue = 10127
+why = "the edge reaches the method's declaration in the @interface header, not its definition in the .m"
+expect = ["App.m:run -> Helper.m:assist"]
+observed = ["App.m:run -> Helper.h:assist"]
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@property (nonatomic, strong) Helper *helper;\n@end\n"
+"App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n@implementation App\n- (void)run {\n    [self.helper assist];\n}\n@end\n"
+"Helper.h" = "#import <Foundation/Foundation.h>\n@interface Helper : NSObject\n- (void)assist;\n@end\n"
+"Helper.m" = "#import \"Helper.h\"\n@implementation Helper\n- (void)assist {\n    return;\n}\n@end\n"
+
+[[case]]
+id = "CALL-OC-013"
+kind = "call"
+title = "keyword selector with two parts"
+shape = "call:send-name+in-fn+keyword"
+status = "gap"
+issue = 10127
+why = "the edge reaches the method's declaration in the @interface header, not its definition in the .m"
+expect = ["App.m:run -> Helper.m:assist"]
+observed = ["App.m:run -> Helper.h:assist"]
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n@implementation App\n- (void)run {\n    Helper *h = nil;\n    [h assist:1 with:2];\n}\n@end\n"
+"Helper.h" = "#import <Foundation/Foundation.h>\n@interface Helper : NSObject\n- (void)assist:(int)a with:(int)b;\n@end\n"
+"Helper.m" = "#import \"Helper.h\"\n@implementation Helper\n- (void)assist:(int)a with:(int)b {\n    return;\n}\n@end\n"
+
+[[case]]
+id = "CALL-OC-014"
+kind = "call"
+title = "keyword selector across lines"
+shape = "call:send-class+in-fn+keyword+multiline"
+status = "gap"
+issue = 10127
+why = "the edge reaches the method's declaration in the @interface header, not its definition in the .m"
+expect = ["App.m:run -> Helper.m:assist"]
+observed = ["App.m:run -> Helper.h:assist"]
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n@implementation App\n- (void)run {\n    [Helper assist:1\n            with:2];\n}\n@end\n"
+"Helper.h" = "#import <Foundation/Foundation.h>\n@interface Helper : NSObject\n+ (void)assist:(int)a with:(int)b;\n@end\n"
+"Helper.m" = "#import \"Helper.h\"\n@implementation Helper\n+ (void)assist:(int)a with:(int)b {\n    return;\n}\n@end\n"
+
+[[case]]
+id = "CALL-OC-015"
+kind = "call"
+title = "category method on self"
+shape = "call:send-self+in-fn"
+status = "gap"
+issue = 10127
+why = "the edge reaches the method's declaration in the @interface header, not its definition in the .m"
+expect = ["App.m:run -> App+Extra.m:assist"]
+observed = ["App.m:run -> App+Extra.h:assist"]
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App+Extra.h" = "#import \"App.h\"\n@interface App (Extra)\n- (void)assist;\n@end\n"
+"App+Extra.m" = "#import \"App+Extra.h\"\n@implementation App (Extra)\n- (void)assist {\n}\n@end\n"
+"App.m" = "#import \"App.h\"\n#import \"App+Extra.h\"\n@implementation App\n- (void)run {\n    [self assist];\n}\n@end\n"
+
+[[case]]
+id = "CALL-OC-016"
+kind = "call"
+title = "message inside a block"
+shape = "call:send-self+in-block+in-fn"
+status = "supported"
+expect = ["App.m:run -> App.m:assist"]
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n@implementation App\n- (void)assist {\n    return;\n}\n- (void)run {\n    void (^b)(void) = ^{ [self assist]; };\n    (void)b;\n}\n@end\n"
+
+[[case]]
+id = "CALL-OC-017"
+kind = "call"
+title = "C function inside a block argument"
+shape = "call:name+in-block+in-fn"
+status = "supported"
+expect = ["App.m:run -> util.m:assist"]
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n#import \"util.h\"\n@implementation App\n- (void)run {\n    dispatch_async(queue, ^{ assist(); });\n}\n@end\n"
+"util.h" = "void assist(void);\n"
+"util.m" = "#import \"util.h\"\nvoid assist(void) {}\n"
+
+[[case]]
+id = "CALL-OC-018"
+kind = "call"
+title = "performSelector: names its target in @selector, a call to the dispatcher only"
+shape = "call:send-self+in-fn+keyword"
+status = "supported"
+expect = []
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n@implementation App\n- (void)assist {\n    return;\n}\n- (void)run {\n    [self performSelector:@selector(assist)];\n}\n@end\n"
+
+[[case]]
+id = "CALL-OC-019"
+kind = "call"
+title = "setter written in dot syntax calls a hand-written setter"
+shape = "call:send-self+in-fn"
+status = "out-of-contract"
+why = "a property assignment is not a call spelling, so the setter it runs is not drawn"
+expect = ["App.m:run -> App.m:noop", "App.m:run -> App.m:setLevel"]
+observed = ["App.m:run -> App.m:noop"]
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n@implementation App\n- (void)setLevel:(int)v {\n    return;\n}\n- (void)noop {\n    return;\n}\n- (void)run {\n    self.level = 1;\n    [self noop];\n}\n@end\n"
+
+[[case]]
+id = "CALL-OC-020"
+kind = "call"
+title = "function pointer in a struct field"
+shape = "call:selector+dot+in-fn"
+status = "gap"
+issue = 10127
+why = "a struct field's call is drawn to a same-named C function"
+expect = []
+observed = ["App.m:run -> util.m:assist"]
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n#import \"util.h\"\n@implementation App\n- (void)run {\n    struct ops o;\n    o.assist();\n}\n@end\n"
+"util.h" = "void assist(void);\n"
+"util.m" = "#import \"util.h\"\nvoid assist(void) {}\n"
+
+[[case]]
+id = "CALL-OC-021"
+kind = "call"
+title = "function pointer through an arrow"
+shape = "call:selector+arrow+in-fn"
+status = "gap"
+issue = 10127
+why = "a struct field's call is drawn to a same-named C function"
+expect = []
+observed = ["App.m:run -> util.m:assist"]
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n#import \"util.h\"\n@implementation App\n- (void)run {\n    struct ops *o = 0;\n    o->assist();\n}\n@end\n"
+"util.h" = "void assist(void);\n"
+"util.m" = "#import \"util.h\"\nvoid assist(void) {}\n"
+
+[[case]]
+id = "CALL-OC-022"
+kind = "call"
+title = "multi-line C call"
+shape = "call:name+in-fn+multiline"
+status = "supported"
+expect = ["App.m:run -> util.m:assist"]
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n#import \"util.h\"\n@implementation App\n- (void)run {\n    assist(\n        1);\n}\n@end\n"
+"util.h" = "void assist(int a);\n"
+"util.m" = "void assist(int a) {}\n"
+
+[[case]]
+id = "CALL-OC-023"
+kind = "call"
+title = "message to a cast receiver"
+shape = "call:send-other+in-fn"
+status = "gap"
+issue = 10127
+why = "the edge reaches the method's declaration in the @interface header, not its definition in the .m"
+expect = ["App.m:run -> Helper.m:assist"]
+observed = ["App.m:run -> Helper.h:assist"]
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n@implementation App\n- (void)run {\n    id o = nil;\n    [(Helper *)o assist];\n}\n@end\n"
+"Helper.h" = "#import <Foundation/Foundation.h>\n@interface Helper : NSObject\n- (void)assist;\n@end\n"
+"Helper.m" = "#import \"Helper.h\"\n@implementation Helper\n- (void)assist {\n    return;\n}\n@end\n"
+
+[[case]]
+id = "CALL-OC-024"
+kind = "call"
+title = "two classes define the selector, the receiver's type names one"
+shape = "call:send-name+in-fn"
+status = "gap"
+issue = 10127
+why = "the edge reaches the method's declaration in the @interface header, not its definition in the .m"
+expect = ["App.m:run -> Helper.m:assist"]
+observed = ["App.m:run -> Helper.h:assist"]
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n@implementation App\n- (void)run {\n    Helper *h = nil;\n    [h assist];\n}\n@end\n"
+"Helper.h" = "#import <Foundation/Foundation.h>\n@interface Helper : NSObject\n- (void)assist;\n@end\n"
+"Helper.m" = "#import \"Helper.h\"\n@implementation Helper\n- (void)assist {\n    return;\n}\n@end\n"
+"Other.h" = "#import <Foundation/Foundation.h>\n@interface Other : NSObject\n- (void)assist;\n@end\n"
+"Other.m" = "#import \"Other.h\"\n@implementation Other\n- (void)assist {\n    return;\n}\n@end\n"
+
+[[case]]
+id = "CALL-OC-025"
+kind = "call"
+title = "a string that spells a send"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n@implementation App\n- (void)run {\n    (void)@\"[Helper assist] assist()\";\n}\n@end\n"
+"Helper.h" = "#import <Foundation/Foundation.h>\n@interface Helper : NSObject\n- (void)assist;\n@end\n"
+"Helper.m" = "#import \"Helper.h\"\n@implementation Helper\n- (void)assist {\n    return;\n}\n@end\n"
+
+[[case]]
+id = "CALL-OC-026"
+kind = "call"
+title = "a commented-out send"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n#import \"util.h\"\n@implementation App\n- (void)run {\n    // [Helper assist];\n    /* assist(); */\n}\n@end\n"
+"util.h" = "void assist(void);\n"
+"util.m" = "#import \"util.h\"\nvoid assist(void) {}\n"
+
+[[case]]
+id = "CALL-OC-027"
+kind = "call"
+title = "@selector names a method and calls nothing"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n@implementation App\n- (void)run {\n    SEL s = @selector(assist);\n    (void)s;\n}\n@end\n"
+"Helper.h" = "#import <Foundation/Foundation.h>\n@interface Helper : NSObject\n- (void)assist;\n@end\n"
+"Helper.m" = "#import \"Helper.h\"\n@implementation Helper\n- (void)assist {\n    return;\n}\n@end\n"
+
+[[case]]
+id = "CALL-OC-028"
+kind = "call"
+title = "a variable named like a method"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n@implementation App\n- (void)run {\n    int assist = 1;\n    (void)assist;\n}\n@end\n"
+"Helper.h" = "#import <Foundation/Foundation.h>\n@interface Helper : NSObject\n- (void)assist;\n@end\n"
+"Helper.m" = "#import \"Helper.h\"\n@implementation Helper\n- (void)assist {\n    return;\n}\n@end\n"
+
+[[case]]
+id = "CALL-OC-029"
+kind = "call"
+title = "keyword message to self"
+shape = "call:send-self+in-fn+keyword"
+status = "supported"
+expect = ["App.m:run -> App.m:assist"]
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n@implementation App\n- (void)assist:(int)a {\n    return;\n}\n- (void)run {\n    [self assist:1];\n}\n@end\n"

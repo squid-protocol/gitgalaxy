@@ -1490,6 +1490,71 @@ def test_command_code_n_beside_d_on_the_c_ssa_before_a_lower_ssa_answers_the_sam
     assert cobol_db == java_db
 
 
+# #4893: command code N beside D on a LOWER SSA after a get-hold's C SSA (`EMP *CD(key)` then `SKILL *DN`), calls appended to
+# DLICMD (so after Q82). IBM IMS 15.4 APIs, "N command code": N "designates segments that you do not intend to replace", used
+# with D on a get-hold so a REPL of the path leaves them alone; "C command code": the SSAs after the concatenated key are
+# ordinary path SSAs with their own codes. Table 57 marks C, D and N. The path is EMP then SKILL (N): the REPL replaces the EMP
+# name and leaves the SKILL as it was, although the program changed it. On a GU (no hold) the N stays refused by name.
+# Written from that text before either runtime ran it.
+CDN_LOW_STEPS = [("GHU", "C-CE1D S-SKDN", "IOP", "SHOWP", "[  ] E001/S1CO/")]
+CDN_LOW_THEN = (
+    "MOVE 'NEWSKL' TO IOP(23:6)",
+    "MOVE 'QQQQQ' TO IOP(5:5)",
+    "MOVE 84 TO W-Q",
+    "CALL 'CBLTDLI' USING F-REPL PCB1 IOP",
+    "PERFORM SHOWP",
+    "MOVE 85 TO W-Q",
+    "MOVE SPACES TO IOA",
+    "CALL 'CBLTDLI' USING F-GU PCB1 IOA C-CE1 S-SKL",
+    "PERFORM SHOW1",
+    "MOVE 86 TO W-Q",
+    "MOVE SPACES TO IOA",
+    "CALL 'CBLTDLI' USING F-GU PCB1 IOA C-CE1",
+    "PERFORM SHOW1",
+)
+CDN_LOW_EXPECTED = [
+    "Q83 [  ] E001/S1CO/",
+    "Q84 [  ] E001/S1NE/",
+    "Q85 [  ] S1COBOL",
+    "Q86 [  ] E001QQQQQ",
+]
+CDN_LOW_ITEM = """       01  C-CE1D.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CD('.
+           05 FILLER             PIC X(9) VALUE 'D100E001)'.
+       01  S-SKDN.
+           05 FILLER             PIC X(12) VALUE 'SKILL   *DN '.
+"""
+
+
+@E2E
+def test_command_code_n_beside_d_on_a_lower_ssa_after_c_answers_the_same_on_both_runtimes(tmp_path):
+    appended = _appended(CDN_LOW_STEPS, CDN_LOW_THEN)
+
+    def edit(s: str) -> str:
+        return appended(_swap("       LINKAGE SECTION.", CPATH_ITEMS + CDN_LOW_ITEM + "       LINKAGE SECTION.")(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CDN_LOW_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CDN_LOW_EXPECTED
+    assert cobol_db == java_db
+
+
+@E2E
+def test_command_code_n_on_a_lower_ssa_after_c_of_a_gu_is_refused_by_name_on_both_runtimes(tmp_path):
+    cpath = _cpath([("GU", "C-CE1D S-SKDN", "IOA", "SHOW1", "[  ] S1COBOL")])
+
+    def edit(s: str) -> str:
+        return cpath(_swap("       LINKAGE SECTION.", CDN_LOW_ITEM + "       LINKAGE SECTION.")(s))
+
+    why = "the command code N other than with D on a get-hold call"
+    with pytest.raises(AssertionError, match=re.escape(why)):
+        _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert why in (e.value.stderr or b"").decode("utf-8")
+
+
 # #4893: D on a lower SSA after an ISRT's C SSA (`DEPT *C(key)`, `EMP *D`, `SKILL`) stays refused by name on both runtimes.
 @E2E
 def test_command_code_d_on_a_lower_ssa_after_an_isrts_c_is_refused_by_name_on_both_runtimes(tmp_path):

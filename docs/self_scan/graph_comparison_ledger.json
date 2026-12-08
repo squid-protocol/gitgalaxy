@@ -13074,7 +13074,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T06:04:52Z",
+      "last_reconciled_at": "2026-12-08T08:29:38Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -13096,7 +13096,7 @@
       ],
       "metric": "?",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy missed it. Read in all 5: where-bound `fixNS` applied with `$` (DocBook.hs:409), `T.stripPrefix` in a view pattern (Muse.hs:684), `T.replace` (Muse.hs:652), `emphasis` (Muse.hs:590-604) and the guard call `shouldFix x` (Org.hs:470,472) are applications GitGalaxy does not record."
     },
@@ -13146,7 +13146,7 @@
       "investigated_at": "2026-10-24T13:10:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T06:04:52Z",
+      "last_reconciled_at": "2026-12-08T08:29:38Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -13160,7 +13160,7 @@
       ],
       "metric": "apply/apply",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy missed it: the outer node of a curried multi-argument application (`f a b` parses as apply(apply(f,a),b)) names the same callee as the inner one; the engine misses these for the same reason as apply/variable (no delimiter between head and arguments). Read the recorded examples. Same engine defect as haskell apply/variable."
     },
@@ -13279,74 +13279,18 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-10-24T07:26:48Z",
-      "investigated_at": "2026-10-24T14:33:04Z",
-      "investigated_by": "claude (churn worker, #3799)",
+      "investigated_at": "2026-12-08",
+      "investigated_by": "claude (churn worker, #10128)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T07:08:44Z",
-      "last_seen_count": 9,
+      "last_reconciled_at": "2026-12-08T08:29:38Z",
+      "last_seen_count": 2,
       "last_seen_examples": [
-        {
-          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_DocBook.hs",
-          "name": "fixNS' -> Just",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 419
-          }
-        },
-        {
-          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs",
-          "name": "blockToOutput -> Just",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 214
-          }
-        },
-        {
-          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs",
-          "name": "blockFor -> not",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 46
-          }
-        },
         {
           "file_path": "haskell/xmonad_core/src_XMonad_Core.hs",
           "name": "compile -> pure",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 755
-          }
-        },
-        {
-          "file_path": "haskell/xmonad_core/src_XMonad_Core.hs",
-          "name": "mkProc -> Just",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 792
-          }
-        },
-        {
-          "file_path": "haskell/xmonad_core/src_XMonad_Operations.hs",
-          "name": "focus -> Just",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 405
-          }
-        },
-        {
-          "file_path": "haskell/xmonad_core/src_XMonad_Operations.hs",
-          "name": "mkGrabs -> keysymToKeycodes",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 474
-          }
-        },
-        {
-          "file_path": "haskell/xmonad_core/src_XMonad_Operations.hs",
-          "name": "mkGrabs -> pure",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 472
           }
         },
         {
@@ -13362,7 +13306,7 @@
       "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": "GitGalaxy missed them. Read all 33 recorded examples in pandoc App.hs and Shared.hs: every one is a real function application the engine's callee list for that function lacks. They are qualified calls (`T.null`, `T.pack`, `T.dropWhile`, `B.fromList`, `BL.writeFile`), arguments applied inside guards (`| T.null pref`, `| null (takeExtension outputFile)`), and point-free definitions where the body is only a composition (`capitalize = walk go`, `triml = T.dropWhile isWS`, `isTightList = all isPlainItem`). The cause label only says the callee name occurs elsewhere in the file's engine output; the call in this function is still absent. Engine gap, not a tree-sitter error."
+      "verdict": "Mixed, two live examples read. `adjust -> RationalRect` (xmonad Operations.hs line 115): a real construction the engine gives to `manage`, because a `let` head with guards and its `=` on the next line is no unit; GitGalaxy missed it. `compile -> pure` (xmonad Core.hs line 755): the call sits in the `where` function `findM`, which has its own signature, so GitGalaxy is right to give it to `findM`. Credit stays with tree_sitter, so the shape does not improve our numbers."
     },
     "haskell/call/infix/-+generic/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -13507,8 +13451,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T07:26:48Z",
-      "investigated_at": "2026-10-24T19:30:00Z",
-      "investigated_by": "claude (churn worker, #3799)",
+      "investigated_at": "2026-12-08",
+      "investigated_by": "claude (churn worker, #10128)",
       "language": "haskell",
       "last_reconciled_at": "2026-12-08T06:04:52Z",
       "last_seen_count": 5,
@@ -13558,7 +13502,7 @@
       "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": "GitGalaxy wrong on the owner. The calls are real, but each sits inside an inner named function: `filterWithPath constr = maybe missingPath ...` in Filter.hs parseJSON, and the `go` helper declared in the `where` clause of makeSectionsWithOffsets in Shared.hs, whose do-block holds `zipWith`, `map`, `unless` and `Div`. C8 says a call inside a nested named function belongs to that unit only, so the pair (outer, callee) is not a call of the outer function. Tree-sitter attributes them to the inner function. No credit: the outer-owner claim is wrong. Engine gap: Haskell `where`/`let` function bindings are not separate owners."
+      "verdict": "GitGalaxy wrong on the owner; all five live examples read. The calls are real but belong to an inner binding that is no unit: `f' c = ..` with a char literal on its line (Muse.hs `startsWithMarker -> f`), `initialWinset = let padToLen n xs = ..` (xmonad Main.hs `launch -> take/max/repeat`) and the guarded `let adjust ..` head (Operations.hs `manage -> RationalRect`). No credit."
     },
     "haskell/call/not-a-call-in-ts:apply<alternative/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -13572,7 +13516,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T06:04:52Z",
+      "last_reconciled_at": "2026-12-08T08:29:38Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -13586,7 +13530,7 @@
       ],
       "metric": "not-a-call-in-ts:apply<alternative",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. Read all 15 live examples (pandoc App.hs and Shared.hs, writers Jira/Muse/Org/Ipynb, xmonad Core/Main/Operations): every one is a constructor PATTERN in a case alternative (`Right (output, reports) -> ...`, `Just ('~', username) -> ...`, `Left (_ :: C.SomeException) -> ...`, `ZipOutput bs | guard`), never an application. C3 says a pattern is not a call. The harness already excludes constructor patterns from tree-sitter's side. No credit. Engine defect: a constructor pattern in a case alternative is reported as a callee."
     },
@@ -13602,7 +13546,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T06:04:52Z",
+      "last_reconciled_at": "2026-12-08T08:29:38Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -13616,7 +13560,7 @@
       ],
       "metric": "not-a-call-in-ts:apply<apply",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. Read all 10 live examples (aeson tests PropUtils.hs, writers ChunkedHTML/DocBook/DokuWiki/Org, xmonad Main/Operations): constructor patterns in function clause heads, as-patterns and alternatives (`addMedia il@(Image _ _ (src,_))`, `blockToDocBook opts (Div (id',...) ...)`, `OrderedList (1,_,_) items ->`) and the argument values of a call on a continued line (`grabModeAsync grabModeSync none none`). None is an application of that name (C3: a pattern is not a call; C1: a value argument is not a call). No credit. Engine defect: clause-head and alternative patterns, and value arguments on a continuation line, reported as callees."
     },
@@ -13846,13 +13790,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-26T01:23:19Z",
-      "investigated_at": "2026-11-25",
-      "investigated_by": "claude (churn worker, #9329)",
+      "investigated_at": "2026-12-08",
+      "investigated_by": "claude (churn worker, #10128)",
       "language": "haskell",
       "last_reconciled_at": "2026-12-08T06:04:52Z",
       "last_seen_count": 1,
@@ -13870,7 +13816,7 @@
       "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": "GitGalaxy wrong. Read aeson examples Generic.hs `main`: `... :: Maybe Coord` names `Coord` in an inline type annotation. A type is not a call. No credit. Engine defect: a type in a `::` annotation reported as a callee."
+      "verdict": "GitGalaxy right; this replaces an earlier verdict. Read aeson examples Generic.hs `main`: the `:: Maybe Coord` annotation on line 31 is not where the edge comes from (with line 33 blanked the engine reports no `Coord`). Line 33, `let reply = Coord { x = 123.4, y = 20 }`, is a record construction (C3). Credit gitgalaxy."
     },
     "haskell/call/not-a-call-in-ts:as<parens/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -14460,7 +14406,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T06:04:52Z",
+      "last_reconciled_at": "2026-12-08T08:29:38Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -14489,17 +14435,17 @@
         },
         {
           "file_path": "haskell/xmonad_core/src_XMonad_Main.hs",
-          "name": "launch -> XState",
+          "name": "launch -> XConf",
           "readings": {
-            "gitgalaxy": 208,
+            "gitgalaxy": 194,
             "tree_sitter": null
           }
         },
         {
           "file_path": "haskell/xmonad_core/src_XMonad_Main.hs",
-          "name": "launch -> XConf",
+          "name": "launch -> XState",
           "readings": {
-            "gitgalaxy": 194,
+            "gitgalaxy": 208,
             "tree_sitter": null
           }
         }
@@ -14779,26 +14725,26 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T07:26:48Z",
-      "investigated_at": "2026-11-25",
-      "investigated_by": "claude (churn worker, #9329)",
+      "investigated_at": "2026-12-08",
+      "investigated_by": "claude (churn worker, #10128)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T06:04:52Z",
+      "last_reconciled_at": "2026-12-08T08:29:38Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
-          "file_path": "haskell/pandoc/Shared.hs",
-          "name": "collapseFilePath -> checkPathSeperator",
+          "file_path": "haskell/xmonad_core/src_XMonad_Core.hs",
+          "name": "copyBinary -> trim",
           "readings": {
-            "gitgalaxy": 771,
+            "gitgalaxy": 724,
             "tree_sitter": null
           }
         }
       ],
       "metric": "not-a-call-in-ts:view_pattern<parens",
       "status": "validated",
-      "still_reproduces": false,
+      "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": "At HEAD (fresh call_graph_accuracy run on the pinned language-crucible) this shape does not reproduce at all; the recorded examples were read against the source: `(checkPathSeperator -> Just True) -> \"..\":r` in Shared.hs `collapseFilePath` is a view pattern: the matcher applies `checkPathSeperator` to the scrutinee, so the call is real (as it is for `Right (trim -> path)` in xmonad). Tree-sitter models the view function as a plain variable inside the pattern, not an application. GitGalaxy was right."
+      "verdict": "GitGalaxy right. `Right (trim -> path) -> copyBinaryFrom path` (xmonad Core.hs `copyBinary`) is a view pattern: the matcher applies `trim` to the scrutinee, so the call is real. Tree-sitter models the view function as a variable inside the pattern."
     },
     "haskell/call/outside-ts-function/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -14809,11 +14755,11 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T07:26:48Z",
-      "investigated_at": "2026-12-08T07:30:00Z",
+      "investigated_at": "2026-12-08",
       "investigated_by": "claude (churn worker, #10128)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T07:08:44Z",
-      "last_seen_count": 21,
+      "last_reconciled_at": "2026-12-08T08:29:38Z",
+      "last_seen_count": 19,
       "last_seen_examples": [
         {
           "file_path": "haskell/aeson_core/src_Data_Aeson_Internal_ByteString-2.hs",
@@ -14833,7 +14779,7 @@
         },
         {
           "file_path": "haskell/aeson_core/src_Data_Aeson_Internal_ByteString-2.hs",
-          "name": "liftSBS -> unpack",
+          "name": "liftSBS -> StringPrimL",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -14841,7 +14787,7 @@
         },
         {
           "file_path": "haskell/aeson_core/src_Data_Aeson_Internal_ByteString-2.hs",
-          "name": "liftSBS -> StringPrimL",
+          "name": "liftSBS -> unpack",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -14854,141 +14800,13 @@
             "gitgalaxy": null,
             "tree_sitter": null
           }
-        },
-        {
-          "file_path": "haskell/aeson_core/src_Data_Aeson_Internal_ByteString.hs",
-          "name": "withBS -> plusForeignPtr",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "haskell/aeson_core/src_Data_Aeson_Internal_ByteString.hs",
-          "name": "liftSBS -> unpack",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "haskell/aeson_core/src_Data_Aeson_Internal_ByteString.hs",
-          "name": "liftSBS -> StringPrimL",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "haskell/aeson_core/tests_PropUtils.hs",
-          "name": "toParseJSON -> Parser",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "haskell/pandoc/App.hs",
-          "name": "convertWithOpts -> liftIO",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "haskell/pandoc/App.hs",
-          "name": "convertWithOpts -> queryTerminal",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "haskell/pandoc/Shared.hs",
-          "name": "go -> Just",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "haskell/pandoc/Shared.hs",
-          "name": "splitAt' -> splitAt",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "haskell/pandoc/Shared.hs",
-          "name": "go -> Format",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "haskell/pandoc/Shared.hs",
-          "name": "go -> RawInline",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs",
-          "name": "extractCells -> Cell",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs",
-          "name": "extractCells -> Code",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs",
-          "name": "blockToOutput -> ExecuteResult",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs",
-          "name": "blockToOutput -> DisplayData",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs",
-          "name": "blockToOutput -> Err",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "haskell/xmonad_core/src_XMonad_Main.hs",
-          "name": "handle -> WindowChanges",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
         }
       ],
       "metric": "outside-ts-function",
       "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": "Mixed; all 21 names read against source. GitGalaxy right on 16: calls in the #else branch of a CPP conditional (`mkBS -> PS`, `withBS -> plusForeignPtr`, `liftSBS -> unpack`, `convertWithOpts -> queryTerminal`) and record construction (`blockToOutput -> Err`, `extractCells -> Cell`, `handle -> WindowChanges`), in code the reference does not give to a matched unit. Wrong on 5: a type on a signature continuation line (`toParseJSON -> Parser`), constructors of a clause head whose `=` is on the next line (`go -> RawInline`, `go -> Format`), the constructor after a view pattern arrow (`go -> Just`) and a primed name also read without its prime (`splitAt' -> splitAt`). No credit because the shape is not right as a whole."
+      "verdict": "Mixed; all 19 names read against source. GitGalaxy right on 17: calls in the #else branch of a CPP conditional (`mkBS -> PS`, `withBS -> plusForeignPtr`, `liftSBS -> unpack`, `convertWithOpts -> queryTerminal`), a view function (`go -> checkPathSeperator`) and record construction (`blockToOutput -> Err`, `extractCells -> Cell`, `handle -> WindowChanges`), in code the reference does not give to a matched unit. Wrong on 2: constructors of a clause head whose `=` is on the next line (`go -> RawInline`, `go -> Format`). No credit because the shape is not right as a whole."
     },
     "haskell/call/record-pattern/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [

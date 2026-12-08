@@ -166,18 +166,18 @@
   },
   "fsharp": {
     "families": {
-      "fn:engine-attributes-to-another-function": 54,
-      "fn:no-callee-field": 281,
-      "fn:no-callee-field+generic": 34,
-      "fp:not-a-call-in-ts": 25
+      "fn:engine-attributes-to-another-function": 34,
+      "fn:no-callee-field": 65,
+      "fn:no-callee-field+generic": 31,
+      "fp:not-a-call-in-ts": 26
     },
-    "fn": 369,
-    "fp": 25,
+    "fn": 130,
+    "fp": 26,
     "matched_functions": 262,
     "parse_failures": 0,
-    "precision_pct": 94.3,
-    "recall_pct": 53.0,
-    "tp": 416
+    "precision_pct": 96.2,
+    "recall_pct": 83.4,
+    "tp": 655
   },
   "go": {
     "families": {

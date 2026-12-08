@@ -36,7 +36,7 @@
 /.tools	tests/tools/preflight.py
 /.venv	tests/tools/box
 /A.B	tests/cobol_mainframe
-/A.cbl	tests/tools/test_java_target_matrix_scan_cache.py,tests/tools/test_review_provenance_9240.py
+/A.cbl	tests/tools/test_java_target_matrix_scan_cache.py,tests/tools/test_review_grading_9240.py,tests/tools/test_review_provenance_9240.py
 /Api.cs	tests/security_auditing
 /B.cbl	tests/cobol_mainframe
 /BLLP.cbl	tests/core_engine
@@ -293,7 +293,7 @@ blob/main/docs/language_status/cics_field_testing.md	tests/tools/publish_example
 blocker_report.anon.md	tests/cobol_mainframe,tests/tools/blocker_report.py,tests/tools/test_blocker_report.py
 blocker_report.full.md	tests/cobol_mainframe,tests/tools/blocker_report.py,tests/tools/test_blocker_report.py
 blockers_history.jsonl	tests/tools/cics_census.py,tests/tools/test_census_nightly.py,tests/tools/test_cics_census_baseline.py
-brief.md	tests/tools/cross_verify.py,tests/tools/test_review_provenance_9240.py
+brief.md	tests/tools/cross_verify.py,tests/tools/test_review_grading_9240.py,tests/tools/test_review_provenance_9240.py
 c.md	tests/tools/test_language_sheets.py
 call_resolution_history.csv	tests/tools/call_resolution_rates.py
 callgraph.md	tests/tools/doom_speedrun,tests/tools/test_callgraph_oracle.py
@@ -590,7 +590,7 @@ github-action-readme.md	tests/tools/test_cli_contract.py
 github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/progress.md	tests/tools/test_progress_slide.py
 github.com/squid-protocol/gitgalaxy/blob/main/docs/zero_dependency_mode.md	gitgalaxy
 gone.md	tests/cobol_mainframe
-grade.md	tests/tools/cross_verify.py,tests/tools/cross_verify_sections.py
+grade.md	tests/tools/cross_verify.py,tests/tools/cross_verify_sections.py,tests/tools/test_review_grading_9240.py
 graph_comparison_ledger.json	tests/tools/graph_ledger.py,tests/tools/language_sheets.py
 graph_coverage_chart.svg	tests/tools/graph_coverage_chart.py
 graph_coverage_history.csv	tests/tools/graph_coverage_chart.py

@@ -3650,3 +3650,127 @@ Import and decorator tokens with no shape: 92.
 | 2 | `source/command` | a braced block follows: a switch arm or a list key, no file is named |
 | 2 | `source/command` | inside a region the grammar could not parse |
 | 2 | `source/command` | no operand: nothing is named |
+
+## fortran
+
+Source: `language-crucible@v1.9.0`, `fortran-lang/fpm@68971cf22f2fba2bf59f87389d47aedfda28b5eb` (262 files).
+
+104 shapes, 78 uncovered; 6898 of 10168 occurrences (67.8%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 1714 | 0 | 0 | `call:subroutine+in-subroutine` | bare-name-call | CALL-FTN-002, CALL-FTN-007, CALL-FTN-009, CALL-FTN-010 |
+| 1689 | 0 | 0 | `call:subroutine+in-if+in-subroutine` | bare-name-call | CALL-FTN-005 |
+| 1055 | 0 | 0 | `call:function+in-subroutine` | bare-name-call | CALL-FTN-011, CALL-FTN-014 |
+| 986 | 0 | 0 | `call:member-reference+in-if+in-subroutine` | bare-name-call | **UNCOVERED** |
+| 849 | 0 | 0 | `call:function+in-if+in-subroutine` | bare-name-call | CALL-FTN-013 |
+| 518 | 0 | 518 | `import:use+only` | bare-name | IMP-FTN-004 |
+| 343 | 0 | 0 | `call:subroutine+in-if+in-subroutine+multiline` | bare-name-call | **UNCOVERED** |
+| 289 | 0 | 0 | `call:member-reference+in-if` | bare-name-call | **UNCOVERED** |
+| 237 | 0 | 0 | `call:function+in-function+in-if` | bare-name-call | **UNCOVERED** |
+| 237 | 0 | 0 | `call:type-bound+in-subroutine` | bare-name-call | **UNCOVERED** |
+| 189 | 0 | 0 | `call:member-reference+in-subroutine` | bare-name-call | CALL-FTN-019 |
+| 183 | 0 | 0 | `call:function+in-function` | bare-name-call | CALL-FTN-015 |
+| 173 | 0 | 0 | `call:subroutine+in-subroutine+multiline` | bare-name-call | CALL-FTN-006, CALL-FTN-020 |
+| 98 | 0 | 98 | `import:use+in-program+only` | bare-name | **UNCOVERED** |
+| 92 | 0 | 0 | `call:subroutine+in-function` | bare-name-call | CALL-FTN-003 |
+| 82 | 0 | 0 | `call:function+in-subroutine+multiline` | bare-name-call | **UNCOVERED** |
+| 79 | 0 | 0 | `call:subroutine+in-program` | bare-name-call | CALL-FTN-001 |
+| 77 | 0 | 0 | `call:subroutine+in-function+in-if` | bare-name-call | **UNCOVERED** |
+| 73 | 0 | 0 | `call:subroutine+in-subroutine+no-args` | other-call-shape | CALL-FTN-004 |
+| 68 | 0 | 0 | `call:function+in-program` | bare-name-call | CALL-FTN-012 |
+| 65 | 0 | 0 | `call:subroutine+in-if+in-subroutine+no-args` | other-call-shape | **UNCOVERED** |
+| 65 | 0 | 65 | `import:use+in-subroutine` | bare-name | IMP-FTN-003, IMP-FTN-019 |
+| 58 | 0 | 0 | `call:type-bound+in-if+in-subroutine` | bare-name-call | **UNCOVERED** |
+| 57 | 0 | 0 | `call:subroutine+in-if` | bare-name-call | **UNCOVERED** |
+| 45 | 0 | 45 | `import:use` | bare-name | IMP-FTN-002, IMP-FTN-011, IMP-FTN-012 |
+| 41 | 0 | 0 | `call:type-bound+chained+in-subroutine` | bare-name-call | **UNCOVERED** |
+| 39 | 0 | 0 | `call:subroutine` | bare-name-call | **UNCOVERED** |
+| 39 | 0 | 0 | `call:subroutine+in-if+in-program` | bare-name-call | **UNCOVERED** |
+| 38 | 0 | 0 | `call:function` | bare-name-call | **UNCOVERED** |
+| 38 | 0 | 38 | `import:use+in-program` | bare-name | IMP-FTN-001 |
+| 33 | 0 | 0 | `call:member-reference+chained+in-if+in-subroutine` | bare-name-call | **UNCOVERED** |
+| 30 | 0 | 0 | `call:subroutine+in-function+multiline` | bare-name-call | **UNCOVERED** |
+| 30 | 0 | 30 | `import:use+in-subroutine+only` | bare-name | **UNCOVERED** |
+| 29 | 0 | 16 | `import:#include+in-subroutine` | dotted-module | **UNCOVERED** |
+| 28 | 0 | 0 | `call:function+in-if` | bare-name-call | **UNCOVERED** |
+| 28 | 0 | 0 | `call:subroutine+in-function+in-if+multiline` | bare-name-call | **UNCOVERED** |
+| 28 | 0 | 0 | `call:type-bound+chained+in-if+in-subroutine` | bare-name-call | **UNCOVERED** |
+| 26 | 0 | 0 | `import:#include+in-function+in-if` | dotted-module | **UNCOVERED** |
+| 24 | 0 | 0 | `call:function+in-if+in-program` | bare-name-call | **UNCOVERED** |
+| 22 | 0 | 0 | `call:member-reference+in-function+in-if` | bare-name-call | **UNCOVERED** |
+| 22 | 0 | 22 | `import:use+only+operator` | bare-name | IMP-FTN-007 |
+| 19 | 0 | 0 | `call:type-bound+element-receiver+in-if+in-subroutine` | bare-name-call | **UNCOVERED** |
+| 18 | 0 | 0 | `call:function+in-function+multiline` | bare-name-call | **UNCOVERED** |
+| 18 | 0 | 0 | `call:member-reference` | bare-name-call | **UNCOVERED** |
+| 18 | 0 | 0 | `call:type-bound+in-function+multiline` | bare-name-call | **UNCOVERED** |
+| 17 | 0 | 0 | `call:subroutine+in-program+no-args` | bare-name-call | **UNCOVERED** |
+| 15 | 0 | 0 | `call:member-reference+element-receiver+in-if+in-subroutine` | bare-name-call | **UNCOVERED** |
+| 14 | 0 | 0 | `call:member-reference+element-receiver+in-subroutine` | bare-name-call | **UNCOVERED** |
+| 14 | 0 | 14 | `import:use+only+rename` | bare-name | IMP-FTN-005 |
+| 12 | 0 | 0 | `call:function+in-if+in-subroutine+multiline` | bare-name-call | **UNCOVERED** |
+| 12 | 0 | 0 | `call:member-reference+in-if+in-subroutine+multiline` | bare-name-call | **UNCOVERED** |
+| 12 | 0 | 0 | `call:type-bound+element-receiver+in-subroutine` | bare-name-call | **UNCOVERED** |
+| 12 | 0 | 0 | `call:type-bound+in-program` | bare-name-call | **UNCOVERED** |
+| 11 | 0 | 0 | `call:type-bound+in-subroutine+no-args` | bare-name-call | CALL-FTN-016 |
+| 11 | 0 | 11 | `import:use+double-colon+intrinsic+only+rename` | bare-name | **UNCOVERED** |
+| 10 | 0 | 0 | `call:subroutine+multiline` | bare-name-call | **UNCOVERED** |
+| 9 | 0 | 0 | `call:member-reference+in-function` | bare-name-call | **UNCOVERED** |
+| 9 | 0 | 9 | `import:submodule` | bare-name | IMP-FTN-017 |
+| 8 | 0 | 0 | `call:member-reference+chained+in-subroutine` | bare-name-call | **UNCOVERED** |
+| 8 | 0 | 0 | `call:type-bound+in-function` | bare-name-call | **UNCOVERED** |
+| 8 | 0 | 8 | `import:use+double-colon+intrinsic+only` | bare-name | **UNCOVERED** |
+| 6 | 0 | 0 | `call:type-bound+chained+in-subroutine+multiline` | bare-name-call | **UNCOVERED** |
+| 6 | 0 | 0 | `import:#include+in-if+in-subroutine` | dotted-module | **UNCOVERED** |
+| 6 | 0 | 6 | `import:use+double-colon+in-program+intrinsic+only` | bare-name | **UNCOVERED** |
+| 5 | 0 | 0 | `call:function+multiline` | other-call-shape | **UNCOVERED** |
+| 5 | 0 | 0 | `call:member-reference+chained+in-function` | bare-name-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:constructor+in-function+in-if` | bare-name-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:member-reference+in-if+in-program` | bare-name-call | **UNCOVERED** |
+| 4 | 0 | 4 | `import:use+in-function+only` | bare-name | **UNCOVERED** |
+| 3 | 0 | 0 | `call:member-reference+chained+in-function+in-if` | bare-name-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:member-reference+element-receiver+in-function` | bare-name-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:subroutine+in-if+multiline` | bare-name-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:type-bound+in-if+in-subroutine+no-args` | bare-name-call | **UNCOVERED** |
+| 3 | 0 | 3 | `import:#include` | dotted-module | IMP-FTN-015 |
+| 3 | 0 | 3 | `import:submodule+nested-parent` | bare-name | IMP-FTN-018 |
+| 3 | 0 | 3 | `import:use+in-program+only+operator` | bare-name | **UNCOVERED** |
+| 2 | 0 | 0 | `call:constructor+in-if+in-subroutine+multiline` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:constructor+in-subroutine` | bare-name-call | CALL-FTN-026 |
+| 2 | 0 | 0 | `call:function+in-module-procedure` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:member-reference+in-function+multiline` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:member-reference+in-program` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:member-reference+in-subroutine+multiline` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:subroutine+in-program+multiline` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 2 | `import:use+double-colon+in-program+intrinsic+only+rename` | bare-name | **UNCOVERED** |
+| 1 | 0 | 0 | `call:constructor` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:constructor+in-function` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:constructor+in-subroutine+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:function+in-program+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:member-reference+chained+in-if+in-subroutine+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:subroutine+in-if+in-program+no-args` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:type-bound+chained+in-function` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:type-bound+chained+in-function+no-args` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:type-bound+chained+in-subroutine+no-args` | bare-name-call | CALL-FTN-017 |
+| 1 | 0 | 0 | `call:type-bound+element-receiver+in-function+in-if` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:type-bound+in-function+in-if` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:type-bound+in-subroutine+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 1 | `import:include` | dotted-module | IMP-FTN-014 |
+| 1 | 0 | 1 | `import:include+in-program` | dotted-module | **UNCOVERED** |
+| 1 | 0 | 1 | `import:include+in-subroutine` | dotted-module | IMP-FTN-013 |
+| 1 | 0 | 1 | `import:use+double-colon+in-function+intrinsic+only` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:use+double-colon+in-program+non_intrinsic` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:use+double-colon+in-subroutine+intrinsic+only+rename` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:use+double-colon+intrinsic` | bare-name | IMP-FTN-010 |
+| 1 | 0 | 1 | `import:use+in-function` | bare-name | **UNCOVERED** |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 192.
+
+| count | node structure | why |
+|---:|---|---|
+| 172 | `use/ERROR` | inside a region the grammar could not parse |
+| 12 | `submodule/end_submodule_statement` | `end submodule` closes a unit, loads nothing |
+| 5 | `#include/ERROR` | inside a region the grammar could not parse |
+| 3 | `use/block_label_start_expression` | inside a region the grammar could not parse |

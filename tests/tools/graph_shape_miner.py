@@ -27,6 +27,7 @@ import re
 import sys
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Iterator
+from functools import cache
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -2727,6 +2728,15 @@ TAGS_QUERIES = {
 _TAGS_CALLS = ("reference.call", "reference.class")  # not reference.type / reference.implementation: no call
 
 
+@cache
+def _compiled_query(grammar: str, text: str) -> Any:
+    """Compiled once: it costs far more than matching one file, and a catalog holds hundreds of files."""
+    import tree_sitter
+    import tree_sitter_language_pack
+
+    return tree_sitter.Query(tree_sitter_language_pack.get_language(grammar), text)
+
+
 def tags_references(source: bytes, lang: str) -> list[Any]:
     """The call nodes the grammar's `tags.scm` captures, each once, in source order."""
     import tree_sitter
@@ -2734,9 +2744,8 @@ def tags_references(source: bytes, lang: str) -> list[Any]:
 
     root, grammar = _parse(source, lang)
     text = "\n".join(tree_sitter_language_pack.get_tags_query(name) for name in TAGS_QUERIES[lang])
-    query = tree_sitter.Query(tree_sitter_language_pack.get_language(grammar), text)
     found: dict[tuple[int, int], Any] = {}
-    for _, captures in tree_sitter.QueryCursor(query).matches(root):
+    for _, captures in tree_sitter.QueryCursor(_compiled_query(grammar, text)).matches(root):
         for capture in _TAGS_CALLS:
             for node in captures.get(capture, []):
                 parent = node.parent  # the JavaScript query captures a member call's arguments (or template)

@@ -267,3 +267,20 @@ def test_an_unnamed_in_stream_member_takes_the_name_of_the_dd_above_it():
     jcl = "//J JOB 1\n//S1 EXEC PGM=P\n//SYSIN DD *\nA\n//  DD *\nB\n//SORTIN DD *\nC\n//  DD *\nD\n/*\n"
     rows = [r for r in jcl_job_flow(jcl) if r["kind"] == "INSTREAM"]
     assert [(r["dd_name"], r["instream"]) for r in rows] == [("SYSIN", "A"), ("SYSIN", "B")]
+
+
+def test_a_concatenation_of_in_stream_members_alone_is_marked_uncarried():
+    """#10086: no dataset names any member, so the mark is on all of them (it was only set beside a dataset DD)."""
+    jcl = "//J JOB 1\n//S1 EXEC PGM=P\n//SYSIN DD *\nA\n/*\n//  DD *\nB\n/*\n//ONE DD *\nC\n/*\n"
+    marks = [(r["dd_name"], r["line"]) for r in jcl_job_flow(jcl) if r["kind"] == "UNCARRIED"]
+    assert marks == [("SYSIN", 3), ("SYSIN", 6)]  # a lone `DD *` is no concatenation
+
+
+def test_the_data_flow_refuses_a_concatenation_of_in_stream_members_alone():
+    from gitgalaxy.core.jcl_dataflow import JclDataflowRefused, resolve_dataflow
+    from gitgalaxy.core.jcl_flow import FlowResult, StepResult
+
+    jcl = "//J JOB 1\n//S1 EXEC PGM=P\n//SYSIN DD *\nA\n/*\n//  DD *\nB\n/*\n"
+    flow = FlowResult(steps={"S1": StepResult("S1", "run")})
+    with pytest.raises(JclDataflowRefused, match="names no dataset"):
+        resolve_dataflow(jcl_job_flow(jcl), "J", flow)

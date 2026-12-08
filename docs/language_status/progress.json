@@ -1122,15 +1122,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-08T16:37:21Z",
+  "as_of": "2026-12-08T16:40:41Z",
   "core": {
-   "closed": 273,
-   "open": 16,
+   "closed": 274,
+   "open": 15,
    "total": 289
   },
   "core_last_window": {
-   "closed": 6,
-   "net_closed": -2,
+   "closed": 7,
+   "net_closed": -1,
    "opened": 8
   },
   "core_milestone": {
@@ -1440,9 +1440,9 @@
     "total": 0
    },
    {
-    "closed": 10,
+    "closed": 11,
     "number": 42,
-    "open": 6,
+    "open": 5,
     "title": "Night Shift \ud83c\udf19 \u2014 CardDemo's nightly in the translation proofs",
     "total": 16
    },

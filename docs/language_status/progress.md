@@ -149,11 +149,11 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-08T16:37:21Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-08T16:40:41Z.
 
-- `scope:core`: 16 open, 273 closed.
+- `scope:core`: 15 open, 274 closed.
 - Milestone 28: 0 open, 136 closed.
-- Last 7 days: 8 opened, 6 closed, net -2 closed.
+- Last 7 days: 8 opened, 7 closed, net -1 closed.
 - ETA (open / net closure rate): **not converging**.
 
 ## 5. Gap Atlas

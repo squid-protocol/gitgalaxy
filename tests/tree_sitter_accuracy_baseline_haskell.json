@@ -3,7 +3,7 @@
   "args_exact_match": 578,
   "corpus_path": "language-crucible/data/haskell",
   "extra_classes": 20,
-  "extra_functions": 11,
+  "extra_functions": 5,
   "files_scanned": 41,
   "found_classes": 60,
   "found_functions": 617,

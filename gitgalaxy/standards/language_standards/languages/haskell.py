@@ -22,9 +22,9 @@ from .._shared_patterns import GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, comment
 # an infix `$` / `$!` (`f $ x`; a `$` glued to `(` or a name is a splice, not an application), or is a
 # string that precedes one (`withObject "x" $ ...`) or an operand (`withObject "k" go`). A backtick operator is
 # rewritten to a plain operator before the shield (`_hs_backtick_ops`), so it no longer reads as a string.
-# #6454: the lone `=` of a definition. An operator that merely ends or starts on `=` (`.=`, `%=`, `>>=`, `=<<`)
-# is an expression, so it must not read as one.
-_HS_DEF_EQ = "(?<![=<>/!$%&*+.?^|:~@\\-])=(?![=><])"
+# #6454: the lone `=` of a definition. An operator that merely ends or starts on `=` (`.=`, `%=`, `>>=`, `=<<`, `=~`)
+# is an expression, so it must not read as one. `-`, `$` and `\\` may follow it: `x =-1`, `f =\\y -> y` (#10128).
+_HS_DEF_EQ = "(?<![=<>/!#$%&*+.?^|:~@\\-])=(?![=<>~:.|&^*+/?%!])"
 _HS_BACKTICK_OP = re.compile(
     "`[ \t]*(?:[" + CAPITAL + "][" + ID_CONTINUE + "']*\\.){0,4}[" + ID_START + "][" + ID_CONTINUE + "']*[ \t]*`"
 )
@@ -583,7 +583,7 @@ DEFINITION: dict[str, Any] = {
             r"|infixl|infixr|infix)\b)[" + ID_START + r"][" + ID_CONTINUE + r"']*[ \t]+"
             r"((?:\"[^\"\n]*\"|\([^()\n]*\)|\[[^\[\]\n]*\]|[" + ID_CONTINUE + r"'!]+)"
             r"(?:[ \t]+(?:\"[^\"\n]*\"|\([^()\n]*\)|\[[^\[\]\n]*\]|[" + ID_CONTINUE + r"'!]+))*)"
-            r"[ \t]*(?:=(?!=)(?!>)|\n[ \t]+\|)"
+            r"[ \t]*(?:" + _HS_DEF_EQ + r"|\n[ \t]+\|)"
         ),
         # Which `args` capture-group index represents a `::` type
         # signature (routes to arrow-based counting in detector.py) --
@@ -684,7 +684,9 @@ DEFINITION: dict[str, Any] = {
             + SMALL
             + r"]["
             + ID_CONTINUE
-            + r"\']*)(?=[ \t]+[^\s={}](?:[^\n={}]|\{[^{}\n]{0,200}\})*(?:(?<![!<>/])=(?![=>])|\n\3[ \t]+\|))",
+            + r"\']*)(?=[ \t]+[^\s={}](?:[^\n={}]|\{[^{}\n]{0,200}\})*(?:"
+            + _HS_DEF_EQ
+            + r"|\n\3[ \t]+\|))",
             re.M,
         ),
         # class_start: Object / Entity Declarations. Defines structural entities and typeclass boundaries.

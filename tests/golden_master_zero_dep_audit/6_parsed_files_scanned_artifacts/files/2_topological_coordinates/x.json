@@ -467,7 +467,7 @@
       "batch/cpython/Tools/msi/buildrelease.bat": -7750.51
     },
     "blueprint": {
-      "blueprint/SOURCES.md": -12197.57
+      "blueprint/SOURCES.md": -12197.45
     },
     "blueprint/ghostty": {
       "blueprint/ghostty/command-palette.blp": -205.26,
@@ -1170,13 +1170,13 @@
       "cobol/gnucobol/xfhfcd3.cpy": 4564.1
     },
     "cobol/gnucobol_internals": {
-      "cobol/gnucobol_internals/COPYING": -10872.54,
-      "cobol/gnucobol_internals/codegen.c": -11028.5,
-      "cobol/gnucobol_internals/fileio.c": -10653.12,
-      "cobol/gnucobol_internals/numeric.c": -10385.64,
-      "cobol/gnucobol_internals/parser.y": -10704.08,
-      "cobol/gnucobol_internals/scanner.l": -11218.47,
-      "cobol/gnucobol_internals/syn_misc.at": -10190.13
+      "cobol/gnucobol_internals/COPYING": -10872.37,
+      "cobol/gnucobol_internals/codegen.c": -11028.33,
+      "cobol/gnucobol_internals/fileio.c": -10652.95,
+      "cobol/gnucobol_internals/numeric.c": -10385.47,
+      "cobol/gnucobol_internals/parser.y": -10703.91,
+      "cobol/gnucobol_internals/scanner.l": -11218.3,
+      "cobol/gnucobol_internals/syn_misc.at": -10189.96
     },
     "cobol/zECS": {
       "cobol/zECS/ECS001.cbl": 9318.12,
@@ -2008,10 +2008,10 @@
       "groovy/retrofit_gradle/retrofit-converters_jaxb_build.gradle": 2002.61
     },
     "groovy/spock": {
-      "groovy/spock/DeepBlockRewriter.java": -11824.69,
-      "groovy/spock/SpecParser.java": -11518.02,
-      "groovy/spock/SpecRewriter.java": -11618.85,
-      "groovy/spock/SpockTransform.java": -11358.78
+      "groovy/spock/DeepBlockRewriter.java": -11824.53,
+      "groovy/spock/SpecParser.java": -11517.86,
+      "groovy/spock/SpecRewriter.java": -11618.68,
+      "groovy/spock/SpockTransform.java": -11358.61
     },
     "groovy/spock_core_groovy": {
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_AsciiDocLinkVerifier.groovy": 1613.93,
@@ -2157,25 +2157,25 @@
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_DocBook.hs": -6594.41,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs": -6364.3,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs": -6781.25,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": -6176.88,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": -6176.95,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": -7134.86,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": -6885.52,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": -6632.7,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs": -6922.0
     },
     "haskell/xmonad_core": {
-      "haskell/xmonad_core/Main.hs": -9706.43,
-      "haskell/xmonad_core/src_XMonad.hs": -10064.09,
-      "haskell/xmonad_core/src_XMonad_Core.hs": -10197.72,
-      "haskell/xmonad_core/src_XMonad_Main.hs": -9872.04,
-      "haskell/xmonad_core/src_XMonad_Operations.hs": -9889.9,
-      "haskell/xmonad_core/tests_Instances.hs": -10528.47,
-      "haskell/xmonad_core/tests_Properties_Delete.hs": -10414.9,
-      "haskell/xmonad_core/tests_Properties_Floating.hs": -9489.13,
-      "haskell/xmonad_core/tests_Properties_GreedyView.hs": -9619.34,
-      "haskell/xmonad_core/tests_Properties_Layout_Full.hs": -10214.63,
-      "haskell/xmonad_core/tests_Properties_Screen.hs": -9646.84,
-      "haskell/xmonad_core/tests_Properties_Stack.hs": -9394.8
+      "haskell/xmonad_core/Main.hs": -9706.39,
+      "haskell/xmonad_core/src_XMonad.hs": -10064.03,
+      "haskell/xmonad_core/src_XMonad_Core.hs": -10197.54,
+      "haskell/xmonad_core/src_XMonad_Main.hs": -9872.02,
+      "haskell/xmonad_core/src_XMonad_Operations.hs": -9889.85,
+      "haskell/xmonad_core/tests_Instances.hs": -10528.37,
+      "haskell/xmonad_core/tests_Properties_Delete.hs": -10414.79,
+      "haskell/xmonad_core/tests_Properties_Floating.hs": -9489.12,
+      "haskell/xmonad_core/tests_Properties_GreedyView.hs": -9619.31,
+      "haskell/xmonad_core/tests_Properties_Layout_Full.hs": -10214.55,
+      "haskell/xmonad_core/tests_Properties_Screen.hs": -9646.82,
+      "haskell/xmonad_core/tests_Properties_Stack.hs": -9394.79
     },
     "hcl": {
       "hcl/SOURCES.md": -9321.49
@@ -2630,12 +2630,12 @@
       "json/SOURCES.md": 11070.53
     },
     "json/baseline": {
-      "json/baseline/control-package.json": -12167.63
+      "json/baseline/control-package.json": -12167.47
     },
     "json/kafka/message": {
-      "json/kafka/message/DescribeTransactionsResponse.json": -11937.61,
-      "json/kafka/message/SaslAuthenticateRequest.json": -11690.65,
-      "json/kafka/message/VoteRequest.json": -11685.46
+      "json/kafka/message/DescribeTransactionsResponse.json": -11937.49,
+      "json/kafka/message/SaslAuthenticateRequest.json": -11690.53,
+      "json/kafka/message/VoteRequest.json": -11685.34
     },
     "julia": {
       "julia/SOURCES.md": 5273.99
@@ -2873,13 +2873,13 @@
       "lua/cosmopolitan/tracegc.lua": -2544.48
     },
     "lua/darwin-xnu": {
-      "lua/darwin-xnu/benchmark.lua": -10774.25,
-      "lua/darwin-xnu/bridgetime.lua": -10964.84,
-      "lua/darwin-xnu/fault_throughput.lua": -11463.5,
-      "lua/darwin-xnu/kqtrace.lua": -11322.03,
-      "lua/darwin-xnu/ktruss.lua": -11185.14,
-      "lua/darwin-xnu/perf_madvise.lua": -10613.13,
-      "lua/darwin-xnu/wqtrace.lua": -11067.36
+      "lua/darwin-xnu/benchmark.lua": -10774.12,
+      "lua/darwin-xnu/bridgetime.lua": -10964.71,
+      "lua/darwin-xnu/fault_throughput.lua": -11463.37,
+      "lua/darwin-xnu/kqtrace.lua": -11321.91,
+      "lua/darwin-xnu/ktruss.lua": -11185.01,
+      "lua/darwin-xnu/perf_madvise.lua": -10613.01,
+      "lua/darwin-xnu/wqtrace.lua": -11067.24
     },
     "lua/freebsd-src": {
       "lua/freebsd-src/COPYRIGHT": -4345.31,
@@ -3232,7 +3232,7 @@
       "ocaml/janestreet_base/buffer_intf.ml": 4220.92
     },
     "perl": {
-      "perl/SOURCES.md": -12215.56
+      "perl/SOURCES.md": -12215.4
     },
     "perl/ack3_tests": {
       "perl/ack3_tests/LICENSE.md": -717.99,
@@ -4994,8 +4994,8 @@
       "yaml/ansible/COPYING": 4418.1
     },
     "yaml/ansible/blocks": {
-      "yaml/ansible/blocks/block_fail_tasks.yml": -12004.68,
-      "yaml/ansible/blocks/block_in_rescue.yml": -11785.51
+      "yaml/ansible/blocks/block_fail_tasks.yml": -12004.56,
+      "yaml/ansible/blocks/block_in_rescue.yml": -11785.38
     },
     "yaml/ansible/include_import_tasks/tasks": {
       "yaml/ansible/include_import_tasks/tasks/test_include_dupe_loop.yml": 3522.17,

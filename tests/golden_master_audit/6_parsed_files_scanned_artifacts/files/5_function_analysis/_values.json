@@ -395567,20 +395567,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 255,
           "Structural Impact": 1.5
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 294,
-          "Function Name": "mathInlines",
-          "Has Header Comment": 0,
-          "Input Parameters": 0,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 1,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 294,
-          "Structural Impact": 1.1
         }
       ],
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": [
@@ -398326,34 +398312,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 349,
           "Structural Impact": 1.1
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 537,
-          "Function Name": "maybe",
-          "Has Header Comment": 0,
-          "Input Parameters": 0,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 1,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 537,
-          "Structural Impact": 1.1
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 681,
-          "Function Name": "libTs",
-          "Has Header Comment": 1,
-          "Input Parameters": 0,
-          "Is Documented": 1,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 1,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 681,
-          "Structural Impact": 1.1
         }
       ],
       "haskell/xmonad_core/src_XMonad_Main.hs": [
@@ -398552,34 +398510,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 452,
           "Structural Impact": 1.5
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 453,
-          "Function Name": "traverse_",
-          "Has Header Comment": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 1,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 453,
-          "Structural Impact": 1.5
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 254,
-          "Function Name": "forever",
-          "Has Header Comment": 1,
-          "Input Parameters": 0,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 1,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 254,
-          "Structural Impact": 1.1
         }
       ],
       "haskell/xmonad_core/src_XMonad_Operations.hs": [
@@ -399534,20 +399464,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 656,
           "Structural Impact": 1.3
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 710,
-          "Function Name": "io",
-          "Has Header Comment": 0,
-          "Input Parameters": 0,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 1,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 710,
-          "Structural Impact": 1.1
         }
       ],
       "haskell/xmonad_core/tests_Instances.hs": [

@@ -12835,8 +12835,8 @@
 <p>For a single function, the database records:
 * <strong>The Raw Geometry:</strong> Big-O Branching complexity, argument counts, total lines of code.
 * <strong>The Physics:</strong> <code>io</code> (Disk/Network boundaries), <code>flux</code> (State mutation), <code>concurrency</code> (Threads/Async).
-* <strong>The Risks:</strong> <code>danger</code> (Destructive OS commands), <code>bailout_hits</code> (Panics/Exits), <code>safety_neg</code> (Bypassed types).
-* <strong>The Telemetry:</strong> <code>print_hits</code> vs <code>telemetry</code> (Amateur prints vs Professional logging).</p>
+* <strong>The Risks:</strong> <code>danger</code> (Destructive OS commands), <code>bailout_hits</code> (Error Exits: raise/throw/abort), <code>safety_neg</code> (Unsafe Constructs: sprintf/strcpy/void<em>/any).
+* </em><em>The Telemetry:</em>* <code>print_hits</code> vs <code>telemetry</code> (Amateur prints vs Professional logging).</p>
 <h2 id="2-the-holographic-hierarchy-the-roll-up">2. The Holographic Hierarchy (The Roll-Up)</h2>
 <p>Because the data is captured deterministically at the lowest level of executable logic, the GalaxyScope naturally rolls this telemetry upward. The exact same signal-vector physics apply at every magnitude of the architecture.</p>
 <ol>

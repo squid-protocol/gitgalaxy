@@ -1361,6 +1361,41 @@ def test_command_code_d_on_the_c_ssa_before_a_lower_ssa_answers_the_same_on_both
     assert cobol_db == java_db
 
 
+# #4893: command code D on a lower SSA after the C SSA of a get (`DEPT *C(key)`, `EMP *D`, `SKILL`), calls appended to DLICMD (so
+# after Q82). IBM IMS 15.4 Application Programming APIs, "D command code": the segment of each D-coded SSA is placed in the I/O
+# area, one after the other, followed by the last segment retrieved; "C command code": the concatenated key is the equivalent
+# of the SSAs in the path "qualified on their keys", so the SSAs after it keep their own codes, and the EMP's D puts it in the
+# area ahead of the SKILL (SHOWP: bytes 1-4 and 21-24). Table 57 marks C and D for every get. Written from that text before
+# either runtime ran it.
+CD_AFTER_C_STEPS = [
+    ("GU", "C-DC1 S-EMPD S-SKL", "IOP", "SHOWP", "[  ] E001/S1CO/"),
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GN", "C-DC1 S-EMPD S-SKL", "IOP", "SHOWP", "[  ] E001/S1CO/"),
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GHU", "C-DC1 S-EMPD S-SKL", "IOP", "SHOWP", "[  ] E001/S1CO/"),
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "C-DC1 S-EMPD S-SKL", "IOP", "SHOWP", "[  ] E001/S1CO/"),  # parentage is the DEPT the GU set
+]
+CD_AFTER_C_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CD_AFTER_C_STEPS, 83)]
+
+
+@E2E
+def test_command_code_d_on_a_lower_ssa_after_c_answers_the_same_on_both_runtimes(tmp_path):
+    cpath = _cpath(CD_AFTER_C_STEPS)
+    item = """       01  S-EMPD.
+           05 FILLER             PIC X(11) VALUE 'EMP     *D '.
+"""
+
+    def edit(s: str) -> str:
+        return cpath(_swap("       LINKAGE SECTION.", item + "       LINKAGE SECTION.")(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CD_AFTER_C_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CD_AFTER_C_EXPECTED
+    assert cobol_db == java_db
+
+
 # #4893: command code N beside D on the C SSA of a get-hold with a lower SSA after it (`EMP *CDN(key)` then SKILL), calls appended
 # to DLICMD (so after Q82). IBM IMS 15.4 APIs, "N command code": N "designates segments that you do not intend to replace", used
 # with D on a get-hold so that a REPL of the path leaves them alone; "C command code": the concatenated key is the SSAs of the
@@ -1409,12 +1444,12 @@ def test_command_code_n_beside_d_on_the_c_ssa_before_a_lower_ssa_answers_the_sam
     assert cobol_db == java_db
 
 
-# #4893: D on a lower SSA after the C SSA (`EMP *C(key)` then `SKILL *D`) stays refused by name on both runtimes.
+# #4893: D on a lower SSA after an ISRT's C SSA (`DEPT *C(key)`, `EMP *D`, `SKILL`) stays refused by name on both runtimes.
 @E2E
-def test_command_code_d_on_a_lower_ssa_after_c_is_refused_by_name_on_both_runtimes(tmp_path):
-    cpath = _cpath([("GU", "C-CE1 S-SKLD", "IOA", "SHOW1", "[  ] S1COBOL")])
-    item = """       01  S-SKLD.
-           05 FILLER             PIC X(11) VALUE 'SKILL   *D '.
+def test_command_code_d_on_a_lower_ssa_after_an_isrts_c_is_refused_by_name_on_both_runtimes(tmp_path):
+    cpath = _cpath([("ISRT", "C-DC1 S-EMPD S-SKL", "IOA", "SHOW1", "[  ] S1COBOL")])
+    item = """       01  S-EMPD.
+           05 FILLER             PIC X(11) VALUE 'EMP     *D '.
 """
 
     def edit(s: str) -> str:

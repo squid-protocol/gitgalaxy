@@ -5,6 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -504,33 +505,6 @@
    "after": "if (to > 0) return GOTO | to;",
    "verdict": "unreachable",
    "reason": "Condition check after XCTL is unreachable because XCTL returns NORMAL and terminates via Goback."
-  },
-  {
-   "id": "3c3255aa3b",
-   "op": "LIT",
-   "line": 1087,
-   "before": "DetCics.subfields(sub3, \"CURDATE\", f55_CURDATEL, f58_CURDATEA, f184_CURDATEC, f186_CURDATEH, CS);",
-   "after": "DetCics.subfields(sub3, \"XURDATE\", f55_CURDATEL, f58_CURDATEA, f184_CURDATEC, f186_CURDATEH, CS);",
-   "verdict": "equivalent",
-   "reason": "CURDATE has default display attributes so subfield mapping has no effect on screen output."
-  },
-  {
-   "id": "bfbba078a9",
-   "op": "LIT",
-   "line": 1089,
-   "before": "DetCics.subfields(sub3, \"PGMNAME\", f61_PGMNAMEL, f64_PGMNAMEA, f190_PGMNAMEC, f192_PGMNAMEH, CS);",
-   "after": "DetCics.subfields(sub3, \"XGMNAME\", f61_PGMNAMEL, f64_PGMNAMEA, f190_PGMNAMEC, f192_PGMNAMEH, CS);",
-   "verdict": "equivalent",
-   "reason": "PGMNAME has default display attributes so subfield mapping has no effect on screen output."
-  },
-  {
-   "id": "3244c7c486",
-   "op": "LIT",
-   "line": 1103,
-   "before": "DetCics.subfields(sub3, \"TCATCD\", f103_TCATCDL, f106_TCATCDA, f232_TCATCDC, f234_TCATCDH, CS);",
-   "after": "DetCics.subfields(sub3, \"XCATCD\", f103_TCATCDL, f106_TCATCDA, f232_TCATCDC, f234_TCATCDH, CS);",
-   "verdict": "equivalent",
-   "reason": "TCATCD has default display attributes so subfield mapping has no effect on screen output."
   },
   {
    "id": "c91426ed47",

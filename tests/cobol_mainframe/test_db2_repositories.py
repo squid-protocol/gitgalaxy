@@ -146,8 +146,13 @@ def test_the_repository_runs_the_programs_own_sql(scanned, tmp_path):
     assert "ACCT_OPENED: into or from a character host variable, convert with Db2Dates (DB2 ISO format)." in rep
     dates = (src / "repository/db2/Db2Dates.java").read_text(encoding="utf-8")
     assert 'public static final String FORMAT = "ISO";' in dates
+    # #10482: the equivalence harness's SQL fault hook, and the service imports it (the ticket's rule names it)
+    assert "public static synchronized Fault at(String program, int line) {" in (
+        src / "repository/db2/Db2Faults.java"
+    ).read_text(encoding="utf-8")
     service = (src / "service/AcctdbService.java").read_text(encoding="utf-8")
     assert "private final AccountRepository accountRepository;" in service
+    assert "import com.gitgalaxy.modernized.repository.db2.Db2Faults;" in service
     audit = (java / "java_migration_audit.txt").read_text(encoding="utf-8")
     assert "DB2 tables (#3618)       : 1 repositories (1 with DECLAREd row classes), 3 statements as written" in audit
     # #3650: the manifest traces each statement method and the row class to their COBOL

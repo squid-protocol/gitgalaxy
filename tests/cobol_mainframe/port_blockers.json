@@ -1932,6 +1932,32 @@
       "refused_by_name": false,
       "new_class": false,
       "summary": "A DISPLAY in a LINKed program is not captured on the Java side of a CICS equivalence run: an estate with no batch package generates the standalone Sysout (cobolrt/standalone/Sysout.java, writes System.out), while equivalence_cics reads the per-scenario file named by the gitgalaxy.sysout property, which only the batch Sysout appends to. HCT1PL01's inquire scenarios (HCITDB01 `display 'in get threshold info'`, patient id, SQLCODE) therefore show COBOL lines against Java None with every event equal. health-hct1pl01 sets sysout false (its events, the RETURN COMMAREA bytes and the table are compared). Fix: have the generated test redirect System.out into the scenario's .sysout (or make the standalone Sysout honour gitgalaxy.sysout). Sibling gaps: any CICS case whose chain DISPLAYs on an estate without a batch package (none burned so far; CardDemo / CBSA programs have not been swept for it)."
+    },
+    {
+      "id": "P129",
+      "estate": "example-health-apis",
+      "after_round": 9,
+      "side": "harness",
+      "class": "db2",
+      "programs": [
+        "hcimdb01",
+        "hcipdb01",
+        "hcivdb01",
+        "hcm1bi01",
+        "hcmaba01",
+        "hcp1ba01",
+        "hcp1bi01",
+        "hct1bi01",
+        "hct1pl01",
+        "hcv1ba01",
+        "hcv1bi01",
+        "hcv1pl01"
+      ],
+      "issue": 10482,
+      "fixed_by": null,
+      "refused_by_name": false,
+      "new_class": false,
+      "summary": "A model-written port cannot take a planned SQL fault: the CICS harness's sqlFaultPlan reached a fault only through the det runtime's cobolrt.sql.DetSql (by reflection), which a model port's generated project does not carry, and the port ticket named no hook. Every scenario with a planned SQL fault (-913, -904, -803, +100 at a named statement) therefore failed as `faults fired differ or none fired` with java [] however correct the port (the Blind 1 model leg, #8372). Fix: the Db2 forge generates repository.db2.Db2Faults (withFaults / at(PROGRAM, line), the gitgalaxy.sqlfaults.* properties for batch), a Db2 program's ticket carries the rule to call it before every EXEC SQL, and the harness hands the plan to either hook and counts a service calling Db2Faults.at as having the seam. Sibling gaps: DL/I faults (DetDli) and MQ (DetMq) have the same det-only hook; no burned-estate model port needs them yet."
     }
   ]
 }

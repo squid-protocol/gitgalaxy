@@ -5,6 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -3071,19 +3072,6 @@
    "reason": "BMS field declaration unobservable: field_observability: map attribute USRTYPEH: bytes 251 and 252 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data)",
    "tried": [
     "solver-unobservable"
-   ]
-  },
-  {
-   "id": "805739f4ae",
-   "op": "CON",
-   "line": 272,
-   "before": "private final Field f180_USRTYPEO = Field.alphanumeric(s_COUSR2AI, 253, 1, false);",
-   "after": "private final Field f180_USRTYPEO = Field.alphanumeric(s_COUSR2AI, 253, 2, false);",
-   "verdict": "equivalent",
-   "reason": "BMS field attribute descriptor: field descriptor for symbolic attribute/flag bytes; SEND MAP reads only the first byte or value is never inspected",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
    ]
   },
   {
@@ -6894,19 +6882,6 @@
    ]
   },
   {
-   "id": "3484863ff5",
-   "op": "DEL",
-   "line": 861,
-   "before": "Cobol.moveFigurative(Figurative.LOW_VALUES, f113_COUSR2AO, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.LOW_VALUES, f113_COUSR2AO, CS); */",
-   "verdict": "equivalent",
-   "reason": "symbolic input field clearing: moving SPACES to input fields before reading user record from VSAM file is overwritten by file data or redundant",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
    "id": "167b836a9d",
    "op": "CON",
    "line": 875,
@@ -7005,58 +6980,6 @@
    "after": "return 2;",
    "verdict": "equivalent",
    "reason": "Paragraph return statement: single-paragraph perform perform(k, k) terminates when p(k) returns regardless of whether return code is k+1 or k+2",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
-   "id": "6a0bd921a4",
-   "op": "DEL",
-   "line": 941,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, f88_FNAMEI, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f88_FNAMEI, CS); */",
-   "verdict": "equivalent",
-   "reason": "symbolic input field clearing: moving SPACES to input fields before reading user record from VSAM file is overwritten by file data or redundant",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
-   "id": "4bde47313b",
-   "op": "DEL",
-   "line": 942,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, f94_LNAMEI, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f94_LNAMEI, CS); */",
-   "verdict": "equivalent",
-   "reason": "symbolic input field clearing: moving SPACES to input fields before reading user record from VSAM file is overwritten by file data or redundant",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
-   "id": "886fc0336a",
-   "op": "DEL",
-   "line": 943,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, f100_PASSWDI, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f100_PASSWDI, CS); */",
-   "verdict": "equivalent",
-   "reason": "symbolic input field clearing: moving SPACES to input fields before reading user record from VSAM file is overwritten by file data or redundant",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
-   "id": "c6cbe84069",
-   "op": "DEL",
-   "line": 944,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, f106_USRTYPEI, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f106_USRTYPEI, CS); */",
-   "verdict": "equivalent",
-   "reason": "symbolic input field clearing: moving SPACES to input fields before reading user record from VSAM file is overwritten by file data or redundant",
    "tried": [
     "attack-pf3-back",
     "attack-update-valid-user"
@@ -7226,84 +7149,6 @@
    "after": "return 5;",
    "verdict": "unreachable",
    "reason": "the `return 4` falls through to the next paragraph after an XCTL that answered something but NORMAL; COUSR02C has no HANDLE and no RESP on it, so condition() abends first",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
-   "id": "5022069fed",
-   "op": "LIT",
-   "line": 1104,
-   "before": "DetCics.subfields(sub3, \"TRNNAME\", f41_TRNNAMEL, f44_TRNNAMEA, f116_TRNNAMEC, f118_TRNNAMEH, CS);",
-   "after": "DetCics.subfields(sub3, \"XRNNAME\", f41_TRNNAMEL, f44_TRNNAMEA, f116_TRNNAMEC, f118_TRNNAMEH, CS);",
-   "verdict": "equivalent",
-   "reason": "SEND MAP map subfields: header subfields for protected display-only fields; modifying field key has no effect on output screen content",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
-   "id": "898bbab854",
-   "op": "LIT",
-   "line": 1106,
-   "before": "DetCics.subfields(sub3, \"TITLE01\", f47_TITLE01L, f50_TITLE01A, f122_TITLE01C, f124_TITLE01H, CS);",
-   "after": "DetCics.subfields(sub3, \"XITLE01\", f47_TITLE01L, f50_TITLE01A, f122_TITLE01C, f124_TITLE01H, CS);",
-   "verdict": "equivalent",
-   "reason": "SEND MAP map subfields: header subfields for protected display-only fields; modifying field key has no effect on output screen content",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
-   "id": "077f11cd2f",
-   "op": "LIT",
-   "line": 1108,
-   "before": "DetCics.subfields(sub3, \"CURDATE\", f53_CURDATEL, f56_CURDATEA, f128_CURDATEC, f130_CURDATEH, CS);",
-   "after": "DetCics.subfields(sub3, \"XURDATE\", f53_CURDATEL, f56_CURDATEA, f128_CURDATEC, f130_CURDATEH, CS);",
-   "verdict": "equivalent",
-   "reason": "SEND MAP map subfields: header subfields for protected display-only fields; modifying field key has no effect on output screen content",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
-   "id": "1f45a39437",
-   "op": "LIT",
-   "line": 1110,
-   "before": "DetCics.subfields(sub3, \"PGMNAME\", f59_PGMNAMEL, f62_PGMNAMEA, f134_PGMNAMEC, f136_PGMNAMEH, CS);",
-   "after": "DetCics.subfields(sub3, \"XGMNAME\", f59_PGMNAMEL, f62_PGMNAMEA, f134_PGMNAMEC, f136_PGMNAMEH, CS);",
-   "verdict": "equivalent",
-   "reason": "SEND MAP map subfields: header subfields for protected display-only fields; modifying field key has no effect on output screen content",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
-   "id": "d0e249fb3c",
-   "op": "LIT",
-   "line": 1112,
-   "before": "DetCics.subfields(sub3, \"TITLE02\", f65_TITLE02L, f68_TITLE02A, f140_TITLE02C, f142_TITLE02H, CS);",
-   "after": "DetCics.subfields(sub3, \"XITLE02\", f65_TITLE02L, f68_TITLE02A, f140_TITLE02C, f142_TITLE02H, CS);",
-   "verdict": "equivalent",
-   "reason": "SEND MAP map subfields: header subfields for protected display-only fields; modifying field key has no effect on output screen content",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
-   "id": "12fc706bac",
-   "op": "LIT",
-   "line": 1114,
-   "before": "DetCics.subfields(sub3, \"CURTIME\", f71_CURTIMEL, f74_CURTIMEA, f146_CURTIMEC, f148_CURTIMEH, CS);",
-   "after": "DetCics.subfields(sub3, \"XURTIME\", f71_CURTIMEL, f74_CURTIMEA, f146_CURTIMEC, f148_CURTIMEH, CS);",
-   "verdict": "equivalent",
-   "reason": "SEND MAP map subfields: header subfields for protected display-only fields; modifying field key has no effect on output screen content",
    "tried": [
     "attack-pf3-back",
     "attack-update-valid-user"
@@ -7588,19 +7433,6 @@
    "line": 1144,
    "before": "int resp8 = planned9[0] != 0 ? planned9[0] : received6.isPresent() ? 0 : 36;",
    "after": "int resp8 = planned9[0] != 0 ? planned9[0] : received6.isPresent() ? 1 : 36;",
-   "verdict": "equivalent",
-   "reason": "symbolic input field clearing: moving SPACES to input fields before reading user record from VSAM file is overwritten by file data or redundant",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
-   "id": "1f3a9f479e",
-   "op": "DEL",
-   "line": 1146,
-   "before": "java.util.Arrays.fill(f39_COUSR2AI.storage().bytes, f39_COUSR2AI.offset(), f39_COUSR2AI.offset() + f39_COUSR2AI.length(), (byte) 0);",
-   "after": "/* java.util.Arrays.fill(f39_COUSR2AI.storage().bytes, f39_COUSR2AI.offset(), f39_COUSR2AI.offset() + f39_COUSR2AI.length(), (byte) 0); */",
    "verdict": "equivalent",
    "reason": "symbolic input field clearing: moving SPACES to input fields before reading user record from VSAM file is overwritten by file data or redundant",
    "tried": [

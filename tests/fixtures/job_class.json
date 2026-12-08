@@ -1,0 +1,289 @@
+{
+  "estates": {
+    "aws-mainframe-modernization-carddemo": {
+      "counts": {
+        "build": 13,
+        "jcl_elsewhere": 1,
+        "jcl_ext_without_jcl": 0,
+        "jcl_fragments": 0,
+        "jobs": 55,
+        "mixed": 6,
+        "operating": 37,
+        "unclassified": 5
+      },
+      "jcl_elsewhere": [
+        "scripts/compile_batch.jcl.template"
+      ],
+      "jcl_ext_without_jcl": [],
+      "operating_jobs": [
+        "ACCTFILE",
+        "CARDFILE",
+        "CBEXPORT",
+        "CBIMPORT",
+        "CBPAUP0J",
+        "COMBTRAN",
+        "CREASTMT",
+        "CUSTFILE",
+        "DBPAUTP0",
+        "DEFGDGD",
+        "DISCGRP",
+        "DUSRSECJ",
+        "ESDSRRDS",
+        "FTPJCLS",
+        "INTCALC",
+        "INTRDRJ1",
+        "INTRDRJ2",
+        "LOADPADB",
+        "MNTTRDB2",
+        "POSTTRAN",
+        "PRTCATBL",
+        "READACCT",
+        "READCARD",
+        "READCUST",
+        "READXREF",
+        "REPRTEST",
+        "SORTTEST",
+        "TCATBALF",
+        "TRANBKP",
+        "TRANCATG",
+        "TRANEXTR",
+        "TRANFILE",
+        "TRANREPT",
+        "TRANTYPE",
+        "UNLDGSAM",
+        "UNLDPADB",
+        "XREFFILE"
+      ],
+      "unclassified": [
+        {
+          "file": "app/app-transaction-type-db2/jcl/CREADB21.jcl",
+          "job": "CREADB2",
+          "reason": "IKJEFT01: SYSTSIN is not in-stream"
+        },
+        {
+          "file": "app/jcl/CLOSEFIL.jcl",
+          "job": "CLOSEFIL",
+          "reason": "only neutral steps: operator display"
+        },
+        {
+          "file": "app/jcl/OPENFIL.jcl",
+          "job": "OPENFIL",
+          "reason": "only neutral steps: operator display"
+        },
+        {
+          "file": "app/jcl/TXT2PDF1.JCL",
+          "job": "TXT2PDF1",
+          "reason": "IKJEFT1B runs a REXX / CLIST; what it does is not read"
+        },
+        {
+          "file": "app/jcl/WAITSTEP.jcl",
+          "job": "WAITSTEP",
+          "reason": "only neutral steps: wait"
+        }
+      ]
+    },
+    "cics-async-api-credit-card-application-example": {
+      "counts": {
+        "build": 0,
+        "jcl_elsewhere": 0,
+        "jcl_ext_without_jcl": 0,
+        "jcl_fragments": 0,
+        "jobs": 0,
+        "mixed": 0,
+        "operating": 0,
+        "unclassified": 0
+      },
+      "jcl_elsewhere": [],
+      "jcl_ext_without_jcl": [],
+      "operating_jobs": [],
+      "unclassified": []
+    },
+    "cics-banking-sample-application-cbsa": {
+      "counts": {
+        "build": 39,
+        "jcl_elsewhere": 0,
+        "jcl_ext_without_jcl": 1,
+        "jcl_fragments": 60,
+        "jobs": 46,
+        "mixed": 1,
+        "operating": 2,
+        "unclassified": 5
+      },
+      "jcl_elsewhere": [],
+      "jcl_ext_without_jcl": [
+        "etc/install/base/installjcl/DFH$SIP1.jcl"
+      ],
+      "operating_jobs": [
+        "BANKDATA",
+        "BTCHSQL"
+      ],
+      "unclassified": [
+        {
+          "file": "etc/install/base/installjcl/RESTCICS.jcl",
+          "job": "RESTCICS",
+          "reason": "only neutral steps: operator command (start / stop a region)"
+        },
+        {
+          "file": "etc/install/base/installjcl/RESTZOSC.jcl",
+          "job": "RESTZOSC",
+          "reason": "only neutral steps: operator command (start / stop a region)"
+        },
+        {
+          "file": "etc/install/base/installjcl/SHUTCICS.jcl",
+          "job": "SHUTCICS",
+          "reason": "only neutral steps: operator command (start / stop a region)"
+        },
+        {
+          "file": "etc/install/base/installjcl/SHUTZOSC.jcl",
+          "job": "SHUTZOSC",
+          "reason": "only neutral steps: operator command (start / stop a region)"
+        },
+        {
+          "file": "etc/install/base/installjcl/ZOSCSEC.jcl",
+          "job": "ZOSCSEC",
+          "reason": "program BPXBATCH is neither named here nor in the estate"
+        }
+      ]
+    },
+    "cics-genapp": {
+      "counts": {
+        "build": 20,
+        "jcl_elsewhere": 0,
+        "jcl_ext_without_jcl": 0,
+        "jcl_fragments": 2,
+        "jobs": 29,
+        "mixed": 0,
+        "operating": 2,
+        "unclassified": 7
+      },
+      "jcl_elsewhere": [],
+      "jcl_ext_without_jcl": [],
+      "operating_jobs": [
+        "GENADB2",
+        "GENAVSAM"
+      ],
+      "unclassified": [
+        {
+          "file": "base/cntl/itpentr.jcl",
+          "job": "GENAWSIM",
+          "reason": "only neutral steps: IBM Workload Simulator (test traffic)"
+        },
+        {
+          "file": "base/cntl/itpll.jcl",
+          "job": "GENALL",
+          "reason": "only neutral steps: IBM Workload Simulator (test traffic)"
+        },
+        {
+          "file": "base/cntl/itpstl.jcl",
+          "job": "GENASTL",
+          "reason": "only neutral steps: IBM Workload Simulator (test traffic)"
+        },
+        {
+          "file": "base/cntl/sampcma.jcl",
+          "job": "<CMASAPPL>",
+          "reason": "only neutral steps: starts a CICSPlex SM CMAS (a started task, not batch)"
+        },
+        {
+          "file": "base/cntl/sampncs.jcl",
+          "job": "CICSCNCS",
+          "reason": "only neutral steps: starts a CICS named counter server"
+        },
+        {
+          "file": "base/cntl/samptsq.jcl",
+          "job": "CICSSTSQ",
+          "reason": "only neutral steps: starts a CICS shared temporary storage server"
+        },
+        {
+          "file": "base/cntl/sampwui.jcl",
+          "job": "<WUIAPPL>",
+          "reason": "only neutral steps: starts a CICS region (a started task, not batch)"
+        }
+      ]
+    },
+    "dbb-mortgage-application": {
+      "counts": {
+        "build": 1,
+        "jcl_elsewhere": 2,
+        "jcl_ext_without_jcl": 0,
+        "jcl_fragments": 0,
+        "jobs": 3,
+        "mixed": 0,
+        "operating": 0,
+        "unclassified": 2
+      },
+      "jcl_elsewhere": [
+        "WaziDeploy/zDeploy/deployment-configuration/templates/cics_csd_dfhcsdup.jcl.j2",
+        "WaziDeploy/zDeploy/deployment-configuration/templates/jcl_expert_validation.jcl.j2"
+      ],
+      "jcl_ext_without_jcl": [],
+      "operating_jobs": [],
+      "unclassified": [
+        {
+          "file": "IDE/GitISPFClient/sbgzsamp/bgzgit.jcl",
+          "job": "BGZGIT",
+          "reason": "IKJEFT01: SYSTSIN has no RUN PROGRAM, BIND, RACF or operator command"
+        },
+        {
+          "file": "IDE/GitISPFClient/sbgzsamp/bgzoput.jcl",
+          "job": "BGZOPUT",
+          "reason": "IKJEFT01: SYSTSIN has no RUN PROGRAM, BIND, RACF or operator command"
+        }
+      ]
+    },
+    "example-health-apis": {
+      "counts": {
+        "build": 6,
+        "jcl_elsewhere": 0,
+        "jcl_ext_without_jcl": 1,
+        "jcl_fragments": 0,
+        "jobs": 8,
+        "mixed": 0,
+        "operating": 2,
+        "unclassified": 0
+      },
+      "jcl_elsewhere": [],
+      "jcl_ext_without_jcl": [
+        "HCAZ_Source/IBMUSER.ZMOBILE.JCL/LINKPARM.jcl"
+      ],
+      "operating_jobs": [
+        "HCZMDB2",
+        "HCZMDB2"
+      ],
+      "unclassified": []
+    },
+    "zecs": {
+      "counts": {
+        "build": 7,
+        "jcl_elsewhere": 0,
+        "jcl_ext_without_jcl": 0,
+        "jcl_fragments": 0,
+        "jobs": 10,
+        "mixed": 0,
+        "operating": 0,
+        "unclassified": 3
+      },
+      "jcl_elsewhere": [],
+      "jcl_ext_without_jcl": [],
+      "operating_jobs": [],
+      "unclassified": [
+        {
+          "file": "JCL/CONFIG.jcl",
+          "job": "CONFIG",
+          "reason": "IKJEFT1B runs a REXX / CLIST; what it does is not read"
+        },
+        {
+          "file": "JCL/DEFEXPR.jcl",
+          "job": "DEFEXPR",
+          "reason": "IKJEFT1B runs a REXX / CLIST; what it does is not read"
+        },
+        {
+          "file": "JCL/DEFZC##.jcl",
+          "job": "DEFZC##",
+          "reason": "IKJEFT1B runs a REXX / CLIST; what it does is not read"
+        }
+      ]
+    }
+  },
+  "format": "job-class/1",
+  "rule": "tests/tools/job_class.py (module docstring)"
+}

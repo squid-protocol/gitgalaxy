@@ -2667,8 +2667,14 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
     5 + alternate key + n x pointer bytes, the pointer being the base primary key length (KSDS) or 4 (ESDS RBA), and the
     busiest key's record must fit RECORDSIZE maximum; a duplicate AIX or path name is code 12 (as for a cluster); the
     abbreviations UNQK, NUNQK, UPG, NUPG, UPD, NUPD.
+  - DEFINE GENERATIONDATAGROUP (alias GDG) NAME LIMIT(1..255) [NO]SCRATCH [NO]EMPTY (#10497, DEFGDGD) catalogs a base;
+    nothing reads its limit or disposition options. **ASSUMED** (IBM's text not re-read): the defaults are NOSCRATCH and
+    NOEMPTY, a duplicate name is code 12 (as for a cluster), the abbreviations LIM, SCR, NSCR, EMP, NEMP.
+  - In a job case, an IEBGENER step after an IDCAMS step writes only the FIRST generation of a base defined above it
+    (harness only, no Java side). `COND=(0,NE)` is accepted because a nonzero code stops the case.
 - **Refused by name** (`Refused`, never a silent success): every other command (ALTER, LISTCAT, PRINT, VERIFY, EXPORT,
-  IMPORT, ...), DEFINE of anything but a CLUSTER, ALTERNATEINDEX or PATH, a DATA / INDEX component with more than NAME, CATALOG, LINEAR / SPANNED, INDEXED without KEYS,
+  IMPORT, ...), DEFINE of anything but a CLUSTER, ALTERNATEINDEX, PATH or GENERATIONDATAGROUP (and of a GDG with PURGE, FOR / TO, EXTENDED,
+  FIFO or LIFO, or DELETE or REPRO of a base), a DATA / INDEX component with more than NAME, CATALOG, LINEAR / SPANNED, INDEXED without KEYS,
   NUMBERED with KEYS or with average under maximum (a variable-length RRDS), an alternate index over an RRDS or a REUSE
   cluster, REPRO into a non-empty RRDS, no RECORDSIZE, a key outside the shortest record, DELETE of an entry list or with GDG /
   NONVSAM / other parameters, a password or quoted string, `SET LASTCC`, a SET value over 16, REPRO FROMKEY / TOKEY / SKIP /

@@ -1,5 +1,5 @@
 {
- "commit": "852515abf",
+ "commit": "3fa26d8c1",
  "components": {
   "capabilities": {
    "groups": [
@@ -283,7 +283,7 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "22 multi-step job case",
+     "have": "23 multi-step job case",
      "name": "JCL job execution",
      "note": "the programs' steps are wired by the case, not yet run from the JCL",
      "of": null,
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-08T19:05:35Z",
+  "as_of": "2026-12-08T19:08:06Z",
   "core": {
    "closed": 274,
    "open": 15,
@@ -1570,6 +1570,7 @@
       "COMBTRAN",
       "CREASTMT",
       "CUSTFILE",
+      "DEFGDGD",
       "DISCGRP",
       "DUSRSECJ",
       "ESDSRRDS",
@@ -1589,6 +1590,7 @@
       "CREASTMT",
       "CREASTMT-FORGED",
       "CUSTFILE",
+      "DEFGDGD",
       "DISCGRP",
       "DUSRSECJ",
       "ESDSRRDS",
@@ -1608,8 +1610,8 @@
      "jobs": 55,
      "levels": {
       "S0": 16,
-      "S1": 22,
-      "S2": 17,
+      "S1": 21,
+      "S2": 18,
       "S3": null,
       "S4": null
      },

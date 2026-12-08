@@ -39,7 +39,7 @@ For every single Satellite, the engine extracts a **98-signal vector** of pure a
 For a single function, the database records:
 * **The Raw Geometry:** Big-O Branching complexity, argument counts, total lines of code.
 * **The Physics:** `io` (Disk/Network boundaries), `flux` (State mutation), `concurrency` (Threads/Async).
-* **The Risks:** `danger` (Destructive OS commands), `bailout_hits` (Panics/Exits), `safety_neg` (Bypassed types).
+* **The Risks:** `danger` (Destructive OS commands), `bailout_hits` (Error Exits: raise/throw/abort), `safety_neg` (Unsafe Constructs: sprintf/strcpy/void*/any).
 * **The Telemetry:** `print_hits` vs `telemetry` (Amateur prints vs Professional logging).
 
 ## 2. The Holographic Hierarchy (The Roll-Up)

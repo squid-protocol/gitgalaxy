@@ -48,10 +48,13 @@ deck holds all of a job's IDCAMS commands (TRANIDX STEP20-30).
 A job of IDCAMS steps only (#10497, CardDemo's file loads) has no step case to name its corpus, so it says `"corpus"`, and it
 may be one step. Its `deck` may be `@corpus/<jcl>`: EVERY step of that JCL job, in JCL order, each one its own IDCAMS run with
 its own DDs and condition code, the catalog carried from step to step (the Java driver carries its own the same way).
+A `PGM=SDSF` step whose in-stream ISFIN only opens, closes, enables or disables CICS files (CARDFILE, CUSTFILE,
+TRANFILE) runs on neither side: its commands are listed in the report as not issued (register X79, ASSUMED).
 Leading `PGM=IEFBR14` / `PGM=IEBGENER` steps (DUSRSECJ) run first, in the harness: sequential datasets are carried by DSN
 (every one starts absent), DISP creates and deletes them, and IEBGENER copies in-stream (80-byte cp037 cards), DUMMY or
 carried SYSUT1 to SYSUT2. That part has no Java side: only the IDCAMS steps after it are compared with Java.
-Refused by name there: any other step that is not `PGM=IDCAMS` with an in-stream SYSIN (a utility step after one), `COND=`, a JCL `IF` / `PROC` / `INCLUDE`, a DD
+Refused by name there: any other step that is neither such an SDSF step nor `PGM=IDCAMS` with an in-stream SYSIN (a utility
+step after one of those), `COND=`, a JCL `IF` / `PROC` / `INCLUDE`, a DD
 of the JCL the case does not declare (or the reverse), and a DD wired to another dataset than the JCL's DSN. A step ending
 above 0 stops the case. Its `inputs` ({DD: `@corpus/<file>`}) are fixed-block files read byte for byte (the shipped EBCDIC
 `.PS`), never text lines. No COBOL runs: the model is the oracle and the Java must agree with it.
@@ -70,6 +73,7 @@ import equivalence_gdg as gdg
 from equivalence_gdg import Unsupported
 
 from gitgalaxy.core import job_flow
+from gitgalaxy.tools.cobol_to_java import cobol_to_java_batch_forge as forge
 from gitgalaxy.tools.cobol_to_java.det import dfsort
 from gitgalaxy.tools.cobol_to_java.det import idcams_model as idc
 
@@ -149,28 +153,44 @@ def load_steps(job: dict[str, Any], load_case: Any) -> dict[str, dict[str, Any]]
     return out
 
 
-def jcl_idcams_steps(text: str) -> list[tuple[str, dict[str, str | None]]]:
-    """(in-stream SYSIN, {DD: DSN}) of each step, in JCL order, of a job whose every step is IDCAMS (#10497).
-    SYSIN and SYSPRINT are the deck and the listing, not datasets of the step."""
+def jcl_idcams_steps(text: str, not_issued: list[str] | None = None) -> list[tuple[str, dict[str, str | None]]]:
+    """(in-stream SYSIN, {DD: DSN}) of each IDCAMS step, in JCL order, of a job whose other steps are only SDSF file
+    state commands (#10497); those are appended to `not_issued`. SYSIN and SYSPRINT are the deck and the listing, not
+    datasets of the step."""
     code = text.replace("\r\n", "\n")
     bodies = job_flow._instream_bodies(code, None)
     steps: list[tuple[list[str], dict[str, str | None]]] = []
+    sdsf: list[tuple[str, list[str]]] = []  # (step name, its in-stream ISFIN decks)
+    in_sdsf = False
     last_dd = ""
     for no, name, op, operands in job_flow._statements(code):
         if op in ("IF", "PROC", "INCLUDE"):
             raise Unsupported(f"the JCL deck's job has a {op} statement")
         if op == "EXEC":
-            if operands.split(",")[0].strip().upper() != "PGM=IDCAMS" or "COND=" in operands.upper():
-                raise Unsupported(f"JCL step {name}: only an unconditional EXEC PGM=IDCAMS is modelled ({operands})")
-            steps.append(([], {}))
+            program = operands.split(",")[0].strip().upper()
+            in_sdsf = program == "PGM=SDSF"
+            if in_sdsf and operands.strip().upper() == program:
+                sdsf.append((name, []))
+            elif program == "PGM=IDCAMS" and "COND=" not in operands.upper():
+                steps.append(([], {}))
+            else:
+                raise Unsupported(
+                    f"JCL step {name}: only an unconditional EXEC PGM=IDCAMS, or PGM=SDSF with no other operand, "
+                    f"is modelled ({operands})"
+                )
             last_dd = ""
         elif op == "DD":
             if not name:
                 raise Unsupported(f"a concatenated DD ({last_dd}) is not modelled")
             last_dd = name
-            if not steps:
+            if not steps and not sdsf:
                 raise Unsupported(f"DD {name} comes before the first step")
-            if name == "SYSIN":
+            if in_sdsf:
+                if name == "ISFIN" and no in bodies:
+                    sdsf[-1][1].append(bodies[no])
+                elif name != "STEPLIB" and (name == "ISFIN" or "SYSOUT" not in dict(job_flow._split(operands))):
+                    raise Unsupported(f"JCL step {sdsf[-1][0]}: SDSF DD {name} is neither in-stream ISFIN nor SYSOUT")
+            elif name == "SYSIN":
                 if no not in bodies:
                     raise Unsupported("an IDCAMS step's SYSIN is not in-stream")
                 # IDCAMS reads SYSIN up to column 72 (its default margins)
@@ -179,8 +199,23 @@ def jcl_idcams_steps(text: str) -> list[tuple[str, dict[str, str | None]]]:
                 dsn = re.search(r"\bDSN(?:AME)?=([^,\s]+)", operands)
                 steps[-1][1][name] = dsn[1] if dsn else None
     if not steps or any(len(deck) != 1 for deck, _ in steps):
-        raise Unsupported("every step of the JCL job needs one in-stream SYSIN")
+        raise Unsupported("the JCL job needs an IDCAMS step, each with one in-stream SYSIN")
+    for name, decks in sdsf:
+        commands = _sdsf_commands(name, decks)
+        if not_issued is not None:
+            not_issued.extend(commands)
     return [(deck[0], dsns) for deck, dsns in steps]
+
+
+def _sdsf_commands(step: str, decks: list[str]) -> list[str]:
+    """The commands of an SDSF step, each one the forge's modelled CEMT SET FILE shape (register X79): it changes who
+    may use a file and none of its records. Anything else is refused by name."""
+    commands = [line.strip() for deck in decks for line in deck.split("\n") if line.strip()]
+    if len(decks) != 1 or not commands:
+        raise Unsupported(f"JCL step {step}: SDSF needs one in-stream ISFIN holding a command")
+    if other := next((c for c in commands if not forge._SDSF_FILE_STATE.fullmatch(c)), None):
+        raise Unsupported(f"JCL step {step}: SDSF command `{other}` is not a CEMT SET FILE state change")
+    return commands
 
 
 def jcl_utility_steps(text: str) -> tuple[dict[str, tuple[int | None, bytes]], list[str], set[str], str]:
@@ -751,7 +786,10 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
             if not src.is_file():
                 raise Unsupported(f"no corpus JCL {spec['deck']}")
             carried, ran, named, rest = jcl_utility_steps(src.read_text(encoding="latin-1"))
-            jcl = jcl_idcams_steps(rest)
+            not_issued: list[str] = []
+            jcl = jcl_idcams_steps(rest, not_issued)
+            if not_issued:
+                entry["sdsf_not_issued"] = not_issued  # register X79, assumed
             clash = named & {d["cluster"] for d in spec["dds"].values() if "cluster" in d}
             if clash:
                 raise Unsupported(f"a utility step allocates the cluster {sorted(clash)[0]}")

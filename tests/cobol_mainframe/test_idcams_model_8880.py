@@ -200,7 +200,6 @@ CAT = {"APP.TRAN.VSAM": ksds(rec("0001")), "V": M.Cluster("V", True, 4, 0, 4, 12
             "DATA component operand",
         ),
         (" DEFINE CLUSTER(NAME(A) KEYS(4 0) RECORDSIZE(8 8)) CATALOG(X)\n", "outside CLUSTER"),
-        (" DEFINE CLUSTER(NAME(A) NUMBERED RECORDSIZE(8 8))\n", "NUMBERED parameter"),
         (" DEFINE CLUSTER(NAME(A) LINEAR)\n", "LINEAR parameter"),
         (" DEFINE CLUSTER(NAME(A) KEYS(4 0) SPANNED RECORDSIZE(8 8))\n", "SPANNED parameter"),
         (" DEFINE CLUSTER(NAME(A) KEYS(4 0) INDEXED NONINDEXED RECORDSIZE(8 8))\n", "organisation stated twice"),
@@ -356,3 +355,42 @@ def test_a_utility_step_after_an_idcams_step_is_still_refused():
 def test_the_dusrsecj_case_is_a_job_of_idcams_steps_the_readers_accept():
     job = json.loads((TOOLS.parent / "equivalence" / "jobs" / "carddemo-job-dusrsecj.json").read_text("utf-8"))
     ej_job.check_job(job, ej_job.load_steps(job, None))
+
+
+# ----- #10497: ESDSRRDS's DEFINE CLUSTER NUMBERED, a fixed-length RRDS -----------------------------------------------
+
+RRDS = " DEFINE CLUSTER(NAME(R) NUMBERED RECORDSIZE(8 8))\n"
+FILL = RRDS + " REPRO INFILE(IN) OUTDATASET(R)\n"
+UNSORTED = {"IN": M.Sequential(8, [rec("0009"), rec("0001"), rec("0009")]), "OUT": M.Sequential(8)}
+
+
+@pytest.mark.parametrize("word", ["NUMBERED", "NUMD"])
+def test_a_numbered_cluster_loads_in_input_order_and_reads_back_in_it(word):
+    deck = FILL.replace("NUMBERED", word) + " REPRO INDATASET(R) OUTFILE(OUT)\n"
+    got = M.run(deck, {}, UNSORTED)
+    assert got.rc == 0 and got.catalog["R"].numbered and not got.catalog["R"].indexed
+    assert got.log[0].startswith("DEFINE CLUSTER R NUMBERED")
+    assert got.catalog["R"].records == got.datasets["OUT"].records == UNSORTED["IN"].records
+    assert not M.run(RRDS.replace("NUMBERED", "NONINDEXED"), {}, {}).catalog["R"].numbered
+
+
+RRDS_REFUSALS = [
+    (RRDS.replace("NUMBERED", "NUMBERED KEYS(4 0)"), "NUMBERED with KEYS"),
+    (RRDS.replace("(8 8)", "(4 8)"), "variable-length RRDS"),
+    (FILL + " REPRO INFILE(IN) OUTDATASET(R)\n", "non-empty RRDS"),
+    (RRDS + " DEFINE AIX(NAME(R.AIX) RELATE(R) KEYS(2 4) RECORDSIZE(20 20))\n", "or an RRDS"),
+]
+
+
+@pytest.mark.parametrize(("deck", "why"), RRDS_REFUSALS)
+def test_what_an_rrds_does_not_cover_is_refused_by_name(deck, why):
+    with pytest.raises(Refused, match=why):
+        M.run(deck, {}, UNSORTED)
+
+
+@pytest.mark.parametrize("deck", [FILL + " REPRO INDATASET(R) OUTFILE(OUT)\n", *(d for d, _ in RRDS_REFUSALS)])
+def test_the_java_runtime_reads_numbered_as_the_model_does(deck):
+    got = ej_java.compare(deck, {}, UNSORTED)
+    if got is None:
+        pytest.skip("no JDK")
+    assert got["equal"], got["differs"]

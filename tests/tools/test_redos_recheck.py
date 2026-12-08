@@ -256,7 +256,7 @@ def test_fails_only_when_worse_than_what_it_replaced():
     same = entry("new3+", previous=[("old3+", 0)])
     worse = entry("new4+", previous=[("old3+", 0)])
     from_quadratic = entry("exp+", previous=[("old2+", 0)])
-    untranslatable_before = entry("new3+", previous=[(r"(a)(?i:\\1)", 0)])
+    untranslatable_before = entry("new3+", previous=[(r"(a)(?i:\1)", 0)])
     assert outcomes([same, worse, from_quadratic, untranslatable_before], runner) == ["warn", "fail", "fail", "fail"]
 
 

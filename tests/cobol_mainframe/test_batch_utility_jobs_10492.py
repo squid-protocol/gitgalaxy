@@ -198,7 +198,7 @@ def test_every_modelled_utility_makes_a_generated_job_and_a_refused_deck_is_a_na
 
 def test_the_gate_names_the_modelled_utilities():
     assert {"IDCAMS", "IEBGENER", "ICEGENER", "SORT", "DFSORT", "ICEMAN", "SYNCSORT", "ICETOOL",
-            "IEFBR14"} == MODELLED_UTILITIES  # fmt: skip
+            "SDSF", "IEFBR14"} == MODELLED_UTILITIES  # fmt: skip
 
 
 def test_a_utility_job_with_an_unmodelled_step_is_listed_not_generated():

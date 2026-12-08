@@ -29296,7 +29296,7 @@
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractGradleViolationRule.groovy": {
         "AbstractGradleViolationRule@49": 2,
         "acceptOrReject@133": 0,
-        "acceptOrReject@138": 0,
+        "acceptOrReject@138": 2,
         "getCurrentVersion@212": 1,
         "getRepository@62": 0,
         "isAnnotatedWithDeprecated@80": 0,
@@ -29465,11 +29465,11 @@
         "\"kotlin dsl cid property change doesn't invalidate cache entry\"@23": 0
       },
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildEventsListenerIntegrationTest.groovy": {
-        "\"can ignore unsupported build events listener\"@138": 0,
-        "\"can use build service provider as build events listener\"@30": 0,
-        "\"cannot use #object as build events listener in builds without work\"@103": 1,
-        "\"cannot use custom listener objects as build events listener\"@82": 1,
-        "\"cannot use mapped build service provider as build events listener\"@60": 1,
+        "\"can ignore unsupported build events listener\"@138": 1,
+        "\"can use build service provider as build events listener\"@30": 1,
+        "\"cannot use #object as build events listener in builds without work\"@103": 3,
+        "\"cannot use custom listener objects as build events listener\"@82": 2,
+        "\"cannot use mapped build service provider as build events listener\"@60": 2,
         "assertUnsupportedListenerReported@209": 0,
         "nonServiceTaskListener@180": 0,
         "taskListenerService@169": 0,
@@ -29580,8 +29580,8 @@
         "toString@289": 0,
         "toString@299": 0,
         "withLavaLampPluginFor@209": 0,
-        "withLavaLampServicePluginFor@305": 1,
-        "withSimpleLavaLampPluginFor@226": 1
+        "withLavaLampServicePluginFor@305": 2,
+        "withSimpleLavaLampPluginFor@226": 2
       },
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheGradlePropertiesFileIntegrationTest.groovy": {
         "\"invalidates cache when builtin project property changes on disk\"@84": 0,

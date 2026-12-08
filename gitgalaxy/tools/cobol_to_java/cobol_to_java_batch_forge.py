@@ -18,7 +18,8 @@
 #                 VSAM defines, loads, copies. #10492: generated like an application
 #                 job when every step runs a modelled utility (MODELLED_UTILITIES) and
 #                 the estate has an application job; a step whose deck is refused is a
-#                 named TODO. Otherwise listed, not generated;
+#                 named TODO. Otherwise listed, not generated. #10493: a PGM=FTP step is
+#                 refused by name (a remote transfer is not modelled), so its job is listed;
 #   build         compilers, linkers, CSD updates, tooling -- listed, not generated.
 #
 # The listing is resources/batch/jcl-jobs.json. An application job becomes one
@@ -77,12 +78,15 @@ _SDSF_FILE_STATE = re.compile(
     r"(?:OP(?:EN?)?|CL(?:O|OS|OSE|OSED)?|ENA(?:B|BL|BLE|BLED)?|DIS(?:A|AB|ABL|ABLE|ABLED)?)'",
     re.I,
 )
+# #10493: z/OS's batch FTP client moves files to or from a remote server. Not modelled: no oracle runs the server, and the
+# subcommands (SYSIN / INPUT) carry the logon, so the refusal quotes nothing the step codes.
+FTP = frozenset({"FTP"})
 RUNNERS = frozenset({"IKJEFT01", "IKJEFT1A", "IKJEFT1B", "DFSRRC00", "DFSRRC0"})
 COPY = frozenset({"IEBGENER", "ICEGENER"})
 IDCAMS = frozenset({"IDCAMS"})  # #4268: a REPRO INFILE/OUTFILE step is a record copy
 SORTS = frozenset({"SORT", "DFSORT", "ICEMAN", "SYNCSORT", "ICETOOL"})
 # #10492: the utilities the forge models; a utility job whose every step runs one is generated
-MODELLED_UTILITIES = COPY | IDCAMS | SORTS | {"IEFBR14"}
+MODELLED_UTILITIES = COPY | IDCAMS | SORTS | SDSF | {"IEFBR14"}
 DFSORT = frozenset({"SORT", "DFSORT", "ICEMAN"})  # #4268: the programs whose SYSIN is DFSORT control statements
 
 
@@ -135,6 +139,8 @@ class Step:
     @property
     def hole_kind(self) -> str:
         """#10493: the S1 hole kind of a step that has one of its own, "" for the job's kind."""
+        if self.program in FTP:
+            return "ftp"
         return "sdsf" if self.program in SDSF else ""
 
 
@@ -1275,6 +1281,9 @@ class BatchForge:
             return f"TODO: {st.jcl} runs {p} through {st.runner}, which {st.refused} -- not run: a utility step to port"
         if st.concat_refused:
             return f"TODO: {st.jcl} runs {p}, which {st.concat_refused} -- not run: a utility step to port"
+        if p in FTP:
+            return (f"TODO: {st.jcl} runs FTP, which transfers files to or from a remote server (not modelled) "
+                    "-- not run: an FTP transfer step")  # fmt: skip
         if p in SDSF:
             if st.refused:
                 return f"TODO: {st.jcl} runs SDSF, which {st.refused} -- not run: an SDSF operator command step"
@@ -1364,9 +1373,8 @@ class BatchForge:
             return f"steps.ended({head}, 16, {_jstr(f'{st.program}: {st.ice043a}')})"
         if st.sort_service:  # #4268: the lowered SORT / MERGE, det-translated, on the step's DDs
             return f"steps.program({head}, () -> {self._sort_var(st)}.runBatch({dds}, null))"
-        if (
-            st.program in SDSF and st.operator_commands
-        ):  # #10493: no data effect, so RC 0 and a log of what was not done
+        # #10493: no data effect, so RC 0 and a log of what was not done; a step refused after its deck was read is not
+        if st.program in SDSF and st.operator_commands and not st.refused:
             why = f"SDSF: not issued, no CICS region here: {'; '.join(st.operator_commands)}"
             return f"steps.ended({head}, 0, {_jstr(why)})"
         if st.program == "IEFBR14":

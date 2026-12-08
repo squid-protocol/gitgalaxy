@@ -88,6 +88,10 @@ variable, so `const Icon = props.icon; <Icon />` draws nothing. A dotted tag of 
 a bare tag imported from a declared package or `node:` resolves like a bare call (#10145). Known misses: a name
 shadowed anywhere in the file, a tag after `//`, `/*` or a backtick in JSX text, and an opening tag over 2000
 characters.
+A call inside a string's interpolation hole is a call (#3641), also in a multi-line literal that prism blanks as data:
+a groovy triple-double-quoted GString's `${...}` and a PowerShell `@"` here-string's `$(...)` stay in the code stream
+(`template_holes.blank_keeping_multiline_holes`, #10126). Open: PHP heredoc `{$o->m()}` and Python triple-quoted
+f-strings are still blanked whole.
 Ruby and Crystal write a construction as `Const.new` (#3641): the recorded callee stays `new`, and the
 resolver reads it as a call to the class when every segment of `Const` names a repository class or module,
 so it reaches `initialize`, else the class. It draws nothing for a variable or unknown receiver, an

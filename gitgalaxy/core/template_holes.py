@@ -1402,3 +1402,68 @@ def expose_string_holes(text: str, lang: str) -> str:
         out.append(ch)
         i += 1
     return "".join(out)
+
+
+# ------------------------------------------------------------------ holes of a literal prism blanks whole (#10126)
+
+
+def blank_keeping_multiline_holes(literal: str, lang: str) -> str:
+    """Index-aligned blank of a multi-line literal that keeps its interpolation holes as code: a groovy triple-quoted
+    GString's `${...}` or a PowerShell here-string's `$(...)` (kept whole). A groovy hole's `{` and `}` become `;`, so
+    it is its own statement and a hole on the line after `x` never reads as a declaration `x f()`. `literal` includes its
+    delimiters; the caller passes only literals that interpolate.
+
+    A hole that cannot be read ends the search, so it is linear and can only miss a call, never add one."""
+    out = ["\n" if c == "\n" else " " for c in literal]
+    groovy = lang == "groovy"
+    opener, escape = ("${", "\\") if groovy else ("$(", "`")
+    i, n = 0, len(literal)
+    while i < n:
+        if literal[i] == escape or literal.startswith("$$", i):  # an escaped character, or a literal / automatic `$$`
+            i += 2
+            continue
+        if not literal.startswith(opener, i):
+            i += 1
+            continue
+        end = _hole_close(literal, i + 2, lang, True, 1) if groovy else _powershell_subexpression_end(literal, i + 2)
+        if end is None:
+            break
+        if groovy:
+            out[i + 2 : end] = literal[i + 2 : end]
+            out[i + 1] = out[end] = ";"
+        else:
+            out[i : end + 1] = literal[i : end + 1]
+        i = end + 1
+    return "".join(out)
+
+
+def _powershell_subexpression_end(text: str, i: int) -> int | None:
+    """Index of the `)` closing a `$(` whose body starts at `i`, or None. Strings and comments are stepped over."""
+    depth, n = 0, len(text)
+    while i < n:
+        ch = text[i]
+        if ch == "`":
+            i += 2
+            continue
+        if ch in "'\"":
+            i += 1
+            while i < n and text[i] != ch:
+                i += 2 if ch == '"' and text[i] == "`" else 1
+            if i >= n:
+                return None
+        elif text.startswith("<#", i):
+            end = text.find("#>", i + 2)
+            if end < 0:
+                return None
+            i = end + 1
+        elif ch == "#" and text[i - 1] in " \t\n(;":
+            i = _line_end(text, i)
+            continue
+        elif ch == "(":
+            depth += 1
+        elif ch == ")":
+            if not depth:
+                return i
+            depth -= 1
+        i += 1
+    return None

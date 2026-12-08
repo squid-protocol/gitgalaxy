@@ -381374,6 +381374,20 @@
       ],
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheClassLoaderCachingIntegrationTest.groovy": [
         {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "75.0%",
+          "End Line": 179,
+          "Function Name": "\"reuses strict ClassLoaders but discards scripts with non-strict ones\"",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 56,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 124,
+          "Structural Impact": 6.5
+        },
+        {
           "Control Flow Branches": 2,
           "Control Flow Ratio": "66.7%",
           "End Line": 122,
@@ -381385,20 +381399,6 @@
           "Lines of Code (LOC)": 68,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 55,
-          "Structural Impact": 5.0
-        },
-        {
-          "Control Flow Branches": 2,
-          "Control Flow Ratio": "66.7%",
-          "End Line": 179,
-          "Function Name": "\"reuses strict ClassLoaders but discards scripts with non-strict ones\"",
-          "Has Header Comment": 0,
-          "Input Parameters": 0,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 56,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 124,
           "Structural Impact": 5.0
         },
         {
@@ -381606,8 +381606,8 @@
       ],
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheConventionMappingIntegrationTest.groovy": [
         {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
           "End Line": 148,
           "Function Name": "withConventionMappingForPropertyOfType",
           "Has Header Comment": 0,
@@ -381617,7 +381617,7 @@
           "Lines of Code (LOC)": 42,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 107,
-          "Structural Impact": 3.2
+          "Structural Impact": 5.5
         },
         {
           "Control Flow Branches": 0,
@@ -382044,8 +382044,8 @@
           "Structural Impact": 10.8
         },
         {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "66.7%",
           "End Line": 355,
           "Function Name": "withLavaLampServicePluginFor",
           "Has Header Comment": 0,
@@ -382055,11 +382055,11 @@
           "Lines of Code (LOC)": 51,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 305,
-          "Structural Impact": 4.5
+          "Structural Impact": 8.6
         },
         {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "33.3%",
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "60.0%",
           "End Line": 207,
           "Function Name": "'#scriptTarget action can use build service registered #beforeOrAfter prior to the service being closed'",
           "Has Header Comment": 0,
@@ -382069,7 +382069,7 @@
           "Lines of Code (LOC)": 114,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 94,
-          "Structural Impact": 4.0
+          "Structural Impact": 7.0
         },
         {
           "Control Flow Branches": 0,
@@ -541724,8 +541724,8 @@
           "Structural Impact": 212.3
         },
         {
-          "Control Flow Branches": 12,
-          "Control Flow Ratio": "80.0%",
+          "Control Flow Branches": 14,
+          "Control Flow Ratio": "82.4%",
           "End Line": 1958,
           "Function Name": "New-NativeDeb",
           "Has Header Comment": 0,
@@ -541735,7 +541735,7 @@
           "Lines of Code (LOC)": 210,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1749,
-          "Structural Impact": 60.8
+          "Structural Impact": 68.6
         },
         {
           "Control Flow Branches": 15,
@@ -541836,6 +541836,20 @@
           "Structural Impact": 38.6
         },
         {
+          "Control Flow Branches": 13,
+          "Control Flow Ratio": "86.7%",
+          "End Line": 5773,
+          "Function Name": "Test-Bom",
+          "Has Header Comment": 1,
+          "Input Parameters": 4,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 117,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 5657,
+          "Structural Impact": 37.2
+        },
+        {
           "Control Flow Branches": 6,
           "Control Flow Ratio": "75.0%",
           "End Line": 1747,
@@ -541878,6 +541892,20 @@
           "Structural Impact": 29.1
         },
         {
+          "Control Flow Branches": 12,
+          "Control Flow Ratio": "92.3%",
+          "End Line": 5602,
+          "Function Name": "Send-AzdoFile",
+          "Has Header Comment": 0,
+          "Input Parameters": 3,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 57,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 5546,
+          "Structural Impact": 28.9
+        },
+        {
           "Control Flow Branches": 8,
           "Control Flow Ratio": "57.1%",
           "End Line": 3366,
@@ -541906,6 +541934,20 @@
           "Structural Impact": 27.4
         },
         {
+          "Control Flow Branches": 5,
+          "Control Flow Ratio": "55.6%",
+          "End Line": 4933,
+          "Function Name": "New-GlobalToolNupkgSource",
+          "Has Header Comment": 0,
+          "Input Parameters": 7,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 207,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 4727,
+          "Structural Impact": 25.5
+        },
+        {
           "Control Flow Branches": 8,
           "Control Flow Ratio": "88.9%",
           "End Line": 3516,
@@ -541918,6 +541960,20 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 3372,
           "Structural Impact": 24.5
+        },
+        {
+          "Control Flow Branches": 9,
+          "Control Flow Ratio": "75.0%",
+          "End Line": 5253,
+          "Function Name": "Invoke-AzDevOpsLinuxPackageBuild",
+          "Has Header Comment": 0,
+          "Input Parameters": 2,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 135,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 5119,
+          "Structural Impact": 24.1
         },
         {
           "Control Flow Branches": 9,
@@ -541990,17 +542046,17 @@
           "Structural Impact": 17.8
         },
         {
-          "Control Flow Branches": 3,
-          "Control Flow Ratio": "60.0%",
-          "End Line": 4933,
-          "Function Name": "New-GlobalToolNupkgSource",
+          "Control Flow Branches": 5,
+          "Control Flow Ratio": "62.5%",
+          "End Line": 5114,
+          "Function Name": "Invoke-AzDevOpsLinuxPackageCreation",
           "Has Header Comment": 0,
-          "Input Parameters": 7,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Lines of Code (LOC)": 207,
+          "Input Parameters": 3,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 115,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 4727,
+          "Start Line": 5000,
           "Structural Impact": 17.8
         },
         {
@@ -542044,20 +542100,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 3023,
           "Structural Impact": 14.8
-        },
-        {
-          "Control Flow Branches": 5,
-          "Control Flow Ratio": "100.0%",
-          "End Line": 5253,
-          "Function Name": "Invoke-AzDevOpsLinuxPackageBuild",
-          "Has Header Comment": 0,
-          "Input Parameters": 2,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 135,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 5119,
-          "Structural Impact": 14.4
         },
         {
           "Control Flow Branches": 4,
@@ -542130,6 +542172,34 @@
           "Structural Impact": 13.4
         },
         {
+          "Control Flow Branches": 6,
+          "Control Flow Ratio": "42.9%",
+          "End Line": 5506,
+          "Function Name": "Get-PEInfo",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 71,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 4,
+          "Start Line": 5436,
+          "Structural Impact": 13.4
+        },
+        {
+          "Control Flow Branches": 4,
+          "Control Flow Ratio": "44.4%",
+          "End Line": 5357,
+          "Function Name": "Export-LinuxFilePermission",
+          "Has Header Comment": 0,
+          "Input Parameters": 4,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 36,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 5322,
+          "Structural Impact": 13.0
+        },
+        {
           "Control Flow Branches": 7,
           "Control Flow Ratio": "58.3%",
           "End Line": 2198,
@@ -542158,6 +542228,20 @@
           "Structural Impact": 11.6
         },
         {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "42.9%",
+          "End Line": 4987,
+          "Function Name": "New-GlobalToolNupkgFromSource",
+          "Has Header Comment": 0,
+          "Input Parameters": 4,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 35,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 4953,
+          "Structural Impact": 10.7
+        },
+        {
           "Control Flow Branches": 4,
           "Control Flow Ratio": "66.7%",
           "End Line": 3685,
@@ -542170,6 +542254,20 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 3655,
           "Structural Impact": 10.2
+        },
+        {
+          "Control Flow Branches": 4,
+          "Control Flow Ratio": "57.1%",
+          "End Line": 5433,
+          "Function Name": "Test-PackageManifest",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 61,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 5373,
+          "Structural Impact": 10.1
         },
         {
           "Control Flow Branches": 3,
@@ -542212,6 +542310,20 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 4676,
           "Structural Impact": 8.0
+        },
+        {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "42.9%",
+          "End Line": 5811,
+          "Function Name": "Test-IsProductFile",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 36,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 5776,
+          "Structural Impact": 7.5
         },
         {
           "Control Flow Branches": 2,
@@ -542271,6 +542383,20 @@
         },
         {
           "Control Flow Branches": 2,
+          "Control Flow Ratio": "40.0%",
+          "End Line": 5302,
+          "Function Name": "Set-LinuxFilePermission",
+          "Has Header Comment": 0,
+          "Input Parameters": 2,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 33,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 5270,
+          "Structural Impact": 6.8
+        },
+        {
+          "Control Flow Branches": 2,
           "Control Flow Ratio": "50.0%",
           "End Line": 3588,
           "Function Name": "New-NugetPackage",
@@ -542282,20 +542408,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 3559,
           "Structural Impact": 6.7
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "100.0%",
-          "End Line": 5114,
-          "Function Name": "Invoke-AzDevOpsLinuxPackageCreation",
-          "Has Header Comment": 0,
-          "Input Parameters": 3,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 115,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 5000,
-          "Structural Impact": 6.5
         },
         {
           "Control Flow Branches": 2,
@@ -542425,20 +542537,6 @@
         },
         {
           "Control Flow Branches": 1,
-          "Control Flow Ratio": "100.0%",
-          "End Line": 5302,
-          "Function Name": "Set-LinuxFilePermission",
-          "Has Header Comment": 0,
-          "Input Parameters": 2,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 33,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 5270,
-          "Structural Impact": 5.1
-        },
-        {
-          "Control Flow Branches": 1,
           "Control Flow Ratio": "50.0%",
           "End Line": 1467,
           "Function Name": "New-LinkInfo",
@@ -542450,20 +542548,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1440,
           "Structural Impact": 4.9
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 5773,
-          "Function Name": "Test-Bom",
-          "Has Header Comment": 1,
-          "Input Parameters": 4,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 117,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 5657,
-          "Structural Impact": 4.7
         },
         {
           "Control Flow Branches": 1,
@@ -542494,46 +542578,32 @@
           "Structural Impact": 4.5
         },
         {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 4987,
-          "Function Name": "New-GlobalToolNupkgFromSource",
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "33.3%",
+          "End Line": 5524,
+          "Function Name": "ConvertTo-PEArchitecture",
           "Has Header Comment": 0,
-          "Input Parameters": 4,
+          "Input Parameters": 1,
           "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 35,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 17,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 4953,
-          "Structural Impact": 4.0
+          "Start Line": 5508,
+          "Structural Impact": 3.7
         },
         {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 5357,
-          "Function Name": "Export-LinuxFilePermission",
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "33.3%",
+          "End Line": 5542,
+          "Function Name": "ConvertTo-PEOperatingSystem",
           "Has Header Comment": 0,
-          "Input Parameters": 4,
+          "Input Parameters": 1,
           "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 36,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 17,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 5322,
-          "Structural Impact": 4.0
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 5602,
-          "Function Name": "Send-AzdoFile",
-          "Has Header Comment": 0,
-          "Input Parameters": 3,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 57,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 5546,
-          "Structural Impact": 4.0
+          "Start Line": 5526,
+          "Structural Impact": 3.7
         },
         {
           "Control Flow Branches": 0,
@@ -542579,6 +542649,34 @@
         },
         {
           "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 5645,
+          "Function Name": "SetPattern",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 5633,
+          "Structural Impact": 3.5
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 5652,
+          "Function Name": "EnsureArchitecture",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 5647,
+          "Structural Impact": 3.1
+        },
+        {
+          "Control Flow Branches": 1,
           "Control Flow Ratio": "33.3%",
           "End Line": 845,
           "Function Name": "New-TempFolder",
@@ -542592,88 +542690,32 @@
           "Structural Impact": 2.6
         },
         {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 5433,
-          "Function Name": "Test-PackageManifest",
-          "Has Header Comment": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 61,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 5373,
-          "Structural Impact": 2.4
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 5506,
-          "Function Name": "Get-PEInfo",
-          "Has Header Comment": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 71,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 5436,
-          "Structural Impact": 2.4
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 5811,
-          "Function Name": "Test-IsProductFile",
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "33.3%",
+          "End Line": 5631,
+          "Function Name": "GetPattern",
           "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 36,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 5776,
-          "Structural Impact": 2.4
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 5524,
-          "Function Name": "ConvertTo-PEArchitecture",
-          "Has Header Comment": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 17,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 5508,
-          "Structural Impact": 2.3
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 5542,
-          "Function Name": "ConvertTo-PEOperatingSystem",
-          "Has Header Comment": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 17,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 5526,
-          "Structural Impact": 2.3
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 5645,
-          "Function Name": "SetPattern",
-          "Has Header Comment": 0,
-          "Input Parameters": 1,
+          "Input Parameters": 0,
           "Is Documented": 0,
           "Is Public": 0,
           "Lines of Code (LOC)": 13,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 5633,
-          "Structural Impact": 2.1
+          "Start Line": 5619,
+          "Structural Impact": 2.6
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "25.0%",
+          "End Line": 5823,
+          "Function Name": "Get-IcuLatestRelease",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 10,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 5814,
+          "Structural Impact": 2.5
         },
         {
           "Control Flow Branches": 0,
@@ -542692,20 +542734,6 @@
         {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
-          "End Line": 5652,
-          "Function Name": "EnsureArchitecture",
-          "Has Header Comment": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 6,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 5647,
-          "Structural Impact": 1.7
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
           "End Line": 2448,
           "Function Name": "Clear-MacOSLauncher",
           "Has Header Comment": 0,
@@ -542716,34 +542744,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 2438,
           "Structural Impact": 1.6
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 5631,
-          "Function Name": "GetPattern",
-          "Has Header Comment": 1,
-          "Input Parameters": 0,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 13,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 5619,
-          "Structural Impact": 1.5
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 5823,
-          "Function Name": "Get-IcuLatestRelease",
-          "Has Header Comment": 1,
-          "Input Parameters": 0,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 10,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 5814,
-          "Structural Impact": 1.5
         }
       ],
       "powershell/core/packaging.tests.ps1": [],

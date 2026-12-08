@@ -29310,8 +29310,8 @@
         "isInject@88": 0,
         "isNewOrRemoved@66": 0,
         "isOverride@124": 1,
-        "prettyPrintJson@203": 0,
-        "relativePathToMainApiChanges@216": 0
+        "prettyPrintJson@203": 1,
+        "relativePathToMainApiChanges@216": 1
       },
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractSuperClassChangesRule.groovy": {
         "AbstractSuperClassChangesRule@28": 0,
@@ -29471,8 +29471,8 @@
         "\"cannot use custom listener objects as build events listener\"@82": 0,
         "\"cannot use mapped build service provider as build events listener\"@60": 0,
         "assertUnsupportedListenerReported@209": 3,
-        "nonServiceTaskListener@180": 0,
-        "taskListenerService@169": 0,
+        "nonServiceTaskListener@180": 3,
+        "taskListenerService@169": 3,
         "withBuildEventsListenerRegistryPlugin@191": 0
       },
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildFeatureIntegrationTest.groovy": {
@@ -29572,7 +29572,7 @@
         "'#scriptTarget action can use build service registered #beforeOrAfter prior to the service being closed'@94": 0,
         "'#target #injectionStyle with #parameter can react to build work result'@23": 0,
         "'#target #injectionStyle with #parameter can react to configuration failure'@71": 0,
-        "applyPluginUsing@357": 0,
+        "applyPluginUsing@357": 2,
         "getFileName@270": 0,
         "getTargetType@274": 0,
         "scriptFileFor@372": 3,

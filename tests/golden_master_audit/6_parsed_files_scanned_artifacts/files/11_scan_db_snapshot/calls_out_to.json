@@ -91479,7 +91479,10 @@
           "AuthorizeAsync"
         ],
         "authorizeRequest@47": [],
-        "challenge@18": [],
+        "challenge@18": [
+          "ChallengeAsync",
+          "next"
+        ],
         "evaluateUserPolicy@62": [
           "authorizeRequest"
         ],
@@ -91492,7 +91495,10 @@
         "requiresRoleOf@96": [
           "authorizeUser"
         ],
-        "signOut@32": []
+        "signOut@32": [
+          "SignOutAsync",
+          "next"
+        ]
       },
       "fsharp/giraffe_web/ComputationExpressions.fs": {
         "Bind@13": [
@@ -91509,16 +91515,30 @@
         ]
       },
       "fsharp/giraffe_web/Core.fs": {
-        "bindForm@372": [],
-        "bindJson@341": [],
-        "bindModel@468": [],
+        "bindForm@372": [
+          "f"
+        ],
+        "bindJson@341": [
+          "f"
+        ],
+        "bindModel@468": [
+          "f"
+        ],
         "bindQuery@422": [],
         "choose@141": [
           "map"
         ],
-        "chooseHttpFunc@121": [],
-        "compose@100": [],
-        "handleContext@76": [],
+        "chooseHttpFunc@121": [
+          "func"
+        ],
+        "compose@100": [
+          "handler2",
+          "handler1"
+        ],
+        "handleContext@76": [
+          "contextMap",
+          "next"
+        ],
         "htmlFile@564": [],
         "htmlString@573": [],
         "htmlView@605": [],
@@ -91542,7 +91562,8 @@
           "Redirect",
           "FromResult",
           "GetLogger",
-          "LogWarning"
+          "LogWarning",
+          "defaultValue"
         ],
         "setBody@500": [],
         "setBodyFromString@508": [],
@@ -91559,9 +91580,13 @@
       },
       "fsharp/giraffe_web/Csrf.fs": {
         "validateCsrfTokenExt@39": [
+          "IsRequestValidAsync",
+          "next",
           "GetLogger",
           "LogWarning",
-          "FromResult"
+          "FromResult",
+          "defaultValue",
+          "handler"
         ]
       },
       "fsharp/giraffe_web/DateTimeExtensions.fs": {
@@ -91614,14 +91639,17 @@
         ],
         "MapSingleEndpoint@353": [
           "Map",
+          "configureEndpoint",
           "MapMethods",
-          "ToString"
+          "ToString",
+          "ignore"
         ],
         "UseGiraffe@431": [
           "UseEndpoints",
           "MapGiraffeEndpoints"
         ],
         "addMetadata@342": [
+          "configureEndpoint",
           "WithMetadata"
         ],
         "applyAfter@328": [
@@ -91642,7 +91670,8 @@
           "GetRouteData",
           "map",
           "KeyValuePair",
-          "StringValues"
+          "StringValues",
+          "Dictionary"
         ],
         "configureEndpoint@335": [
           "SimpleEndpoint",
@@ -91654,11 +91683,13 @@
         "convertToRouteTemplate@38": [
           "convert",
           "tryFindIndex",
+          "splitAt",
           "c",
           "Some",
           "Concat",
           "ofList",
           "ToString",
+          "ofSeq",
           "tryGetParser",
           "decodeSlashes",
           "Replace",
@@ -91666,21 +91697,27 @@
           "convertToTuple",
           "map",
           "parseFn",
+          "toArray",
           "GetType",
           "MakeTuple",
           "RequestDelegate",
           "handleResult",
           "SetStatusCode",
           "createRequestDelegate",
+          "func",
+          "wrapDelegate",
           "createTokenizedRequestDelegate",
           "GetRouteData",
+          "tokenizedHandler",
           "applyHttpVerbToEndpoint",
           "SimpleEndpoint",
           "TemplateEndpoint",
           "NestedEndpoint",
+          "MultiEndpoint",
           "applyHttpVerbToEndpoints",
           "applyHttpVerbsToEndpoints",
           "forVerbs",
+          "distinct",
           "routeWithExtensions",
           "route",
           "routefWithExtensions",
@@ -91704,18 +91741,27 @@
         "convert@70": [
           "ToString"
         ],
-        "convertToRegexPatternAndFormatChars@69": [],
+        "convertToRegexPatternAndFormatChars@69": [
+          "convert",
+          "ofSeq"
+        ],
         "decodeSlashes@13": [
           "Replace"
         ],
         "formatRegex@84": [],
         "parseGuid@25": [],
         "tryMatchInput@103": [
+          "Escape",
+          "convertToRegexPatternAndFormatChars",
           "Match",
+          "cast",
+          "skip",
           "map2",
+          "toArray",
           "map",
           "GetType",
-          "MakeTuple"
+          "MakeTuple",
+          "Some"
         ],
         "tryMatchInputExact@150": [
           "validateFormat",
@@ -91748,12 +91794,16 @@
           "GetEncodedUrl"
         ],
         "WriteBytesAsync@387": [
+          "is1xxStatusCode",
+          "is2xxStatusCode",
           "SetHttpHeader",
           "WriteAsync"
         ],
         "WriteHtmlFileAsync@487": [
           "GetWebHostEnvironment",
-          "Combine"
+          "Combine",
+          "readFileAsStringAsync",
+          "WriteStringAsync"
         ],
         "WriteHtmlStringAsync@509": [],
         "WriteHtmlViewAsync@537": [],
@@ -91765,7 +91815,8 @@
         ],
         "WriteTextAsync@424": [],
         "WriteXmlAsync@474": [
-          "GetXmlSerializer"
+          "GetXmlSerializer",
+          "WriteBytesAsync"
         ]
       },
       "fsharp/giraffe_web/HttpStatusCodeHandlers.fs": {
@@ -91880,16 +91931,20 @@
         "Invoke@29": [
           "Invoke",
           "GetTimestamp",
+          "func",
           "double",
           "LogDebug",
           "ToString"
         ],
         "Invoke@63": [
           "Invoke",
+          "errorHandler",
           "LogError",
           "EventId"
         ],
-        "UseGiraffe@99": [],
+        "UseGiraffe@99": [
+          "ignore"
+        ],
         "UseGiraffeErrorHandler@109": []
       },
       "fsharp/giraffe_web/ModelParser.fs": {
@@ -91937,6 +91992,7 @@
           "unionName",
           "GetTypeInfo",
           "MakeGenericType",
+          "GetConverter",
           "ConvertFromString",
           "rawValue"
         ]
@@ -91951,7 +92007,8 @@
           "NegotiateWithAsync"
         ],
         "NegotiateWithAsync@104": [
-          "GetTypedHeaders"
+          "GetTypedHeaders",
+          "head"
         ],
         "negotiate@177": [],
         "negotiateWith@162": [
@@ -91990,14 +92047,16 @@
           "ifNotSpecified",
           "iter",
           "Nullable",
-          "CutOffMs"
+          "CutOffMs",
+          "ValidateIfMatch"
         ],
         "bind@134": [],
         "ifNotSpecified@146": [],
         "validatePreconditions@209": [
           "ValidatePreconditions",
           "PreconditionFailedResponse",
-          "NotModifiedResponse"
+          "NotModifiedResponse",
+          "next"
         ]
       },
       "fsharp/giraffe_web/RequestLimitation.fs": {
@@ -92016,7 +92075,9 @@
           "notAcceptable",
           "ofObj",
           "map",
-          "ToString"
+          "ToString",
+          "ofSeq",
+          "intersect"
         ]
       },
       "fsharp/giraffe_web/ResponseCaching.fs": {
@@ -92040,14 +92101,21 @@
       },
       "fsharp/giraffe_web/Routing.fs": {
         "getNextPartOfPath@15": [],
-        "getSavedPartialPath@10": [],
+        "getSavedPartialPath@10": [
+          "string",
+          "strOption"
+        ],
         "route@74": [],
         "routeBind@210": [
           "Replace",
+          "sprintf",
           "Regex",
           "Match",
           "GetGroupNames",
-          "map"
+          "skip",
+          "map",
+          "dict",
+          "tryParse"
         ],
         "routeCi@88": [
           "Equals"
@@ -92073,7 +92141,11 @@
         "routeStartsWithf@278": [
           "options"
         ],
-        "routeWithPartialPath@20": [],
+        "routeWithPartialPath@20": [
+          "defaultValue",
+          "handler",
+          "ignore"
+        ],
         "routef@167": [
           "Exact"
         ],
@@ -92091,6 +92163,7 @@
           "StartsWith"
         ],
         "subRoutef@373": [
+          "take",
           "fold",
           "subPath"
         ]
@@ -92098,18 +92171,23 @@
       "fsharp/giraffe_web/ShortGuid.fs": {
         "fromGuid@32": [
           "ToByteArray",
+          "ToBase64String",
           "Replace",
           "Substring"
         ],
         "fromUInt64@77": [
+          "ToBase64String",
           "Remove",
           "Replace"
         ],
         "toGuid@42": [
-          "Replace"
+          "Replace",
+          "FromBase64String",
+          "Guid"
         ],
         "toUInt64@94": [
           "Replace",
+          "FromBase64String",
           "ToUInt64"
         ]
       },
@@ -92133,6 +92211,7 @@
           "RangeUnit",
           "SetHttpHeader",
           "Seek",
+          "ignore",
           "Nullable",
           "CopyToAsync",
           "Abort"

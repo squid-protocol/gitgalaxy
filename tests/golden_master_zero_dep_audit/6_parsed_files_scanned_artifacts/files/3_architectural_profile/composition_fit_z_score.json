@@ -1722,8 +1722,8 @@
       "fsharp/giraffe_web/Csrf.fs": 1.748,
       "fsharp/giraffe_web/DateTimeExtensions.fs": 0.107,
       "fsharp/giraffe_web/EndpointRouting.fs": -0.353,
-      "fsharp/giraffe_web/FormatExpressions.fs": 0.611,
-      "fsharp/giraffe_web/Helpers.fs": -0.183,
+      "fsharp/giraffe_web/FormatExpressions.fs": 0.566,
+      "fsharp/giraffe_web/Helpers.fs": -0.04,
       "fsharp/giraffe_web/HttpContextExtensions.fs": 0.314,
       "fsharp/giraffe_web/HttpStatusCodeHandlers.fs": -0.399,
       "fsharp/giraffe_web/Json.fs": 0.972,
@@ -4124,7 +4124,7 @@
       "rust/tokio/tokio_udp.rs": 1.411
     },
     "rust/tokio_util_rand": {
-      "rust/tokio_util_rand/rand.rs": -1.12
+      "rust/tokio_util_rand/rand.rs": -1.146
     },
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": -0.664,

@@ -1723,7 +1723,7 @@
       "fsharp/giraffe_web/DateTimeExtensions.fs": 0,
       "fsharp/giraffe_web/EndpointRouting.fs": 0,
       "fsharp/giraffe_web/FormatExpressions.fs": 2,
-      "fsharp/giraffe_web/Helpers.fs": 1,
+      "fsharp/giraffe_web/Helpers.fs": 3,
       "fsharp/giraffe_web/HttpContextExtensions.fs": 0,
       "fsharp/giraffe_web/HttpStatusCodeHandlers.fs": 0,
       "fsharp/giraffe_web/Json.fs": 5,

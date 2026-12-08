@@ -1044,7 +1044,67 @@ def test_fortran_fixed_form_comments_and_continuations_are_read_as_such():
     assert _fortran_keys(b"c = f(1)\n") == ["call:function"]  # free form: `c` in column 1 is a variable
 
 
+def _apex_keys(source: bytes) -> list[str]:
+    pytest.importorskip("tree_sitter_language_pack")
+    return [shape.key for shape in sorted(miner.apex_shapes(source), key=lambda s: (s.line, s.key))]
+
+
+def test_apex_keys_cover_every_load_form_in_any_letter_case():
+    source = (
+        b"class A {\n  void f() {\n    Type.forName('B');\n    TYPE.FORNAME('C');\n    System.Type.forName('D');\n"
+        b"    Type.forName('ns', 'E');\n    Type.forName('F.G');\n    Type.forName(name);\n"
+        b"    Registry.forName('H');\n  }\n}\n"
+    )
+    assert [key for key in _apex_keys(source) if key.startswith("import:")] == [
+        "import:forname",
+        "import:forname",
+        "import:forname",
+        "import:forname+namespaced",
+        "import:forname+dotted",
+    ]
+
+
+def test_apex_keys_cover_every_call_head_and_context():
+    source = (
+        b"class A {\n  B b = new B();\n  static { c(); }\n  public A() {\n    this(1);\n  }\n"
+        b"  public A(Integer n) {\n    super();\n  }\n  String name {\n    get { return d(); }\n  }\n"
+        b"  void f() {\n    e();\n    o.g();\n    this.h();\n    super.i();\n    o.j().k();\n    o?.l();\n"
+        b"    all[0].m();\n    new Box<String>();\n    System.runAs(u) {\n      n();\n    }\n"
+        b"    List<C> r = [SELECT Id FROM C WHERE Name = :p()];\n  }\n}\n"
+    )
+    assert _apex_keys(source) == [
+        "call:new+in-field-init",
+        "call:name+in-static-init",
+        "call:this-ctor+in-ctor",
+        "call:super-ctor+in-ctor",
+        "call:name+in-accessor",
+        "call:name+in-method",
+        "call:selector+in-method",
+        "call:this+in-method",
+        "call:super+in-method",
+        "call:chained+in-method",
+        "call:selector+in-method",
+        "call:selector+in-method+safe-nav",
+        "call:other+in-method",
+        "call:new+in-method+type-args",
+        "call:name+in-method+in-run-as",  # `System.runAs(u) { }` is a statement, not a call
+        "call:name+in-method+soql-bind",
+    ]
+    assert _apex_keys(b"trigger T on Account (before insert) {\n  a();\n}\n") == ["call:name+in-trigger"]
+
+
+def test_apex_text_that_only_looks_like_a_call_has_no_shape():
+    source = (
+        b"@IsTest(SeeAllData=false)\nclass A {\n  // b();\n  /* Type.forName('C'); */\n"
+        b"  @AuraEnabled(cacheable=true)\n  void f(List<Account> a) {\n    String s = 'd() Type.forName(1)';\n"
+        b"    List<Account> q = [SELECT COUNT(Id) FROM Account];\n    List<String> l = new List<String>{'e'};\n"
+        b"    Integer[] n = new Integer[3];\n    insert a;\n    update a;\n    delete a;\n  }\n}\n"
+    )
+    assert _apex_keys(source) == []
+
+
 CALL_FIXTURES = {
+    "apex": b"class P {\n  void f() {\n    g();\n    a.b();\n    a.b().c();\n    new G(1);\n    this.g();\n  }\n}\n",
     "fortran": b"subroutine f\n  call g\n  x = h(1)\n  call a%b()\nend\n",
     "tcl": b"proc f {} {\n    g\n    set a [h]\n    ns::i\n    $o j\n    k; l\n}\n",
     "solidity": b"contract P {\n    function f() public {\n        g();\n        a.b();\n    }\n}\n",
@@ -1155,6 +1215,11 @@ def test_ruby_words_that_are_not_counted_are_named(tmp_path):
 
 # Every import and decorator form the extractors key, per language: one head token each.
 HEAD_FIXTURES = {
+    "apex": (
+        b"class P {\n  void f(String n) {\n    Type.forName('A');\n    TYPE.FORNAME('B');\n"
+        b"    type.forname('C');\n    System.Type.forName('D');\n    Type.forName('', 'E');\n"
+        b"    Type.forName('ns', 'F');\n    Type.forName('G.H');\n    Type.forName(\n      'I');\n  }\n}\n"
+    ),
     "fortran": (
         b'#include "a.h"\n#include <b.h>\nsubmodule (c) d\n  use e\n  use, intrinsic :: f\n  use g, only: h\n'
         b"  USE i, j => k\n  include 'l.inc'\ncontains\n  subroutine m\n    use n\n  end subroutine m\n"

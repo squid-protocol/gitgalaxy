@@ -1617,23 +1617,43 @@ def test_command_code_n_on_a_lower_ssa_after_c_of_a_gu_is_refused_by_name_on_bot
     assert why in (e.value.stderr or b"").decode("utf-8")
 
 
-# #4893: D on a lower SSA after an ISRT's C SSA (`DEPT *C(key)`, `EMP *D`, `SKILL`) stays refused by name on both runtimes.
+# #4893: D on a lower SSA after an ISRT's C SSA (`DEPT *C(key)`, `EMP *D`, `SKILL`), appended to DLICMD (so after Q82). IBM IMS 15.4
+# Application Programming APIs, "D command code": on a path insert the area holds each D-coded segment, then the last one; "C
+# command code": the concatenated key is the equivalent of the SSAs in the path "qualified on their keys", so the SSAs after it
+# keep their own codes (an ordinary path insert with a D-coded parent). Table 57 marks C and D for ISRT. An existing EMP is kept,
+# a missing one is inserted from its slice (ASSUMPTION in I5, as for D on any parent SSA). Written from that text before either
+# runtime ran it.
+CD_LOW_ISRT_STEPS = [
+    ("ISRT", "C-DC1 S-EMPD S-SKL", "N-CDS", "SHOWC", "[  ]"),  # E002 exists with no skill: kept, the skill goes in
+    ("GU", "C-CE2 S-SKL", "IOA", "SHOW1", "[  ] S4ND"),
+    ("ISRT", "C-DC1 S-EMPD S-SKL", "N-CDS", "SHOWC", "[II]"),  # the same skill again
+    (
+        "ISRT",
+        "C-DC1 S-EMPD S-SKL",
+        "N-CDX",
+        "SHOWC",
+        "[  ]",
+    ),  # E999 is missing: inserted from its slice, then the skill
+    ("GU", "C-CX9 S-SKL", "IOA", "SHOW1", "[  ] S5X"),
+]
+CD_LOW_ISRT_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CD_LOW_ISRT_STEPS, 83)]
+
+
 @E2E
-def test_command_code_d_on_a_lower_ssa_after_an_isrts_c_is_refused_by_name_on_both_runtimes(tmp_path):
-    cpath = _cpath([("ISRT", "C-DC1 S-EMPD S-SKL", "IOA", "SHOW1", "[  ] S1COBOL")])
+def test_command_code_d_on_a_lower_ssa_after_an_isrts_c_answers_the_same_on_both_runtimes(tmp_path):
+    base = _cpath(CD_LOW_ISRT_STEPS)
     item = """       01  S-EMPD.
            05 FILLER             PIC X(11) VALUE 'EMP     *D '.
 """
 
     def edit(s: str) -> str:
-        return cpath(_swap("       LINKAGE SECTION.", item + "       LINKAGE SECTION.")(s))
+        return _swap("       LINKAGE SECTION.", CD_ISRT_ITEMS + item + "       LINKAGE SECTION.")(base(s))
 
-    why = "the command code C beside another SSA with a command code"
-    with pytest.raises(AssertionError, match=re.escape(why)):
-        _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
-    with pytest.raises(subprocess.CalledProcessError) as e:
-        _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
-    assert why in (e.value.stderr or b"").decode("utf-8")
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CD_LOW_ISRT_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CD_LOW_ISRT_EXPECTED
+    assert cobol_db == java_db
 
 
 # #4893: command code C after unqualified D SSAs on a GNP / GHNP, calls appended to DLICMD (so after Q82). IBM IMS 15.4

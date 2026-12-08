@@ -919,7 +919,76 @@ def test_solidity_text_that_only_looks_like_a_call_or_import_has_no_shape():
     assert miner.solidity_shapes(source) == []
 
 
+def _tcl_keys(source):
+    return [s.key for s in miner.tcl_shapes(source)]
+
+
+def test_tcl_keys_cover_every_load_form():
+    source = (
+        b"package require a\npackage require b 1.0\npackage require -exact c 2\nsource d.tcl\n"
+        b"source -encoding utf-8 e.tcl\nsource [file join [file dirname [info script]] f.tcl]\nsource $dir/g.tcl\n"
+        b"load ./h.so\nif {[catch {package require i}]} {}\nproc p {} {\n    package require j\n}\n"
+        b"source $whole\npackage require $name\npackage provide k 1\nnamespace import ::l::*\n"
+    )
+    assert [k for k in _tcl_keys(source) if k.startswith("import:")] == [
+        "import:package-require",
+        "import:package-require+version",
+        "import:package-require+exact+version",
+        "import:source+literal",
+        "import:source+encoding+literal",
+        "import:source+file-join",
+        "import:source+interpolated",
+        "import:load+literal",
+        "import:package-require+in-catch+in-expr",
+        "import:package-require+in-proc",
+    ]
+
+
+def test_tcl_keys_cover_every_call_head():
+    source = (
+        b'proc f {} {\n    a $x; b\n    set v [c]\n    puts "[d]"\n    if {[e]} { g }\n    ns::h\n    ::i::j\n    ::k\n'
+        b"    my l\n    next\n    $obj m\n    $cmd\n    {*}$cmd\n    [n] o\n    .w configure\n    Box new\n"
+        b"    catch {\n        q \\\n            1\n    }\n}\noo::class create C {\n    method r {} {\n        s\n    }\n}\n"
+    )
+    body = "in-proc"
+    assert _tcl_keys(source) == [
+        f"call:command+{body}",
+        f"call:command+after-semicolon+{body}",
+        f"call:command+{body}+in-substitution",  # `[c]`
+        f"call:command+{body}",  # `puts`
+        f"call:command+{body}+in-quotes+in-substitution",
+        f"call:command+in-expr+{body}+in-substitution",
+        f"call:command+{body}+one-line-body",
+        f"call:qualified+{body}",
+        f"call:qualified+absolute+{body}",
+        f"call:absolute+{body}",
+        f"call:my+{body}",
+        f"call:next+{body}",
+        f"call:object-method+{body}",
+        f"call:variable+{body}",
+        f"call:expand+{body}",
+        f"call:computed-receiver+{body}",
+        f"call:command+{body}+in-substitution",  # `[n]`
+        f"call:widget-path+{body}",
+        f"call:instance+{body}+new",
+        f"call:command+in-catch+{body}+multiline",
+        "call:qualified",  # `oo::class create`
+        f"call:command+{body}",
+    ]
+
+
+def test_tcl_text_that_only_looks_like_a_command_has_no_shape():
+    source = (
+        b"# a [b]\nset c {[d] e}\nset f 1 ;# source g.tcl\nproc h {a {b 2}} {}\nnamespace eval i {}\n"
+        b'set j "source k.tcl"\nforeach {l m} {n o} {}\nset p [expr {1 + 2}]\n'
+    )
+    assert miner.tcl_shapes(source) == []
+    arms = b"switch -- $x {\n    a - b {}\n    {c d} {}\n    default {}\n}\n"
+    assert miner.tcl_shapes(arms) == []
+
+
 CALL_FIXTURES = {
+    "tcl": b"proc f {} {\n    g\n    set a [h]\n    ns::i\n    $o j\n    k; l\n}\n",
     "solidity": b"contract P {\n    function f() public {\n        g();\n        a.b();\n    }\n}\n",
     "objective-c": b"@implementation P\n- (void)f {\n    g();\n    [self a];\n}\n@end\n",
     "powershell": b"function f {\n    Get-Thing\n    $a.b()\n    [A]::c()\n    Run-It `\n        1\n}\n",
@@ -1028,6 +1097,11 @@ def test_ruby_words_that_are_not_counted_are_named(tmp_path):
 
 # Every import and decorator form the extractors key, per language: one head token each.
 HEAD_FIXTURES = {
+    "tcl": (
+        b"package require a\npackage require b 1.0\npackage require -exact c 2\nsource d.tcl\n"
+        b"source -encoding utf-8 e.tcl\nsource [file join $dir f.tcl]\nload ./h.so\n"
+        b"if {1} {\n    package require i\n}\ncatch {package require j}\n"
+    ),
     "objective-c": (
         b'#import <A/A.h>\n#import "b.h"\n#import "../c.h"\n#import HDR\n#include <d.h>\n#include "e.h"\n'
         b"#include HDR2\n@import F;\n@import G.H;\n#if __has_include(<i.h>)\n#import <i.h>\n#endif\n"
@@ -1309,6 +1383,7 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
             "solidity",
             b'// import "./a.sol";\n/* import "./b.sol"; */\ncontract P {\n    string s = "import \'./c.sol\';";\n    uint importCount;\n}\n',
         ),
+        ("tcl", b'# source a.tcl\nset s "package require b"\nputs source\nset load 1\ndict get $d require\n'),
         ("go", b'package p\n// import "a"\nvar x = "import \\"b\\""\nvar y = `import "c"`\nvar importPath = 1\n'),
         (
             "shell",

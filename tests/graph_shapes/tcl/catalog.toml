@@ -1,0 +1,488 @@
+# The Tcl graph shape catalog (#10127). Format and statuses: tests/graph_shapes/README.md.
+# Run: python tests/tools/graph_shapes.py tcl
+# An id is permanent: never renumber or reuse one. Every fixture is our own code.
+
+[[case]]
+id = "IMP-TCL-001"
+kind = "import"
+title = "package require of a package a file provides"
+shape = "import:package-require"
+status = "supported"
+expect = ["main.tcl -> lib/util.tcl"]
+[case.files]
+"main.tcl" = "package require util\n"
+"lib/util.tcl" = "package provide util 1.0\nproc helper {x} {\n    return $x\n}\n"
+
+[[case]]
+id = "IMP-TCL-002"
+kind = "import"
+title = "package require with a version"
+shape = "import:package-require+version"
+status = "supported"
+expect = ["main.tcl -> lib/util.tcl"]
+[case.files]
+"main.tcl" = "package require util 1.0\n"
+"lib/util.tcl" = "package provide util 1.0\nproc helper {x} {\n    return $x\n}\n"
+
+[[case]]
+id = "IMP-TCL-003"
+kind = "import"
+title = "package require -exact"
+shape = "import:package-require+exact+version"
+status = "supported"
+expect = ["main.tcl -> lib/util.tcl"]
+[case.files]
+"main.tcl" = "package require -exact util 1.0\n"
+"lib/util.tcl" = "package provide util 1.0\nproc helper {x} {\n    return $x\n}\n"
+
+[[case]]
+id = "IMP-TCL-004"
+kind = "import"
+title = "package require of a namespaced package"
+shape = "import:package-require"
+status = "supported"
+expect = ["main.tcl -> modules/chan/events.tcl"]
+[case.files]
+"main.tcl" = "package require tcl::chan::events\n"
+"modules/chan/events.tcl" = "package provide tcl::chan::events 1\nproc helper {x} {\n    return $x\n}\n"
+
+[[case]]
+id = "IMP-TCL-005"
+kind = "import"
+title = "package require inside a proc"
+shape = "import:package-require+in-proc"
+status = "supported"
+expect = ["main.tcl -> lib/util.tcl"]
+[case.files]
+"main.tcl" = "proc boot {} {\n    package require util\n}\n"
+"lib/util.tcl" = "package provide util 1.0\nproc helper {x} {\n    return $x\n}\n"
+
+[[case]]
+id = "IMP-TCL-006"
+kind = "import"
+title = "package require tried with catch"
+shape = "import:package-require+in-catch+in-expr"
+status = "supported"
+expect = ["main.tcl -> lib/util.tcl"]
+[case.files]
+"main.tcl" = "if {[catch {package require util}]} {\n    puts none\n}\n"
+"lib/util.tcl" = "package provide util 1.0\nproc helper {x} {\n    return $x\n}\n"
+
+[[case]]
+id = "IMP-TCL-007"
+kind = "import"
+title = "package require of a package outside the repository"
+shape = "import:package-require"
+status = "supported"
+expect = []
+[case.files]
+"main.tcl" = "package require http\n"
+"lib/util.tcl" = "package provide util 1.0\nproc helper {x} {\n    return $x\n}\n"
+
+[[case]]
+id = "IMP-TCL-008"
+kind = "import"
+title = "source of a sibling file"
+shape = "import:source+literal"
+status = "supported"
+expect = ["app/main.tcl -> app/util.tcl"]
+[case.files]
+"app/main.tcl" = "source util.tcl\n"
+"app/util.tcl" = "proc helper {x} {\n    return $x\n}\n"
+
+[[case]]
+id = "IMP-TCL-009"
+kind = "import"
+title = "source through a subdirectory"
+shape = "import:source+literal"
+status = "supported"
+expect = ["main.tcl -> lib/util.tcl"]
+[case.files]
+"main.tcl" = "source lib/util.tcl\n"
+"lib/util.tcl" = "proc helper {x} {\n    return $x\n}\n"
+
+[[case]]
+id = "IMP-TCL-010"
+kind = "import"
+title = "source of a file joined onto the script directory"
+shape = "import:source+file-join"
+status = "gap"
+issue = 10127
+expect = ["app/main.tcl -> app/util.tcl"]
+observed = []
+[case.files]
+"app/main.tcl" = "source [file join [file dirname [info script]] util.tcl]\n"
+"app/util.tcl" = "proc helper {x} {\n    return $x\n}\n"
+
+[[case]]
+id = "IMP-TCL-011"
+kind = "import"
+title = "source of a variable directory and a literal file name"
+shape = "import:source+interpolated"
+status = "supported"
+expect = ["app/main.tcl -> app/util.tcl"]
+[case.files]
+"app/main.tcl" = "set here [file dirname [info script]]\nsource $here/util.tcl\n"
+"app/util.tcl" = "proc helper {x} {\n    return $x\n}\n"
+
+[[case]]
+id = "IMP-TCL-012"
+kind = "import"
+title = "source with an encoding option"
+shape = "import:source+encoding+literal"
+status = "supported"
+expect = ["app/main.tcl -> app/util.tcl"]
+[case.files]
+"app/main.tcl" = "source -encoding utf-8 util.tcl\n"
+"app/util.tcl" = "proc helper {x} {\n    return $x\n}\n"
+
+[[case]]
+id = "IMP-TCL-013"
+kind = "import"
+title = "a source command in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"main.tcl" = "# source util.tcl\n"
+"util.tcl" = "proc helper {x} {\n    return $x\n}\n"
+
+[[case]]
+id = "IMP-TCL-014"
+kind = "import"
+title = "a source command in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.tcl" = "set help \"source util.tcl\"\n"
+"util.tcl" = "proc helper {x} {\n    return $x\n}\n"
+
+[[case]]
+id = "IMP-TCL-015"
+kind = "import"
+title = "source as a plain argument"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.tcl" = "puts source\nset load util.tcl\n"
+"util.tcl" = "proc helper {x} {\n    return $x\n}\n"
+
+[[case]]
+id = "IMP-TCL-016"
+kind = "import"
+title = "a package require in braced data"
+decoy = "string"
+status = "gap"
+issue = 10127
+expect = []
+observed = ["main.tcl -> lib/util.tcl"]
+[case.files]
+"main.tcl" = "set text {package require util}\n"
+"lib/util.tcl" = "package provide util 1.0\nproc helper {x} {\n    return $x\n}\n"
+
+[[case]]
+id = "CALL-TCL-001"
+kind = "call"
+title = "command in a proc body"
+shape = "call:command+in-proc"
+status = "supported"
+expect = ["main.tcl:run -> main.tcl:helper"]
+[case.files]
+"main.tcl" = "proc helper {x} {\n    return $x\n}\nproc run {} {\n    helper 1\n}\n"
+
+[[case]]
+id = "CALL-TCL-002"
+kind = "call"
+title = "command substitution in a proc"
+shape = "call:command+in-proc+in-substitution"
+status = "supported"
+expect = ["main.tcl:run -> main.tcl:helper"]
+[case.files]
+"main.tcl" = "proc helper {x} {\n    return $x\n}\nproc run {} {\n    set a [helper 1]\n}\n"
+
+[[case]]
+id = "CALL-TCL-003"
+kind = "call"
+title = "command in a switch arm"
+shape = "call:command+in-proc+in-switch"
+status = "supported"
+expect = ["main.tcl:run -> main.tcl:helper"]
+[case.files]
+"main.tcl" = "proc helper {x} {\n    return $x\n}\nproc run {} {\n    switch -- $::mode {\n        one {\n            helper 1\n        }\n        default {}\n    }\n}\n"
+
+[[case]]
+id = "CALL-TCL-004"
+kind = "call"
+title = "command substitution in an if expression"
+shape = "call:command+in-expr+in-proc+in-substitution"
+status = "supported"
+expect = ["main.tcl:run -> main.tcl:helper"]
+[case.files]
+"main.tcl" = "proc helper {x} {\n    return $x\n}\nproc run {} {\n    if {[helper 1]} {\n        puts yes\n    }\n}\n"
+
+[[case]]
+id = "CALL-TCL-005"
+kind = "call"
+title = "command substitution inside a quoted string"
+shape = "call:command+in-proc+in-quotes+in-substitution"
+status = "supported"
+expect = ["main.tcl:run -> main.tcl:helper"]
+[case.files]
+"main.tcl" = "proc helper {x} {\n    return $x\n}\nproc run {} {\n    puts \"value [helper 1]\"\n}\n"
+
+[[case]]
+id = "CALL-TCL-006"
+kind = "call"
+title = "command in a one-line braced body"
+shape = "call:command+in-proc+one-line-body"
+status = "supported"
+expect = ["main.tcl:run -> main.tcl:helper"]
+[case.files]
+"main.tcl" = "proc helper {x} {\n    return $x\n}\nproc run {} {\n    if {1} { helper 1 }\n}\n"
+
+[[case]]
+id = "CALL-TCL-007"
+kind = "call"
+title = "command after a semicolon"
+shape = "call:command+after-semicolon+in-proc"
+status = "supported"
+expect = ["main.tcl:run -> main.tcl:helper"]
+[case.files]
+"main.tcl" = "proc helper {x} {\n    return $x\n}\nproc run {} {\n    set a 1; helper $a\n}\n"
+
+[[case]]
+id = "CALL-TCL-008"
+kind = "call"
+title = "command in a catch script"
+shape = "call:command+in-catch+in-proc+one-line-body"
+status = "supported"
+expect = ["main.tcl:run -> main.tcl:helper"]
+[case.files]
+"main.tcl" = "proc helper {x} {\n    return $x\n}\nproc run {} {\n    catch { helper 1 }\n}\n"
+
+[[case]]
+id = "CALL-TCL-009"
+kind = "call"
+title = "command continued over two lines"
+shape = "call:command+in-proc+multiline"
+status = "supported"
+expect = ["main.tcl:run -> main.tcl:helper"]
+[case.files]
+"main.tcl" = "proc helper {x} {\n    return $x\n}\nproc run {} {\n    helper \\\n        1\n}\n"
+
+[[case]]
+id = "CALL-TCL-010"
+kind = "call"
+title = "command at file level"
+shape = "call:command"
+status = "gap"
+issue = 10127
+expect = ["main.tcl:<module> -> main.tcl:helper"]
+observed = []
+[case.files]
+"main.tcl" = "proc helper {x} {\n    return $x\n}\nhelper 1\n"
+
+[[case]]
+id = "CALL-TCL-011"
+kind = "call"
+title = "command substitution at file level"
+shape = "call:command+in-substitution"
+status = "gap"
+issue = 10127
+expect = ["main.tcl:<module> -> main.tcl:helper"]
+observed = []
+[case.files]
+"main.tcl" = "proc helper {x} {\n    return $x\n}\nset a [helper 1]\n"
+
+[[case]]
+id = "CALL-TCL-012"
+kind = "call"
+title = "command in a sourced file"
+shape = "call:command+in-proc"
+status = "supported"
+expect = ["main.tcl:run -> util.tcl:helper"]
+[case.files]
+"main.tcl" = "source util.tcl\nproc run {} {\n    helper 1\n}\n"
+"util.tcl" = "proc helper {x} {\n    return $x\n}\n"
+
+[[case]]
+id = "CALL-TCL-013"
+kind = "call"
+title = "qualified command into another file's namespace"
+shape = "call:qualified+in-proc"
+status = "supported"
+expect = ["main.tcl:run -> util.tcl:helper"]
+[case.files]
+"main.tcl" = "source util.tcl\nproc run {} {\n    util::helper 1\n}\n"
+"util.tcl" = "namespace eval util {\n    proc helper {x} {\n        return $x\n    }\n}\n"
+
+[[case]]
+id = "CALL-TCL-014"
+kind = "call"
+title = "fully qualified command"
+shape = "call:qualified+absolute+in-proc"
+status = "supported"
+expect = ["main.tcl:run -> util.tcl:helper"]
+[case.files]
+"main.tcl" = "source util.tcl\nproc run {} {\n    ::util::helper 1\n}\n"
+"util.tcl" = "namespace eval util {\n    proc helper {x} {\n        return $x\n    }\n}\n"
+
+[[case]]
+id = "CALL-TCL-015"
+kind = "call"
+title = "global command written with a leading ::"
+shape = "call:absolute+in-proc"
+status = "supported"
+expect = ["main.tcl:run -> main.tcl:helper"]
+[case.files]
+"main.tcl" = "proc helper {x} {\n    return $x\n}\nproc run {} {\n    ::helper 1\n}\n"
+
+[[case]]
+id = "CALL-TCL-016"
+kind = "call"
+title = "method called through my"
+shape = "call:my+in-proc"
+status = "gap"
+issue = 10127
+expect = ["main.tcl:run -> main.tcl:helper"]
+observed = []
+[case.files]
+"main.tcl" = "oo::class create Box {\n    method helper {x} {\n        return $x\n    }\n    method run {} {\n        my helper 1\n    }\n}\n"
+
+[[case]]
+id = "CALL-TCL-017"
+kind = "call"
+title = "method called on an object variable"
+shape = "call:object-method+in-proc"
+status = "out-of-contract"
+why = "the receiver is a variable: no line says which class it holds, so no method is picked by name"
+expect = ["main.tcl:run -> main.tcl:helper"]
+observed = []
+[case.files]
+"main.tcl" = "oo::class create Box {\n    method helper {x} {\n        return $x\n    }\n}\nproc run {box} {\n    $box helper 1\n}\n"
+
+[[case]]
+id = "CALL-TCL-018"
+kind = "call"
+title = "command held in a variable"
+shape = "call:variable+in-proc"
+status = "supported"
+expect = []
+[case.files]
+"main.tcl" = "proc helper {x} {\n    return $x\n}\nproc run {} {\n    set cmd helper\n    $cmd\n}\n"
+
+[[case]]
+id = "CALL-TCL-019"
+kind = "call"
+title = "command expanded from a list"
+shape = "call:expand+in-proc"
+status = "supported"
+expect = []
+[case.files]
+"main.tcl" = "proc helper {x} {\n    return $x\n}\nproc run {} {\n    set cmd [list helper 1]\n    {*}$cmd\n}\n"
+
+[[case]]
+id = "CALL-TCL-020"
+kind = "call"
+title = "command passed by name as a callback"
+shape = "call:command+in-proc"
+status = "out-of-contract"
+why = "a command passed by name is data here; the command that takes it makes the call"
+expect = ["main.tcl:run -> main.tcl:helper"]
+observed = []
+[case.files]
+"main.tcl" = "proc helper {x} {\n    return $x\n}\nproc run {} {\n    lsort -command helper {b a}\n}\n"
+
+[[case]]
+id = "CALL-TCL-021"
+kind = "call"
+title = "command in a dict for body"
+shape = "call:command+in-proc+one-line-body"
+status = "gap"
+issue = 10127
+expect = ["main.tcl:run -> main.tcl:helper"]
+observed = []
+[case.files]
+"main.tcl" = "proc helper {x} {\n    return $x\n}\nproc run {} {\n    dict for {k v} $::d { helper $v }\n}\n"
+
+[[case]]
+id = "CALL-TCL-022"
+kind = "call"
+title = "command in an after script"
+shape = "call:command+in-after+in-proc+one-line-body"
+status = "supported"
+expect = ["main.tcl:run -> main.tcl:helper"]
+[case.files]
+"main.tcl" = "proc helper {x} {\n    return $x\n}\nproc run {} {\n    after 10 { helper 1 }\n}\n"
+
+[[case]]
+id = "CALL-TCL-023"
+kind = "call"
+title = "a command name in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"main.tcl" = "proc helper {x} {\n    return $x\n}\nproc run {} {\n    # helper 1\n    return 0\n}\n"
+
+[[case]]
+id = "CALL-TCL-024"
+kind = "call"
+title = "a command name in a trailing comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"main.tcl" = "proc helper {x} {\n    return $x\n}\nproc run {} {\n    set a 1 ;# [helper 1]\n}\n"
+
+[[case]]
+id = "CALL-TCL-025"
+kind = "call"
+title = "a command name in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.tcl" = "proc helper {x} {\n    return $x\n}\nproc run {} {\n    set a \"helper 1\"\n}\n"
+
+[[case]]
+id = "CALL-TCL-026"
+kind = "call"
+title = "a command name in braced data"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.tcl" = "proc helper {x} {\n    return $x\n}\nproc run {} {\n    set a {[helper 1]}\n}\n"
+
+[[case]]
+id = "CALL-TCL-027"
+kind = "call"
+title = "a command name as a switch pattern"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.tcl" = "proc helper {x} {\n    return $x\n}\nproc run {} {\n    switch -- $::mode {\n        helper {\n            return 1\n        }\n    }\n}\n"
+
+[[case]]
+id = "CALL-TCL-028"
+kind = "call"
+title = "a command name as a plain argument"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.tcl" = "proc helper {x} {\n    return $x\n}\nproc run {} {\n    puts helper\n}\n"
+
+[[case]]
+id = "CALL-TCL-029"
+kind = "call"
+title = "a command name as a variable name"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.tcl" = "proc helper {x} {\n    return $x\n}\nproc run {} {\n    set helper 1\n}\n"

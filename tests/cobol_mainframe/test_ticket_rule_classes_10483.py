@@ -1,4 +1,4 @@
-"""#10483: every generated class a porting ticket's rules name is in that ticket's project.
+"""#10483: the generated classes a porting ticket's rules name for any program are in that ticket's project.
 
 A CICS-only estate got no `batch` package while rule 8 told the port to write DISPLAY as `Sysout.display(...)`, so a
 model either imported a package that did not exist or left the DISPLAY out."""
@@ -55,6 +55,15 @@ NOT_GENERATED = set(
     "Entity GnuCOBOL".split()
 )
 PROGRAM_RUNTIME = ("Sysout", "CobolAbend", "MainframeClock")
+# Classes only some projects have: each rule naming one says which programs it is for, in these words. The ticket
+# still carries those rules in every project (trimming them is the remaining slice of #10483).
+SCOPED = {
+    "CobolFiles": ("a batch program",),
+    "DatasetResolver": ("the batch runtime", "A sequential dataset"),
+    "CicsTask": ("CICS",),
+    "Dd": ("the batch runtime",),
+    "Db2Dates": ("A DB2 DATE",),
+}
 
 
 def _named(rules):
@@ -78,8 +87,10 @@ def estate(request, tmp_path_factory):
 def test_every_class_the_rules_name_is_in_the_project(estate):
     kind, java, ticket = estate
     have = {f.stem for f in (java / "src/main/java").rglob("*.java")}
-    assert _named(ticket["rules"]) <= have, kind
+    assert _named(ticket["rules"]) - set(SCOPED) <= have, kind
     assert set(PROGRAM_RUNTIME) <= _named(ticket["rules"])  # DISPLAY, abend and clock are said everywhere
+    own = {"cics": {"CicsTask"}, "batch": {"CobolFiles", "DatasetResolver", "Dd"}, "called": set()}[kind]
+    assert own <= have, kind
 
 
 def test_the_program_runtime_is_sent_with_the_ticket(estate):
@@ -90,13 +101,12 @@ def test_the_program_runtime_is_sent_with_the_ticket(estate):
     assert has_batch(java) is (kind == "batch")  # det ports keep the standalone Sysout where there are no files
 
 
-def test_rules_follow_what_the_project_has(estate):
-    kind, _, ticket = estate
-    text = "\n".join(ticket["rules"])
-    assert ("A CICS program is ported" in text) is (kind == "cics")
-    assert ("Every file I/O statement" in text) is (kind == "batch")
-    assert ("DatasetResolver" in text) is (kind == "batch")
-    assert "A DB2 DATE" in text and "Db2Dates" not in text  # no Db2: the formats stay, the class is not named
+@pytest.mark.parametrize("name", sorted(SCOPED))
+def test_a_rule_naming_a_scoped_class_says_what_it_is_for(name):
+    naming = [r for r in pt.PORTING_RULES if re.search(rf"\b{name}\b", r)]
+    assert naming
+    for rule in naming:
+        assert any(words in rule for words in SCOPED[name]), rule[:80]
 
 
 def test_a_rule_naming_a_new_class_is_noticed():
@@ -111,11 +121,3 @@ def test_a_rule_naming_a_new_class_is_noticed():
     called = set(re.findall(r"\b([A-Z][a-z]\w*)\.[a-z]\w*\(", text))
     unknown = (camel | called) - GENERATED - NOT_GENERATED
     assert not unknown, f"add to GENERATED (a forge's class) or NOT_GENERATED: {sorted(unknown)}"
-
-
-def test_every_conditional_phrase_is_still_in_the_rules():
-    text = "\n".join(pt.PORTING_RULES)
-    for _, phrase, _ in pt._PHRASE_NEEDS:
-        assert phrase in text
-    for _, start in pt._RULE_NEEDS:
-        assert any(r.startswith(start) for r in pt.PORTING_RULES)

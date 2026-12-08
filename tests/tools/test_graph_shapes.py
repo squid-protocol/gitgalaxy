@@ -767,8 +767,43 @@ def test_perl_keys_cover_loads_and_every_call_head():
 
 # ------------------------------------------------------------------------------------------------ tags.scm
 
+
 # Bare, member, chained, constructor and multi-line calls, in each language's spelling.
+def test_powershell_keys_cover_loads_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b"#Requires -Modules A, B\nusing module ./c.psm1\nusing namespace System.IO\nipmo D\n"
+        b"IMPORT-MODULE -Force -Name E\n. ./f.ps1\n. $PSScriptRoot/g.ps1\nImport-Module $PSScriptRoot/../h.psm1\n"
+        b"./run.ps1 -Clean\n$x = & $cmd\n& { 1 }\n. Get-Thing\nm\\Get-Thing\ntool.exe\n[A]::Make()\n"
+        b"[A]::new()\nNew-Object A\n$o.Run()\n$o.p.Run()\n"
+        b"class B : A {\n    B() : base(1) {\n    }\n}\n"
+    )
+    assert [s.key for s in miner.powershell_shapes(source)] == [
+        "import:requires+list",
+        "import:using-module+relative",
+        "import:using-namespace+name",
+        "import:ipmo+name",
+        "import:import-module+name+named-parameter",
+        "import:dot-source+relative",
+        "import:dot-source+script-dir",
+        "import:import-module+script-dir",
+        "call:script-path",
+        "call:dynamic+amp+assigned",
+        "call:script-block+amp",
+        "call:name+dot",
+        "call:module-qualified",
+        "call:executable",
+        "call:static",
+        "call:constructor",
+        "call:new-object",
+        "call:method",
+        "call:member-method",
+        "call:base-ctor",
+    ]
+
+
 CALL_FIXTURES = {
+    "powershell": b"function f {\n    Get-Thing\n    $a.b()\n    [A]::c()\n    Run-It `\n        1\n}\n",
     "shell": b"f() {\n    g\n}\n",
     "python": b"f()\na.b()\na.b().c()\nFoo(1)\nrun(\n    1,\n)\n",
     "javascript": b"f();\na.b();\na.b().c();\nnew Foo(1);\nrun(\n  1,\n);\ntag`x`;\na.tag`y`;\n",
@@ -874,6 +909,11 @@ def test_ruby_words_that_are_not_counted_are_named(tmp_path):
 
 # Every import and decorator form the extractors key, per language: one head token each.
 HEAD_FIXTURES = {
+    "powershell": (
+        b"#Requires -Modules A\nusing module ./b.psm1\nusing namespace C.D\nusing assembly e.dll\nImport-Module F\n"
+        b'ipmo ./g.psm1\n. ./h.ps1\n. $PSScriptRoot/i.ps1\n. "$PSScriptRoot/j.ps1"\n'
+        b". (Join-Path $PSScriptRoot 'k.ps1')\nimport-module -Name L\n"
+    ),
     "shell": (
         b'source a.sh\n. ./b.sh\nsource ../c.sh\nsource "$D/e.sh"\n. "$(dirname "$0")/f.sh"\nsource ~/g\n. /etc/h\n'
         b"builtin source i.sh\nif true; then\n    command . j.sh\nfi\n"
@@ -1078,6 +1118,26 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
         ("perl", b'do "$d/a.pl";\n', "do/eval_expression", "the string interpolates: no module is named"),
         ("shell", b'source "$f"\n', "source/command_name", "the operand is an expression: no file is named"),
         ("shell", b".\n", "./command_name", "no operand: no file is named"),
+        (
+            "powershell",
+            b"Import-Module $path\n",
+            "import-module/command",
+            "the operand is an expression: no module is named",
+        ),
+        ("powershell", b"$m | Import-Module\n", "import-module/command", "no operand: no module is named"),
+        (
+            "powershell",
+            b". $script\n",
+            "./command_invokation_operator",
+            "the operand is an expression: no file is named",
+        ),
+        ("powershell", b". Get-Thing\n", "./command_invokation_operator", "the operand is no script file"),
+        (
+            "powershell",
+            b". { 1 }\n",
+            "./command_invokation_operator",
+            "a script block runs in the current scope: no file is loaded",
+        ),
     ],
 )
 def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tmp_path):
@@ -1122,6 +1182,11 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
             "shell",
             b"# source a\necho source . b\nfind . -name c\nx='source d'\ncommand -v source\ncat <<'E'\nsource e\nE\n"
             b'echo "${a[@]}"\n',
+        ),
+        (
+            "powershell",
+            b"# . ./a.ps1\n<#\nImport-Module b\n#>\n$s = 'ipmo c'\n$t = @'\n. ./d.ps1\n'@\n$o.using(1)\n"
+            b"./e.ps1 -x\nImport-ModuleHelper f\n",
         ),
     ],
 )

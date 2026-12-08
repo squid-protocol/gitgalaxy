@@ -1445,10 +1445,11 @@ expect = ["app.ts:<module> -> helpers.ts:run"]
 [[case]]
 id = "CALL-TS-093"
 kind = "call"
-title = "method behind a same-line decorator is not module code"
-decoy = "name"
+title = "method behind a same-line decorator makes its own call"
+shape = "call:attribute+name-argument"
 status = "supported"
-expect = []
+# #10124: the setter is a unit now, so its call is its own (it was only pinned as "not module code").
+expect = ["app.ts:value -> helpers.ts:run"]
 [case.files]
 "app.ts" = "import { run } from './helpers';\nexport class A {\n  @dec() set value(v) {\n    run();\n  }\n}\n"
 "helpers.ts" = "export function run() {\n  return 1;\n}\n"
@@ -1671,3 +1672,36 @@ expect = ["app.ts:main -> helpers.ts:Chain", "app.ts:main -> helpers.ts:if"]
 [case.files]
 "app.ts" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  return c.if(x);\n}\n"
 "helpers.ts" = "export class Chain extends Base<{ a: 1 } | null> {\n  if(a) {\n    return a;\n  }\n}\n"
+
+[[case]]
+id = "CALL-TS-121"
+kind = "call"
+title = "same-line decorator before an ordinary method"
+shape = "decorator:name+call"
+status = "supported"
+expect = ["app.ts:<module> -> helpers.ts:tag", "app.ts:main -> helpers.ts:tag [decorator]", "app.ts:main -> helpers.ts:run"]
+[case.files]
+"app.ts" = "import { tag, run } from './helpers';\nexport class A {\n  @tag() main() {\n    run();\n  }\n}\n"
+"helpers.ts" = "export function tag() {\n  return (target) => target;\n}\nexport function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-122"
+kind = "call"
+title = "same-line decorator before an arrow field"
+shape = "decorator:name+call"
+status = "supported"
+expect = ["app.ts:<module> -> helpers.ts:tag", "app.ts:main -> helpers.ts:tag [decorator]", "app.ts:main -> helpers.ts:run"]
+[case.files]
+"app.ts" = "import { tag, run } from './helpers';\nexport class A {\n  @tag() main = () => {\n    run();\n  };\n}\n"
+"helpers.ts" = "export function tag() {\n  return (target) => target;\n}\nexport function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-123"
+kind = "call"
+title = "function-typed return annotation with an object result keeps the method body"
+shape = "call:attribute+name-argument"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:run"]
+[case.files]
+"app.ts" = "import { tag, run } from './helpers';\nexport class A {\n  main(): () => { a: number } {\n    run();\n    return null;\n  }\n}\n"
+"helpers.ts" = "export function tag() {\n  return (target) => target;\n}\nexport function run() {\n  return 1;\n}\n"

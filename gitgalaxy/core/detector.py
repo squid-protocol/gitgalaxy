@@ -22,7 +22,7 @@ import re
 import time
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from keyword import kwlist
-from typing import Any, ClassVar, TypedDict, cast
+from typing import Any, ClassVar, NamedTuple, TypedDict, cast
 
 from gitgalaxy.core import (
     csharp_interpolation,
@@ -4978,10 +4978,7 @@ def _ts_js_params_span(safe: str, pos: int, typed: bool) -> tuple[int, int] | No
 
 
 def _ts_is_signature(safe: str, closer: int) -> bool:
-    """Whether the `)` at `closer` is followed by `: type;` with no body (#10124).
-
-    A function type written bare (`(): () => void;`) is refused: the slicer reads its `=>` as a body.
-    """
+    """Whether the `)` at `closer` is followed by `: type;` with no body (#10124)."""
     colon = _TS_RETURN_COLON.match(safe, closer + 1)
     if not colon:
         return False
@@ -4992,9 +4989,9 @@ def _ts_is_signature(safe: str, closer: int) -> bool:
         if ch == "{" and not depth and last not in "&|:?=":
             return False  # a body
         if ch == ">" and safe[i - 1] == "=":
-            if not depth:
-                return False
-        elif ch in "{([<":
+            last = "="  # a function type: a `{` after its arrow is a type literal, not the body
+            continue
+        if ch in "{([<":
             depth += 1
         elif ch in "})]>":
             if not depth:  # the enclosing literal closes: `{ if(a): void };`
@@ -5122,6 +5119,120 @@ def _ts_js_merge_matches(matches: list[re.Match[str]], extra: list[tuple[re.Matc
     """func_start's matches plus the keyword methods it did not already name, in file order."""
     named = {m.end(m.lastindex or 0) for m in matches}
     return sorted(matches + [m for m, _ in extra if m.end(1) not in named], key=lambda m: m.start())
+
+
+# #10124: what a TS header may carry between the start of its statement and the method or function name
+_TS_JS_HEADER_PREFIX = re.compile(
+    r"(?:(?<![.\w$])(?:public|private|protected|static|override|abstract|readonly|async|get|set|declare|export|default|function)"
+    r"[ \t\r\n]+|\*[ \t\r\n]*){0,8}$"
+)
+
+
+def _ts_return_type_start(safe: str, name_end: int) -> int | None:
+    """Where the return type of the typescript `name(...): type` header starts; None for anything else (#10124).
+
+    A `=>` from here to the body belongs to the type (`f(a): () => void {`). A name that continues an expression
+    (`c ? f(a) : (x) => x`) is not a header.
+    """
+    span = _ts_js_params_span(safe, name_end, True)
+    colon = _TS_RETURN_COLON.match(safe, span[1] + 1) if span else None
+    word = _JS_LAST_WORD.search(safe, max(0, name_end - 128), name_end) if colon else None
+    if colon is None or word is None:
+        return None
+    prefix = _TS_JS_HEADER_PREFIX.search(safe, max(0, word.start() - 200), word.start())
+    before = _js_back(safe, prefix.start() if prefix else word.start())
+    return None if before >= 0 and safe[before] in _TS_EXPRESSION_BEFORE else colon.end()
+
+
+# #10124: `@Get() findAll() {`. func_start anchors a method at the start of its line, so the decorators are blanked
+# in a copy of the same length and the member is matched there, as if they sat on the line above.
+_JS_LINE_DECORATOR = re.compile(r"^[ \t]*@", re.MULTILINE)  # the cheap gate: the chain may close lines below
+# between the end of the decorators and the end of the member's name: modifiers and the name itself
+_JS_DECORATED_NAME = re.compile(
+    r"(?:(?:public|private|protected|static|override|abstract|readonly|async|get|set|accessor|declare)[ \t]+|\*[ \t]*)"
+    r"{0,8}(?:#?" + _JS_WORD + r"|\[[^\]\n]{1,100}\])"
+)
+
+
+def _js_blank_same_line_decorators(safe: str) -> tuple[str, list[int]]:
+    """`safe` with each class-body decorator chain that shares a line with its member blanked, offsets and newlines
+    kept; and where each such member starts. A parameter decorator sits in `(...)`, so it is left alone."""
+    ends = {start: end for end, (start, _, _) in _js_decorator_ends(safe).items()}
+    brackets = re.finditer(r"[(){}\[\]]", safe)
+    bracket = next(brackets, None)
+    stack: list[str] = []
+    chains: list[tuple[int, int]] = []
+    members: list[int] = []
+    done = 0
+    for start in sorted(ends):
+        if start < done:
+            continue
+        while bracket is not None and bracket.start() < start:
+            if bracket.group() in "([{":
+                stack.append(bracket.group())
+            elif stack:
+                stack.pop()
+            bracket = next(brackets, None)
+        end = following = ends[start]
+        while following < len(safe):
+            if safe[following].isspace():
+                following += 1
+            elif following in ends:
+                end = following = ends[following]
+            else:
+                break
+        done = end
+        if not stack or stack[-1] != "{" or safe[safe.rfind("\n", 0, start) + 1 : start].strip():
+            continue
+        member = end
+        while member < len(safe) and safe[member] in " \t":
+            member += 1
+        if member >= len(safe) or safe[member] in "\r\n":
+            continue
+        chains.append((start, end))
+        members.append(member)
+    parts: list[str] = []
+    prev = 0
+    for start, end in chains:
+        parts.append(safe[prev:start])
+        parts.append(_NON_NEWLINE.sub(" ", safe[start:end]))
+        prev = end
+    parts.append(safe[prev:])
+    return "".join(parts), members
+
+
+class _JsDecorated(NamedTuple):
+    matches: list[re.Match[str]]  # in file order
+    starts: dict[int, int]  # by where the name ends: where the member starts
+    params: dict[int, str]  # the keyword-named ones' parameter lists
+    safe: str  # the copy they matched in
+
+
+def _js_decorated_members(
+    matches: list[re.Match[str]], safe: str, func_start: re.Pattern[str], lang_id: str
+) -> _JsDecorated:
+    """`matches` plus the members that share a line with their decorators (#10124)."""
+    blanked, members = _js_blank_same_line_decorators(safe)
+    if not members:
+        return _JsDecorated(matches, {}, {}, safe)
+    keyword = _ts_js_keyword_methods(blanked, lang_id)
+    found: dict[int, re.Match[str]] = {}
+    starts: dict[int, int] = {}
+    for match in [*func_start.finditer(blanked), *(m for m, _ in keyword)]:
+        name_end = match.end(match.lastindex or 0)
+        i = bisect.bisect_left(members, name_end) - 1
+        if i >= 0 and name_end not in found and _JS_DECORATED_NAME.fullmatch(blanked, members[i], name_end):
+            found[name_end] = match
+            starts[name_end] = members[i]
+    params = {m.end(1): text for m, text in keyword if m.end(1) in found}
+    merged = [m for m in matches if m.end(m.lastindex or 0) not in found] + list(found.values())
+    merged.sort(key=lambda m: _js_match_start(m, starts))
+    return _JsDecorated(merged, starts, params, blanked)
+
+
+def _js_match_start(match: re.Match[str], starts: dict[int, int]) -> int:
+    """`match.start()`, or the member's own start when a blanked decorator let the match begin earlier."""
+    return max(match.start(), starts.get(match.end(match.lastindex or 0), 0)) if starts else match.start()
 
 
 # #3836: a java method ending in `;` with no body is an interface or `abstract`
@@ -8280,7 +8391,12 @@ class StructuralExtractor:
                         if class_methods and _TS_JS_KEYWORD_METHOD.search(seg_code):
                             safe_seg = self._build_brace_safe_stream(seg_code, seg_lang)
                             matches = _ts_js_merge_matches(matches, _ts_js_keyword_methods(safe_seg, seg_lang))
-                        hit_indices = [m.start() for m in matches]
+                        member_starts: dict[int, int] = {}
+                        if class_methods and _JS_LINE_DECORATOR.search(seg_code):
+                            safe_seg = self._build_brace_safe_stream(seg_code, seg_lang)
+                            decorated = _js_decorated_members(matches, safe_seg, pattern, seg_lang)
+                            matches, member_starts = decorated.matches, decorated.starts
+                        hit_indices = [_js_match_start(m, member_starts) for m in matches]
 
                         # ---> Offset to LOC Conversion (#PERF: bind the
                         # threat_locations list once and extend, instead of a
@@ -10444,6 +10560,13 @@ class StructuralExtractor:
             keyword_methods = _ts_js_keyword_methods(safe_code, lang_id)
             matches = _ts_js_merge_matches(matches, keyword_methods)
             keyword_params = {m.end(1): params for m, params in keyword_methods}
+        member_starts: dict[int, int] = {}  # #10124: same-line decorated members, by where the name ends
+        member_safe = safe_code
+        if lang_id in ("javascript", "typescript") and _JS_LINE_DECORATOR.search(safe_code):
+            matches, member_starts, decorated_params, member_safe = _js_decorated_members(
+                matches, safe_code, func_start, lang_id
+            )
+            keyword_params.update(decorated_params)
 
         # #2492: html's `func_start` carries a negative lookahead that rejects a
         # `<script>` whose `type` is a non-executable value (a `text/template`
@@ -10513,6 +10636,9 @@ class StructuralExtractor:
             _nl = safe_code.rfind("\n", start_idx, _ws)
             if _nl != -1:
                 start_idx = _nl + 1
+            member_start = member_starts.get(match.end(match.lastindex or 0)) if member_starts else None
+            if member_start is not None:
+                start_idx = member_start  # #10124: the unit starts after its same-line decorators
 
             if lang_id == "dart" and start_idx < dart_arrow_body_end:
                 continue
@@ -10625,7 +10751,9 @@ class StructuralExtractor:
                         if _container == "(":
                             continue
 
-            next_match_start = matches[match_idx + 1].start() if match_idx + 1 < len(matches) else len(code)
+            next_match_start = (
+                _js_match_start(matches[match_idx + 1], member_starts) if match_idx + 1 < len(matches) else len(code)
+            )
             search_limit = min(next_match_start, start_idx + 2000)
 
             # #1335: set to the index right
@@ -11216,7 +11344,8 @@ class StructuralExtractor:
                     while p >= 0 and safe_code[p] in " \t":
                         p -= 1
                     # #10124: a keyword method was placed by its class body; `@log() if(a) {` has `)` before it
-                    if p >= 0 and safe_code[p] in ">)" and match.end(match.lastindex or 0) not in keyword_params:
+                    name_end = match.end(match.lastindex or 0)
+                    if p >= 0 and safe_code[p] in ">)" and name_end not in keyword_params and member_start is None:
                         continue
                 depth_paren = depth_bracket = depth_angle = 0
                 # Start right after the match: every TS/JS func_start branch ends at
@@ -11228,8 +11357,16 @@ class StructuralExtractor:
                 saw_colon = False
                 term_idx = -1
                 term_kind = None
+                return_from = (
+                    _ts_return_type_start(member_safe, match.end(match.lastindex or 0))
+                    if lang_id == "typescript"
+                    else None
+                )
                 while pos < search_limit:
                     ch = safe_code[pos]
+                    if return_from is not None and pos >= return_from and safe_code.startswith("=>", pos):
+                        pos += 2  # #10124: a function type in the return annotation, at any depth
+                        continue
                     if ch == "(":
                         depth_paren += 1
                     elif ch == ")":
@@ -11247,7 +11384,10 @@ class StructuralExtractor:
                             p_before = pos - 1
                             while p_before >= 0 and safe_code[p_before] in " \t\n\r":
                                 p_before -= 1
-                            if p_before >= 0 and safe_code[p_before] in "&|:?=":
+                            if p_before >= 0 and (
+                                safe_code[p_before] in "&|:?="
+                                or (return_from is not None and safe_code.startswith("=>", p_before - 1))
+                            ):
                                 pos = self._find_balanced_end(safe_code, pos, opener, closer) - 1
                                 continue
                             term_idx = pos
@@ -11816,7 +11956,9 @@ class StructuralExtractor:
                                 satellites.append(g_sat)
                                 sum_fxn_impact += g_mag
             if lang_id in ("typescript", "javascript"):
-                sat["def_shape"] = _ts_js_def_shape(code, match, ts_bodyless)
+                # #10124: read a decorated member's line without the decorators
+                shape_text = code if member_start is None else member_safe
+                sat["def_shape"] = _ts_js_def_shape(shape_text, match, ts_bodyless)
                 # javascript's pattern captures no group: the name is the last one written in the match
                 named_at = match.group(match.lastindex or 0).rfind(name)
                 is_named_member = sat["def_shape"] == "member" and named_at >= 0
@@ -11862,13 +12004,17 @@ class StructuralExtractor:
                     sat["hit_vector"]["decorators"] = sat["hit_vector"].get("decorators", 0) + go_pragmas
             elif lang_id in ("typescript", "javascript"):
                 # #9344: a member decorator sits on the line(s) above the member name, outside the unit span.
-                ts_decos = _ts_leading_decorators(getattr(self, "raw_content_lines", []), current_line_count)
-                if ts_decos:
-                    sat["hit_vector"]["decorators"] = sat["hit_vector"].get("decorators", 0) + ts_decos
                 # #10124: which decorators those are, for the member's `decorator` edges.
                 if js_decorators is None:
                     js_decorators = _js_decorator_ends(safe_code) if "@" in safe_code else {}
                 decorators = _js_member_decorators(safe_code, js_decorators, start_idx) if js_decorators else []
+                ts_decos = (
+                    len(decorators)  # #10124: some sit on the member's own line
+                    if member_start is not None
+                    else _ts_leading_decorators(getattr(self, "raw_content_lines", []), current_line_count)
+                )
+                if ts_decos:
+                    sat["hit_vector"]["decorators"] = sat["hit_vector"].get("decorators", 0) + ts_decos
                 if decorators:
                     sat["decorated_by"] = list(dict.fromkeys(leaf for leaf, _ in decorators))
                     sat["decorated_by_qualifiers"] = {}

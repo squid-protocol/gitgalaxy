@@ -48152,7 +48152,7 @@
         "command_name@32": 1,
         "dev_cmd?@45": 0,
         "initialize@69": 0,
-        "parser@51": 4,
+        "parser@51": 1,
         "ruby_cmd?@48": 0,
         "run@77": 0,
         "run@84": 0

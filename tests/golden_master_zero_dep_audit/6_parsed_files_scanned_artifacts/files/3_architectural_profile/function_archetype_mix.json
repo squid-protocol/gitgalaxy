@@ -13087,9 +13087,9 @@
     "ruby/homebrew_ruby": {
       "ruby/homebrew_ruby/LICENSE.txt": {},
       "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": {
-        "Defensive Guards": 5,
-        "Interface Declarations": 2,
-        "Stateful Encapsulated Methods": 2
+        "Defensive Guards": 4,
+        "Interface Declarations": 4,
+        "Parameter Forwarders": 1
       },
       "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": {},
       "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": {

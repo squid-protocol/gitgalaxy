@@ -11711,10 +11711,10 @@
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "30.35%",
         "Tech Debt Exposure": "37.66%",
-        "Testing Exposure": "1.47%",
+        "Testing Exposure": "1.48%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 245.18,
+      "Directory Group Magnitude": 239.58,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "7.7%",
         "file_cluster_10": "38.5%",

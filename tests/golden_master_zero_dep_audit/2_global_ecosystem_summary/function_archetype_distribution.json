@@ -8,15 +8,15 @@
     "C Struct Operations": "0.1% (85)",
     "Callbacks & Closures": "2.1% (1330)",
     "Compute Cores": "10.3% (6393)",
-    "Defensive Guards": "8.1% (5001)",
+    "Defensive Guards": "8.1% (5000)",
     "Encapsulated Accessors": "4.5% (2805)",
     "Generic / Templated Code": "5.2% (3250)",
     "I/O & Config Routines": "15.1% (9354)",
-    "Interface Declarations": "15.3% (9511)",
+    "Interface Declarations": "15.3% (9513)",
     "Many-Argument Workhorses": "6.6% (4105)",
-    "Parameter Forwarders": "12.8% (7954)",
+    "Parameter Forwarders": "12.8% (7955)",
     "State Mutators": "9.0% (5590)",
-    "Stateful Encapsulated Methods": "4.1% (2567)",
+    "Stateful Encapsulated Methods": "4.1% (2565)",
     "Type Conversions": "3.2% (1985)"
   }
 }

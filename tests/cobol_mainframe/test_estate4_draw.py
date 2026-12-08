@@ -147,8 +147,24 @@ def test_kind_outputs_are_separate_and_cics_is_unchanged():
     assert e4.kind_paths("cics") == (e4.CANDIDATES_JSON, e4.REQUEST_LOG)
     assert e4.kind_paths("batch")[0] != e4.CANDIDATES_JSON
     assert e4.kind_paths("batch")[1] != e4.REQUEST_LOG
+    assert e4.kind_paths("ims")[0] not in (e4.CANDIDATES_JSON, e4.BATCH_CANDIDATES_JSON)
+    assert e4.kind_paths("ims")[1] not in (e4.REQUEST_LOG, e4.BATCH_REQUEST_LOG)
     with pytest.raises(ValueError):
-        e4.kind_paths("ims")
+        e4.kind_paths("hdam")
+
+
+def test_ims_rule4_evidence_from_file_names_only():
+    assert e4.ims_evidence(["db/PAUTBPCB.PSB", "x/a.dbd", "b.dbdgen", "c.psbgen"]) == 4
+    assert e4.ims_evidence(["ims/a.txt", "psb/b", "src/dbd/c.cbl"]) == 3
+    assert e4.ims_evidence(["src/a.cbl", "jcl/run.jcl", "maps/a.bms", "imsish/a.cbl", "x/psbx.cbl"]) == 0
+    stats = e4.tree_stats(["a.cbl", "j/a.psb"])
+    assert stats["ims"] == 1 and stats["jcl"] == 0
+
+
+def test_ims_build_refuses_without_owner_approval(capsys):
+    args = e4.argparse.Namespace(kind="ims", approved_by_owner=False, cache="/nonexistent")
+    assert e4.cmd_build(args) == 6
+    assert "ims build refused" in capsys.readouterr().err
 
 
 def test_batch_allow_list_still_blocks_content_endpoints():

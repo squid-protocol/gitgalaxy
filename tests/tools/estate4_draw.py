@@ -50,7 +50,12 @@ BURNED_JSON = DOCS / "estate4_burned_basenames.json"
 # The batch kind (#3806) has its own outputs, so the committed CICS draw stays byte-identical.
 BATCH_CANDIDATES_JSON = DOCS / "estate_batch_candidates.json"
 BATCH_REQUEST_LOG = DOCS / "estate_batch_candidates_requests.json"
-KINDS = ("cics", "batch")
+# The IMS kind (#4893) has its own outputs too: the committed CICS and batch draws stay byte-identical.
+IMS_CANDIDATES_JSON = DOCS / "estate_ims_candidates.json"
+IMS_REQUEST_LOG = DOCS / "estate_ims_candidates_requests.json"
+KINDS = ("cics", "batch", "ims")
+# Kinds whose crawl waits on the owner's approval of the metadata-only draw (batch #3806, ims #4893).
+APPROVAL_KINDS = ("batch", "ims")
 
 API = "https://api.github.com"
 DEFAULT_CACHE = Path("/tmp/estate4_build_cache.json")
@@ -223,6 +228,9 @@ MIN_PROGRAMS, MAX_PROGRAMS = 5, 300
 PROGRAM_EXT = (".cbl", ".cob", ".cobol")
 BASENAME_EXT = PROGRAM_EXT + (".cpy",)
 JCL_EXT = (".jcl", ".proc", ".prc")
+# IMS definitions: a PSB or DBD source (or its generation member) by extension, or any file under a folder of that name.
+IMS_EXT = (".psb", ".dbd", ".psbgen", ".dbdgen")
+IMS_DIRS = frozenset({"psb", "dbd", "ims"})
 
 # ---- foreign heuristic ----------------------------------------------------
 EN_WORDS = set(
@@ -465,11 +473,25 @@ def jcl_evidence(paths: list[str]) -> int:
     return n
 
 
+def ims_evidence(paths: list[str]) -> int:
+    """IMS evidence from file names only: files ending .psb/.dbd (or the gen variants), or files under a psb / dbd / ims folder."""
+    n = 0
+    for p in paths:
+        low = p.lower()
+        if low.endswith(IMS_EXT) or IMS_DIRS & set(low.split("/")[:-1]):
+            n += 1
+    return n
+
+
 def kind_paths(kind: str) -> tuple[Path, Path]:
     """(candidates json, request log) for an estate kind."""
     if kind not in KINDS:
         raise ValueError(f"unknown estate kind: {kind}")
-    return (BATCH_CANDIDATES_JSON, BATCH_REQUEST_LOG) if kind == "batch" else (CANDIDATES_JSON, REQUEST_LOG)
+    if kind == "batch":
+        return (BATCH_CANDIDATES_JSON, BATCH_REQUEST_LOG)
+    if kind == "ims":
+        return (IMS_CANDIDATES_JSON, IMS_REQUEST_LOG)
+    return (CANDIDATES_JSON, REQUEST_LOG)
 
 
 def tree_stats(paths: list[str]) -> dict[str, Any]:
@@ -479,6 +501,7 @@ def tree_stats(paths: list[str]) -> dict[str, Any]:
         "bms": sum(1 for p in low if p.endswith(".bms")),
         "csd": sum(1 for p in low if p.endswith(".csd")),
         "jcl": jcl_evidence(paths),
+        "ims": ims_evidence(paths),
         "programs": sum(1 for p in low if p.endswith(PROGRAM_EXT)),
         "cobol_files": sum(1 for p in low if p.endswith(BASENAME_EXT)),
         "stems": stems,
@@ -670,9 +693,9 @@ def search_all(client: ApiClient, lo: dt.date, hi: dt.date, n: int) -> list[dict
 
 def cmd_build(args: argparse.Namespace) -> int:
     kind = args.kind
-    if kind == "batch" and not args.approved_by_owner:
-        # #3806: the batch draw waits on the owner's approval of the metadata-only draw (decisions a-d).
-        print("batch build refused: pass --approved-by-owner only once the owner approved the draw", file=sys.stderr)
+    if kind in APPROVAL_KINDS and not args.approved_by_owner:
+        # #3806 / #4893: the batch and ims draws wait on the owner's approval of the metadata-only draw.
+        print(f"{kind} build refused: pass --approved-by-owner only once the owner approved the draw", file=sys.stderr)
         return 6
     cand_json, req_log = kind_paths(kind)
     token = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True, check=True).stdout.strip()
@@ -743,6 +766,9 @@ def cmd_build(args: argparse.Namespace) -> int:
     if kind == "batch":
         s4 = {k: v for k, v in pool.items() if v["stats"]["jcl"] >= 1}
         counts["R4_has_jcl"] = len(s4)
+    elif kind == "ims":
+        s4 = {k: v for k, v in pool.items() if v["stats"]["ims"] >= 1}
+        counts["R4_has_psb_or_dbd"] = len(s4)
     else:
         s4 = {k: v for k, v in pool.items() if v["stats"]["bms"] + v["stats"]["csd"] >= 1}
         counts["R4_has_bms_or_csd"] = len(s4)
@@ -796,6 +822,7 @@ def cmd_build(args: argparse.Namespace) -> int:
                 "bms_files": v["stats"]["bms"],
                 "csd_files": v["stats"]["csd"],
                 "jcl_files": v["stats"]["jcl"],
+                "ims_files": v["stats"]["ims"],
                 "tree_truncated": v["truncated"],
                 "burned_overlap": v["burned_overlap"],
                 "foreign": foreign,
@@ -824,18 +851,18 @@ def cmd_build(args: argparse.Namespace) -> int:
         (DOCS / f"estate_{kind}_candidates_counts_partial.json").write_text(json.dumps(counts, indent=1) + "\n")
         return 4
     doc = {
-        "about": (
-            "Blind candidate list for the 4th CICS estate trial. Metadata only; no code or README read."
-            if kind == "cics"
-            else "Blind candidate list for the fresh batch estate trial (#3806). Metadata only; no code or README read."
-        ),
+        "about": {
+            "cics": "Blind candidate list for the 4th CICS estate trial. Metadata only; no code or README read.",
+            "batch": "Blind candidate list for the fresh batch estate trial (#3806). Metadata only; no code or README read.",
+            "ims": "Blind candidate list for the IMS DL/I estate census (#4893). Metadata only; no code or README read.",
+        }[kind],
         "built_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "filter_counts": counts,
         "total_weight": sum(c["weight"] for c in out),
         "candidates": out,
     }
     cand_json.write_text(json.dumps(doc, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
-    if kind == "cics":  # the batch page is written by hand from the pre-registration
+    if kind == "cics":  # the batch and ims pages are written by hand from their pre-registrations
         write_md(doc, len(client.log))
     print(json.dumps(counts, indent=1))
     return 0
@@ -950,7 +977,9 @@ def main() -> int:
     p = sub.add_parser("build")
     p.add_argument("--cache", default=str(DEFAULT_CACHE))
     p.add_argument("--kind", choices=KINDS, default="cics")
-    p.add_argument("--approved-by-owner", action="store_true", help="batch kind only: the owner approved the draw")
+    p.add_argument(
+        "--approved-by-owner", action="store_true", help="batch / ims kinds only: the owner approved the draw"
+    )
     p.set_defaults(fn=cmd_build)
     p = sub.add_parser("draw")
     p.add_argument("--round", type=int, required=True)

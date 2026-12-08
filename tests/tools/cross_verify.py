@@ -65,6 +65,7 @@ import sys
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
+from statistics import median
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -181,6 +182,71 @@ def sample_rule(truth: dict[str, Any]) -> dict[str, Any]:
     if truth.get("mode", "sample") == "sample":
         rule["always"] = "every dead unit; every program with a verification note"
     return rule
+
+
+# #9240: a batch whose disagreement rate is far out is usually a plan or tooling bug, not a finding. Far out: at
+# least FAR_MIN disagreements and a rate above FAR_FACTOR times the median of the other graded batches, that limit
+# held between FAR_FLOOR and FAR_CEILING. The median keeps two bad batches from hiding each other, and the ceiling
+# still warns when most of the run is bad.
+FAR_MIN, FAR_FACTOR, FAR_FLOOR, FAR_CEILING = 5, 3, 0.10, 0.50
+
+
+def mark_run(g: dict[str, Any], truth: dict[str, Any]) -> dict[str, Any]:
+    """Add to a grade what says which run and which brief it grades, so only like batches are compared."""
+    g["run"] = [truth.get("corpus"), truth.get("suite") or truth.get("mode"), truth.get("of")]
+    g["brief_sha256"] = truth.get("brief_sha256")
+    return g
+
+
+def _counts(g: dict[str, Any]) -> tuple[int, int]:
+    return len(g["disagreements"]), sum(t["asked"] for t in g["tasks"].values())
+
+
+def batch_rates(d: Path, g: dict[str, Any]) -> dict[str, tuple[int, int]]:
+    """{batch: (disagreements, asked)} for `d` and its graded sibling batches of the same run. A sibling re-cut
+    since it was graded is left out: its grade.json answers other questions."""
+    rates = {d.name: _counts(g)}
+    if re.fullmatch(r"batch_\d+", d.name):
+        for path in d.parent.glob("batch_*/grade.json"):
+            name, brief = path.parent.name, path.parent / "brief.md"
+            if name == d.name or not re.fullmatch(r"batch_\d+", name) or not brief.is_file():
+                continue
+            other = json.loads(path.read_text(encoding="utf-8"))
+            if other.get("run") != g.get("run"):
+                continue
+            if other.get("brief_sha256") == hashlib.sha256(brief.read_bytes()).hexdigest():
+                rates[name] = _counts(other)
+    return dict(sorted(rates.items()))
+
+
+def far_out(rates: dict[str, tuple[int, int]]) -> list[str]:
+    """The batches whose disagreement rate stands out (see FAR_MIN above)."""
+    out = []
+    for name, (bad, asked) in rates.items():
+        others = [b / a for n, (b, a) in rates.items() if n != name and a]
+        usual = FAR_FACTOR * median(others) if others else 0.0
+        if bad >= FAR_MIN and bad > asked * min(FAR_CEILING, max(FAR_FLOOR, usual)):
+            out.append(name)
+    return out
+
+
+def rates_md(d: Path, g: dict[str, Any]) -> str:
+    """The per-batch rate table `grade` appends to grade.md; advisory, it changes no verdict."""
+    rates = batch_rates(d, g)
+    lines = [
+        "",
+        "## Disagreement rate by graded batch",
+        "",
+        "| batch | disagreements | asked | rate |",
+        "|---|---|---|---|",
+    ]
+    lines += [f"| {n} | {b} | {a} | {b / a if a else 0:.1%} |" for n, (b, a) in rates.items()]
+    for name in far_out(rates):
+        lines += [
+            "",
+            f"**WARNING: {name} is far out.** Check its plan (paths, windows, generated copies) before ruling.",
+        ]
+    return "\n".join(lines) + "\n"
 
 
 def truth_path(d: Path, truth_dir: Path | None = None) -> Path:
@@ -591,8 +657,9 @@ def main() -> int:
     answer_method(answers)
     g = grade(truth, answers, repo)
     if args.cmd == "grade":
+        mark_run(g, truth)
         (args.dir / "grade.json").write_text(json.dumps(g, indent=2) + "\n", encoding="utf-8")
-        md = _md(g, corpus["name"])
+        md = _md(g, corpus["name"]) + rates_md(args.dir, g)
         (args.dir / "grade.md").write_text(md, encoding="utf-8")
         print(md)
         return 0 if not g["disagreements"] else 1

@@ -98,7 +98,7 @@ MORE DATA
 """
 
 
-def test_bpxbatch_ikjeft01_adrdssu_and_dsnutilb_decks_are_rows_and_data_decks_are_not():
+def test_bpxbatch_ikjeft01_adrdssu_and_dsnutilb_decks_and_an_iebgener_input_are_rows():
     got = [(r["step_name"], r["dd_name"], r["instream"]) for r in _rows(UTILITY_JCL)]
     assert got == [
         ("SH", "STDPARM", "SH /u/app/run.sh -v"),
@@ -107,6 +107,7 @@ def test_bpxbatch_ikjeft01_adrdssu_and_dsnutilb_decks_are_rows_and_data_decks_ar
         ("BIND", "SYSTSIN", " DSN SYSTEM(DB2P)\n BIND PACKAGE(COLL) -\n   MEMBER(PGM1)\n END"),
         ("DUMP", "SYSIN", " DUMP DATASET(INCLUDE(PROD.**)) -\n   OUTDDNAME(TAPE)"),
         ("UTIL", "SYSIN", "-- runstats\n RUNSTATS TABLESPACE DB1.TS1"),
+        ("COPY", "SYSUT1", "DATA LINE\n"),  # #10492: IEBGENER's in-stream input, one line per card
     ]
 
 

@@ -385,6 +385,7 @@ class BatchForge:
         self.sysin: dict[tuple[tuple, int, str | None, str], list[str]] = {}
         self.sysin_symbolic: set[tuple[tuple, int, str | None]] = set()  # #4890: a PROC deck holding &SYMBOLS
         self.sysin_lines: dict[tuple[tuple, int, str | None], list[tuple[int, str, str]]] = {}  # #10086
+        self.card_datasets: set[str] = set()  # #10492: data sets an IEBGENER step fills with in-stream cards
         for d in (sections.get("job_sysin") or {}).get("facts", []):
             if d.get("symbolic"):
                 self.sysin_symbolic.add((_unit(d), d["ordinal"], d.get("proc_step")))
@@ -404,7 +405,9 @@ class BatchForge:
         # earlier job catalogued, e.g. the KSDS TRANBKP STEP10 DEFINEs); the deck is run before that step, no RC kept
         self.catalog_seeds: dict[str, str] = {str(k).upper(): v for k, v in (estate.get("catalog_seeds") or {}).items()}
         # #4891: the GDG catalog entries the estate's IDCAMS decks define, which the generated resolver rolls off by
-        decks = [body for bodies in self.sysin.values() for body in bodies] + list(self.members.values())
+        # #10492: an in-stream SYSUT1 is the data IEBGENER copies, never control statements
+        decks = [body for key, bodies in self.sysin.items() if key[3] != "SYSUT1" for body in bodies]
+        decks += list(self.members.values())
         self.gdg_defines = sorted({entry for deck in decks for entry in _gdg_defines(deck)})
         self.gdg_bases |= {entry[0] for entry in self.gdg_defines}
         # #4890: the RECORDSIZE(avg max) each IDCAMS DEFINE CLUSTER of the estate states, by cluster name
@@ -644,18 +647,53 @@ class BatchForge:
         here, edits or reformats records, so the step is refused by name rather than copied. A deck written inside a
         PROC definition is carried by `job_sysin` under the procedure step (#4890).
         A DUMMY / NULLFILE SYSUT1 reads end of data at once and SYSUT2 is opened and closed (IBM Support node
-        668887): it is left empty, or as it was with DISP=MOD, where the tasklet appends nothing (#10086)."""
+        668887): it is left empty, or as it was with DISP=MOD, where the tasklet appends nothing (#10086).
+        An in-stream SYSUT1 is `_card_copy_refusal`'s (#10492)."""
         if any(d.get("dd") == "SYSIN" and d.get("dsn") for d in st.dds):
             return "its SYSIN is a dataset of control statements (not read)"
-        have = {d.get("dd") for d in st.dds if d.get("dsn")}
-        sysut1 = [d.get("kind") for d in st.dds if d.get("dd") == "SYSUT1"]  # in-stream is not bound
-        if "SYSUT2" in have and "SYSUT1" not in have and sysut1 != ["DUMMY"]:
-            return "its SYSUT1 is not a dataset (absent, in-stream or system-named), so SYSUT2 would be left as it was"
         for body in self._deck(unit, ordinal, st, "SYSIN"):
             try:
                 dfsort.iebgener(body)
             except dfsort.Refused as e:
                 return str(e)
+        if decks := self._deck(unit, ordinal, st, "SYSUT1"):
+            return self._card_copy_refusal(unit, ordinal, st, decks)
+        have = {d.get("dd") for d in st.dds if d.get("dsn")}
+        sysut1 = [d.get("kind") for d in st.dds if d.get("dd") == "SYSUT1"]
+        if any(d.get("dd") == "SYSUT2" for d in st.dds) and "SYSUT1" not in have and sysut1 != ["DUMMY"]:
+            return "its SYSUT1 is not a dataset (absent, in-stream or system-named), so SYSUT2 would be left as it was"
+        return None
+
+    def _card_copy_refusal(self, unit: tuple, ordinal: int, st: Step, decks: list[str]) -> str | None:
+        """#10492: IEBGENER of an in-stream SYSUT1. A `DD *` / `DD DATA` data set is 80-byte card images (z/OS MVS JCL
+        Reference, DD * parameter) and IEBGENER with no control statement copies records as they are (z/OS DFSMSdfp
+        Utilities, IEBGENER), so a new or extended fixed SYSUT2 holds each card padded to 80 bytes, with no line
+        ending. Modelled for one deck into one cataloged-name data set; anything else is refused by name. Sets
+        `st.instream` and records SYSUT2 for the IDCAMS tasklet to read as fixed records (`self.card_datasets`)."""
+        if len(decks) != 1 or any(d.get("dd") == "SYSUT1" for d in st.dds):
+            return "its SYSUT1 concatenates in-stream data with another data set, which is not modelled"
+        cards = decks[0].split("\n")[:-1]
+        if any(len(c) > 80 or not (c.isascii() and c.isprintable()) for c in cards):
+            return "its in-stream SYSUT1 holds a card past column 80, or a tab or non-ASCII character"
+        if "A\n ".encode(self.target.data.record_charset) != b"A\n ":
+            return (
+                "its in-stream SYSUT1 would need translating to the records' non-ASCII charset, which is not modelled"
+            )
+        out = [d for d in st.dds if d.get("dd") == "SYSUT2"]
+        dsn = (out[0].get("dsn") or "") if len(out) == 1 else ""
+        if not dsn or out[0].get("kind") or out[0].get("generation") or "(" in dsn or dsn.startswith("&") or "*" in dsn:
+            return "copies in-stream data, and its SYSUT2 is not one plain named data set"
+        if (out[0].get("disp") or "NEW").upper() not in ("NEW", "MOD"):
+            return "copies in-stream data over an existing SYSUT2 (DISP is not NEW or MOD), whose DCB is not known"
+        if out[0].get("lrecl") not in (None, 80) or (out[0].get("recfm") or "FB").upper() not in ("F", "FB"):
+            return "copies 80-byte cards into a SYSUT2 that is not RECFM=F / FB with LRECL=80"
+        if self.cluster_sizes.get(dsn):
+            return "copies in-stream data into a VSAM cluster, which is not modelled"
+        line = next((n for n, dd, _ in self.sysin_lines.get((unit, ordinal, st.proc_step), []) if dd == "SYSUT1"), 0)
+        st.instream = [(line, "SYSUT1", "\n".join(c.ljust(80) for c in cards))]
+        if len(st.instream[0][2].encode()) > 20000:
+            return "its in-stream SYSUT1 is too long for a Java string constant"
+        self.card_datasets.add(dsn)
         return None
 
     def _sdsf_refusal(self, unit: tuple, ordinal: int, st: Step) -> str | None:
@@ -1070,6 +1108,7 @@ class BatchForge:
                     for base, limit, empty, scratch in self.gdg_defines
                 ),
             )
+            .replace("/*{card_datasets}*/", ", ".join(_jstr(d) for d in sorted(self.card_datasets)))
             .replace("{pkg}", pkg)
             .replace("__BASE__", self.package)
             .replace("{zone}", self.target.culture.zone)
@@ -2906,8 +2945,10 @@ public class JclSteps {
         return guarded(jcl, jobCond, cond, ifCond, () -> {
             List<Path> in = dds.stream()
                     .filter(d -> d.name().equals(inDd)  // UNBINDABLE stays in: path() refuses it by name
-                            && (d.dsn() != null || "DUMMY".equals(d.kind()) || "UNBINDABLE".equals(d.kind())))
-                    .map(datasets::path).toList();
+                            && (d.dsn() != null || "DUMMY".equals(d.kind()) || "UNBINDABLE".equals(d.kind())
+                                    || "INSTREAM".equals(d.kind())))
+                    .map(d -> "INSTREAM".equals(d.kind()) ? cardImages(datasets.path(d)) : datasets.path(d))
+                    .toList();
             Dd target = dds.stream()
                     .filter(d -> d.name().equals(outDd) && (d.dsn() != null || "SYSOUT".equals(d.kind())))
                     .findFirst()
@@ -2958,7 +2999,20 @@ public class JclSteps {
         });
     }
 
+    /** #10492: in-stream cards (each padded to 80 by the generator) as the fixed records a copy of them writes. */
+    private static Path cardImages(Path lines) {
+        try {
+            String text = Files.readString(lines);
+            return Files.writeString(lines.resolveSibling(lines.getFileName() + ".F"), text.replace("\\n", ""));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
 //{IDCAMS_METHOD}
+    /** #10492: data sets IEBGENER fills from in-stream cards: fixed 80-byte records with no line ending. */
+    private static final java.util.Set<String> CARD_DATASETS = java.util.Set.of(/*{card_datasets}*/);
+
     /**
      * An IDCAMS step the det model runs (#8886): the commands of `deck` against the catalog the job's earlier IDCAMS
      * steps left (kept per job execution) and this step's DDs, then the step's return code is MAXCC. A DD naming a
@@ -3006,6 +3060,19 @@ public class JclSteps {
         }
     }
 
+    private static List<String> fixedCards(String jcl, Path p) throws IOException {
+        String all = Files.exists(p) ? Files.readString(p, StandardCharsets.ISO_8859_1) : "";
+        if (all.length() % 80 != 0) {
+            throw new UnsupportedOperationException(jcl + " IDCAMS: " + p.getFileName() + " holds " + all.length()
+                    + " bytes, not whole 80-byte records (#10492)");
+        }
+        List<String> out = new ArrayList<>();
+        for (int i = 0; i < all.length(); i += 80) {
+            out.add(all.substring(i, i + 80));
+        }
+        return out;
+    }
+
     /** `idcams`, the job's catalog first holding what `seed` (an IDCAMS deck, no return code kept) defines. */
     public Tasklet idcams(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds,
             String deck, String seed) {
@@ -3036,7 +3103,8 @@ public class JclSteps {
                         ddMap.put(dd.name(), new Idcams.Vsam(dd.dsn()));
                         continue;
                     }
-                    List<String> lines = Files.exists(p) ? Files.readAllLines(p, StandardCharsets.ISO_8859_1) : List.of();
+                    List<String> lines = CARD_DATASETS.contains(dd.dsn()) ? fixedCards(jcl, p)
+                            : Files.exists(p) ? Files.readAllLines(p, StandardCharsets.ISO_8859_1) : List.of();
                     int lrecl = lines.stream().mapToInt(String::length).max().orElse(80);
                     Idcams.Sequential seq = new Idcams.Sequential(Math.max(lrecl, 1), dd.status() == null ? "OLD" : dd.status());
                     for (String ln : lines) {
@@ -3065,7 +3133,15 @@ public class JclSteps {
                         out.add(new String(rec, StandardCharsets.ISO_8859_1));
                     }
                     Files.createDirectories(f.getValue().getParent() == null ? Path.of(".") : f.getValue().getParent());
-                    Files.write(f.getValue(), out, StandardCharsets.ISO_8859_1);
+                    if (dds.stream().anyMatch(d -> d.name().equals(f.getKey()) && CARD_DATASETS.contains(d.dsn()))) {
+                        if (out.stream().anyMatch(rec -> rec.length() != 80)) {
+                            throw new UnsupportedOperationException(jcl + " IDCAMS: " + f.getKey()
+                                    + " is a data set of 80-byte records (#10492)");
+                        }
+                        Files.writeString(f.getValue(), String.join("", out), StandardCharsets.ISO_8859_1);
+                    } else {
+                        Files.write(f.getValue(), out, StandardCharsets.ISO_8859_1);
+                    }
                 }
                 return r.rc;
             } catch (Idcams.Refused e) {

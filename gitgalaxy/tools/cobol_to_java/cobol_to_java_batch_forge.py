@@ -1090,7 +1090,7 @@ class BatchForge:
                     for base, limit, empty, scratch in self.gdg_defines
                 ),
             )
-            .replace("{card_datasets}", ", ".join(_jstr(d) for d in sorted(self.card_datasets)))
+            .replace("/*{card_datasets}*/", ", ".join(_jstr(d) for d in sorted(self.card_datasets)))
             .replace("{pkg}", pkg)
             .replace("__BASE__", self.package)
             .replace("{zone}", self.target.culture.zone)
@@ -2990,7 +2990,7 @@ public class JclSteps {
 
 //{IDCAMS_METHOD}
     /** #10492: data sets IEBGENER fills from in-stream cards: fixed 80-byte records with no line ending. */
-    private static final java.util.Set<String> CARD_DATASETS = java.util.Set.of({card_datasets});
+    private static final java.util.Set<String> CARD_DATASETS = java.util.Set.of(/*{card_datasets}*/);
 
     /**
      * An IDCAMS step the det model runs (#8886): the commands of `deck` against the catalog the job's earlier IDCAMS

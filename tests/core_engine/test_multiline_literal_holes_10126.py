@@ -58,6 +58,11 @@ def test_groovy_literal_text_declares_nothing_and_single_quotes_never_interpolat
     assert _units("groovy", code) == {"main": (1, set())}
 
 
+def test_groovy_hole_after_a_bare_word_is_not_a_declaration():
+    code = 'def main() {\n  buildFile """\n    ${svc()}\n  """\n  run { }\n}\n'
+    assert _units("groovy", code) == {"main": (1, {"svc"})}
+
+
 def _powershell(body):
     return f'function Invoke-Main {{\n  $s = @"\n{body}\n"@\n}}\nfunction Invoke-After {{\n  Get-Tail\n}}\n'
 

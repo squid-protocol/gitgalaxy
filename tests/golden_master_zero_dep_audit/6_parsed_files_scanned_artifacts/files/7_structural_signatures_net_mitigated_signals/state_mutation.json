@@ -3466,7 +3466,7 @@
       "powershell/core/nanoserver.tests.ps1": 6,
       "powershell/core/package-validation.tests.ps1": 13,
       "powershell/core/packaging.psd1": 0,
-      "powershell/core/packaging.psm1": 653,
+      "powershell/core/packaging.psm1": 777,
       "powershell/core/packaging.tests.ps1": 4,
       "powershell/core/powershell-native__Install-PowerShellRemoting.ps1": 20,
       "powershell/core/process-pester-results.ps1": 34,

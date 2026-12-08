@@ -1409,8 +1409,9 @@ def expose_string_holes(text: str, lang: str) -> str:
 
 def blank_keeping_multiline_holes(literal: str, lang: str) -> str:
     """Index-aligned blank of a multi-line literal that keeps its interpolation holes as code: a groovy triple-quoted
-    GString's `${...}` (the `}` becomes `;`, so two holes stay two statements) or a PowerShell here-string's `$(...)`
-    (kept whole). `literal` includes its delimiters; the caller passes only literals that interpolate.
+    GString's `${...}` or a PowerShell here-string's `$(...)` (kept whole). A groovy hole's `{` and `}` become `;`, so
+    it is its own statement and a hole on the line after `x` never reads as a declaration `x f()`. `literal` includes its
+    delimiters; the caller passes only literals that interpolate.
 
     A hole that cannot be read ends the search, so it is linear and can only miss a call, never add one."""
     out = ["\n" if c == "\n" else " " for c in literal]
@@ -1429,7 +1430,7 @@ def blank_keeping_multiline_holes(literal: str, lang: str) -> str:
             break
         if groovy:
             out[i + 2 : end] = literal[i + 2 : end]
-            out[end] = ";"
+            out[i + 1] = out[end] = ";"
         else:
             out[i : end + 1] = literal[i : end + 1]
         i = end + 1

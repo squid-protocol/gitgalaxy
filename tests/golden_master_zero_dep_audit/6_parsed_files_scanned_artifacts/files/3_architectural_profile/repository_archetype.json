@@ -3484,7 +3484,7 @@
       "powershell/nvda/licenseCheck.ps1": "file_cluster_2",
       "powershell/nvda/setBuildVersionVars.ps1": "file_cluster_2",
       "powershell/nvda/setSconsArgs.ps1": "file_cluster_2",
-      "powershell/nvda/sign.ps1": "file_cluster_2",
+      "powershell/nvda/sign.ps1": "file_cluster_10",
       "powershell/nvda/systemTests.ps1": "file_cluster_2",
       "powershell/nvda/translationCheck.ps1": "file_cluster_2",
       "powershell/nvda/typeCheck.ps1": "file_cluster_2",

@@ -106,6 +106,7 @@ _FLAGS = {
 }  # fmt: skip
 _BASE_PTR = 4  # an ESDS base is pointed at by its 4-byte RBA (a KSDS base by its primary key)
 _MAX_LIMIT = 255  # LIMIT without EXTENDED
+_LIMIT = "LIMIT"
 _AIX_HEADER = 5  # bytes ahead of the alternate key in an alternate index record (ASSUMED, register F6)
 # DEFINE CLUSTER / ALTERNATEINDEX allocation: accepted, no effect the model reads (abbreviation -> keyword)
 _ALLOC = {"VOLUMES": "VOLUMES", "VOL": "VOLUMES", "CYLINDERS": "CYLINDERS", "CYL": "CYLINDERS", "TRACKS": "TRACKS",
@@ -517,10 +518,9 @@ class _Step:
         self.end(0, f"DEFINE CLUSTER {name}" + (" NUMBERED" if numbered else ""))
 
     def _define_gdg(self, name: str, got: dict[str, list[_Op]], flags: dict[str, str]) -> None:
-        values = got.get("LIMIT", [])
-        if len(values) != 1 or values[0].args is not None:
+        if _LIMIT not in got or len(got[_LIMIT]) != 1 or got[_LIMIT][0].args is not None:
             raise Refused("the IDCAMS DEFINE GENERATIONDATAGROUP without a single LIMIT")
-        limit = _num(values[0].name, "LIMIT")
+        limit = _num(got[_LIMIT][0].name, _LIMIT)
         if not 1 <= limit <= _MAX_LIMIT:
             raise Refused(f"the IDCAMS DEFINE GENERATIONDATAGROUP LIMIT({limit}) outside 1..{_MAX_LIMIT}")
         if name in self.catalog:

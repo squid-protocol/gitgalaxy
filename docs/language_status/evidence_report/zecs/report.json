@@ -288,6 +288,12 @@
     44,
     48
    ],
+   "carddemo-billpay-linked": [
+    5,
+    16,
+    10,
+    48
+   ],
    "carddemo-cardlist": [
     36,
     36,
@@ -1849,9 +1855,9 @@
     11
    ],
    "health-hcm1pl01": [
-    10,
     11,
-    3,
+    11,
+    8,
     12
    ],
    "health-hcmaba01": [
@@ -1879,9 +1885,9 @@
     10
    ],
    "health-hcmrestw": [
-    8,
+    9,
     12,
-    10,
+    11,
     26
    ],
    "health-hcp1ba01": [
@@ -1903,9 +1909,9 @@
     18
    ],
    "health-hcprestw": [
-    8,
+    9,
     12,
-    10,
+    11,
     24
    ],
    "health-hct1ba01": [
@@ -1927,9 +1933,9 @@
     18
    ],
    "health-hctrestw": [
-    8,
+    9,
     12,
-    10,
+    11,
     24
    ],
    "health-hcv1ba01": [
@@ -2435,10 +2441,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "975c93c80d2a466f09dfe4ba93198fa986d72a48",
+   "sha": "8dad64d07a7a8be1836b235b4c7938dbce490639",
    "translator": {
     "files": 191,
-    "sha256": "c81925606ad63567713e76079cc564e512d2cafc8b3652e3627cea9319caf420"
+    "sha256": "769bd7436f2c46f63dfee01884b60568efc9e736612b4ae6a8e6bf7aacc998e3"
    }
   },
   "sweeps": {}
@@ -8541,8 +8547,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 975c93c80d2a466f09dfe4ba93198fa986d72a48",
-   "python tests/tools/evidence_report.py zecs --baseline --sha 975c93c80d2a466f09dfe4ba93198fa986d72a48",
+   "python tests/tools/cics_census.py survey --baseline --sha 8dad64d07a7a8be1836b235b4c7938dbce490639",
+   "python tests/tools/evidence_report.py zecs --baseline --sha 8dad64d07a7a8be1836b235b4c7938dbce490639",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases zecs-ecs001,zecs-zecs000,zecs-zecs001,zecs-zecs002,zecs-zecs003,zecs-zecsnc,zecs-zecsplt",
    "python tests/tools/evidence.py prove zecs-ecs001 zecs-zecs000 zecs-zecs001 zecs-zecs002 zecs-zecs003 zecs-zecsnc zecs-zecsplt",
@@ -8564,13 +8570,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "975c93c80d2a466f09dfe4ba93198fa986d72a48",
+   "sha": "8dad64d07a7a8be1836b235b4c7938dbce490639",
    "translator": {
     "files": 191,
-    "sha256": "c81925606ad63567713e76079cc564e512d2cafc8b3652e3627cea9319caf420"
+    "sha256": "769bd7436f2c46f63dfee01884b60568efc9e736612b4ae6a8e6bf7aacc998e3"
    }
   },
-  "translator_commit": "975c93c80d2a466f09dfe4ba93198fa986d72a48",
+  "translator_commit": "8dad64d07a7a8be1836b235b4c7938dbce490639",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -8613,6 +8619,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "c81925606ad63567713e76079cc564e512d2cafc8b3652e3627cea9319caf420"
+  "fingerprint": "769bd7436f2c46f63dfee01884b60568efc9e736612b4ae6a8e6bf7aacc998e3"
  }
 }

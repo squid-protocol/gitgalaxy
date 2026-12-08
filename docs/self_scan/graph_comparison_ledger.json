@@ -7014,7 +7014,7 @@
       "status": "validated",
       "still_reproduces": false,
       "symbol_type": "import",
-      "verdict": "Tree-sitter right (correcting #3799): BsonWriterTests.cs, XmlNodeConverterTest.cs, and 100+ test files inherit or declare `using Newtonsoft.Json.Utilities.LinqBridge;` under `#if NET20`, and tree-sitter DOES read `#if NET20` — it returns an empty target set because `LinqBridge.cs` declares `namespace Newtonsoft.Json.Utilities.LinqBridge` (containing `ExtensionAttribute`, `Enumerable`, `Func<...>`, `Action<...>`, `Tuple<...>`), not a type `LinqBridge`. Per Import Contract C7, a whole-namespace `using` draws no file edge; fixed by C# namespace + type declaration resolution (no longer reproduces)."
+      "verdict": "Tree-sitter right (correcting #3799): BsonWriterTests.cs, XmlNodeConverterTest.cs, and 100+ test files inherit or declare `using Newtonsoft.Json.Utilities.LinqBridge;` under `#if NET20`, and tree-sitter DOES read `#if NET20` \u2014 it returns an empty target set because `LinqBridge.cs` declares `namespace Newtonsoft.Json.Utilities.LinqBridge` (containing `ExtensionAttribute`, `Enumerable`, `Func<...>`, `Action<...>`, `Tuple<...>`), not a type `LinqBridge`. Per Import Contract C7, a whole-namespace `using` draws no file edge; fixed by C# namespace + type declaration resolution (no longer reproduces)."
     },
     "css/import/capture-none-in-file/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -13074,7 +13074,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -13130,7 +13130,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -13162,7 +13162,7 @@
       "investigated_at": "2026-10-24T13:10:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -13202,7 +13202,7 @@
       "investigated_at": "2026-10-24T13:10:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -13234,7 +13234,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -13274,7 +13274,7 @@
       "investigated_at": "2026-10-24T13:10:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -13306,8 +13306,8 @@
       "investigated_at": "2026-10-24T14:33:04Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
-      "last_seen_count": 24,
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
+      "last_seen_count": 14,
       "last_seen_examples": [
         {
           "file_path": "haskell/pandoc/Shared.hs",
@@ -13383,82 +13383,10 @@
         },
         {
           "file_path": "haskell/xmonad_core/src_XMonad_Core.hs",
-          "name": "shouldCompile -> mapM",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 681
-          }
-        },
-        {
-          "file_path": "haskell/xmonad_core/src_XMonad_Core.hs",
-          "name": "shouldCompile -> allFiles",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 681
-          }
-        },
-        {
-          "file_path": "haskell/xmonad_core/src_XMonad_Core.hs",
-          "name": "shouldCompile -> libFileName",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 681
-          }
-        },
-        {
-          "file_path": "haskell/xmonad_core/src_XMonad_Core.hs",
-          "name": "shouldCompile -> filter",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 681
-          }
-        },
-        {
-          "file_path": "haskell/xmonad_core/src_XMonad_Core.hs",
           "name": "mkProc -> Just",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 792
-          }
-        },
-        {
-          "file_path": "haskell/xmonad_core/src_XMonad_Core.hs",
-          "name": "xmEnvDirs -> maybe",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 537
-          }
-        },
-        {
-          "file_path": "haskell/xmonad_core/src_XMonad_Core.hs",
-          "name": "xmEnvDirs -> traverse",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 537
-          }
-        },
-        {
-          "file_path": "haskell/xmonad_core/src_XMonad_Main.hs",
-          "name": "launch -> nextEvent",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 254
-          }
-        },
-        {
-          "file_path": "haskell/xmonad_core/src_XMonad_Main.hs",
-          "name": "launch -> getEvent",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 254
-          }
-        },
-        {
-          "file_path": "haskell/xmonad_core/src_XMonad_Main.hs",
-          "name": "launch -> rrUpdate",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 254
           }
         },
         {
@@ -13471,14 +13399,6 @@
         },
         {
           "file_path": "haskell/xmonad_core/src_XMonad_Operations.hs",
-          "name": "mkGrabs -> pure",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 472
-          }
-        },
-        {
-          "file_path": "haskell/xmonad_core/src_XMonad_Operations.hs",
           "name": "mkGrabs -> keysymToKeycodes",
           "readings": {
             "gitgalaxy": null,
@@ -13487,10 +13407,10 @@
         },
         {
           "file_path": "haskell/xmonad_core/src_XMonad_Operations.hs",
-          "name": "restart -> asks",
+          "name": "mkGrabs -> pure",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 710
+            "tree_sitter": 472
           }
         },
         {
@@ -13522,8 +13442,8 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
-      "last_seen_count": 2,
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
+      "last_seen_count": 1,
       "last_seen_examples": [
         {
           "file_path": "haskell/xmonad_core/src_XMonad_Core.hs",
@@ -13531,14 +13451,6 @@
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 554
-          }
-        },
-        {
-          "file_path": "haskell/xmonad_core/src_XMonad_Main.hs",
-          "name": "launch -> forever",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 254
           }
         }
       ],
@@ -13562,7 +13474,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -13624,7 +13536,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -13662,7 +13574,7 @@
       "investigated_at": "2026-10-24T19:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -13683,7 +13595,7 @@
         },
         {
           "file_path": "haskell/xmonad_core/src_XMonad_Main.hs",
-          "name": "launch -> take",
+          "name": "launch -> repeat",
           "readings": {
             "gitgalaxy": 191,
             "tree_sitter": null
@@ -13691,7 +13603,7 @@
         },
         {
           "file_path": "haskell/xmonad_core/src_XMonad_Main.hs",
-          "name": "launch -> repeat",
+          "name": "launch -> take",
           "readings": {
             "gitgalaxy": 191,
             "tree_sitter": null
@@ -13724,7 +13636,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -13762,7 +13674,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -13808,7 +13720,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -13846,7 +13758,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -13876,7 +13788,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -13906,7 +13818,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -13968,7 +13880,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -14030,7 +13942,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14060,7 +13972,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14090,7 +14002,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14120,7 +14032,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -14198,7 +14110,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -14260,7 +14172,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -14306,7 +14218,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14336,7 +14248,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 8,
       "last_seen_examples": [
         {
@@ -14398,7 +14310,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -14436,7 +14348,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14466,7 +14378,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14496,7 +14408,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14526,7 +14438,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14556,7 +14468,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -14596,7 +14508,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -14636,7 +14548,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -14698,7 +14610,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14728,7 +14640,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -14766,7 +14678,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14796,7 +14708,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14826,7 +14738,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14856,7 +14768,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -14894,7 +14806,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 8,
       "last_seen_examples": [
         {
@@ -14958,7 +14870,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14988,7 +14900,7 @@
       "investigated_at": "2026-10-24T13:50:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 25,
       "last_seen_examples": [
         {
@@ -15009,7 +14921,7 @@
         },
         {
           "file_path": "haskell/aeson_core/src_Data_Aeson_Internal_ByteString-2.hs",
-          "name": "liftSBS -> unpack",
+          "name": "liftSBS -> StringPrimL",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -15017,7 +14929,7 @@
         },
         {
           "file_path": "haskell/aeson_core/src_Data_Aeson_Internal_ByteString-2.hs",
-          "name": "liftSBS -> StringPrimL",
+          "name": "liftSBS -> unpack",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -15026,6 +14938,166 @@
         {
           "file_path": "haskell/aeson_core/src_Data_Aeson_Internal_ByteString.hs",
           "name": "mkBS -> PS",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "haskell/aeson_core/src_Data_Aeson_Internal_ByteString.hs",
+          "name": "withBS -> plusForeignPtr",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "haskell/aeson_core/src_Data_Aeson_Internal_ByteString.hs",
+          "name": "liftSBS -> StringPrimL",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "haskell/aeson_core/src_Data_Aeson_Internal_ByteString.hs",
+          "name": "liftSBS -> unpack",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "haskell/aeson_core/tests_PropUtils.hs",
+          "name": "toParseJSON -> Parser",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "haskell/pandoc/App.hs",
+          "name": "convertWithOpts -> liftIO",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "haskell/pandoc/App.hs",
+          "name": "convertWithOpts -> queryTerminal",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "haskell/pandoc/Shared.hs",
+          "name": "rejectBadYear -> parseTimeM",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "haskell/pandoc/Shared.hs",
+          "name": "go -> Just",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "haskell/pandoc/Shared.hs",
+          "name": "splitAt' -> splitAt",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "haskell/pandoc/Shared.hs",
+          "name": "go -> Format",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "haskell/pandoc/Shared.hs",
+          "name": "go -> RawInline",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs",
+          "name": "extractCells -> Cell",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs",
+          "name": "extractCells -> Code",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs",
+          "name": "blockToOutput -> Err",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs",
+          "name": "blockToOutput -> ExecuteResult",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs",
+          "name": "blockToOutput -> DisplayData",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs",
+          "name": "imageWithParams -> stringify",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "haskell/xmonad_core/src_XMonad_Main.hs",
+          "name": "handle -> WindowChanges",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "haskell/xmonad_core/src_XMonad_Operations.hs",
+          "name": "maybeShow -> mapMaybe",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "haskell/xmonad_core/src_XMonad_Operations.hs",
+          "name": "maybeShow -> mapLayout",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -15050,7 +15122,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_reconciled_at": "2026-12-08T03:09:54Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -34869,8 +34941,8 @@
         "fn:?": 4,
         "fn:bare-name-call": 2,
         "fn:constructor-call": 2,
-        "fn:engine-attributes-to-another-function": 24,
-        "fn:no-callee-field+generic": 2,
+        "fn:engine-attributes-to-another-function": 14,
+        "fn:no-callee-field+generic": 1,
         "fn:receiver-qualified-call": 2,
         "fp:callback-attribution": 5,
         "fp:not-a-call-in-ts": 14,

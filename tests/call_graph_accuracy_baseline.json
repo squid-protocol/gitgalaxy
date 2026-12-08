@@ -218,20 +218,20 @@
       "fn:?": 4,
       "fn:bare-name-call": 2,
       "fn:constructor-call": 2,
-      "fn:engine-attributes-to-another-function": 24,
-      "fn:no-callee-field+generic": 2,
+      "fn:engine-attributes-to-another-function": 14,
+      "fn:no-callee-field+generic": 1,
       "fn:receiver-qualified-call": 2,
       "fp:callback-attribution": 5,
       "fp:not-a-call-in-ts": 14,
       "fp:outside-ts-function": 25
     },
-    "fn": 36,
+    "fn": 25,
     "fp": 44,
     "matched_functions": 580,
     "parse_failures": 0,
     "precision_pct": 98.2,
-    "recall_pct": 98.5,
-    "tp": 2416
+    "recall_pct": 99.0,
+    "tp": 2427
   },
   "java": {
     "families": {},

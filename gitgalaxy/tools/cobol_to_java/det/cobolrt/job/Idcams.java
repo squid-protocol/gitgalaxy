@@ -1207,8 +1207,9 @@ public final class Idcams {
         return run(sysin, catalog, dds, Set.of());
     }
 
-    /** {@code run} with the refusals named in {@code assume} (only IDC1646I) replaced by their ASSUMED outcome. */
-    public static Result run(String sysin, Map<String, Entry> catalog, Map<String, Object> dds, Set<String> assume) {
+    /** {@code run} with the refusals named in {@code assume} (only IDC1646I) replaced by their ASSUMED outcome. Package
+     * private: the proof harness reaches it through {@code main}, and generated jobs cannot. */
+    static Result run(String sysin, Map<String, Entry> catalog, Map<String, Object> dds, Set<String> assume) {
         if (!Set.of("IDC1646I").containsAll(assume)) {
             throw new IllegalArgumentException("no assumed outcome for " + assume);
         }

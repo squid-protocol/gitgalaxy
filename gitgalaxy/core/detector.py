@@ -4216,7 +4216,12 @@ _CALLS_OUT_GLOBAL_IGNORE_NOT_KEYWORDS: dict[str, frozenset[str]] = {
     # `sizeof`: `require(..)` stays dropped, which keyword-rosetta's kotlin a.kt is locked against.
     "kotlin": frozenset({"sizeof"}),
     # #6454: `return` (Monad), `try`, `catch` and `finally` (Control.Exception) are ordinary functions in haskell
-    "haskell": frozenset({"return", "try", "catch", "finally"}),
+    # #10128: so is every other word of the global set that haskell does not reserve (`for`, `while`, `require`)
+    "haskell": frozenset(
+        {"return", "try", "catch", "finally", "except", "__except", "RpcExcept", "RpcFinally"}
+        | {"for", "while", "switch", "sizeof", "typeof", "alignof", "decltype", "using", "await"}
+        | {"require", "include", "def", "function", "require_once", "include_once"}
+    ),
     # #6266: `def`, `function`, `include`, `require` ... are keywords of python / js / php / ruby, not of C or C++:
     # `Definition::def()` (doomsday), `gloom::include()` and a `function(..)` helper are ordinary callees; `d->import(f)`
     # (doomsday's `Impl::import`) too: a C++20 `import` declaration is never followed by `(`.

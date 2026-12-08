@@ -1,25 +1,30 @@
 {
   "format": "s2-job-proofs/1",
-  "commit": "2ab4f4503",
+  "commit": "599e35169",
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
         "ACCTFILE",
+        "CARDFILE",
         "COMBTRAN",
         "CREASTMT",
+        "CUSTFILE",
         "DISCGRP",
         "INTCALC",
         "TCATBALF",
         "TRANCATG",
+        "TRANFILE",
         "TRANREPT",
         "TRANTYPE",
         "XREFFILE"
       ],
       "passing_cases": [
         "carddemo-job-acctfile",
+        "carddemo-job-cardfile",
         "carddemo-job-creastmt",
         "carddemo-job-creastmt-forged",
         "carddemo-job-creastmt-padded",
+        "carddemo-job-custfile",
         "carddemo-job-discgrp",
         "carddemo-job-intcalc-combtran-gdg",
         "carddemo-job-posttran-intcalc",
@@ -27,6 +32,7 @@
         "carddemo-job-posttran-tranidx-onekey",
         "carddemo-job-tcatbalf",
         "carddemo-job-trancatg",
+        "carddemo-job-tranfile",
         "carddemo-job-tranrept",
         "carddemo-job-trantype",
         "carddemo-job-xreffile"
@@ -39,6 +45,17 @@
       "corpus": "aws-mainframe-modernization-carddemo",
       "declared_jobs": [
         "ACCTFILE"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true
+    },
+    {
+      "case": "carddemo-job-cardfile",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "CARDFILE"
       ],
       "steps": 1,
       "steps_passed": 1,
@@ -75,6 +92,17 @@
       ],
       "steps": 3,
       "steps_passed": 3,
+      "verdict": "PROVEN",
+      "passed": true
+    },
+    {
+      "case": "carddemo-job-custfile",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "CUSTFILE"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
       "verdict": "PROVEN",
       "passed": true
     },
@@ -161,6 +189,17 @@
       "corpus": "aws-mainframe-modernization-carddemo",
       "declared_jobs": [
         "TRANCATG"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true
+    },
+    {
+      "case": "carddemo-job-tranfile",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "TRANFILE"
       ],
       "steps": 1,
       "steps_passed": 1,

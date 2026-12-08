@@ -133,6 +133,8 @@ _HS_ID = "[" + ID_CONTINUE + "']*"
 # #10128: the `$` may end its line (`unlines $`, the argument below), and a string argument may be followed by another
 # (`T.replace "a" "b" s`).
 # #10128: a `\` argument is a lambda; `ws \\ xs` is an operator and leaves `ws` an operand.
+# #10128: any operator may follow a string argument (`Str "a" : x`, `get "k" !! 0`, `f "a" ~= x`).
+_HS_OPERATOR_CHARS = "!#$%&*+./<=>?@\\\\^|~:" + "-"
 _HS_ARG_START = (
     "(?=[ \t]+(?:["
     + ID_START
@@ -141,7 +143,9 @@ _HS_ARG_START = (
     + "])|@(?=[(\\['\"]|["
     + ID_START
     + '])|\\$!?(?:[ \t]|\r?(?m:$))|"[^"\\n]*"[ \t]+\\$[ \t]|"[^"\\n]*"[ \t]*(?m:$)|"[^"\\n]*"[ \t]*[)\\],]'
-    + '|"[^"\\n]*"[ \t]+(?:[$%&*+./<=>?^|"-]|['
+    + '|"[^"\\n]*"[ \t]+(?:["'
+    + _HS_OPERATOR_CHARS
+    + "]|["
     + ID_START
     + "0-9(\\[])))(?![ \t]+(?:then|else|of|in|where|deriving|as|hiding|qualified)\\b)"
 )
@@ -297,8 +301,16 @@ def _hs_blank_patterns(text: str) -> str:
     return "\n".join(lines)
 
 
+# #10128: `proc` is System.Process's function, except as arrow notation's keyword (`proc pat -> cmd`).
+_HS_ARROW_PROC = re.compile(
+    "(?<![" + ID_CONTINUE + "'.])proc(?=[ \t]+(?:(?!\\b(?:of|then|else)\\b)[^\n$=|\\\\]){0,80}?->)"
+)
+
+
 def _hs_calls_out_rewrite(text: str) -> str:
     """`_calls_out_rewrite`: blank the pattern positions, then give the names their primes back."""
+    if "proc" in text:
+        text = _HS_ARROW_PROC.sub("    ", text)
     return _hs_restore_primes(_hs_blank_patterns(text))
 
 
@@ -483,7 +495,6 @@ DEFINITION: dict[str, Any] = {
                 "forall",
                 "mdo",
                 "rec",
-                "proc",
                 "infix",
                 "infixl",
                 "infixr",

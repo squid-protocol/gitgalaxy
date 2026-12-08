@@ -1,0 +1,1103 @@
+# The PowerShell graph shape catalog (#3641 step 4). Format and statuses: tests/graph_shapes/README.md.
+# Run: python tests/tools/graph_shapes.py powershell
+# An id is permanent: never renumber or reuse one. `expect` is what PowerShell does (names are case-insensitive).
+
+[[case]]
+id = "IMP-PS-001"
+kind = "import"
+title = "Import-Module of a $PSScriptRoot path"
+shape = "import:import-module+script-dir"
+status = "supported"
+expect = ["main.ps1 -> lib.psm1"]
+[case.files]
+"main.ps1" = """
+Import-Module $PSScriptRoot/lib.psm1
+"""
+"lib.psm1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-002"
+kind = "import"
+title = "Dot-sourcing a $PSScriptRoot path"
+shape = "import:dot-source+script-dir"
+status = "supported"
+expect = ["main.ps1 -> lib.ps1"]
+[case.files]
+"main.ps1" = """
+. $PSScriptRoot/lib.ps1
+"""
+"lib.ps1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-003"
+kind = "import"
+title = "Import-Module of a quoted $PSScriptRoot path in a script block"
+shape = "import:import-module+in-script-block+quoted+script-dir"
+status = "supported"
+expect = ["main.ps1 -> lib.psm1"]
+[case.files]
+"main.ps1" = """
+Describe "x" {
+    Import-Module "$PSScriptRoot/lib.psm1" -Force
+}
+"""
+"lib.psm1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-004"
+kind = "import"
+title = "Dot-sourcing a quoted $PSScriptRoot path under if"
+shape = "import:dot-source+in-if+quoted+script-dir"
+status = "supported"
+expect = ["main.ps1 -> lib.ps1"]
+[case.files]
+"main.ps1" = '''
+if ($true) {
+    . "$PSScriptRoot\lib.ps1"
+}
+'''
+"lib.ps1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-005"
+kind = "import"
+title = "Dot-sourcing a quoted $PSScriptRoot path"
+shape = "import:dot-source+quoted+script-dir"
+status = "supported"
+expect = ["main.ps1 -> lib.ps1"]
+[case.files]
+"main.ps1" = """
+. "$PSScriptRoot/lib.ps1"
+"""
+"lib.ps1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-006"
+kind = "import"
+title = "Dot-sourcing a $PSScriptRoot path inside try"
+shape = "import:dot-source+in-try+script-dir"
+status = "supported"
+expect = ["main.ps1 -> lib.ps1"]
+[case.files]
+"main.ps1" = """
+try {
+    . $PSScriptRoot/lib.ps1
+}
+catch {
+}
+"""
+"lib.ps1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-007"
+kind = "import"
+title = "Import-Module by module name"
+shape = "import:import-module+in-if+name"
+status = "supported"
+expect = ["main.ps1 -> lib.psm1"]
+[case.files]
+"main.ps1" = """
+if ($true) {
+    Import-Module lib
+}
+"""
+"lib.psm1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-008"
+kind = "import"
+title = "Dot-sourcing a Join-Path target"
+shape = "import:dot-source+in-try+join-path+quoted"
+status = "gap"
+issue = 10127
+observed = []
+expect = ["main.ps1 -> lib.ps1"]
+[case.files]
+"main.ps1" = """
+try {
+    . (Join-Path $PSScriptRoot 'lib.ps1')
+}
+catch {
+}
+"""
+"lib.ps1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-009"
+kind = "import"
+title = "Import-Module of a Join-Path target"
+shape = "import:import-module+join-path+quoted"
+status = "gap"
+issue = 10127
+observed = []
+expect = ["main.ps1 -> lib.psm1"]
+[case.files]
+"main.ps1" = """
+Import-Module (Join-Path $PSScriptRoot 'lib.psm1')
+"""
+"lib.psm1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-010"
+kind = "import"
+title = "Import-Module -Name"
+shape = "import:import-module+in-if+name+named-parameter"
+status = "gap"
+issue = 10127
+observed = []
+expect = ["main.ps1 -> lib.psm1"]
+[case.files]
+"main.ps1" = """
+if ($true) {
+    Import-Module -Name lib
+}
+"""
+"lib.psm1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-011"
+kind = "import"
+title = "Import-Module of a relative path"
+shape = "import:import-module+in-if+relative"
+status = "supported"
+expect = ["main.ps1 -> lib.psm1"]
+[case.files]
+"main.ps1" = """
+if ($true) {
+    Import-Module ./lib.psm1
+}
+"""
+"lib.psm1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-012"
+kind = "import"
+title = "A bare relative dot-source"
+shape = "import:dot-source+relative"
+status = "supported"
+expect = ["main.ps1 -> lib.ps1"]
+[case.files]
+"main.ps1" = '''
+. .\lib.ps1
+'''
+"lib.ps1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-013"
+kind = "import"
+title = "using module with a relative path"
+shape = "import:using-module+relative"
+status = "supported"
+expect = ["main.ps1 -> lib.psm1"]
+[case.files]
+"main.ps1" = """
+using module ./lib.psm1
+"""
+"lib.psm1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-014"
+kind = "import"
+title = "ipmo, the built-in alias of Import-Module"
+shape = "import:ipmo+script-dir"
+status = "gap"
+issue = 10127
+observed = []
+expect = ["main.ps1 -> lib.psm1"]
+[case.files]
+"main.ps1" = """
+ipmo $PSScriptRoot/lib.psm1
+"""
+"lib.psm1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-015"
+kind = "import"
+title = "Import-Module written in capitals"
+shape = "import:import-module+script-dir"
+status = "supported"
+expect = ["main.ps1 -> lib.psm1"]
+[case.files]
+"main.ps1" = """
+IMPORT-MODULE $PSScriptRoot/lib.psm1
+"""
+"lib.psm1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-016"
+kind = "import"
+title = "#Requires -Modules names a module the script needs"
+shape = "import:requires"
+status = "gap"
+issue = 10127
+observed = []
+expect = ["main.ps1 -> lib.psm1"]
+[case.files]
+"main.ps1" = """
+#Requires -Modules lib
+"""
+"lib.psm1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-017"
+kind = "import"
+title = "A dot-source through another variable keeps the literal tail"
+shape = "import:dot-source+quoted+variable-prefix"
+status = "supported"
+expect = ["main.ps1 -> lib.ps1"]
+[case.files]
+"main.ps1" = """
+. "$root/lib.ps1"
+"""
+"lib.ps1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-018"
+kind = "import"
+title = "using namespace names a .NET namespace, no file"
+shape = "import:using-namespace+name"
+status = "gap"
+issue = 10127
+observed = ["main.ps1 -> Text.psm1"]
+expect = []
+[case.files]
+"main.ps1" = """
+using namespace System.Text
+"""
+"Text.psm1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-019"
+kind = "import"
+title = "An Import-Module inside a string imports nothing"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = """
+$s = 'Import-Module ./lib.psm1'
+"""
+"lib.psm1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-020"
+kind = "import"
+title = "A dot-source inside a here-string imports nothing"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = """
+$s = @'
+. $PSScriptRoot/lib.ps1
+'@
+"""
+"lib.ps1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-021"
+kind = "import"
+title = "A dot-source inside a block comment imports nothing"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = """
+<#
+. $PSScriptRoot/lib.ps1
+#>
+"""
+"lib.ps1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-022"
+kind = "import"
+title = "A command whose name only starts like Import-Module"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = """
+Import-ModuleHelper ./lib.psm1
+"""
+"lib.psm1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "CALL-PS-001"
+kind = "call"
+title = "A Verb-Noun command inside a function"
+shape = "call:verb-noun+in-function"
+status = "supported"
+expect = ["main.ps1:Start-Main -> main.ps1:Get-Thing"]
+[case.files]
+"main.ps1" = """
+function Get-Thing {
+    1
+}
+function Start-Main {
+    Get-Thing
+}
+"""
+
+[[case]]
+id = "CALL-PS-002"
+kind = "call"
+title = "A command after a pipe"
+shape = "call:verb-noun+piped"
+status = "supported"
+expect = ["main.ps1:Start-Main -> main.ps1:Get-Thing"]
+[case.files]
+"main.ps1" = """
+function Get-Thing {
+    1
+}
+function Start-Main {
+    1 | Get-Thing
+}
+"""
+
+[[case]]
+id = "CALL-PS-003"
+kind = "call"
+title = "A command on an assignment's right side"
+shape = "call:verb-noun+assigned"
+status = "supported"
+expect = ["main.ps1:Start-Main -> main.ps1:Get-Thing"]
+[case.files]
+"main.ps1" = """
+function Get-Thing {
+    1
+}
+function Start-Main {
+    $x = Get-Thing
+}
+"""
+
+[[case]]
+id = "CALL-PS-004"
+kind = "call"
+title = "A command under if"
+shape = "call:verb-noun+in-if"
+status = "supported"
+expect = ["main.ps1:Start-Main -> main.ps1:Get-Thing"]
+[case.files]
+"main.ps1" = """
+function Get-Thing {
+    1
+}
+function Start-Main {
+    if ($true) {
+        Get-Thing
+    }
+}
+"""
+
+[[case]]
+id = "CALL-PS-005"
+kind = "call"
+title = "A command as an if condition"
+shape = "call:verb-noun+condition"
+status = "supported"
+expect = ["main.ps1:Start-Main -> main.ps1:Get-Thing"]
+[case.files]
+"main.ps1" = """
+function Get-Thing {
+    1
+}
+function Start-Main {
+    if (Get-Thing) {
+    }
+}
+"""
+
+[[case]]
+id = "CALL-PS-006"
+kind = "call"
+title = "A command inside a loop"
+shape = "call:verb-noun+in-loop"
+status = "supported"
+expect = ["main.ps1:Start-Main -> main.ps1:Get-Thing"]
+[case.files]
+"main.ps1" = """
+function Get-Thing {
+    1
+}
+function Start-Main {
+    foreach ($i in 1..2) {
+        Get-Thing
+    }
+}
+"""
+
+[[case]]
+id = "CALL-PS-007"
+kind = "call"
+title = "A command inside try"
+shape = "call:verb-noun+in-try"
+status = "supported"
+expect = ["main.ps1:Start-Main -> main.ps1:Get-Thing"]
+[case.files]
+"main.ps1" = """
+function Get-Thing {
+    1
+}
+function Start-Main {
+    try {
+        Get-Thing
+    }
+    catch {
+    }
+}
+"""
+
+[[case]]
+id = "CALL-PS-008"
+kind = "call"
+title = "A command in a script block argument"
+shape = "call:verb-noun+in-script-block"
+status = "supported"
+expect = ["main.ps1:Start-Main -> main.ps1:Get-Thing"]
+[case.files]
+"main.ps1" = """
+function Get-Thing {
+    1
+}
+function Start-Main {
+    1..2 | ForEach-Object {
+        Get-Thing
+    }
+}
+"""
+
+[[case]]
+id = "CALL-PS-009"
+kind = "call"
+title = "A command in a string subexpression"
+shape = "call:verb-noun+in-string"
+status = "supported"
+expect = ["main.ps1:Start-Main -> main.ps1:Get-Thing"]
+[case.files]
+"main.ps1" = """
+function Get-Thing {
+    1
+}
+function Start-Main {
+    Write-Output "got $(Get-Thing)"
+}
+"""
+
+[[case]]
+id = "CALL-PS-010"
+kind = "call"
+title = "A script-level command"
+shape = "call:verb-noun"
+status = "gap"
+issue = 10127
+observed = []
+expect = ["main.ps1:<module> -> main.ps1:Get-Thing"]
+[case.files]
+"main.ps1" = """
+function Get-Thing {
+    1
+}
+Get-Thing
+"""
+
+[[case]]
+id = "CALL-PS-011"
+kind = "call"
+title = "Command names are case-insensitive"
+shape = "call:verb-noun+in-function"
+status = "supported"
+expect = ["main.ps1:Start-Main -> main.ps1:Get-Thing"]
+[case.files]
+"main.ps1" = """
+function Get-Thing {
+    1
+}
+function Start-Main {
+    GET-THING
+}
+"""
+
+[[case]]
+id = "CALL-PS-012"
+kind = "call"
+title = "A hyphen-free function name"
+shape = "call:name+in-function"
+status = "supported"
+expect = ["main.ps1:Start-Main -> main.ps1:build"]
+[case.files]
+"main.ps1" = """
+function build {
+    1
+}
+function Start-Main {
+    build
+}
+"""
+
+[[case]]
+id = "CALL-PS-013"
+kind = "call"
+title = "A bare name with a script block that runs over lines"
+shape = "call:name+in-function+multiline"
+status = "supported"
+expect = ["main.ps1:Start-Main -> main.ps1:Describe"]
+[case.files]
+"main.ps1" = """
+function Describe {
+    1
+}
+function Start-Main {
+    Describe 'x' {
+        1
+    }
+}
+"""
+
+[[case]]
+id = "CALL-PS-014"
+kind = "call"
+title = "A command that runs over lines inside a script block"
+shape = "call:name+in-script-block+multiline"
+status = "supported"
+expect = ["main.ps1:Start-Main -> main.ps1:It"]
+[case.files]
+"main.ps1" = """
+function It {
+    1
+}
+function Start-Main {
+    1..2 | ForEach-Object {
+        It 'x' {
+            1
+        }
+    }
+}
+"""
+
+[[case]]
+id = "CALL-PS-015"
+kind = "call"
+title = "A command from a dot-sourced file"
+shape = "call:verb-noun+in-function"
+status = "supported"
+expect = ["main.ps1:Start-Main -> lib.ps1:Get-Thing"]
+[case.files]
+"main.ps1" = """
+. $PSScriptRoot/lib.ps1
+function Start-Main {
+    Get-Thing
+}
+"""
+"lib.ps1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "CALL-PS-016"
+kind = "call"
+title = "A module-qualified command"
+shape = "call:module-qualified+in-function"
+status = "gap"
+issue = 10127
+observed = []
+expect = ["main.ps1:Start-Main -> lib.psm1:Get-Thing"]
+[case.files]
+"main.ps1" = '''
+Import-Module $PSScriptRoot/lib.psm1
+function Start-Main {
+    lib\Get-Thing
+}
+'''
+"lib.psm1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "CALL-PS-017"
+kind = "call"
+title = "The call operator on a function name"
+shape = "call:name+amp+in-function"
+status = "supported"
+expect = ["main.ps1:Start-Main -> main.ps1:Get-Thing"]
+[case.files]
+"main.ps1" = """
+function Get-Thing {
+    1
+}
+function Start-Main {
+    & Get-Thing
+}
+"""
+
+[[case]]
+id = "CALL-PS-018"
+kind = "call"
+title = "The call operator on a quoted name"
+shape = "call:name+amp+in-function+quoted"
+status = "gap"
+issue = 10127
+observed = []
+expect = ["main.ps1:Start-Main -> main.ps1:Get-Thing"]
+[case.files]
+"main.ps1" = """
+function Get-Thing {
+    1
+}
+function Start-Main {
+    & 'Get-Thing'
+}
+"""
+
+[[case]]
+id = "CALL-PS-019"
+kind = "call"
+title = "Dot-invoking a function"
+shape = "call:name+dot+in-function"
+status = "gap"
+issue = 10127
+observed = []
+expect = ["main.ps1:Start-Main -> main.ps1:Get-Thing"]
+[case.files]
+"main.ps1" = """
+function Get-Thing {
+    1
+}
+function Start-Main {
+    . Get-Thing
+}
+"""
+
+[[case]]
+id = "CALL-PS-020"
+kind = "call"
+title = "A script-scoped call"
+shape = "call:verb-noun+in-function+scoped"
+status = "supported"
+expect = ["main.ps1:Start-Main -> main.ps1:Get-Thing"]
+[case.files]
+"main.ps1" = """
+function script:Get-Thing {
+    1
+}
+function Start-Main {
+    script:Get-Thing
+}
+"""
+
+[[case]]
+id = "CALL-PS-021"
+kind = "call"
+title = "The call operator on a variable names no function"
+shape = "call:dynamic+amp+assigned"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = """
+function Get-Thing {
+    1
+}
+function Start-Main {
+    $cmd = 'Get-Thing'
+    $r = & $cmd
+}
+"""
+
+[[case]]
+id = "CALL-PS-022"
+kind = "call"
+title = "A static method call"
+shape = "call:static+assigned"
+status = "supported"
+expect = ["main.ps1:Start-Main -> main.ps1:Make"]
+[case.files]
+"main.ps1" = """
+class Box {
+    static [int] Make() {
+        return 1
+    }
+    [int] Size() {
+        return 2
+    }
+}
+function Start-Main {
+    $x = [Box]::Make()
+}
+"""
+
+[[case]]
+id = "CALL-PS-023"
+kind = "call"
+title = "A method call on a variable"
+shape = "call:method+assigned"
+status = "supported"
+expect = ["main.ps1:Start-Main -> main.ps1:Size"]
+[case.files]
+"main.ps1" = """
+class Box {
+    static [int] Make() {
+        return 1
+    }
+    [int] Size() {
+        return 2
+    }
+}
+function Start-Main {
+    $b = [Box]::new()
+    $x = $b.Size()
+}
+"""
+
+[[case]]
+id = "CALL-PS-024"
+kind = "call"
+title = "A method call through $this"
+shape = "call:this-method+in-method"
+status = "supported"
+expect = ["main.ps1:Twice -> main.ps1:Size"]
+[case.files]
+"main.ps1" = """
+class Box {
+    static [int] Make() {
+        return 1
+    }
+    [int] Size() {
+        return 2
+    }
+    [int] Twice() {
+        return $this.Size()
+    }
+}
+"""
+
+[[case]]
+id = "CALL-PS-025"
+kind = "call"
+title = "::new() runs the class constructor"
+shape = "call:constructor+assigned"
+status = "gap"
+issue = 10127
+observed = []
+expect = ["main.ps1:Start-Main -> main.ps1:Box"]
+[case.files]
+"main.ps1" = """
+class Box {
+    Box() {
+    }
+}
+function Start-Main {
+    $b = [Box]::new()
+}
+"""
+
+[[case]]
+id = "CALL-PS-026"
+kind = "call"
+title = "New-Object runs the class constructor"
+shape = "call:new-object+assigned"
+status = "gap"
+issue = 10127
+observed = []
+expect = ["main.ps1:Start-Main -> main.ps1:Box"]
+[case.files]
+"main.ps1" = """
+class Box {
+    Box() {
+    }
+}
+function Start-Main {
+    $b = New-Object Box
+}
+"""
+
+[[case]]
+id = "CALL-PS-027"
+kind = "call"
+title = "A command name inside a string is no call"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = """
+function Get-Thing {
+    1
+}
+function Start-Main {
+    $s = 'Get-Thing'
+}
+"""
+
+[[case]]
+id = "CALL-PS-028"
+kind = "call"
+title = "A command name inside a here-string is no call"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = """
+function Get-Thing {
+    1
+}
+function Start-Main {
+    $s = @'
+    Get-Thing
+    '@
+}
+"""
+
+[[case]]
+id = "CALL-PS-029"
+kind = "call"
+title = "A command name inside a comment is no call"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = """
+function Get-Thing {
+    1
+}
+function Start-Main {
+    # Get-Thing
+    <#
+    Get-Thing
+    #>
+}
+"""
+
+[[case]]
+id = "CALL-PS-030"
+kind = "call"
+title = "A parameter or longer name is no call"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = """
+function Get-Thing {
+    1
+}
+function Start-Main {
+    Get-ThingElse -Get-Thing 1
+}
+"""
+
+[[case]]
+id = "CALL-PS-031"
+kind = "call"
+title = "A bare name after a pipe"
+shape = "call:name+piped"
+status = "supported"
+expect = ["main.ps1:Start-Main -> main.ps1:build"]
+[case.files]
+"main.ps1" = """
+function build {
+    1
+}
+function Start-Main {
+    1 | build
+}
+"""
+
+[[case]]
+id = "CALL-PS-032"
+kind = "call"
+title = "A bare name in a script block argument"
+shape = "call:name+in-script-block"
+status = "supported"
+expect = ["main.ps1:Start-Main -> main.ps1:build"]
+[case.files]
+"main.ps1" = """
+function build {
+    1
+}
+function Start-Main {
+    1..2 | ForEach-Object { build }
+}
+"""
+
+[[case]]
+id = "CALL-PS-033"
+kind = "call"
+title = "A method call on a property"
+shape = "call:member-method+assigned"
+status = "supported"
+expect = ["main.ps1:Start-Main -> main.ps1:Size"]
+[case.files]
+"main.ps1" = """
+class Box {
+    static [int] Make() {
+        return 1
+    }
+    [int] Size() {
+        return 2
+    }
+}
+function Start-Main {
+    $x = $h.box.Size()
+}
+"""
+
+[[case]]
+id = "CALL-PS-034"
+kind = "call"
+title = "A method call on a call's result"
+shape = "call:chained-method+assigned"
+status = "supported"
+expect = ["main.ps1:Start-Main -> main.ps1:Size"]
+[case.files]
+"main.ps1" = """
+class Box {
+    static [int] Make() {
+        return 1
+    }
+    [int] Size() {
+        return 2
+    }
+}
+function Start-Main {
+    $x = [Box]::new().Size()
+}
+"""
+
+[[case]]
+id = "CALL-PS-035"
+kind = "call"
+title = "A base method called through a cast of $this"
+shape = "call:base-method+in-method"
+status = "supported"
+expect = ["main.ps1:Twice -> main.ps1:Size"]
+[case.files]
+"main.ps1" = """
+class Base {
+    [int] Size() {
+        return 1
+    }
+    Base([int]$n) {
+    }
+}
+class Box : Base {
+    [int] Twice() {
+        return ([Base]$this).Size()
+    }
+}
+"""
+
+[[case]]
+id = "CALL-PS-036"
+kind = "call"
+title = "A constructor chaining to its base constructor"
+shape = "call:base-ctor"
+status = "gap"
+issue = 10127
+observed = []
+expect = ["main.ps1:Box -> main.ps1:Base"]
+[case.files]
+"main.ps1" = """
+class Base {
+    [int] Size() {
+        return 1
+    }
+    Base([int]$n) {
+    }
+}
+class Box : Base {
+    Box() : base(1) {
+    }
+}
+"""

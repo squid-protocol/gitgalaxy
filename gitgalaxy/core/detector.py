@@ -186,6 +186,8 @@ class _ClassInfoWithBounds(ClassInfo, total=False):
     method_arities: dict[str, list[list[int | None]]]
     # C++ per-class member field types (propagated from headers to out-of-line `.cc` methods and `a.b.m()` chains)
     field_types: dict[str, str]
+    # #10123: Ruby / Crystal full module path of a nested class (`Alpha::Widget`)
+    qualified_name: str
 
 
 # #2908 Phase 2, D3: the header-anchor window for `is_documented`. A
@@ -1906,6 +1908,21 @@ def _ruby_column0_mixins(stream: str) -> list[tuple[int, str, str, list[str]]]:
                     found.append((at, outer.group("target") if outer else "", *_ruby_mixin_statement(m)))
         pos += len(line) + 1
     return found
+
+
+def _ruby_qualified_names(classes: list[_ClassInfoWithBounds], spans: dict[int, tuple[int, int]], stream: str) -> None:
+    """#10123: give each Ruby / Crystal class nested in a module or class its full path (`qualified_name`)."""
+    open_scopes: list[tuple[int, str]] = []  # (body end, full path)
+    for cls in sorted(classes, key=lambda c: spans[id(c)][0]):
+        start, end = spans[id(cls)]
+        while open_scopes and open_scopes[-1][0] <= start:
+            open_scopes.pop()
+        name = cls["name"]
+        if name.startswith("<<"):
+            continue
+        if open_scopes and stream[start - 2 : start] != "::":  # `class ::Foo` is top level wherever it is written
+            name = cls["qualified_name"] = f"{open_scopes[-1][1]}::{name}"
+        open_scopes.append((end, name))
 
 
 def _ruby_target_is(target: str, name: str, stream: str) -> bool:
@@ -6902,6 +6919,9 @@ class StructuralExtractor:
                                 func["calls_out_to"] = [c for c in func["calls_out_to"] if c != callee]
                                 func["calls_out_qualifiers"].pop(callee, None)
                                 func.get("calls_out_arities", {}).pop(callee, None)
+
+            if self.primary_lang_id in ("ruby", "crystal"):
+                _ruby_qualified_names(classes, class_body_spans, code_stream)
 
             for cls in classes:
                 class_methods = class_methods_by_id[id(cls)]

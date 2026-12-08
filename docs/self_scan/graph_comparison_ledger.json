@@ -34873,8 +34873,8 @@
         "fn:no-callee-field+generic": 2,
         "fn:receiver-qualified-call": 2,
         "fp:callback-attribution": 5,
-        "fp:not-a-call-in-ts": 29,
-        "fp:outside-ts-function": 30
+        "fp:not-a-call-in-ts": 14,
+        "fp:outside-ts-function": 25
       },
       "java": {},
       "javascript": {

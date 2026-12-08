@@ -1,10 +1,14 @@
 """#3641: `Const.new` (Ruby, and Crystal, which writes it the same way) is a construction. It reaches the class's `initialize`, or the class
 when it has none, and draws nothing when the scan cannot say which repository class is built."""
 
+import sqlite3
+
 import pytest
 
 from gitgalaxy.core.call_resolver import resolve_calls
 from gitgalaxy.core.detector import StructuralExtractor
+from gitgalaxy.core.state_rehydrator import StateRehydrator
+from gitgalaxy.recorders.record_keeper import RecordKeeper
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 GREETER = "class Greeter\n  def initialize(a = nil)\n    @a = a\n  end\n\n  def hello\n    1\n  end\nend\n"
@@ -99,10 +103,11 @@ def test_reopened_core_class_is_not_constructed():
     assert _main("  Hash.new\n", core_ext="class Hash\n  def deep\n    1\n  end\nend\n") == set()
 
 
-def test_scoped_name_with_the_leaf_in_two_files_draws_nothing():
+def test_scoped_name_with_the_leaf_in_two_files_picks_its_own_path():
     api = "module Api\n  class Client\n    def initialize\n    end\n  end\nend\n"
     other = "module Other\n  class Client\n  end\nend\n"
-    assert _main("  Api::Client.new\n", api=api, other=other) == set()
+    assert _main("  Api::Client.new\n", api=api, other=other) == {("main", "api.rb:initialize")}
+    assert _main("  Client.new\n", api=api, other=other) == set()
 
 
 def test_repeated_segment_needs_more_than_one_namespace():
@@ -475,3 +480,122 @@ def test_bare_new_in_another_constants_singleton_method_builds_that_constant():
 def test_crystal_class_level_new_keeps_the_call(head):
     files = {"maker.cr": _MAKER.format(body=f"  {head}\n    1\n  end\n"), "app.cr": "def main\n  Maker.new\nend\n"}
     assert ("main", "maker.cr:initialize") not in _edges(files, "crystal")
+
+
+# --- #10123: same-named classes in different modules are told apart by their full module path ---
+
+INIT = "    def initialize\n      @a = 1\n    end\n"
+
+
+def _nested(module: str, body: str = INIT, name: str = "Widget") -> str:
+    return f"module {module}\n  class {name}\n{body}  end\nend\n"
+
+
+def _compact(path: str) -> str:
+    return f"class {path}\n{INIT}end\n"
+
+
+ALPHA = _nested("Alpha")
+BETA = _nested("Beta")
+
+
+def _parse(files: dict[str, str], lang: str = "ruby") -> list[dict]:
+    parsed = []
+    for path, code in files.items():
+        out = StructuralExtractor(lang, LANGUAGE_DEFINITIONS).splice(code, "")
+        parsed.append({"path": path, "lang_id": lang, "functions": out["functions"], "classes": out.get("classes", [])})
+    return parsed
+
+
+@pytest.mark.parametrize("lang, ext", [("ruby", "rb"), ("crystal", "cr")])
+@pytest.mark.parametrize(
+    "alpha, beta",
+    [
+        (ALPHA, BETA),
+        (_compact("Alpha::Widget"), _compact("Beta::Widget")),
+        (_compact("Alpha::Widget"), BETA),
+        (ALPHA, _compact("Beta::Widget")),
+        (ALPHA, "class Widget\n" + INIT + "end\n"),
+    ],
+    ids=["nested", "compact", "compact-nested", "nested-compact", "nested-toplevel"],
+)
+def test_the_path_picks_the_class(lang, ext, alpha, beta):
+    files = {f"app.{ext}": "def main\n  Alpha::Widget.new\nend\n", f"a.{ext}": alpha, f"b.{ext}": beta}
+    assert _edges(files, lang) == {("main", f"a.{ext}:initialize")}
+
+
+@pytest.mark.parametrize("call", ["Alpha::Widget.new(1)", "::Alpha::Widget.new", "Alpha::Widget::new"])
+def test_the_written_forms_of_a_path(call):
+    assert _main(f"  {call}\n", a=ALPHA, b=BETA) == {("main", "a.rb:initialize")}
+
+
+def test_each_path_reaches_its_own_class():
+    app = "def main\n  Alpha::Widget.new\n  Beta::Widget.new\nend\n"
+    sites, _ = resolve_calls(_parse({"app.rb": app, "a.rb": ALPHA, "b.rb": BETA}))
+    assert sorted((s["callee"], s["dst_path"]) for s in sites if s["src_name"] == "main") == [
+        ("Widget", "a.rb"),
+        ("Widget", "b.rb"),
+    ]
+
+
+def test_a_path_without_initialize_reaches_the_class():
+    assert _main("  Alpha::Widget.new\n", a=_nested("Alpha", ""), b=BETA) == {("main", "a.rb:Widget")}
+    deep = "module Alpha\n  module Core\n    class Widget\n    end\n  end\nend\n"
+    assert _main("  Alpha::Core::Widget.new\n", a=deep, b=BETA) == {("main", "a.rb:Widget")}
+
+
+@pytest.mark.parametrize(
+    "call, files",
+    [
+        ("Widget.new", {"a": ALPHA, "b": BETA}),
+        ("Gamma::Widget.new", {"a": ALPHA, "b": BETA}),
+        ("Alpha::Widget.new", {"a": ALPHA, "b": ALPHA, "c": BETA}),
+        ("Alpha::Widget.new", {"a": ALPHA + BETA}),
+        ("Alpha::Widget.new", {"a": ALPHA, "b": "module Outer\n" + ALPHA + "end\n"}),
+        ("Net::HTTP.new", {"a": _nested("Other", name="HTTP"), "b": _nested("More", name="HTTP")}),
+        ("Alpha::Widget.new", {"a": _nested("Alpha", "    def self.new\n      1\n    end\n"), "b": BETA}),
+    ],
+    ids=["unscoped", "no-such-path", "reopened", "one-file", "longer-path", "library", "own-new"],
+)
+def test_no_edge_when_the_path_names_no_one_class(call, files):
+    edges = {target for _, target in _main(f"  {call}\n", **files)}
+    assert not {e for e in edges if e.endswith((":initialize", ":Widget", ":HTTP"))}, edges
+
+
+@pytest.mark.parametrize("head, a_new", [("def self.new", False), ("def new", False), ("def self.new", True)])
+def test_only_the_named_class_s_own_new_blocks_its_path(head, a_new):
+    method = f"    {head}\n      1\n    end\n"
+    alpha, beta = _nested("Alpha", INIT + (method if a_new else "")), _nested("Beta", INIT + ("" if a_new else method))
+    assert (("main", "a.rb:initialize") in _main("  Alpha::Widget.new\n", a=alpha, b=beta)) is not a_new
+
+
+def test_a_lone_class_in_a_compactly_written_namespace_is_reached_by_its_path():
+    assert _main("  Alpha::Widget.new\n", a=_compact("Alpha::Widget")) == {("main", "a.rb:initialize")}
+
+
+def test_only_nested_classes_carry_a_path():
+    code = "module Alpha\n  class ::Top\n  end\n  class Inner::Leaf\n  end\n  class << self\n  end\nend\n"
+    (parsed,) = _parse({"a.rb": code})
+    assert {c["name"]: c.get("qualified_name") for c in parsed["classes"]} == {
+        "Alpha": None,
+        "Top": None,
+        "Inner::Leaf": "Alpha::Inner::Leaf",
+        "<< self": None,
+    }
+
+
+def test_the_path_survives_a_delta_scan(tmp_path):
+    parsed = _parse({"app.rb": "def main\n  Alpha::Widget.new\nend\n", "a.rb": ALPHA, "b.rb": BETA})
+    sites, stats = resolve_calls(parsed)
+    session = {"target": "R", "git_audit": {"commit_hash": "c10123", "latest_commit_date": "2026-12-07T00:00:00Z"}}
+    db = str(tmp_path / "s.db")
+    RecordKeeper().record_mission(parsed, [], {}, session, db, fcall_sites=sites, call_resolution=stats)
+    with sqlite3.connect(db) as conn:
+        rows = conn.execute("SELECT qualified_name FROM class_data WHERE class_name = 'Widget'").fetchall()
+    assert sorted(rows) == [("Alpha::Widget",), ("Beta::Widget",)]
+    cache = StateRehydrator(db).load_state("R")["ram_cache"]
+    restored = [{**node, "path": path, "lang_id": "ruby"} for path, node in cache.items()]
+    sites, _ = resolve_calls(restored)
+    assert {(s["src_name"], s["dst_path"], s["dst_name"]) for s in sites if s["dst_name"]} == {
+        ("main", "a.rb", "initialize")
+    }

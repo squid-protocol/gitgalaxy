@@ -246,3 +246,13 @@ status = "supported"
 expect = []
 [case.files]
 "Main.scala" = "class Main {\n  def helper(): Unit = {}\n  val helperCount = 1\n  val helper_it = 2\n}\n"
+
+[[case]]
+id = "CALL-SCA-015"
+kind = "call"
+title = "call with a Scala 3 colon argument"
+shape = "call:this+in-method"
+status = "supported"
+expect = ["Main.scala:go -> Main.scala:helper"]
+[case.files]
+"Main.scala" = "class Main {\n  def helper(f: Int => Int): Int = f(1)\n  def go(): Int = {\n    this.helper: x =>\n      x\n  }\n}\n"

@@ -104073,6 +104073,7 @@
           "array"
         ],
         "toJson@22": [
+          "unsafeValueUtf8Builder",
           "appendDecimalSignedInt",
           "fromIntegral"
         ],
@@ -104350,6 +104351,7 @@
           "Right",
           "toVal1",
           "listValue",
+          "encodingToLazyByteString",
           "toEnc1",
           "listEncoding"
         ],
@@ -104453,6 +104455,7 @@
           "engineLoadCustom",
           "customReader",
           "throwError",
+          "PandocAppError",
           "customExtensions",
           "applyExtensionsDiff",
           "optSandbox",
@@ -104470,8 +104473,10 @@
           "writerTemplate",
           "when",
           "UnusualConversion",
+          "pack",
           "isTextFormat",
           "isNothing",
+          "Deprecated",
           "readAbbreviations",
           "optAbbreviations",
           "optColumns",
@@ -104492,7 +104497,6 @@
           "htmlFormat",
           "Format",
           "any",
-          "Deprecated",
           "maybe",
           "setMeta",
           "optCSL",
@@ -104514,11 +104518,10 @@
           "outputPdfProgram",
           "makePDF",
           "optPdfEngineOpts",
-          "writerOptions",
           "BinaryOutput",
+          "PandocPDFError",
           "toStrict",
           "decodeUtf8With",
-          "lenientDecode",
           "optSelfContained",
           "optEmbedResources",
           "makeSelfContained",
@@ -104684,12 +104687,12 @@
         "parseJSON@118": [
           "withObject",
           "return",
-          "fromMaybe",
-          "fail",
-          "show",
           "WebTeX",
+          "fromMaybe",
           "MathJax",
           "KaTeX",
+          "fail",
+          "show",
           "toStringLazy",
           "encode"
         ],
@@ -104846,7 +104849,6 @@
         "extractSpaces@330": [
           "unMany",
           "viewl",
-          "space",
           "viewr",
           "f",
           "Many"
@@ -104921,14 +104923,12 @@
           "lookup",
           "intercalate",
           "map",
-          "kvs",
           "filter",
+          "return",
           "Div",
           "Header",
           "all",
-          "combineAttr",
-          "return",
-          "rest"
+          "combineAttr"
         ],
         "go@719": [
           "all",
@@ -104938,7 +104938,6 @@
         ],
         "go@751": [],
         "go@768": [
-          "r",
           "Just"
         ],
         "handleItem@680": [
@@ -105032,7 +105031,7 @@
         "orderedListMarkers@307": [
           "map",
           "drop",
-          "singleton"
+          "cycle"
         ],
         "plainRowBody@816": [],
         "plainToPara@418": [
@@ -105075,8 +105074,7 @@
         ],
         "splitTextByIndices@142": [
           "splitTextByRelIndices",
-          "zipWith",
-          "ns"
+          "zipWith"
         ],
         "splitTextByRelIndices@145": [
           "pack",
@@ -105309,6 +105307,7 @@
         "formatHeading@171": [
           "either",
           "const",
+          "runPure",
           "writeHtml5String",
           "Pandoc",
           "Plain",
@@ -105359,6 +105358,7 @@
           "buildTOC",
           "writeHtml5String",
           "runWithDefaultPartials",
+          "compileTemplate",
           "throwError",
           "PandocTemplateError",
           "pack",
@@ -105367,7 +105367,6 @@
           "writerVariables",
           "mapM",
           "chunkToEntry",
-          "epochtime",
           "encode",
           "toJSON",
           "tocTreeToContext",
@@ -105490,6 +105489,7 @@
           "inlinesToDocBook",
           "blocksToDocBook",
           "map",
+          "return",
           "null",
           "selfClosingTag"
         ],
@@ -105511,7 +105511,6 @@
           "inTagsSimple",
           "inlinesToDocBook",
           "inTags",
-          "ask",
           "null",
           "selfClosingTag",
           "idName",
@@ -105603,8 +105602,8 @@
           "docAuthors",
           "setMeta",
           "metaToContext",
-          "fromBlocks",
           "inlinesToDocBook",
+          "fromBlocks",
           "defField",
           "writerHTMLMathMethod",
           "return",
@@ -105680,7 +105679,9 @@
           "intercalate"
         ],
         "escape@315": [],
-        "escapeString@92": [],
+        "escapeString@92": [
+          "replace"
+        ],
         "go@477": [],
         "imageDims@471": [
           "go",
@@ -105752,6 +105753,7 @@
           "inlineListToDokuWiki",
           "defField",
           "writerTableOfContents",
+          "return",
           "writerTemplate",
           "render",
           "renderTemplate"
@@ -105845,7 +105847,6 @@
         ],
         "go@241": [
           "fetchItem",
-          "return",
           "insert",
           "BinaryData",
           "pairsToJSONMeta",
@@ -105855,9 +105856,9 @@
           "fromTextLazy",
           "fromStrict",
           "JsonData",
+          "return",
           "TextualData",
-          "foldM",
-          "bs"
+          "foldM"
         ],
         "inlineWriter@65": [
           "writePlain",
@@ -105876,6 +105877,7 @@
           "isAlphaNum"
         ],
         "pairsToJSONMeta@264": [
+          "JSONMeta",
           "fromList",
           "decode",
           "fromTextLazy",
@@ -105919,7 +105921,6 @@
         ],
         "convertDefItem@153": [
           "styled",
-          "Strong",
           "mapM",
           "return"
         ],
@@ -105932,6 +105933,8 @@
           "Str"
         ],
         "imageToJira@251": [
+          "imageWithParams",
+          "Parameter",
           "map",
           "uncurry",
           "null"
@@ -105959,6 +105962,7 @@
           "intercalate",
           "null",
           "defField",
+          "return",
           "writerTemplate",
           "render",
           "renderTemplate"
@@ -105969,6 +105973,7 @@
         ],
         "rawBlockToJira@184": [
           "toJiraRaw",
+          "return",
           "null",
           "singleton",
           "Para"
@@ -105979,7 +105984,8 @@
           "blockListToJira",
           "pack",
           "show",
-          "modify"
+          "modify",
+          "Str"
         ],
         "runDefaultConverter@57": [
           "evalStateT",
@@ -106013,7 +106019,6 @@
           "all",
           "pure",
           "toRow",
-          "HeaderCell",
           "mapM",
           "return",
           "Table",
@@ -106021,6 +106026,7 @@
         ],
         "toJiraCode@129": [
           "addAnchor",
+          "singleton",
           "NoFormat",
           "Code",
           "Language"
@@ -106035,26 +106041,20 @@
           "toJiraInlines"
         ],
         "toJiraInlines@205": [
+          "singleton",
           "Monospaced",
           "escapeSpecialChars",
           "styled",
-          "Emphasis",
-          "Insert",
           "uncurry",
           "imageToJira",
-          "singleton",
           "toJiraLink",
           "mathToJira",
           "registerNotes",
           "quotedToJira",
           "toJiraRaw",
-          "Strong",
           "asks",
           "spanToJira",
           "pure",
-          "Strikeout",
-          "Subscript",
-          "Superscript",
           "mapM",
           "return",
           "mconcat"
@@ -106161,6 +106161,7 @@
         ],
         "fixLineBreaks'@293": [
           "splitBy",
+          "RawInline",
           "concatMap"
         ],
         "fixLineBreaks@290": [
@@ -106181,7 +106182,6 @@
         "headToLaTeX@212": [
           "mapM",
           "rowToLaTeX",
-          "colCount",
           "return",
           "vcat"
         ],
@@ -106222,17 +106222,16 @@
           "ColNumber"
         ],
         "multicolumnDescriptor@388": [
-          "colWidths",
           "ColumnCount",
           "fromIntegral",
           "length",
           "sum",
           "map",
+          "pack",
           "printf",
           "unpack",
           "colAlign",
-          "alignCommand",
-          "width"
+          "alignCommand"
         ],
         "removeNote@63": [
           "Span"
@@ -106240,7 +106239,6 @@
         "rowToLaTeX@227": [
           "mapM",
           "cellToLaTeX",
-          "colCount",
           "fillRow",
           "return",
           "hsep",
@@ -106280,7 +106278,9 @@
           "alignCommand"
         ],
         "toRelWidth@170": [],
-        "tohbox@300": []
+        "tohbox@300": [
+          "RawInline"
+        ]
       },
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": {
         "alignHeader@95": [],
@@ -106291,12 +106291,12 @@
         ],
         "pandocTable@84": [
           "all",
-          "lblock",
           "maybe",
           "map",
           "transpose",
           "zipWith",
           "intersperse",
+          "lblock",
           "literal",
           "zipWith3",
           "makeRow",
@@ -106450,7 +106450,9 @@
           "isImageUrl",
           "urlEscapeBrackets"
         ],
-        "escapeText@344": [],
+        "escapeText@344": [
+          "replace"
+        ],
         "evalMuse@84": [
           "evalStateT",
           "runReaderT"
@@ -106518,6 +106520,7 @@
           "literal",
           "gets",
           "normalizeInlineList",
+          "emphasis",
           "null",
           "startsWithSpace",
           "endsWithSpace",
@@ -106530,6 +106533,7 @@
           "any",
           "isSpace",
           "head",
+          "replace",
           "not",
           "escapeURI",
           "escapeLink",
@@ -106581,7 +106585,6 @@
         "offset'@247": [
           "maximum",
           "map",
-          "length",
           "lines",
           "render"
         ],
@@ -106600,8 +106603,8 @@
           "Just",
           "writerColumns",
           "metaToContext",
-          "blockListToMuse",
           "fmap",
+          "blockListToMuse",
           "defField",
           "return",
           "render",
@@ -106651,7 +106654,8 @@
           "asks",
           "return",
           "null",
-          "any"
+          "any",
+          "containsNotes"
         ],
         "simpleTable@156": [
           "asks",
@@ -106918,8 +106922,8 @@
           "Just",
           "writerColumns",
           "metaToContext",
-          "blockListToOrg",
           "fmap",
+          "blockListToOrg",
           "defField",
           "fromList",
           "isEnabled",
@@ -106943,10 +106947,11 @@
           "citationPrefix",
           "parseLocator",
           "citationSuffix",
+          "literal",
+          "replace",
           "locatorRaw",
           "return",
           "hsep",
-          "literal",
           "citationId"
         ],
         "replaceSpecialStrings@104": [
@@ -106990,7 +106995,6 @@
           "getDirectoryContents",
           "return",
           "filterM",
-          "cs",
           "mapM"
         ],
         "andCopyFromResultDir@750": [
@@ -107014,6 +107018,7 @@
         "checkCompileWarnings@801": [
           "readFile",
           "errFileName",
+          "unlines",
           "srcFileName",
           "lines",
           "trace",
@@ -107037,6 +107042,7 @@
         "compileFailed@816": [
           "readFile",
           "errFileName",
+          "unlines",
           "srcFileName",
           "lines",
           "null",
@@ -107263,8 +107269,7 @@
           "return"
         ],
         "whenX@869": [
-          "when",
-          "b"
+          "when"
         ],
         "withDisplay@219": [
           "asks"
@@ -107368,7 +107373,6 @@
           "ev_subwindow",
           "focus",
           "unless",
-          "ctf",
           "allowEvents",
           "ev_mode",
           "queryPointer",
@@ -107395,7 +107399,6 @@
           "wa_width",
           "wa_height",
           "ev_border_width",
-          "none",
           "sendEvent",
           "sync",
           "getAtom",
@@ -107454,14 +107457,11 @@
           "doesFileExist",
           "readStateFile",
           "maybe",
-          "empty",
           "modify",
           "scan",
           "foldr",
-          "delete",
           "allWindows",
           "mapM_",
-          "ws",
           "userCode",
           "startupHook",
           "xrrQueryExtension",
@@ -107503,7 +107503,9 @@
         "traverse_@453": [
           "asks"
         ],
-        "usage@89": [],
+        "usage@89": [
+          "unlines"
+        ],
         "xmonad@62": [
           "recompile",
           "flip",
@@ -107562,8 +107564,7 @@
           "allocaXEvent",
           "fix",
           "checkMaskEvent",
-          "when",
-          "more"
+          "when"
         ],
         "containedIn@341": [
           "Rectangle",
@@ -107621,7 +107622,6 @@
           "current",
           "Just",
           "screenDetail",
-          "sc",
           "rect_x",
           "rect_width",
           "rect_y",
@@ -107769,7 +107769,6 @@
           "pure",
           "createFontCursor",
           "grabPointer",
-          "grabModeAsync",
           "modify",
           "Just",
           "withDisplay",
@@ -107875,7 +107874,6 @@
         "restart@707": [
           "broadcastMessage",
           "when",
-          "resume",
           "catchIO",
           "executeFile"
         ],
@@ -107950,7 +107948,6 @@
           "io",
           "forM_",
           "grabButton",
-          "pointerMode",
           "ungrabButton"
         ],
         "setFocusX@411": [
@@ -108005,6 +108002,7 @@
           "fromIntegral"
         ],
         "setWindowBorderWithFallback@267": [
+          "io",
           "handle",
           "getWindowAttributes",
           "allocNamedColor",
@@ -108086,7 +108084,6 @@
           "uncurry",
           "nub",
           "unless",
-          "isMouseFocused",
           "clearEvents",
           "userCodeDef"
         ],

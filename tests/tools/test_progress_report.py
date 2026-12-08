@@ -224,7 +224,19 @@ def test_a_recorded_first_run_is_complete_and_consistent():
         assert set(scan["fail"]) <= set(pinned), lv["name"]
         tr = fr["translate"]
         assert tr["whole"] + tr["holes"] + tr["refused"] == tr["programs"], lv["name"]
+    for lv in plan["levels"]:
+        now = lv.get("latest_translate")
+        if now:  # development data beside the first-time number (rule 5): it adds up, and it never replaces first_run
+            assert lv["first_run"], lv["name"]
+            assert now["whole"] + now["holes"] + now["refused"] == now["programs"], lv["name"]
+            assert 0 <= now["translated"] <= now["statements"], lv["name"]
+            assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", now["date"]), lv["name"]
+            assert now["date"] >= lv["first_run"]["date"], lv["name"]
+            assert re.fullmatch(r"[0-9a-f]{7,40}", now["engine"]) and re.fullmatch(r"v\d+\.\d+\.\d+", now["key"])
     out = pr.estate_levels(plan, {"horrors": pinned})
+    assert {lv["name"]: lv.get("latest_translate") for lv in out} == {
+        lv["name"]: lv.get("latest_translate") for lv in plan["levels"]
+    }
     assert {lv["name"]: lv["first_run"]["date"] for lv in out if lv["first_run"]} == {
         lv["name"]: lv["first_run"]["date"] for lv in recorded
     }
@@ -475,7 +487,7 @@ def test_job_cases_name_their_corpus_and_jcl_job():
     assert all(names == sorted(set(names)) for names in jobs.values())
 
 
-def test_the_s_ladder_counts_jobs_at_s0_and_only_recorded_chain_proofs_at_s2():
+def test_the_s_ladder_counts_jobs_at_s0_s1_and_s2_without_double_counting():
     sy = pr.system_ladder(10, ["TRANREPT"])
     assert sy["levels"] == {"S0": 10, "S1": None, "S2": 0, "S3": None, "S4": None}  # a written job case moves nothing
     assert sy["measured"] == ["S0", "S2"] and sy["job_cases"] == ["TRANREPT"]
@@ -487,6 +499,12 @@ def test_the_s_ladder_counts_jobs_at_s0_and_only_recorded_chain_proofs_at_s2():
         "S3": None,
         "S4": None,
     }
+    # S1 + S2: a job proven at S2 is not also counted at S1; counts sum to total jobs
+    sy_both = pr.system_ladder(10, ["A", "B"], proven=["A", "B"], wired=["A", "C", "D"])
+    assert sy_both["measured"] == ["S0", "S1", "S2"]
+    assert sy_both["levels"] == {"S0": 6, "S1": 2, "S2": 2, "S3": None, "S4": None}
+    assert sy_both["wired_jobs"] == ["A", "C", "D"]
+    assert sy_both["chain_proven"] == ["A", "B"]
 
 
 def test_without_a_recorded_size_the_jobs_are_not_measured_never_zero():

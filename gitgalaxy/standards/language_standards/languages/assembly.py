@@ -85,7 +85,7 @@ DEFINITION: dict[str, Any] = {
         "calls_out": CALLS_OUT_CALL_VERB,
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch (Control Flow / Branching)
-        # Decisions only. EXCLUDES system exits/halts (bailout_hits) and, since
+        # Decisions only. EXCLUDES system exits/halts (Error Exits) and, since
         # #2764, every UNCONDITIONAL control transfer.
         #
         # BUG FIX #2764: this alternation used to carry `jmp|call|ret|b|bl|bx|blr`
@@ -187,7 +187,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(endbr64|paciasp|autiasp|bti|retab)\b",
             re.I,
         ),
-        # 7. safety_neg: safety_bypasses (Unsafe Constructs: indirect jumps and interrupt disabling)
+        # 7. safety_bypasses (Unsafe Constructs: indirect jumps and interrupt disabling)
         # Indirect jumps and hardware interrupt disabling.
         "safety_bypasses": re.compile(
             r"\b(?:jmp|call)\s+(?:\*|\[|[er]?[abcd]x|r\d+)\b|\bbr\s+[xw]\d+\b|\b(cli|msr\s+daifclr)\b",

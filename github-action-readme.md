@@ -83,7 +83,7 @@ These are not separate `tool` values. They run inside `galaxyscope` as its Phase
 ### 4. Specialized Hunters & Artifacts (Targeted Audits)
 * **[`api-network-map`](docs/wiki/04-01-full-api-network-map.md)**: Compares physical source-code routing against official OpenAPI/Swagger specs to hunt down undocumented **Shadow APIs** (Security Risks) and **Ghost APIs** (Audit Bloat).
 * **[`pii-leak-hunter`](docs/wiki/04-06-pii-leak-hunter.md)**: A high-velocity streaming binary scanner for massive, single files. Scrubs database dumps or raw production logs for exposed VISA, Mastercard, SSN, and AWS keys, generating a safely masked evidence log.
-* **[`terabyte-log-scanner`](docs/wiki/04-07-terabyte-log-scanner.md)**: Streams very large server or mainframe logs and matches them against a list of program names from a static scan, to confirm whether code flagged as dead actually runs.
+* **[`log-scanner`](docs/wiki/04-07-log-scanner.md)** *(in the pinned v2.11.0 release, use `terabyte-log-scanner`, which stays as a deprecated alias for one release)*: Streams large server or mainframe logs in bounded memory and matches them against a list of program names from a static scan, to confirm whether code flagged as dead actually runs.
 
 ---
 

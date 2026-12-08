@@ -287,9 +287,19 @@ def test_external_and_internal_estates_are_apart_and_the_levels_show_their_build
     for lv in report["components"]["crucibles"]["estate_crucible"]["levels"]:
         assert lv["name"] in texts
         assert f"built {lv['built']} of {lv['constructs']} planned constructs ({lv['built_pct'] or 0:.0f}%)" in texts
-        assert ("first run pending" if not lv["first_run"] else f"first run {lv['first_run']['date']}") in texts
-    # our own estates have no planted-bug run yet: their L5 bar says so instead of drawing a zero
-    assert texts.count("L5 not yet started") >= len(report["components"]["crucibles"]["estate_crucible"]["levels"])
+        fr, now = lv["first_run"], lv.get("latest_translate")
+        if now:  # a re-measure sits beside the first-time number, which stays
+            assert f"translated {now['whole']} of {now['programs']} whole" in texts
+            assert f"first run {fr['date']}: {fr['translate']['whole']} of {fr['translate']['programs']}" in texts
+        elif fr:
+            assert f"translated {fr['translate']['whole']} of {fr['translate']['programs']} whole" in texts
+            assert f"first run {fr['date']}" in texts
+        else:
+            assert "first run pending" in texts
+    # a level that has no translate run says so instead of drawing a zero
+    unrun = [lv for lv in report["components"]["crucibles"]["estate_crucible"]["levels"] if not lv["first_run"]]
+    assert texts.count("L5 not yet started") >= len(unrun)
+    assert "not translated yet by design" not in " ".join(texts)
 
 
 def test_every_program_below_l4_is_named_with_its_reason(report):
@@ -400,10 +410,10 @@ def test_each_training_codebase_has_an_s_bar_from_the_report(report):
         if sy["jobs"]:
             n0 = sy["levels"]["S0"]
             assert f"{nm}: {n0} job{'s' * (n0 != 1)} at S0 (jobs inventoried)" in titles
-            assert any(t.startswith(f"S2 chain-proven: {sy['levels']['S2']} of {sy['jobs']} jobs") for t in texts)
+            assert any(f"S2 chain-proven: {sy['levels']['S2']} of {sy['jobs']} jobs" in t for t in texts)
             drawn += 1
     assert drawn  # the committed estate sizes (tests/fixtures/estate_size.json) give the fixture estates their jobs
-    assert "(S1, S3, S4 not measured yet)" in texts  # said once, in the S key; never a 0 for them
+    assert "(S3, S4 not measured yet)" in texts  # said once, in the S key; never a 0 for them
 
 
 def test_the_l5_tile_counts_only_finished_programs_and_says_how_many_wait(report):

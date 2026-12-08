@@ -57,6 +57,7 @@ LANG_CODES = {
     "zig": "ZIG",
     "perl": "PL",
     "scheme": "SC",
+    "shell": "SH",
 }
 KINDS = {"import": "IMP", "call": "CALL"}
 STATUSES = ("supported", "gap", "out-of-contract", "truth-bug")

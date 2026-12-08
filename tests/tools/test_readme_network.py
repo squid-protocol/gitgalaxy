@@ -47,10 +47,10 @@ def expected_crumb(path: str) -> str:
     parts, prev = [], ""
     for readme in above:
         folder = os.path.dirname(readme)
-        label = os.path.relpath(folder, prev or ".") if folder else "GitGalaxy"
+        label = os.path.relpath(folder, prev or ".").replace(os.sep, "/") if folder else "GitGalaxy"
         parts.append(f"[{label}]({_rel(path, readme)})")
         prev = folder
-    parts.append(f"**{os.path.relpath(os.path.dirname(path), prev or '.')}**")
+    parts.append(f"**{os.path.relpath(os.path.dirname(path), prev or '.').replace(os.sep, '/')}**")
     return " / ".join(parts)
 
 

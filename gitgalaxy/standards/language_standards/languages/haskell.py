@@ -119,24 +119,29 @@ def _hs_join_continuations(text: str) -> str:
         head_indent = -1
         out.append(line)
         body = line.rstrip(" \t")
-        tail = body.rsplit(None, 1)[-1] if body.strip() else ""
+        tail = body.rsplit(None, 1)[-1].lstrip("(") if body.strip() else ""
         if tail and tail not in _HS_JOIN_NOT_HEAD and "--" not in body and _HS_BARE_HEAD.fullmatch(tail):
             before = body[: len(body) - len(tail)].rstrip()
-            if (not before or before.endswith(_HS_JOIN_PREV)) and not _HS_DECL_START.match(line):
+            # #10128: also a head that opens a bracket (`(M.fromList`) and a qualified head after `<>`
+            applies = not before or before.endswith((*_HS_JOIN_PREV, "(")) or ("." in tail and before.endswith("<>"))
+            if applies and not _HS_DECL_START.match(line):
                 head_indent = indent
     return "\n".join(out)
 
 
 _HS_ID = "[" + ID_CONTINUE + "']*"
+# #10128: the `$` may end its line (`unlines $`, the argument below), and a string argument may be followed by another
+# (`T.replace "a" "b" s`).
+# #10128: a `\` argument is a lambda; `ws \\ xs` is an operator and leaves `ws` an operand.
 _HS_ARG_START = (
     "(?=[ \t]+(?:["
     + ID_START
-    + "0-9(\\['\\\\]|[!~](?=[(\\["
+    + "0-9(\\[']|\\\\(?![#$%&*+./<=>?^|:\\\\-])|[!~](?=[(\\["
     + ID_START
     + "])|@(?=[(\\['\"]|["
     + ID_START
-    + '])|\\$!?[ \t]|"[^"\\n]*"[ \t]+\\$[ \t]|"[^"\\n]*"[ \t]*(?m:$)|"[^"\\n]*"[ \t]*[)\\],]'
-    + '|"[^"\\n]*"[ \t]+(?:[$%&*+./<=>?^|-]|['
+    + '])|\\$!?(?:[ \t]|\r?(?m:$))|"[^"\\n]*"[ \t]+\\$[ \t]|"[^"\\n]*"[ \t]*(?m:$)|"[^"\\n]*"[ \t]*[)\\],]'
+    + '|"[^"\\n]*"[ \t]+(?:[$%&*+./<=>?^|"-]|['
     + ID_START
     + "0-9(\\[])))(?![ \t]+(?:then|else|of|in|where|deriving|as|hiding|qualified)\\b)"
 )
@@ -297,14 +302,56 @@ def _hs_calls_out_rewrite(text: str) -> str:
     return _hs_restore_primes(_hs_blank_patterns(text))
 
 
+# #10128: under a line holding one of these, a deeper line may open a layout item, not continue an application
+_HS_LAYOUT_WORDS = frozenset({"do", "mdo", "of", "let", "where", "rec"})
+_HS_BINDING_OPS = frozenset({"=", "<-", "->", "::"})
+_HS_NOT_ATOM = _HS_NOT_PATTERN | _HS_JOIN_NOT_HEAD
+
+
+def _hs_is_atom(word: str) -> bool:
+    """A name, literal or closed bracket: what can stand as the head or an argument of an application."""
+    return word in _HS_CLOSERS or ((word[0].isalnum() or word[0] in "_\"'") and word not in _HS_NOT_ATOM)
+
+
+def _hs_mark_continued_args(text: str) -> str:
+    """#10128: under a line that ends in an application (`grabKey d k w True`), a more indented line continues it, so
+    its first name is an argument. That name becomes a right-aligned `0` of the same width: neither it nor the word
+    after it then reads as a head. Reads the original lines (a blanked definition head would fake the indent); the
+    block's first line is never the anchor, since slicing took its indent."""
+    lines = text.split("\n")
+    anchor = -1  # indent of the line that began the open application
+    for at, line in enumerate(lines):
+        words = _HS_TOKEN.findall(line)
+        if not words:
+            anchor = -1
+            continue
+        indent = len(line) - len(line.lstrip(" \t"))
+        first = words[0]
+        plain = _HS_BINDING_OPS.isdisjoint(words)
+        continued = plain and 0 <= anchor < indent and (first[0].isalpha() and _hs_is_atom(first))
+        if continued:
+            lines[at] = line[:indent] + "0".rjust(len(first)) + line[indent + len(first) :]
+        if not (_HS_LAYOUT_WORDS.isdisjoint(words) and _hs_is_atom(words[-1])):
+            anchor = -1
+        elif not continued:
+            anchor = indent if at and len(words) > 1 and _hs_is_atom(words[-2]) else -1
+    return "\n".join(lines)
+
+
 def _hs_calls_out_pre_shield(text: str) -> str:
     """Module-level, not a lambda: spawn-start pool workers pickle each language's rules (#3913, #7852)."""
-    return _hs_mask_primes(_hs_backtick_ops(_hs_join_continuations(text)))
+    return _hs_mask_primes(_hs_mark_continued_args(_hs_backtick_ops(_hs_join_continuations(text))))
 
 
+# #10128: `when` / `unless` are functions, so the name after one is its first argument, not a head.
 _JUXTAPOSITION = (
     r"|(?:(?m:^)[ \t]*(?!(?:[^\n={}]|\{[^{}\n]*\}){0,200}" + _HS_DEF_EQ + ")|"
-    r"(?:\$!|<\$!>|[$%&*+./<=>?^|-]{1,4}|(?<![:!#$%&*+./<=>?^|@\\~-]):(?![:!#$%&*+./<=>?^|@\\~-])|(?<!\\)\(|[\[,;{]|\b(?:then|else|in|do|if|case|when|unless)(?!["
+    # #10128: the dot of a qualified name (`map T.singleton xs`) is no composition; its head follows what precedes `T`
+    r"(?:\$!|<\$!>|[$%&*+./<=>?^|-]{1,4}(?!(?<=["
+    + ID_CONTINUE
+    + r"']\.)["
+    + ID_START
+    + r"])|(?<![:!#$%&*+./<=>?^|@\\~-]):(?![:!#$%&*+./<=>?^|@\\~-])|(?<!\\)\(|[\[,;{]|\b(?:then|else|in|do|if|case)(?!["
     + ID_CONTINUE
     + "]))[ \t]*)"
     r"(?=(?:[" + CAPITAL + "]" + _HS_ID + r"\.){0,4}"
@@ -380,11 +427,13 @@ DEFINITION: dict[str, Any] = {
             + ID_CONTINUE
             + r"']["
             + " \t"
-            + r"])(?=(?!_)["
+            # #10128: a name after a closed bracket or a string is an argument (`(-) ns (0:ns)`), and a `(`
+            # on a later line is no part of this application (a real one is joined before the shield)
+            + r"])(?<![)\]}\"][ \t])(?=(?!_)["
             + ID_START
             + r"]["
             + ID_CONTINUE
-            + r"']*\s*\())((?!_)["
+            + r"']*[ \t]*\())((?!_)["
             + SMALL
             + r"]["
             + ID_CONTINUE
@@ -659,7 +708,7 @@ DEFINITION: dict[str, Any] = {
         # safety (Defensive Checks: assert/try/guards): Functional safety (Maybe/Either) and exception brackets.
         # C1: type/data constructors invisible; the handled-absence ARM (Nothing ->) is the form. C2: pure/return are plumbing. C3: bracket/finally/onException are cleanup's (verified owner). Resolves haskell-finally-dual-cleanup-safety.
         "safety": re.compile(r"\b(try|catch|mask|fromMaybe)\b|Nothing\s*->"),
-        # safety_neg: safety_bypasses (Unsafe Constructs: unsafePerformIO and partial functions)
+        # safety_bypasses (Unsafe Constructs: unsafePerformIO and partial functions)
         "safety_bypasses": re.compile(
             r"\b(unsafePerformIO|unsafeCoerce|error|undefined|fromJust|head|tail|init|last|throw|unsafeFixIO)\b"
         ),

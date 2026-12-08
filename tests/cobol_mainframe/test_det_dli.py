@@ -1260,8 +1260,55 @@ def test_command_code_d_on_the_c_ssa_before_a_lower_ssa_answers_the_same_on_both
     assert cobol_db == java_db
 
 
-# #4893: D on a lower SSA after the C SSA (`EMP *C(key)` then `SKILL *D`) stays refused by name on both runtimes, and so does
-# the C SSA's D on an ISRT.
+# #4893: command code N beside D on the C SSA of a get-hold with a lower SSA after it (`EMP *CDN(key)` then SKILL), calls appended
+# to DLICMD (so after Q82). IBM IMS 15.4 APIs, "N command code": N "designates segments that you do not intend to replace", used
+# with D on a get-hold so that a REPL of the path leaves them alone; "C command code": the concatenated key is the SSAs of the
+# path qualified on their keys, so D (and N) on it code the C segment's own level, the EMP. Table 57 marks C, D and N. The path
+# is EMP (N) then SKILL: the REPL changes the SKILL name and leaves the EMP name, which the program also changed, as it was.
+# Written from that text before either runtime ran it (ASSUMPTION in I5: N on a concatenated-key SSA).
+CDN_LOWER_STEPS = [("GHU", "C-CE1DN S-SKL", "IOP", "SHOWP", "[  ] E001/S1CO/")]
+CDN_LOWER_THEN = (
+    "MOVE 'NEWSKL' TO IOP(23:6)",
+    "MOVE 'QQQQQ' TO IOP(5:5)",
+    "MOVE 84 TO W-Q",
+    "CALL 'CBLTDLI' USING F-REPL PCB1 IOP",
+    "PERFORM SHOWP",
+    "MOVE 85 TO W-Q",
+    "MOVE SPACES TO IOA",
+    "CALL 'CBLTDLI' USING F-GU PCB1 IOA C-CE1 S-SKL",
+    "PERFORM SHOW1",
+    "MOVE 86 TO W-Q",
+    "MOVE SPACES TO IOA",
+    "CALL 'CBLTDLI' USING F-GU PCB1 IOA C-CE1",
+    "PERFORM SHOW1",
+)
+CDN_LOWER_EXPECTED = [
+    "Q83 [  ] E001/S1CO/",
+    "Q84 [  ] E001/S1NE/",
+    "Q85 [  ] S1NEWSKL",
+    "Q86 [  ] E001NEWNM",
+]  # E001 was renamed NEWNM at Q67; QQQQQ was not replaced
+
+
+@E2E
+def test_command_code_n_beside_d_on_the_c_ssa_before_a_lower_ssa_answers_the_same_on_both_runtimes(tmp_path):
+    appended = _appended(CDN_LOWER_STEPS, CDN_LOWER_THEN)
+    item = """       01  C-CE1DN.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CDN'.
+           05 FILLER             PIC X(10) VALUE '(D100E001)'.
+"""
+
+    def edit(s: str) -> str:
+        return appended(_swap("       LINKAGE SECTION.", CPATH_ITEMS + item + "       LINKAGE SECTION.")(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CDN_LOWER_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CDN_LOWER_EXPECTED
+    assert cobol_db == java_db
+
+
+# #4893: D on a lower SSA after the C SSA (`EMP *C(key)` then `SKILL *D`) stays refused by name on both runtimes.
 @E2E
 def test_command_code_d_on_a_lower_ssa_after_c_is_refused_by_name_on_both_runtimes(tmp_path):
     cpath = _cpath([("GU", "C-CE1 S-SKLD", "IOA", "SHOW1", "[  ] S1COBOL")])
@@ -1509,6 +1556,92 @@ def test_command_code_f_beside_c_on_an_isrt_answers_the_same_on_both_runtimes(tm
     java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
     assert _lines(cobol_out) == CMD_EXPECTED + CF_ISRT_EXPECTED
     assert _lines(java_out) == CMD_EXPECTED + CF_ISRT_EXPECTED
+    assert cobol_db == java_db
+
+
+# #4893: U and V on an ISRT's C SSA. APIs Table 57 marks U and V for ISRT; "If you supply a U command code for a qualified SSA,
+# IMS ignores the U" and V on a qualified SSA "is ignored for that level and for any higher level that contains a qualified
+# SSA" (pp.211-212). The C SSA names every level's key (ASSUMPTION in I5: C counts as qualified), so each call answers as the
+# same ISRT with *C. Written before either runtime ran it.
+CUV_ISRT_STEPS = [
+    ("ISRT", "C-UE2 S-SKL", "N-SK3", "SHOWC", "[  ]"),  # E002 had no skill
+    ("GU", "C-CE2 S-SKL", "IOA", "SHOW1", "[  ] S3GO"),
+    ("ISRT", "C-VE2 S-SKL", "N-SK3", "SHOWC", "[II]"),  # the same skill again
+    ("ISRT", "C-VX9 S-SKL", "N-SK3", "SHOWC", "[GE]"),  # no such parent
+]
+CUV_ISRT_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CUV_ISRT_STEPS, 83)]
+CUV_ISRT_ITEMS = """       01  C-UE2.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CU('.
+           05 FILLER             PIC X(8) VALUE 'D100E002'.
+           05 FILLER             PIC X VALUE ')'.
+       01  C-VE2.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CV('.
+           05 FILLER             PIC X(8) VALUE 'D100E002'.
+           05 FILLER             PIC X VALUE ')'.
+       01  C-VX9.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CV('.
+           05 FILLER             PIC X(8) VALUE 'D100E999'.
+           05 FILLER             PIC X VALUE ')'.
+"""
+
+
+@E2E
+def test_command_codes_u_v_on_an_isrt_c_ssa_answer_the_same_on_both_runtimes(tmp_path):
+    base = _cpath(CUV_ISRT_STEPS)
+
+    def edit(s: str) -> str:
+        return _swap("       LINKAGE SECTION.", CL_ITEMS + CUV_ISRT_ITEMS + "       LINKAGE SECTION.")(base(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CUV_ISRT_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CUV_ISRT_EXPECTED
+    assert cobol_db == java_db
+
+
+# #4893: D on an ISRT's C SSA (`EMP *CD(key)` then the unqualified SKILL), appended to DLICMD (so after Q82). IBM IMS 15.4
+# Application Programming APIs: Table 57 allows C and D on ISRT; "D command code": on a path insert the area holds each D-coded
+# segment, then the last one ("IMS inserts the segments in the path that follow"); the C SSA is the path "qualified on their
+# keys", so D codes the C segment's own level (the rule of D on any non-last SSA). An existing EMP is kept, a missing one is
+# inserted from its slice (ASSUMPTION in I5, the same as D on an ordinary SSA). EMP and SKILL are 20 and 8 bytes.
+# Written from that text before either runtime ran it.
+CD_ISRT_STEPS = [
+    ("ISRT", "C-DE2 S-SKL", "N-CDS", "SHOWC", "[  ]"),  # E002 exists and had no skill: kept, the skill goes in
+    ("GU", "C-CE2 S-SKL", "IOA", "SHOW1", "[  ] S4ND"),
+    ("ISRT", "C-DE2 S-SKL", "N-CDS", "SHOWC", "[II]"),  # the same skill again
+    ("ISRT", "C-DX9 S-SKL", "N-CDX", "SHOWC", "[  ]"),  # E999 is missing: inserted from its slice, then the skill
+    ("GU", "C-CX9", "IOA", "SHOW1", "[  ] E999NEW"),
+    ("GU", "C-CX9 S-SKL", "IOA", "SHOW1", "[  ] S5X"),
+]
+CD_ISRT_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CD_ISRT_STEPS, 83)]
+CD_ISRT_ITEMS = """       01  C-DE2.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CD('.
+           05 FILLER             PIC X(8) VALUE 'D100E002'.
+           05 FILLER             PIC X VALUE ')'.
+       01  C-DX9.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CD('.
+           05 FILLER             PIC X(8) VALUE 'D100E999'.
+           05 FILLER             PIC X VALUE ')'.
+       01  N-CDS.
+           05 FILLER             PIC X(20) VALUE 'E002BOB'.
+           05 FILLER             PIC X(8) VALUE 'S4ND'.
+       01  N-CDX.
+           05 FILLER             PIC X(20) VALUE 'E999NEW'.
+           05 FILLER             PIC X(8) VALUE 'S5X'.
+"""
+
+
+@E2E
+def test_command_code_d_on_an_isrt_c_ssa_answers_the_same_on_both_runtimes(tmp_path):
+    base = _cpath(CD_ISRT_STEPS)
+
+    def edit(s: str) -> str:
+        return _swap("       LINKAGE SECTION.", CD_ISRT_ITEMS + "       LINKAGE SECTION.")(base(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CD_ISRT_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CD_ISRT_EXPECTED
     assert cobol_db == java_db
 
 

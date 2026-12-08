@@ -13074,20 +13074,12 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
-      "last_seen_count": 6,
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_seen_count": 4,
       "last_seen_examples": [
         {
           "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_DocBook.hs",
           "name": "inlineToDocBook -> fixNS",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs",
-          "name": "inlineToMuse -> emphasis",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -13102,8 +13094,8 @@
           }
         },
         {
-          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs",
-          "name": "inlineToMuse -> replace",
+          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs",
+          "name": "fixMarkers -> Str",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -13138,7 +13130,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -13152,7 +13144,7 @@
       ],
       "metric": "apply/apply+generic",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy missed it. Read pandoc_writers Muse.hs `escapeText`: `T.replace \"</verbatim>\" \"...\" s <> ...` is a real application of the qualified `T.replace`, with its arguments on the same line, inside an infix chain. Engine defect: a qualified call at the head of an infix operand missed."
     },
@@ -13170,8 +13162,8 @@
       "investigated_at": "2026-10-24T13:10:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
-      "last_seen_count": 8,
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_seen_count": 2,
       "last_seen_examples": [
         {
           "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_ChunkedHTML.hs",
@@ -13182,35 +13174,11 @@
           }
         },
         {
-          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_ChunkedHTML.hs",
-          "name": "writeChunkedHTML -> compileTemplate",
+          "file_path": "haskell/xmonad_core/src_XMonad_Core.hs",
+          "name": "mkProc -> proc",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 92
-          }
-        },
-        {
-          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs",
-          "name": "escapeString -> replace",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 93
-          }
-        },
-        {
-          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs",
-          "name": "imageToJira -> Parameter",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 259
-          }
-        },
-        {
-          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs",
-          "name": "fixLineBreaks' -> RawInline",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 297
+            "tree_sitter": 792
           }
         }
       ],
@@ -13234,7 +13202,7 @@
       "investigated_at": "2026-10-24T13:10:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -13266,7 +13234,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -13306,7 +13274,7 @@
       "investigated_at": "2026-10-24T13:10:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -13338,8 +13306,8 @@
       "investigated_at": "2026-10-24T14:33:04Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
-      "last_seen_count": 31,
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_seen_count": 24,
       "last_seen_examples": [
         {
           "file_path": "haskell/pandoc/Shared.hs",
@@ -13359,14 +13327,6 @@
         },
         {
           "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_DocBook.hs",
-          "name": "handleDivBody -> return",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_DocBook.hs",
           "name": "fixNS' -> Just",
           "readings": {
             "gitgalaxy": null,
@@ -13374,11 +13334,171 @@
           }
         },
         {
-          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs",
-          "name": "pandocToDokuWiki -> return",
+          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs",
+          "name": "blockToOutput -> Just",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 86
+            "tree_sitter": 214
+          }
+        },
+        {
+          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs",
+          "name": "imageToJira -> stringify",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 256
+          }
+        },
+        {
+          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs",
+          "name": "toColDescriptor -> printf",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 164
+          }
+        },
+        {
+          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs",
+          "name": "blockFor -> not",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 46
+          }
+        },
+        {
+          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs",
+          "name": "fixNotes -> Str",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "haskell/xmonad_core/src_XMonad_Core.hs",
+          "name": "compile -> pure",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 755
+          }
+        },
+        {
+          "file_path": "haskell/xmonad_core/src_XMonad_Core.hs",
+          "name": "shouldCompile -> mapM",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 681
+          }
+        },
+        {
+          "file_path": "haskell/xmonad_core/src_XMonad_Core.hs",
+          "name": "shouldCompile -> allFiles",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 681
+          }
+        },
+        {
+          "file_path": "haskell/xmonad_core/src_XMonad_Core.hs",
+          "name": "shouldCompile -> libFileName",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 681
+          }
+        },
+        {
+          "file_path": "haskell/xmonad_core/src_XMonad_Core.hs",
+          "name": "shouldCompile -> filter",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 681
+          }
+        },
+        {
+          "file_path": "haskell/xmonad_core/src_XMonad_Core.hs",
+          "name": "mkProc -> Just",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 792
+          }
+        },
+        {
+          "file_path": "haskell/xmonad_core/src_XMonad_Core.hs",
+          "name": "xmEnvDirs -> maybe",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 537
+          }
+        },
+        {
+          "file_path": "haskell/xmonad_core/src_XMonad_Core.hs",
+          "name": "xmEnvDirs -> traverse",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 537
+          }
+        },
+        {
+          "file_path": "haskell/xmonad_core/src_XMonad_Main.hs",
+          "name": "launch -> nextEvent",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 254
+          }
+        },
+        {
+          "file_path": "haskell/xmonad_core/src_XMonad_Main.hs",
+          "name": "launch -> getEvent",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 254
+          }
+        },
+        {
+          "file_path": "haskell/xmonad_core/src_XMonad_Main.hs",
+          "name": "launch -> rrUpdate",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 254
+          }
+        },
+        {
+          "file_path": "haskell/xmonad_core/src_XMonad_Operations.hs",
+          "name": "focus -> Just",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 405
+          }
+        },
+        {
+          "file_path": "haskell/xmonad_core/src_XMonad_Operations.hs",
+          "name": "mkGrabs -> pure",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 472
+          }
+        },
+        {
+          "file_path": "haskell/xmonad_core/src_XMonad_Operations.hs",
+          "name": "mkGrabs -> keysymToKeycodes",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 474
+          }
+        },
+        {
+          "file_path": "haskell/xmonad_core/src_XMonad_Operations.hs",
+          "name": "restart -> asks",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 710
+          }
+        },
+        {
+          "file_path": "haskell/xmonad_core/src_XMonad_Operations.hs",
+          "name": "adjust -> RationalRect",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 114
           }
         }
       ],
@@ -13402,25 +13522,9 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
-      "last_seen_count": 5,
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_seen_count": 2,
       "last_seen_examples": [
-        {
-          "file_path": "haskell/xmonad_core/src_XMonad_Core.hs",
-          "name": "compileFailed -> unlines",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 819
-          }
-        },
-        {
-          "file_path": "haskell/xmonad_core/src_XMonad_Core.hs",
-          "name": "checkCompileWarnings -> unlines",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 806
-          }
-        },
         {
           "file_path": "haskell/xmonad_core/src_XMonad_Core.hs",
           "name": "xdgDirs -> for",
@@ -13435,14 +13539,6 @@
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 254
-          }
-        },
-        {
-          "file_path": "haskell/xmonad_core/src_XMonad_Main.hs",
-          "name": "usage -> unlines",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 92
           }
         }
       ],
@@ -13466,7 +13562,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -13512,7 +13608,7 @@
       ],
       "metric": "infix/-",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy missed it. Read the live examples (aeson bench BufferBuilder.hs `unsafeValueUtf8Builder $`, pandoc Shared.hs `drop (start - 1) $ cycle $`, ChunkedHTML.hs `... . runPure $`, Jira.hs `imageWithParams $`, Org.hs `T.replace \"\\160\" \" \" $`): each is a real function applied through a line-final `$`, with the argument on the next line. Same engine defect as the infix/-+generic shape: a head directly before a line-final `$` is dropped."
     },
@@ -13528,7 +13624,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -13566,7 +13662,7 @@
       "investigated_at": "2026-10-24T19:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -13574,14 +13670,6 @@
           "name": "startsWithMarker -> f",
           "readings": {
             "gitgalaxy": 360,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "haskell/xmonad_core/src_XMonad_Main.hs",
-          "name": "launch -> repeat",
-          "readings": {
-            "gitgalaxy": 191,
             "tree_sitter": null
           }
         },
@@ -13596,6 +13684,14 @@
         {
           "file_path": "haskell/xmonad_core/src_XMonad_Main.hs",
           "name": "launch -> take",
+          "readings": {
+            "gitgalaxy": 191,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "haskell/xmonad_core/src_XMonad_Main.hs",
+          "name": "launch -> repeat",
           "readings": {
             "gitgalaxy": 191,
             "tree_sitter": null
@@ -13628,38 +13724,14 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
-      "last_seen_count": 5,
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_seen_count": 2,
       "last_seen_examples": [
         {
           "file_path": "haskell/pandoc/Shared.hs",
           "name": "stripFirstAndLast -> Just",
           "readings": {
             "gitgalaxy": 212,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs",
-          "name": "toJiraInlines -> Strikeout",
-          "readings": {
-            "gitgalaxy": 229,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs",
-          "name": "toJiraInlines -> Subscript",
-          "readings": {
-            "gitgalaxy": 231,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs",
-          "name": "toJiraInlines -> Superscript",
-          "readings": {
-            "gitgalaxy": 232,
             "tree_sitter": null
           }
         },
@@ -13690,8 +13762,8 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
-      "last_seen_count": 4,
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_seen_count": 3,
       "last_seen_examples": [
         {
           "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_DocBook.hs",
@@ -13706,14 +13778,6 @@
           "name": "grab -> grabModeAsync",
           "readings": {
             "gitgalaxy": 460,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "haskell/xmonad_core/src_XMonad_Operations.hs",
-          "name": "mouseDragCursor -> grabModeAsync",
-          "readings": {
-            "gitgalaxy": 801,
             "tree_sitter": null
           }
         },
@@ -13744,7 +13808,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -13782,7 +13846,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -13812,7 +13876,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -13842,7 +13906,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -13904,7 +13968,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -13966,7 +14030,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -13996,7 +14060,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14026,7 +14090,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14056,7 +14120,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -14098,11 +14162,27 @@
             "gitgalaxy": 378,
             "tree_sitter": null
           }
+        },
+        {
+          "file_path": "haskell/xmonad_core/src_XMonad_Operations.hs",
+          "name": "windows -> isMouseFocused",
+          "readings": {
+            "gitgalaxy": 228,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "haskell/xmonad_core/src_XMonad_Operations.hs",
+          "name": "clearEvents -> more",
+          "readings": {
+            "gitgalaxy": 323,
+            "tree_sitter": null
+          }
         }
       ],
       "metric": "not-a-call-in-ts:bind<do",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. Read all 8 live examples (writers ChunkedHTML, xmonad Core/Main/Operations): `epochtime <- floor <$> getPOSIXTime`, `cs <- prep <$> ...`, `ws <- io $ scan dpy rootw`, `sc <- gets ...`, `pointerMode <- asks ...`, `isMouseFocused <- asks mouseFocused`, `more <- checkMaskEvent ...` name the variable on the left of the do-bind arrow, which is a binding. The one real action in the sample, `c <- ask`, is a bare nullary action read, not an application; tree-sitter does not call it either. a name bound by a pattern, a let/where binding or a do-bind arrow, or a function formal, is not a callee. Haskell application is juxtaposition, so the engine cannot tell `f x` from a bound `x` lexically. No credit. Engine defect: a do-bind target is reported as a callee."
     },
@@ -14118,7 +14198,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -14180,7 +14260,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -14226,7 +14306,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14256,7 +14336,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 8,
       "last_seen_examples": [
         {
@@ -14318,7 +14398,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -14340,7 +14420,7 @@
       ],
       "metric": "not-a-call-in-ts:patterns<function",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. Read all 5 live examples (aeson tests PropUtils.hs, pandoc Shared.hs and LaTeX_Table.hs, xmonad Operations.hs): `roundTripNoEnc eq i =`, `splitTextByIndices ns = splitTextByRelIndices (zipWith (-) ns ...)`, `let inMultiRow x = case rowspan of`, `restart prog resume = do` name a formal parameter of the equation (`i`, `ns`, `x`, `resume`). a name bound by a pattern, a let/where binding or a do-bind arrow, or a function formal, is not a callee. Haskell application is juxtaposition, so the engine cannot tell `f x` from a bound `x` lexically. No credit. Engine defect: a formal parameter is reported as a callee."
     },
@@ -14356,7 +14436,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14370,7 +14450,7 @@
       ],
       "metric": "not-a-call-in-ts:patterns<lambda",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. Read xmonad Core.hs `whenX a f = a >>= \\b -> when b f`: `b` is the formal parameter of the lambda, not a callee. A name bound by a pattern or formal is not a callee. No credit."
     },
@@ -14386,46 +14466,14 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
-      "last_seen_count": 9,
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_seen_count": 1,
       "last_seen_examples": [
         {
-          "file_path": "haskell/pandoc/Shared.hs",
-          "name": "orderedListMarkers -> singleton",
+          "file_path": "haskell/xmonad_core/src_XMonad_Operations.hs",
+          "name": "scaleRationalRect -> RationalRect",
           "readings": {
-            "gitgalaxy": 314,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs",
-          "name": "toJiraBlocks -> HeaderCell",
-          "readings": {
-            "gitgalaxy": 109,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs",
-          "name": "toJiraInlines -> Insert",
-          "readings": {
-            "gitgalaxy": 212,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs",
-          "name": "toJiraInlines -> Strong",
-          "readings": {
-            "gitgalaxy": 220,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs",
-          "name": "toJiraInlines -> Emphasis",
-          "readings": {
-            "gitgalaxy": 211,
+            "gitgalaxy": 255,
             "tree_sitter": null
           }
         }
@@ -14448,7 +14496,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14462,7 +14510,7 @@
       ],
       "metric": "not-a-call-in-ts:qualified<field_update",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. Read xmonad Main.hs `launch`: `, mapped = S.empty` sets a record field to the value `S.empty`, an unapplied constant (C1: a reference is not an invocation). No credit."
     },
@@ -14478,7 +14526,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14492,7 +14540,7 @@
       ],
       "metric": "not-a-call-in-ts:qualified<match",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong on the live example: Shared.hs `extractSpaces`, `(Space :< _) -> B.space`: `B.space` is the `Inlines` value (a constant), returned unapplied; it is not a call. No credit."
     },
@@ -14508,7 +14556,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -14548,7 +14596,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -14588,7 +14636,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -14650,7 +14698,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14680,7 +14728,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -14718,7 +14766,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14732,7 +14780,7 @@
       ],
       "metric": "not-a-call-in-ts:tuple<apply",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong on the live example: Shared.hs `go (Header level (ident,classes,kvs) title':xs) = do` binds `kvs` in a tuple pattern of a clause head. a name bound by a pattern, a let/where binding or a do-bind arrow, or a function formal, is not a callee. Haskell application is juxtaposition, so the engine cannot tell `f x` from a bound `x` lexically. No credit."
     },
@@ -14748,7 +14796,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14778,7 +14826,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14792,7 +14840,7 @@
       ],
       "metric": "not-a-call-in-ts:tuple<bind",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong on the live example: Shared.hs `let (sectionContents, rest) = break (headerLtEq level) xs` binds `rest` in a tuple pattern of a let. a name bound by a pattern, a let/where binding or a do-bind arrow, or a function formal, is not a callee. Haskell application is juxtaposition, so the engine cannot tell `f x` from a bound `x` lexically. No credit."
     },
@@ -14808,7 +14856,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -14846,7 +14894,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 8,
       "last_seen_examples": [
         {
@@ -14910,7 +14958,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14940,8 +14988,8 @@
       "investigated_at": "2026-10-24T13:50:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
-      "last_seen_count": 30,
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
+      "last_seen_count": 25,
       "last_seen_examples": [
         {
           "file_path": "haskell/aeson_core/src_Data_Aeson_Internal_ByteString-2.hs",
@@ -15002,7 +15050,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-07T07:14:41Z",
+      "last_reconciled_at": "2026-12-08T01:24:21Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -34818,17 +34866,15 @@
         "fp:ts-parse-error": 14
       },
       "haskell": {
-        "fn:?": 6,
-        "fn:bare-name-call": 4,
-        "fn:constructor-call": 4,
-        "fn:engine-attributes-to-another-function": 31,
-        "fn:no-callee-field": 5,
-        "fn:no-callee-field+generic": 5,
-        "fn:receiver-qualified-call": 4,
-        "fn:receiver-qualified-call+generic": 1,
+        "fn:?": 4,
+        "fn:bare-name-call": 2,
+        "fn:constructor-call": 2,
+        "fn:engine-attributes-to-another-function": 24,
+        "fn:no-callee-field+generic": 2,
+        "fn:receiver-qualified-call": 2,
         "fp:callback-attribution": 5,
-        "fp:not-a-call-in-ts": 40,
-        "fp:outside-ts-function": 30
+        "fp:not-a-call-in-ts": 14,
+        "fp:outside-ts-function": 25
       },
       "java": {},
       "javascript": {

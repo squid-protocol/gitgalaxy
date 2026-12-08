@@ -186,6 +186,8 @@ class _ClassInfoWithBounds(ClassInfo, total=False):
     method_arities: dict[str, list[list[int | None]]]
     # C++ per-class member field types (propagated from headers to out-of-line `.cc` methods and `a.b.m()` chains)
     field_types: dict[str, str]
+    # #10123: Ruby / Crystal full module path of a nested class (`Alpha::Widget`)
+    qualified_name: str
 
 
 # #2908 Phase 2, D3: the header-anchor window for `is_documented`. A
@@ -1715,21 +1717,29 @@ def _split_params(text: str, angle: bool = False) -> int:
 def _anonymous_literals(stream: str, spec: dict[str, Any], units: Sequence[Mapping[str, Any]]) -> list[dict[str, int]]:
     """#9890: the unnamed callables (`_anonymous_literals` registry key) in a literal-shielded `stream`, as
     `{start_idx, args}`. A callable no unit owns has no `functions[]` entry, so its declared parameters sit in no unit's
-    `args`; this is the extra surface that carries them. A match whose text before it, back to its unit's start, holds no
-    `(){}[],;` is that unit's own header (`name = (v) =>`): the unit's `args` already counts it."""
+    `args`; this is the extra surface that carries them. The parameter list is the match's last group. The first match
+    after a unit's start with no `(){}[],;` between them (a `[key] =` aside) is that unit's own header (`name = (v) =>`):
+    its `args` already counts it. A `calls_only` bucket is no unit and has no header."""
     pattern = spec["pattern"]
     reject = spec.get("reject_before")
     angle = bool(spec.get("angle"))
-    starts = sorted(int(u["start_idx"]) for u in units if isinstance(u.get("start_idx"), int))
+    starts = sorted(
+        int(u["start_idx"]) for u in units if isinstance(u.get("start_idx"), int) and not u.get("calls_only")
+    )
+    claimed: set[int] = set()
     out: list[dict[str, int]] = []
     for m in pattern.finditer(stream):
         pos = m.start()
         if reject is not None and reject.search(stream, max(0, pos - 200), pos):
             continue
         i = bisect.bisect_right(starts, pos) - 1
-        if i >= 0 and not re.search(r"[(){}\[\],;]", stream[starts[i] : pos]):
-            continue
-        out.append({"start_idx": pos, "args": _split_params(m.group(1) or "", angle)})
+        if i >= 0 and i not in claimed:
+            header = re.sub(r"\[[^\[\]\n]*\](?=[ \t]*=)", "", stream[starts[i] : pos])
+            if not re.search(r"[(){}\[\],;]", header):
+                claimed.add(i)
+                continue
+        params = m.group(m.lastindex) if m.lastindex else ""
+        out.append({"start_idx": pos, "args": _split_params(params, angle)})
     return out
 
 
@@ -1906,6 +1916,21 @@ def _ruby_column0_mixins(stream: str) -> list[tuple[int, str, str, list[str]]]:
                     found.append((at, outer.group("target") if outer else "", *_ruby_mixin_statement(m)))
         pos += len(line) + 1
     return found
+
+
+def _ruby_qualified_names(classes: list[_ClassInfoWithBounds], spans: dict[int, tuple[int, int]], stream: str) -> None:
+    """#10123: give each Ruby / Crystal class nested in a module or class its full path (`qualified_name`)."""
+    open_scopes: list[tuple[int, str]] = []  # (body end, full path)
+    for cls in sorted(classes, key=lambda c: spans[id(c)][0]):
+        start, end = spans[id(cls)]
+        while open_scopes and open_scopes[-1][0] <= start:
+            open_scopes.pop()
+        name = cls["name"]
+        if name.startswith("<<"):
+            continue
+        if open_scopes and stream[start - 2 : start] != "::":  # `class ::Foo` is top level wherever it is written
+            name = cls["qualified_name"] = f"{open_scopes[-1][1]}::{name}"
+        open_scopes.append((end, name))
 
 
 def _ruby_target_is(target: str, name: str, stream: str) -> bool:
@@ -6902,6 +6927,9 @@ class StructuralExtractor:
                                 func["calls_out_to"] = [c for c in func["calls_out_to"] if c != callee]
                                 func["calls_out_qualifiers"].pop(callee, None)
                                 func.get("calls_out_arities", {}).pop(callee, None)
+
+            if self.primary_lang_id in ("ruby", "crystal"):
+                _ruby_qualified_names(classes, class_body_spans, code_stream)
 
             for cls in classes:
                 class_methods = class_methods_by_id[id(cls)]

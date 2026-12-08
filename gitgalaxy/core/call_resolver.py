@@ -1200,6 +1200,15 @@ def _index(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], _Bucket]
                         path, dir_, parts, stem, name, int(cls.get("start_line", 0) or 0), None, "class", pkg=pkg
                     )
                 )
+                if lang in ("ruby", "crystal"):
+                    # #10123: under its leaf with its full module path (`_path_class` reads it), and a nested
+                    # class under that path too, so a call naming the path lands on this row
+                    full = str(cls.get("qualified_name") or name)
+                    d = _Definition(path, dir_, parts, stem, full, 0, None, "class", pkg=pkg)
+                    index.setdefault((group, "::" + _leaf(full)[0]), _Bucket()).add(d)
+                    if full != name:
+                        d = _Definition(path, dir_, parts, stem, name, 0, None, "class", pkg=pkg)
+                        index.setdefault((group, full), _Bucket()).add(d)
     return index
 
 
@@ -1687,6 +1696,29 @@ def _constructed_class(
     return leaf
 
 
+def _path_class(index: dict[tuple[str, str], "_Bucket"], group: str, chain: str, lang: str) -> str | None:
+    """#10123: the full module path `A::B.new` names, for the same-named classes the leaf cannot tell apart.
+
+    The chain must be exactly one class's own path, with no longer path ending in it (Ruby would try the caller's
+    namespace first). A file with two classes of the leaf is refused (methods are owned by leaf), as is a class
+    with a `new` of its own.
+    """
+    segments = chain.split(".")
+    if len(segments) < 2 or not all(s[:1].isupper() for s in segments):
+        return None
+    path, leaf = "::".join(segments), segments[-1]
+    bucket = index.get((group, "::" + leaf))
+    defs = bucket.defs if bucket else []
+    found = [d for d in defs if d.name == path or d.name.endswith("::" + path)]
+    if len(found) != 1 or found[0].name != path or sum(d.path == found[0].path for d in defs) != 1:
+        return None
+    news = index.get((group, _key("new", lang)))
+    elsewhere = {d.path for d in defs} - {found[0].path}
+    if news is not None and any(d.shape == SINGLETON_NEW_SHAPE + leaf and d.path not in elsewhere for d in news.defs):
+        return None
+    return path
+
+
 def _expand_new_calls(
     calls: list[str],
     quals: dict[str, list[str]],
@@ -1701,7 +1733,9 @@ def _expand_new_calls(
     that is not a known repository class (a variable, a library class, a bare `new`).
     """
     chains = quals.get("new") or []
-    built = {q: _constructed_class(index, group, q, lang, owner) for q in chains if q}
+    built = {
+        q: _constructed_class(index, group, q, lang, owner) or _path_class(index, group, q, lang) for q in chains if q
+    }
     classes = list(dict.fromkeys(c for c in built.values() if c))
     if "new" not in calls or not classes:
         return calls, quals
@@ -3840,7 +3874,8 @@ def resolve_calls(
                         "src_name": caller_name,
                         "src_line": caller_line,
                         "src_synthetic": bool(func.get("is_synthetic_slice")),
-                        "callee": callee,
+                        # #10123: a path-qualified construction is recorded under the class's own name
+                        "callee": _leaf(callee)[0] if lang in _NEW_MESSAGE_LANGS and "::" in callee else callee,
                         "kind": kind,
                         "qualifier": used,
                         "step": step,

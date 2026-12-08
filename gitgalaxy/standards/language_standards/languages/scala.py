@@ -113,6 +113,72 @@ def _blank_scala_bare_non_calls(text: str) -> str:
     return "".join(out)
 
 
+# #10126: a Scala 3 colon argument, `xs.foreach:` / `xs.map: x =>` with the body on the deeper lines below. A line
+# ending in `:` also opens a template body or splits a type from its name, so each one is judged before it is a call.
+_SCALA_LAMBDA_PARAMS = r"(?:[^\W\d]\w*|\((?:[^()\n]|\([^()\n]{0,80}\)){0,200}\))"
+_SCALA_COLON_ARG = re.compile(
+    r"(?<![@$`'#\w])(?P<pat>[^\W\d]\w*)(?<!_)(?:\[(?:[^\[\]\n]|\[[^\[\]\n]{0,80}\]){1,160}\])?:"
+    r"(?=(?P<lam>[ \t]+(?:implicit[ \t]+)?" + _SCALA_LAMBDA_PARAMS + r"[ \t]*\??=>)?[ \t\r]*$)",
+    re.M,
+)
+_SCALA_BRACKET = re.compile(r"[()\[\]{}]")
+# A template or type head with no `=` after it: `object A extends p.B:`, `given p.Ord[Int]:`, `package a.b:`.
+# Searched only past the line's last bare `=`: a `.*` tail on the pattern would rescan the line from every keyword.
+_SCALA_TEMPLATE_HEAD = re.compile(r"(?<![.\w])(?:package|class|object|trait|enum|given|type|extends|with|derives)\b")
+_SCALA_BARE_EQUALS = re.compile(r"=(?!>)")
+_SCALA_LIST_OPEN = re.compile(r"(?:,|(?<![.\w])(?:extends|with|derives))\Z")
+_SCALA_LIST_ITEM = re.compile(r"[ \t]*(?:\)[ \t]*)?,")  # `, p.C:` / `), p.C:`
+_SCALA_NOT_COLON_NAMES = frozenset(_SCALA_NOT_BARE.split("|")) | {"self"}
+
+
+def _open_scala_colon_args(text: str) -> str:
+    """`text` with the `:` of each colon argument turned into `{`, so the block-argument rules read it.
+
+    A receiver-less name takes the block form only: `self: Base =>` (a self type) is spelled like a lambda head.
+    """
+    out = list(text)
+    opens: list[str] = []
+    seen = 0
+    for m in _SCALA_COLON_ARG.finditer(text):
+        start = m.start("pat")
+        for bracket in _SCALA_BRACKET.finditer(text, seen, start):
+            if bracket.group() in "([{":
+                opens.append(bracket.group())
+            elif opens:
+                opens.pop()
+        seen = start
+        if opens and opens[-1] != "{":
+            continue  # a parameter list or a parenthesized ascription
+        # At most one match per line (the `:` ends it), so reading the whole line stays linear.
+        line_start = text.rfind("\n", 0, start) + 1
+        head = text[line_start:start]
+        if text[start - 1 : start] != ".":
+            lead = head.rstrip()
+            if m.group("lam") or m.group("pat") in _SCALA_NOT_COLON_NAMES or (lead and not lead.endswith(("=", "=>"))):
+                continue
+        decl = _SCALA_PARENT_ARGS.sub("", head)
+        after = 0
+        for equals in _SCALA_BARE_EQUALS.finditer(decl):
+            after = equals.end()
+        if _SCALA_LIST_ITEM.match(head) or _SCALA_TEMPLATE_HEAD.search(decl, after):
+            continue
+        end = line_start
+        while end and text[end - 1].isspace():
+            end -= 1
+        if _SCALA_LIST_OPEN.search(text[max(0, end - 20) : end]):
+            continue  # the next parent of a list: `extends A,` / `p.B:`
+        eol = text.find("\n", m.end())
+        if eol < 0:
+            continue
+        below = eol + 1
+        while below < len(text) and text[below].isspace():
+            below += 1
+        line = text[line_start:eol]
+        if below < len(text) and below - text.rfind("\n", 0, below) - 1 > len(line) - len(line.lstrip()):
+            out[m.end() - 1] = "{"
+    return "".join(out)
+
+
 def _blank_scala_patterns(text: str) -> str:
     def _blank(m: "re.Match[str]") -> str:
         raw = m.group(0)
@@ -120,7 +186,7 @@ def _blank_scala_patterns(text: str) -> str:
         return raw[:lo] + " " * (hi - lo) + raw[hi:]
 
     text = _SCALA_CLASS_DECL.sub(_blank, _SCALA_CASE_PATTERN.sub(_blank, text))
-    return _blank_scala_bare_non_calls(_blank_scala_type_braces(text))
+    return _blank_scala_bare_non_calls(_blank_scala_type_braces(_open_scala_colon_args(text)))
 
 
 DEFINITION: dict[str, Any] = {
@@ -283,7 +349,7 @@ DEFINITION: dict[str, Any] = {
         # 6. safety (Defensive Checks: assert/try/guards): monadic error handling (Option/Try) and assertions.
         # C1: constructors/types/sealed/| Null invisible. Try kept: guarded-region opener (immutability_locks dual pre-exists — doc-noted).
         "safety": re.compile(r"\b(require|assert|assume)\b|\bTry\s*[({]"),
-        # 7. safety_neg: safety_bypasses (Unsafe Constructs: null, Any, asInstanceOf, .get, @unchecked)
+        # 7. safety_bypasses (Unsafe Constructs: null, Any, asInstanceOf, .get, @unchecked)
         # BUG FIX: `@unchecked` is `@`-prefixed -- the shared leading
         # \b could only fire when a word char immediately preceded the
         # `@`, never true for how annotations are actually written.

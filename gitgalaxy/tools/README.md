@@ -13,7 +13,7 @@ This folder holds the command-line tools built on the GitGalaxy engine: the CICS
 | [`cobol_to_cobol/`](cobol_to_cobol/README.md) | Expands copybooks, extracts `GalaxyIR` record layouts, parses CSD and twelve CICS macro table families (`DFHSIT`, `PCT`, `PPT`, `FCT`, `DCT` and more), finds dead code, and generates PostgreSQL DDL and least-privilege JCL. | `cobol-refractor` |
 | [`supply_chain_security/`](supply_chain_security/README.md) | Gates the repo's own imports against block and allow lists plus one secrets-risk score, scans for exposed keys, and flags magic-byte mismatches, embedded executable headers and high-entropy data. | `import-policy-gate`, `vault-sentinel`, `xray-inspector` |
 | [`network_auditing/`](network_auditing/README.md) | Extracts HTTP routes from web framework code and compares them with OpenAPI or Swagger specs to list undocumented endpoints. | `api-network-map` |
-| [`terabyte_log_scanning/`](terabyte_log_scanning/README.md) | Streams large log files in bounded memory to mask PII patterns and to search for keywords such as program names. | `pii-leak-hunter`, `terabyte-log-scanner` |
+| [`log_scanning/`](log_scanning/README.md) | Streams large log files in bounded memory to mask PII patterns and to search for keywords such as program names. | `pii-leak-hunter`, `log-scanner` (deprecated alias: `terabyte-log-scanner`) |
 
 ## Mainframe tools, in order
 
@@ -30,7 +30,7 @@ The mainframe toolchain spans three folders that run in sequence.
   - `vault-sentinel` is a two-stage secrets scanner. It blocks files by name, then applies the `hardcoded_secrets` regexes plus its own `EXTRA_SECRETS` patterns. It runs no entropy check.
   - `xray-inspector` runs magic-byte and embedded-header checks, entropy thresholds (string literals 4.8, raw bytes 7.95, dense text runs 5.0) and an indexed-XOR trap.
 - **[`network_auditing/`](network_auditing/README.md)**: `api-network-map` compares extracted controller routes (Spring, Express, FastAPI, Flask, Go and others) with committed OpenAPI or Swagger specs.
-- **[`terabyte_log_scanning/`](terabyte_log_scanning/README.md)**: `pii-leak-hunter` and `terabyte-log-scanner` are line-by-line streaming scanners for masking sensitive tokens and searching logs for keywords.
+- **[`log_scanning/`](log_scanning/README.md)**: `pii-leak-hunter` and `log-scanner` (deprecated alias: `terabyte-log-scanner`) are line-by-line streaming scanners for masking sensitive tokens and searching logs for keywords.
 
 The checks that run inside a `galaxyscope` scan live in [`gitgalaxy/security/`](../security/README.md).
 
@@ -56,7 +56,7 @@ The GitHub Action runs one tool per step.
       - name: Run GitGalaxy Tool
         uses: squid-protocol/gitgalaxy@main
         with:
-          tool: 'vault-sentinel'  # or: galaxyscope, blast, xray-inspector, pii-leak-hunter, terabyte-log-scanner, api-network-map
+          tool: 'vault-sentinel'  # or: galaxyscope, blast, xray-inspector, pii-leak-hunter, log-scanner, api-network-map
           target: '.'
 ```
 

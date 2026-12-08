@@ -117,10 +117,18 @@ def test_a_gate_that_went_red_is_red_with_its_seconds():
 
 def test_a_green_skipped_or_absent_gate_is_a_miss_once_settled():
     expect = {"must_go_red": ["mypy-audit", "doc-refs-audit", "full-suite"]}
-    runs = [_run("mypy-audit"), _run("doc-refs-audit", "skipped")]
+    runs = [_run("mypy-audit"), _run("Small audits", "skipped")]
     r = cc.evaluate(expect, runs, age=cc.MAX_AGE)
     assert r["misses"] == ["mypy-audit", "doc-refs-audit", "full-suite"]
     assert not cc.evaluate(expect, runs, age=HOUR)["misses"] == r["misses"]  # a missing run is pending while young
+
+
+def test_every_check_of_name_matches_a_real_workflow_job():
+    # #10440: folding doc-refs-audit into `Small audits` silently blinded the canary when CHECK_OF kept the old name.
+    workflows_dir = Path(__file__).resolve().parents[2] / ".github" / "workflows"
+    wf_text = "\n".join(p.read_text(encoding="utf-8") for p in sorted(workflows_dir.glob("*.yml")))
+    for gate, check in cc.CHECK_OF.items():
+        assert f"name: {check}" in wf_text or f"\n  {check}:" in wf_text, f"{gate} -> {check!r} not in any workflow"
 
 
 def test_an_unfinished_check_leaves_the_pr_open_until_it_is_old():

@@ -508,6 +508,7 @@ static int expand_cat(Ssa *s, int k) {
     s[depth - 1].par = src.par;
     s[depth - 1].path = src.path; /* #4893: D on the C SSA codes the C segment's own level */
     s[depth - 1].first = src.first;
+    s[depth - 1].norepl = src.norepl; /* #4893: N beside D on the C SSA (a get-hold) leaves the C segment out of the path REPL */
     return depth + k - 1;
 }
 
@@ -661,7 +662,7 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
     int is_gnp = !strncmp(fn, "GNP ", 4) || !strncmp(fn, "GHNP", 4);
     if (k > 1 && s[0].cat)
         for (int i = 0; i < k; i++)
-            if ((s[i].par && (i > 0 || is)) || (s[i].first && (i > 0 || !(gu || is))) || (s[i].last && i > 0) || (s[i].path && (i > 0 || is)) || (s[i].enq && (i > 0 || is)) || ((s[i].up || s[i].vee) && (i > 0 || is)) || s[i].norepl) /* #4893: L, P, Q, U and V on the C SSA of a get are accepted, F too on a GU and an ISRT */
+            if ((s[i].par && (i > 0 || is)) || (s[i].first && (i > 0 || !(gu || is))) || (s[i].last && i > 0) || (s[i].path && i > 0) || (s[i].enq && (i > 0 || is)) || ((s[i].up || s[i].vee) && i > 0) || (s[i].norepl && i > 0)) /* #4893: L, P, Q, U and V on the C SSA of a get are accepted, F too on a GU and an ISRT */
                 refuse("the command code C beside another SSA with a command code");
     for (int i = 0; i < k; i++) {
         /* #4893: L beside C on the C SSA of a get or ISRT is accepted (lower SSAs may follow): every key is unique, so the last twin that satisfies it is the only one */
@@ -673,7 +674,6 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
             snprintf(what, sizeof what, "the command code D on a %.4s", fn);
             refuse(what);
         }
-        if (s[i].path && s[i].cat && is) refuse("the command code D beside C"); /* #4893: D on the C SSA of a get codes the C segment's own level (no effect when it is the last SSA) */
         if (s[i].norepl && (fn[0] != 'G' || fn[1] != 'H' || !s[i].path)) {
             char what[64];
             snprintf(what, sizeof what, "the command code N other than with D on a get-hold call (%.4s)", fn);
@@ -684,7 +684,7 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
             snprintf(what, sizeof what, "the command code Q on a %.4s", fn);
             refuse(what);
         }
-        if ((s[i].up || s[i].vee) && fn[0] != 'G') {
+        if ((s[i].up || s[i].vee) && fn[0] != 'G' && !(is && s[i].cat)) { /* #4893: U / V on an ISRT's C SSA (Table 57 allows them on ISRT): ignored, the C SSA is qualified */
             char what[48];
             snprintf(what, sizeof what, "the command code %c on a %.4s", s[i].up ? 'U' : 'V', fn);
             refuse(what);

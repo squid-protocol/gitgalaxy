@@ -932,6 +932,7 @@ class RecordKeeper:
                 method_count INTEGER,
                 state_entanglement REAL,
                 method_arities TEXT,
+                qualified_name TEXT,
                 FOREIGN KEY(file_id) REFERENCES file_data(id) ON DELETE CASCADE
             )
         """)
@@ -1032,7 +1033,7 @@ class RecordKeeper:
         # `COPY X IN LIB` of one member can reach different files). NULL otherwise.
         _ensure_columns(cursor, "edge_data", ["copy_libraries TEXT"])
 
-        # #3200: one row per mainframe invocation site; schema and its comments: fact_channels.py.
+        # #3200: one row per mainframe invocation site; schema and its comments: core/fact_channels/call_site.py.
         # Every fact channel's table, in registry order (#3383): a new channel is one CHANNELS entry, no line here.
         for channel in CHANNELS:
             create_channel_table(cursor, channel.name, _ensure_columns)
@@ -1480,6 +1481,8 @@ class RecordKeeper:
         self._heal_column(cursor, "function_data", "calls_out_expr_chains", "TEXT")
         self._heal_column(cursor, "function_data", "calls_out_call_assigns", "TEXT")
         self._heal_column(cursor, "class_data", "method_arities", "TEXT")
+        # #10123: a nested Ruby / Crystal class's full module path, for delta-scan resolution. NULL elsewhere.
+        self._heal_column(cursor, "class_data", "qualified_name", "TEXT")
         # Decorators applied to the function, aligned like calls_out_to /
         # calls_out_qualifiers (the resolver's kind='decorator' edges).
         self._heal_column(cursor, "function_data", "decorated_by", "TEXT")
@@ -2168,6 +2171,7 @@ class RecordKeeper:
                         json.dumps(cls["method_arities"], sort_keys=True, separators=(",", ":"))
                         if cls.get("method_arities")
                         else None,
+                        cls.get("qualified_name"),
                     )
                 )
                 class_id_map[cls.get("name")] = class_id
@@ -2292,8 +2296,8 @@ class RecordKeeper:
                 """
                 INSERT INTO class_data (
                     file_id, class_name, inheritance_parents,
-                    method_count, state_entanglement, method_arities
-                ) VALUES (?, ?, ?, ?, ?, ?)
+                    method_count, state_entanglement, method_arities, qualified_name
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
             """,
                 all_class_rows,
             )
@@ -2532,8 +2536,7 @@ class RecordKeeper:
         if call_sites:
             _insert_resolved_channel(cursor, CALL_SITE_CHANNEL, call_sites, path_to_file_id, repo_name, commit_hash)
 
-        # #3383: the registered per-file fact channels (dataset, record, sql_table, csd_resource,
-        # screen_field, cics_resource) -- declared in gitgalaxy/core/fact_channels.py.
+        # #3383: the registered per-file fact channels -- declared in gitgalaxy/core/fact_channels/.
         for channel in CHANNELS:
             if channel.resolved:
                 continue

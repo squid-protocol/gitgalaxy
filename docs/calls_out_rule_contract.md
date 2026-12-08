@@ -100,6 +100,10 @@ A construction through the surrounding class is the same call (#10123): `self.cl
 `::Api::Client.new` read as `Foo` and `Api::Client` (the root `::` joins nothing before it). A bare `new` in an
 instance method is an instance-method call and draws no construction. Known misses: a local
 variable named `new`, and an owner that is a module (a module and a class cannot be told apart).
+Classes of one name in different modules are told apart by their full module path (#10123): `Alpha::Widget.new`
+reaches `Alpha::Widget`, written nested or as `class Alpha::Widget`, when exactly one class has that path and no
+longer path ends in it. An unscoped or partly scoped name, a path declared in two files, two such classes in one
+file, and a message sent to the object built are not told apart.
 A *pattern* is not a call, even though it is spelled like one (#3641, decided by Joe
 2026-09-25): rust `Data::Struct(x) =>` and `Ok(t) =>` in a `match`, and any destructuring
 pattern that only tests or binds, construct nothing. The same `Ok(t)` in an expression is a
@@ -120,7 +124,11 @@ library names included (unlike Kotlin's trailing lambda, #6266); a dotted type n
 (`package a.b {`, `extends a.B {`) is not a call. The receiver-less form (`synchronized {..}`, `intercept[E] {..}`,
 #10126) is read where an expression may start: not a declaration, parent, type ascription or refinement, and not after
 another operand. Infix `xs map {..}` (also `lock synchronized {..}`, `"a" in {..}`) is read when a non-keyword operand (a name, a
-closing `)` `]` `}` or a literal) and a space precede the name on its line; it carries no receiver. `xs.map:`, a `{` on the next line and a bare
+closing `)` `]` `}` or a literal) and a space precede the name on its line; it carries no receiver.
+A Scala 3 colon argument (#10126) is read when deeper-indented lines follow: `xs.foreach:` and `xs.map: x =>` call
+`foreach` / `map`; a receiver-less `locally:` only in this block form (`self: Base =>` is a self type). A `:` that ends a
+template head, a parent list or a name inside `(` / `[` is not a call, and neither is the one-line `xs.map: x => x`
+(a type ascription). Infix `xs map:`, a `{` on the next line and a bare
 call after a line ending in `,` are not read. A leading infix word on a continuation line is told apart by its deeper
 indent; one written at the same indent is read as a call.
 

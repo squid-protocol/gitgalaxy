@@ -510,3 +510,19 @@ def test_split_wall_prefers_the_walls_at_that_part_count_and_never_reads_the_tab
 def test_the_workflow_reads_as_many_runs_as_the_planner_defaults_to():
     text = (WORKFLOWS / "full-suite-gate.yml").read_text(encoding="utf-8")
     assert f"--gate --history-runs {plan.HISTORY_RUNS} " in text
+
+
+def test_ubuntu_312_inherits_ubuntu_311_history_when_omitted_from_main(durations):
+    n0 = _leg(plan.gate_plan(durations), "ubuntu-latest", "3.12")["splits"]
+    hist = plan.leg_walls(_runs("ubuntu-latest", "3.11", n0, [19.0, 21.5, 20.0], step_cap=25))
+    got = _leg(plan.gate_plan(durations, history=hist), "ubuntu-latest", "3.12")
+    assert got["step_timeout"] >= 25 or got["splits"] > n0  # 21.5 + 4 = 25.5 -> step cap >= 26, or split to n0+1
+
+
+def test_e2e_plan_raises_timeout_from_measured_shard_walls():
+    e2e_durs = plan.load_durations(plan.E2E_DURATIONS)
+    base = plan.e2e_plan(e2e_durs)
+    raised = plan.e2e_plan(e2e_durs, walls=[31.0, 33.0, 32.0])
+    assert raised["timeout"] == 43  # ceil(33 * 1.3) = 43 <= E2E_TIMEOUT_CEILING (45)
+    assert raised["timeout"] >= base["timeout"]
+    assert "--e2e --history-runs 10" in (WORKFLOWS / "equivalence-e2e.yml").read_text(encoding="utf-8")

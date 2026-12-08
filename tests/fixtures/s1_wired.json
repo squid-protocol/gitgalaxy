@@ -1,0 +1,299 @@
+{
+  "format": "s1-wired/1",
+  "estates": {
+    "aws-mainframe-modernization-carddemo": {
+      "counts": {
+        "jobs": 55,
+        "not_measured": 0,
+        "tested": 55,
+        "no_hole": 13,
+        "holes_by_kind": {
+          "application": 3,
+          "build": 11,
+          "runner": 2,
+          "utility": 26
+        },
+        "flow_matches": 55,
+        "flow": {
+          "answered": 9,
+          "modelled_no_tests": 46
+        },
+        "wired_both": 13
+      },
+      "census_jobs": [
+        "ACCTFILE",
+        "CARDFILE",
+        "CBADMCDJ",
+        "CBEXPORT",
+        "CBIMPORT",
+        "CBLDBMS",
+        "CBPAUP0J",
+        "CICCMP",
+        "CIDBCMP",
+        "CLOSEFIL",
+        "CNJBATMP",
+        "COMBTRAN",
+        "CREADB2",
+        "CREASTMT",
+        "CUSTFILE",
+        "DALYREJS",
+        "DBPAUTP0",
+        "DEFCUST",
+        "DEFGDGB",
+        "DEFGDGD",
+        "DISCGRP",
+        "DUSRSECJ",
+        "ESDSRRDS",
+        "FTPJCLS",
+        "IMSMQCMP",
+        "INTCALC",
+        "INTRDRJ1",
+        "INTRDRJ2",
+        "LISTFILS",
+        "LOADPADB",
+        "MNTTRDB2",
+        "OPENFIL",
+        "POSTTRAN",
+        "PRTCATBL",
+        "RACFCMDS",
+        "READACCT",
+        "READCARD",
+        "READCUST",
+        "READXREF",
+        "REPRTEST",
+        "REPTFILE",
+        "SORTTEST",
+        "TCATBALF",
+        "TRANBKP",
+        "TRANCATG",
+        "TRANEXTR",
+        "TRANFILE",
+        "TRANIDX",
+        "TRANREPT",
+        "TRANTYPE",
+        "TXT2PDF1",
+        "UNLDGSAM",
+        "UNLDPADB",
+        "WAITSTEP",
+        "XREFFILE"
+      ],
+      "wired_jobs": [
+        "CBEXPORT",
+        "CBIMPORT",
+        "CBPAUP0J",
+        "CREASTMT",
+        "INTCALC",
+        "LOADPADB",
+        "MNTTRDB2",
+        "POSTTRAN",
+        "READACCT",
+        "READCARD",
+        "READCUST",
+        "READXREF",
+        "WAITSTEP"
+      ]
+    },
+    "cics-async-api-credit-card-application-example": {
+      "counts": {
+        "jobs": 0,
+        "not_measured": 0,
+        "tested": 0,
+        "no_hole": 0,
+        "holes_by_kind": {},
+        "flow_matches": 0,
+        "flow": {},
+        "wired_both": 0
+      },
+      "census_jobs": [],
+      "wired_jobs": []
+    },
+    "cics-banking-sample-application-cbsa": {
+      "counts": {
+        "jobs": 46,
+        "not_measured": 0,
+        "tested": 46,
+        "no_hole": 0,
+        "holes_by_kind": {
+          "application": 1,
+          "build": 9,
+          "utility": 36
+        },
+        "flow_matches": 41,
+        "flow": {
+          "modelled_tests": 1,
+          "modelled_no_tests": 40,
+          "refused": 4,
+          "unacted": 1
+        },
+        "wired_both": 0
+      },
+      "census_jobs": [
+        "ASMNCOPT",
+        "BANKDATA",
+        "BTCHSQL",
+        "COMPALL",
+        "CREDB00",
+        "CREI101",
+        "CREI201",
+        "CREI301",
+        "CRELIBS",
+        "CRESG01",
+        "CRESG02",
+        "CRESG03",
+        "CRETB01",
+        "CRETB02",
+        "CRETB03",
+        "CRETS01",
+        "CRETS02",
+        "CRETS03",
+        "DB2BIND",
+        "DROPDB2",
+        "DRPDB00",
+        "DRPI101",
+        "DRPI201",
+        "DRPI301",
+        "DRPSG01",
+        "DRPSG02",
+        "DRPSG03",
+        "DRPTB01",
+        "DRPTB02",
+        "DRPTB03",
+        "DRPTS01",
+        "DRPTS02",
+        "DRPTS03",
+        "HBANKCSD",
+        "INSTDB2",
+        "PLOP1",
+        "RACF001",
+        "REPLCICS",
+        "REPLSIP",
+        "RESTCICS",
+        "RESTZOSC",
+        "SHUTCICS",
+        "SHUTZOSC",
+        "TEST",
+        "TMP",
+        "ZOSCSEC"
+      ],
+      "wired_jobs": []
+    },
+    "cics-genapp": {
+      "counts": {
+        "jobs": 29,
+        "not_measured": 0,
+        "tested": 29,
+        "no_hole": 0,
+        "holes_by_kind": {
+          "build": 21,
+          "utility": 8
+        },
+        "flow_matches": 29,
+        "flow": {
+          "modelled_tests": 5,
+          "modelled_no_tests": 24
+        },
+        "wired_both": 0
+      },
+      "census_jobs": [
+        "<CMASAPPL>",
+        "<WUIAPPL>",
+        "CICSCNCS",
+        "CICSSTSQ",
+        "DEFCPSM",
+        "EYUDREP",
+        "EYUWREP",
+        "GENABIND",
+        "GENACOMP",
+        "GENACSD",
+        "GENADB2",
+        "GENALL",
+        "GENAMAP",
+        "GENASOAP",
+        "GENASTL",
+        "GENAVSAM",
+        "GENAWSIM"
+      ],
+      "wired_jobs": []
+    },
+    "dbb-mortgage-application": {
+      "counts": {
+        "jobs": 3,
+        "not_measured": 0,
+        "tested": 3,
+        "no_hole": 0,
+        "holes_by_kind": {
+          "build": 1,
+          "utility": 2
+        },
+        "flow_matches": 3,
+        "flow": {
+          "modelled_tests": 2,
+          "modelled_no_tests": 1
+        },
+        "wired_both": 0
+      },
+      "census_jobs": [
+        "BGZGIT",
+        "BGZOPUT",
+        "BLDMORT"
+      ],
+      "wired_jobs": []
+    },
+    "example-health-apis": {
+      "counts": {
+        "jobs": 8,
+        "not_measured": 0,
+        "tested": 8,
+        "no_hole": 0,
+        "holes_by_kind": {
+          "build": 4,
+          "utility": 4
+        },
+        "flow_matches": 8,
+        "flow": {
+          "modelled_tests": 2,
+          "modelled_no_tests": 6
+        },
+        "wired_both": 0
+      },
+      "census_jobs": [
+        "HCAZBIND",
+        "HCMACOMP",
+        "HCZACSD",
+        "HCZMDB2",
+        "HCZMMAP"
+      ],
+      "wired_jobs": []
+    },
+    "zecs": {
+      "counts": {
+        "jobs": 10,
+        "not_measured": 0,
+        "tested": 10,
+        "no_hole": 0,
+        "holes_by_kind": {
+          "build": 7,
+          "runner": 3
+        },
+        "flow_matches": 10,
+        "flow": {
+          "modelled_no_tests": 10
+        },
+        "wired_both": 0
+      },
+      "census_jobs": [
+        "ASMZECS",
+        "CONFIG",
+        "CSDZECS",
+        "CSDZECSN",
+        "CSDZECSR",
+        "CSDZECSS",
+        "DEFEXPR",
+        "DEFZC##",
+        "ZC##DC",
+        "ZC##SD"
+      ],
+      "wired_jobs": []
+    }
+  }
+}

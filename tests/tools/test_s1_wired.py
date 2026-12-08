@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -108,3 +109,30 @@ def test_an_unreproduced_answer_is_a_mismatch_and_typrun_is_not_acted_on():
     assert s1._flow_of("m.jcl", "J", rows, {}, "why")[0] == "unacted"  # TYPRUN comes before a refusal
     plain = job_flow.jcl_job_flow("//J JOB (A)\n//A EXEC PGM=X\n")
     assert s1._flow_of("m.jcl", "J", plain, {}, "IF nested too deep")[0] == "refused"
+
+
+def test_fixture_payload_and_load_roundtrip(estate, tmp_path):
+    _, res = estate
+    payload = s1.fixture_payload([res])
+    assert payload["format"] == s1.FORMAT
+    row = payload["estates"]["synthetic"]
+    assert row["counts"] == res.counts()
+    assert row["census_jobs"] == ["CONDJOB", "ONE", "RUNJOB", "TWO", "UTILJOB"]
+    assert row["wired_jobs"] == ["CONDJOB", "ONE", "RUNJOB", "TWO"]
+    out = tmp_path / "s1.json"
+    out.write_text(json.dumps(payload), encoding="utf-8")
+    assert s1.load(out) == payload["estates"]
+    assert s1.load(tmp_path / "missing.json") == {}
+
+
+def test_census_and_estate_size_skip_hidden_dot_directories(tmp_path):
+    """Hidden dirs like `.expanded/` are skipped by Aperture and must not be double-counted in the JCL census."""
+    import estate_size
+
+    root = tmp_path / ".corpora" / "est"  # hidden parent above root stays allowed
+    (root / "jcl" / ".expanded").mkdir(parents=True)
+    (root / "jcl" / "RUN.jcl").write_text(RUNS, encoding="utf-8")
+    (root / "jcl" / ".expanded" / "RUN.JCL").write_text(RUNS, encoding="utf-8")
+    assert s1.census_jobs(root) == [("jcl/RUN.jcl", "RUNJOB")]
+    measured = estate_size.measure_estate(root, [], "est")
+    assert measured["jcl_members"] == 1 and measured["jcl_jobs"] == 1

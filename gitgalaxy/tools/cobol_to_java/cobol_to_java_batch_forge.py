@@ -28,10 +28,13 @@
 #                         bypasses the step, as JCL does;
 #   JclSteps              the tasklets: a program step calls its service's `runBatch(dds, parm)`
 #                         and records RETURN-CODE; IEFBR14 creates / deletes datasets per
-#                         their DISP; IEBGENER copies SYSUT1 to SYSUT2 (appending
-#                         with DISP=MOD, else a DUMMY SYSUT1 leaves SYSUT2
-#                         empty); any other utility
-#                         (SORT, IDCAMS, ...) fails the job unless
+#                         their DISP; IEBGENER / ICEGENER copies SYSUT1 to SYSUT2 (appending
+#                         with DISP=MOD, else a DUMMY SYSUT1 leaves SYSUT2 empty, refusing
+#                         non-empty SYSIN editing decks); IDCAMS REPRO (`det/idcams.py`)
+#                         copies records and DFSORT (`SORT` / `DFSORT` / `ICEMAN`,
+#                         `det/dfsort.py`) lowers supported control statements to COBOL
+#                         (anything outside the modeled subset is refused by name); any other
+#                         unimplemented utility fails the job unless
 #                         gitgalaxy.batch.skip-unimplemented -- never a silent success;
 #   JclJobLauncher        runs a job by its JCL name (the REST endpoint, and the programs
 #                         that submit jobs through the internal reader: job_submissions);

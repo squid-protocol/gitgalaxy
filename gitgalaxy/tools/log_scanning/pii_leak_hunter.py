@@ -12,8 +12,8 @@ import re
 import sys
 import time
 from collections import defaultdict
-from pathlib import Path
 from collections.abc import Callable
+from pathlib import Path
 
 from gitgalaxy.core.source_text import decode_bytes
 from gitgalaxy.tools.readiness.offline import add_flag, enforce

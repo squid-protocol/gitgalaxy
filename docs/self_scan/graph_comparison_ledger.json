@@ -34613,7 +34613,6 @@
       },
       "haskell": {
         "fn:engine-attributes-to-another-function": 1,
-        "fp:callback-attribution": 3,
         "fp:not-a-call-in-ts": 9,
         "fp:outside-ts-function": 18
       },

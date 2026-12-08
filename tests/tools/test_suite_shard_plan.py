@@ -439,9 +439,7 @@ def test_every_planned_step_cap_clears_the_measured_worst_by_the_checked_margin(
 
     n0 = _leg(plan.gate_plan(durations), os_name, py)["splits"]
     hist = plan.leg_walls(_runs(os_name, py, n0, [worst - 1, worst, worst - 1], step_cap=40))
-    got = _leg(plan.gate_plan(durations, history=hist), os_name, py)
-    if got["splits"] != n0:  # measured slow: rebalanced to more parts, which have no history yet
-        return
+    got = _leg(plan.gate_plan(durations, history=hist), os_name, py)  # a rebalanced leg keeps the margin too (#10552)
     assert not glm.tight({(os_name, py, 2): (got["step_timeout"], worst, 3)}, plan.GATE_MIN_MARGIN_MIN)
     if worst == 18:  # the 2026-11-29 case (18.1 min) planned step 21
         assert got["step_timeout"] >= 22
@@ -526,3 +524,54 @@ def test_e2e_plan_raises_timeout_from_measured_shard_walls():
     assert raised["timeout"] == 43  # ceil(33 * 1.3) = 43 <= E2E_TIMEOUT_CEILING (45)
     assert raised["timeout"] >= base["timeout"]
     assert "--e2e --history-runs 10" in (WORKFLOWS / "equivalence-e2e.yml").read_text(encoding="utf-8")
+
+
+# #10552: a part count the plan has only just chosen is sized from the walls measured at fewer parts
+LEG_NAMES = [(o, p) for o, p, _speed in plan.LEGS]
+
+
+def test_ubuntu_311_resplit_to_three_parts_keeps_the_two_part_cap(durations, monkeypatch):
+    # 2026-12-08: walls just over 23 min at 2 parts moved the leg to 3 parts with a 20 / 17 cap, and part 3 was cut
+    # (`_job` keeps whole minutes, so the measured 23.3 is written as 24)
+    monkeypatch.setattr(plan, "GATE_MAX_PARTS", 3)
+    hist = plan.leg_walls(_runs("ubuntu-latest", "3.11", 2, [22.0, 24.0, 24.0], step_cap=27))
+    got = _leg(plan.gate_plan(durations, history=hist), "ubuntu-latest", "3.11")
+    assert got["splits"] == 3
+    assert got["step_timeout"] >= 28
+
+
+@pytest.mark.parametrize("splits", [2, 3, 4])
+@pytest.mark.parametrize("os_name,py", LEG_NAMES)
+def test_every_leg_at_a_new_part_count_covers_the_walls_at_fewer_parts(os_name, py, splits):
+    hist = plan.leg_walls(_runs(os_name, py, splits - 1, [22.0, 26.0, 24.0], step_cap=30))
+    cut_once = plan.leg_walls(_runs(os_name, py, splits, [17.0], step_cap=17))  # one wall at `splits` decides nothing
+    for history in (hist, {**hist, **cut_once}):
+        assert plan.worst_wall(os_name, py, splits, history) == 26.0
+        assert plan.step_floor(os_name, py, splits, history) >= 26 + plan.GATE_MIN_MARGIN_MIN
+
+
+@pytest.mark.parametrize("os_name,py", LEG_NAMES)
+def test_walls_at_fewer_parts_yield_to_enough_walls_of_their_own_and_thin_ones_are_ignored(os_name, py):
+    fewer = _runs(os_name, py, 2, [26.0, 26.0, 26.0])
+    own = _runs(os_name, py, 3, [12.0, 13.0, 12.0])
+    assert plan.worst_wall(os_name, py, 3, plan.leg_walls([*fewer, *own])) == 13.0
+    thin = plan.leg_walls(_runs(os_name, py, 2, [34.0, 34.0]))  # under HISTORY_MIN_OBS
+    assert plan.worst_wall(os_name, py, 3, thin) == plan.SLOWEST_SEEN_MIN.get((os_name, py), 0)
+
+
+def test_ubuntu_312_takes_the_sibling_walls_at_fewer_parts():
+    hist = plan.leg_walls(_runs("ubuntu-latest", "3.11", 2, [22.0, 23.0, 23.0]))
+    assert plan.worst_wall("ubuntu-latest", "3.12", 3, hist) == 23.0
+    assert plan.worst_wall("windows-latest", "3.12", 3, hist) == plan.SLOWEST_SEEN_MIN[("windows-latest", "3.12")]
+
+
+def test_every_sharded_pytest_run_in_every_workflow_balances_by_least_duration():
+    # the default (duration_based_chunks) cuts contiguous slices: unknown tests pile into one part (#5133, #10552)
+    seen = []
+    for wf in sorted(WORKFLOWS.glob("*.yml")):
+        text = wf.read_text(encoding="utf-8").replace("\\\n", " ")
+        for line in text.splitlines():
+            if "--splits " in line and not line.lstrip().startswith("#"):
+                seen.append(wf.name)
+                assert "--splitting-algorithm least_duration" in line, (wf.name, line.strip())
+    assert {"full-suite-gate.yml", "smoke-test.yml", "equivalence-e2e.yml", "mainframe-ground-truth.yml"} <= set(seen)

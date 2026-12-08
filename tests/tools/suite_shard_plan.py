@@ -82,6 +82,7 @@ GATE_MARGIN_SLACK_MIN = 1
 # 24 min while the plan read nightlies only). 20 runs is about two days. A part count with too few observations of its
 # own (a busy queue halves the parts; a leg just rebalanced) is judged from the walls measured at MORE parts, scaled up
 # (`split_wall`), and a split that measured walls ask for is bounded by GATE_MAX_PARTS, not the busy cap.
+# #10552: that leg's CAP is also never sized below the walls measured at fewer parts (`worst_wall`).
 HISTORY_RUNS = 20
 HISTORY_MIN_OBS = 3
 SPLIT_ABOVE_MIN = GATE_TARGET_S / 60 * 1.15
@@ -134,14 +135,36 @@ def _seen_walls(
     return exact
 
 
+def worst_wall(os_name: str, py: str, splits: int, history: dict[tuple[str, str, int], list[float]] | None) -> float:
+    """The worst wall (minutes) that sizes the cap of a leg at `splits` parts; 0 when there is nothing to go on.
+
+    HISTORY_MIN_OBS or more walls at `splits` (or a sibling Python on the same OS) speak for themselves. Otherwise it
+    is the slower of SLOWEST_SEEN_MIN and the walls measured at FEWER parts (the sibling's when the leg has none): a
+    part count the plan has only just chosen must not get a shorter cap than the plan it replaces (#10552)."""
+    seen = _seen_walls(os_name, py, splits, history)
+    if len(seen) >= HISTORY_MIN_OBS:
+        return max(seen)
+    fewer = 0.0
+    for version in (py, HISTORY_FALLBACK_PY.get((os_name, py))):
+        fewer = max(
+            (
+                max(walls)
+                for (o, p, parts), walls in (history or {}).items()
+                if (o, p) == (os_name, version) and parts < splits and len(walls) >= HISTORY_MIN_OBS
+            ),
+            default=0.0,
+        )
+        if fewer:
+            break
+    return max(fewer, SLOWEST_SEEN_MIN.get((os_name, py), 0))
+
+
 def step_floor(os_name: str, py: str, splits: int, history: dict[tuple[str, str, int], list[float]] | None) -> int:
     """The lowest step cap (minutes) the planner writes for a leg at `splits` parts; 0 when it has nothing to go on.
 
-    The worst wall is the measured one with HISTORY_MIN_OBS or more observations (falling back to sibling Python
-    versions on the same OS), else SLOWEST_SEEN_MIN's. gate_leg_margin's `--replan` asks this too, so the report
-    and the plan cannot disagree (#10204, #10425)."""
-    seen = _seen_walls(os_name, py, splits, history)
-    worst = max(seen) if len(seen) >= HISTORY_MIN_OBS else SLOWEST_SEEN_MIN.get((os_name, py), 0)
+    Built on `worst_wall`. gate_leg_margin's `--replan` asks this too, so the report and the plan cannot disagree
+    (#10204, #10425)."""
+    worst = worst_wall(os_name, py, splits, history)
     return math.ceil(worst + GATE_MIN_MARGIN_MIN + GATE_MARGIN_SLACK_MIN) if worst else 0
 
 
@@ -231,8 +254,7 @@ def gate_plan(
         while n < GATE_MAX_PARTS and split_wall(os_name, py, n, history) > SPLIT_ABOVE_MIN:
             n += 1  # measured too slow at n parts: one more part, not a longer cap
         t = sp.timeout_minutes(weight, n, GATE_SETUP_S, JOBS, GATE_TIMEOUT_FLOOR, GATE_TIMEOUT_CEILING)
-        seen = _seen_walls(os_name, py, n, history)
-        worst = max(seen) if len(seen) >= HISTORY_MIN_OBS else SLOWEST_SEEN_MIN.get((os_name, py), 0)
+        worst = worst_wall(os_name, py, n, history)
         floor = step_floor(os_name, py, n, history)
         margin_floor = floor + STEP_MARGIN_MIN if floor else 0
         t = min(GATE_TIMEOUT_CEILING, max(t, math.ceil(worst * SEEN_HEADROOM), margin_floor))

@@ -1121,6 +1121,10 @@ def _scm_positions(node: Any, head: str) -> list[Any]:
     return []
 
 
+# `#;(..)` is `sexp_comment` in tree-sitter-language-pack 1.21 and `comment` in 1.20: no code inside either name
+_SCM_UNREAD = ("sexp_comment", "comment", "quote", "quasiquote")
+
+
 def scheme_shapes(source: bytes) -> list[Shape]:
     import tree_sitter_language_pack  # lazy: only mining needs it
 
@@ -1133,8 +1137,8 @@ def scheme_shapes(source: bytes) -> list[Shape]:
     names: set[tuple[int, int]] = set()  # lists that are not calls
     opaque: list[tuple[int, int]] = []
     for node, ancestors in _walk(root):
-        if node.type in ("sexp_comment", "quote", "quasiquote") or node.type != "list":
-            if node.type in ("sexp_comment", "quote", "quasiquote"):
+        if node.type in _SCM_UNREAD or node.type != "list":
+            if node.type in _SCM_UNREAD:
                 opaque.append(_span(node))
             continue
         span = _span(node)
@@ -2869,7 +2873,7 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
             continue
         if word not in words:
             continue
-        if lang == "scheme" and any(a.type in ("quote", "quasiquote", "sexp_comment") for a in ancestors):
+        if lang == "scheme" and any(a.type in _SCM_UNREAD for a in ancestors):
             continue  # quoted data and `#;` datums are no code, like a comment
         parent = ancestors[-1].type
         if word == "from" and parent != "export_statement":

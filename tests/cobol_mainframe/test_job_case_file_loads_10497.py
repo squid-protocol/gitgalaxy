@@ -145,6 +145,38 @@ def test_a_jcl_the_harness_does_not_model_is_refused_by_name(old, new, why, tmp_
     assert rc == 1 and not seen and why in report["steps"][0]["stopped"]
 
 
+def _gener(sysut2):
+    return (
+        "//SUB     EXEC PGM=IEBGENER\n//SYSPRINT DD SYSOUT=*\n//SYSIN    DD DUMMY\n"
+        f"//SYSUT1   DD DSN=APP.JCL(NEXT),DISP=SHR\n//SYSUT2   DD {sysut2}\n"
+    )
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "at"),
+    [
+        ("//S1      EXEC", _gener("SYSOUT=(A,INTRDR)") + "//S1      EXEC", "SUB DD SYSUT2"),
+        ("//S4      EXEC", _gener("SYSOUT=(A,INTRDR),DCB=(LRECL=80,BLKSIZE=80)") + "//S4      EXEC", "SUB DD SYSUT2"),
+        ("//S4      EXEC", _gener("SYSOUT=(,INTRDR)") + "//S4      EXEC", "SUB DD SYSUT2"),
+        ("//OUTDD    DD DISP=SHR,\n//            DSN=APP.K", "//OUTDD    DD SYSOUT=(A,INTRDR)", "S3 DD OUTDD"),
+        ("//SYSPRINT DD SYSOUT=*", "//SYSPRINT DD SYSOUT=(A,\n//            INTRDR)", "S1 DD SYSPRINT"),
+        ("//S1      EXEC", "//P       EXEC PGM=IEFBR14\n//R DD SYSOUT=(A,INTRDR)\n//S1      EXEC", "P DD R"),
+    ],
+)
+def test_a_dd_routed_to_the_internal_reader_is_refused_by_name(old, new, at, tmp_path, monkeypatch):
+    assert old in JCL
+    rc, report, seen = _run(tmp_path, monkeypatch, _job(), jcl=JCL.replace(old, new, 1))
+    assert rc == 1 and not seen
+    assert f"JCL step {at}: SYSOUT to the internal reader (INTRDR)" in report["steps"][0]["stopped"]
+
+
+@pytest.mark.parametrize("sysout", ["*", "A", "(A)", "(A,INTRDR2)", "(A,PGMX)"])
+def test_a_spool_dd_that_is_not_the_internal_reader_still_runs(sysout, tmp_path, monkeypatch):
+    jcl = JCL.replace("//SYSPRINT DD SYSOUT=*", f"//SYSPRINT DD SYSOUT={sysout}", 1)
+    rc, report, _ = _run(tmp_path, monkeypatch, _job(), jcl=jcl)
+    assert rc == 0, report["steps"][0]
+
+
 def _sdsf(name="CLOSE", commands=("/F CICSA,'CEMT SET FIL(F1 ) CLO'",), exec_="PGM=SDSF", dds=None):
     dds = (
         ["//ISFOUT   DD SYSOUT=*", "//CMDOUT   DD SYSOUT=*", "//ISFIN    DD *", *commands, "/*"] if dds is None else dds

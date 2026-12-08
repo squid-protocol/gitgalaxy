@@ -58,6 +58,10 @@ step after one of those), `COND=`, a JCL `IF` / `PROC` / `INCLUDE`, a DD
 of the JCL the case does not declare (or the reverse), and a DD wired to another dataset than the JCL's DSN. A step ending
 above 0 stops the case. Its `inputs` ({DD: `@corpus/<file>`}) are fixed-block files read byte for byte (the shipped EBCDIC
 `.PS`), never text lines. No COBOL runs: the model is the oracle and the Java must agree with it.
+A cluster DD of an ESDS or RRDS says `"organization": "ESDS"|"RRDS"` and has no key (ESDSRRDS): the case does not seed it,
+the deck must DEFINE it, and it must end as declared. A DD name that stands for different datasets in different JCL steps is
+declared per step, `STEP.DD`. A sequential DD may serve two JCL steps only when neither changes its records (what one step
+writes is not carried to the next).
 """
 
 from __future__ import annotations
@@ -149,13 +153,17 @@ def load_steps(job: dict[str, Any], load_case: Any) -> dict[str, dict[str, Any]]
         out[name] = {"kind": "idcams", "program": "IDCAMS", "datasets": {
             dd: {"organization": "indexed" if "cluster" in d else "sequential",
                  **{k: v for k, v in d.items() if k in ("reclen", "keys", "compare")},
-                 **({"compare": True} if "cluster" in d or "path" in d else {})} for dd, d in dds.items()}}  # fmt: skip
+                 **({"compare": True} if "cluster" in d or "path" in d else {}),
+                 **({"organization": "sequential"} if "organization" in d else {})}  # an ESDS / RRDS has no key
+            for dd, d in dds.items()}}  # fmt: skip
     return out
 
 
-def jcl_idcams_steps(text: str, not_issued: list[str] | None = None) -> list[tuple[str, dict[str, str | None]]]:
+def jcl_idcams_steps(
+    text: str, not_issued: list[str] | None = None, step_ids: list[str] | None = None
+) -> list[tuple[str, dict[str, str | None]]]:
     """(in-stream SYSIN, {DD: DSN}) of each IDCAMS step, in JCL order, of a job whose other steps are only SDSF file
-    state commands (#10497); those are appended to `not_issued`. SYSIN and SYSPRINT are the deck and the listing, not
+    state commands (#10497); those are appended to `not_issued`, each IDCAMS step's name to `step_ids`. SYSIN and SYSPRINT are the deck and the listing, not
     datasets of the step."""
     code = text.replace("\r\n", "\n")
     bodies = job_flow._instream_bodies(code, None)
@@ -173,6 +181,8 @@ def jcl_idcams_steps(text: str, not_issued: list[str] | None = None) -> list[tup
                 sdsf.append((name, []))
             elif program == "PGM=IDCAMS" and "COND=" not in operands.upper():
                 steps.append(([], {}))
+                if step_ids is not None:
+                    step_ids.append(name)
             else:
                 raise Unsupported(
                     f"JCL step {name}: only an unconditional EXEC PGM=IDCAMS, or PGM=SDSF with no other operand, "
@@ -356,7 +366,8 @@ def _iebgener(step: str, dds: dict[str, Any], data: dict[str, Any], ran: list[st
 
 def _check_wiring(step: dict[str, Any], jcl: list[tuple[str, dict[str, str | None]]]) -> None:
     """The case declares the JCL's DDs and no others (a path aside: it is read, not allocated), each wired as the JCL
-    wires it: a cluster DD names its DSN, an input file is named for it."""
+    wires it: a cluster DD names its DSN, an input file is named for it. `jcl` is already keyed as the case declares
+    its DDs (`_as_declared`)."""
     declared = {dd: d for dd, d in step["idcams"]["dds"].items() if "path" not in d}
     wired = {dd: dsn for _, dds in jcl for dd, dsn in dds.items()}
     if set(wired) != set(declared):
@@ -368,12 +379,51 @@ def _check_wiring(step: dict[str, Any], jcl: list[tuple[str, dict[str, str | Non
     for dd, d in declared.items():
         if "cluster" in d and wired[dd] != d["cluster"]:
             raise Unsupported(f"DD {dd}: the JCL names {wired[dd]}, the case the cluster {d['cluster']}")
-    for dd, d in declared.items():
-        if "cluster" not in d and sum(dd in dds for _, dds in jcl) > 1:
-            raise Unsupported(f"sequential DD {dd} is used by two JCL steps: what the first leaves is not carried")
     for dd, rel in step.get("inputs", {}).items():
         if wired[dd] != Path(rel).name:
             raise Unsupported(f"DD {dd}: the JCL names {wired[dd]}, the case feeds it {Path(rel).name}")
+
+
+def _dd_name(key: str) -> str:
+    """The DD name of a case's DD key: `OUT`, or `STEP03.OUT` for the DD of one JCL step (a DD name holds no period)."""
+    return key.rpartition(".")[2]
+
+
+def _as_declared(
+    jcl: list[tuple[str, dict[str, str | None]]], step_ids: list[str], declared: dict[str, Any]
+) -> list[tuple[str, dict[str, str | None]]]:
+    """Each JCL step's DDs under the keys the case declares: `STEP.DD` where it declares one, else the DD name."""
+    return [
+        (deck, {(f"{step}.{dd}" if f"{step}.{dd}" in declared else dd): dsn for dd, dsn in dds.items()})
+        for step, (deck, dds) in zip(step_ids, jcl, strict=True)
+    ]
+
+
+def _check_carried(jcl: list[tuple[str, dict[str, str | None]]], dds: dict[str, Any], results: list[Any]) -> None:
+    """Each JCL step is handed a sequential DD as the case starts it, so one that serves two steps must not be changed
+    by either: what a step writes is not carried to the next."""
+    for key, start in dds.items():
+        users = [i for i, (_, named) in enumerate(jcl) if key in named]
+        if not isinstance(start, idc.Sequential) or len(users) < 2:
+            continue
+        if any(results[i].datasets[_dd_name(key)].records != start.records for i in users if i < len(results)):
+            raise Unsupported(
+                f"sequential DD {key} is written and used by two JCL steps: what the first leaves is not carried"
+            )
+
+
+def _check_organization(d: dict[str, Any], cluster: Any) -> str | None:
+    """What is wrong with the cluster a keyless DD declares as the job left it, or None."""
+    want = d["organization"]
+    if not isinstance(cluster, idc.Cluster):
+        return f"{d['cluster']} is not defined at the end of the job"
+    have = "KSDS" if cluster.indexed else "RRDS" if cluster.numbered else "ESDS"
+    if have != want or not cluster.avg == cluster.max == d["reclen"]:
+        return (
+            f"{d['cluster']} ends as a {have} RECORDSIZE({cluster.avg} {cluster.max}), "
+            f"the case declares a {want} of {d['reclen']}"
+        )
+    return None
 
 
 def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
@@ -482,7 +532,17 @@ def _check_idcams(step: dict[str, Any], case: dict[str, Any]) -> None:
             raise Unsupported(f"step {name}: idcams DD {dd} needs a record length")
         if "path" in d and ("cluster" in d or "keys" in d):
             raise Unsupported(f"step {name}: idcams DD {dd}: a path DD is an output only (no cluster, no keys)")
-        if "cluster" in d and not (d.get("keys") and len(d["keys"]) == 1):
+        if "organization" in d:  # an ESDS / RRDS: the deck defines it, nothing is seeded (#10497)
+            if (
+                "cluster" not in d
+                or d["organization"] not in ("ESDS", "RRDS")
+                or "keys" in d
+                or dd in step.get("feeds", {})
+            ):
+                raise Unsupported(
+                    f"step {name}: idcams DD {dd}: organization is ESDS or RRDS, on a cluster DD with no keys and no feed"
+                )
+        elif "cluster" in d and not (d.get("keys") and len(d["keys"]) == 1):
             raise Unsupported(f"step {name}: idcams DD {dd}: a cluster needs one key (offset, length)")
     if not any(d.get("compare") or "cluster" in d or "path" in d for d in case["datasets"].values()):
         raise Unsupported(f"step {name}: an IDCAMS step with no output dataset proves nothing")
@@ -787,7 +847,9 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
                 raise Unsupported(f"no corpus JCL {spec['deck']}")
             carried, ran, named, rest = jcl_utility_steps(src.read_text(encoding="latin-1"))
             not_issued: list[str] = []
-            jcl = jcl_idcams_steps(rest, not_issued)
+            step_ids: list[str] = []
+            jcl = jcl_idcams_steps(rest, not_issued, step_ids)
+            jcl = _as_declared(jcl, step_ids, spec["dds"])
             if not_issued:
                 entry["sdsf_not_issued"] = not_issued  # register X79, assumed
             clash = named & {d["cluster"] for d in spec["dds"].values() if "cluster" in d}
@@ -797,6 +859,9 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
                 entry["utility_steps"] = ran
         for dd, d in spec["dds"].items():
             if "path" in d:  # an output only: the path's records, read after the step (#8881)
+                continue
+            if "organization" in d:  # not in the catalog until the deck defines it
+                dds[dd] = idc.Vsam(d["cluster"])
                 continue
             if "cluster" in d:
                 key = d["keys"][0]
@@ -853,7 +918,7 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
                 fed[dd] = f"{feed['step']}.{feed['dd']} ({len(data) // n} records)"
         if jcl:
             _check_wiring(step, jcl)
-            runs = [(deck, {dd: dds[dd] for dd in named}) for deck, named in jcl]
+            runs = [(deck, {_dd_name(k): dds[k] for k in named}) for deck, named in jcl]
         else:
             runs = [((JOBS / spec["deck"]).read_text(encoding="utf-8"), dds)]
         results: list[Any] = []
@@ -861,11 +926,18 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
             results.append(idc.run(deck, results[-1].catalog if results else catalog, allocated))
             if results[-1].rc:
                 break
+        _check_carried(jcl, dds, results)
     except (idc.Refused, Unsupported) as e:
         entry["stopped"] = f"the IDCAMS model refuses: {e}"
         return False
     res = results[-1]
-    datasets = {dd: d for r in results for dd, d in r.datasets.items()}
+    keys_by_run = [list(named) for _, named in jcl] if jcl else [list(dds)]
+    datasets = {
+        k: r.datasets[_dd_name(k)]
+        for keys, r in zip(keys_by_run, results, strict=False)  # a failed step leaves the later ones unrun
+        for k in keys
+        if _dd_name(k) in r.datasets
+    }
     entry.update(fed=fed, rc=res.rc, log=[line for r in results for line in r.log])
     if len(runs) > 1:
         entry["jcl_steps"] = [r.rc for r in results]
@@ -890,6 +962,9 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
                 entry["stopped"] = f"the IDCAMS model refuses: {e}"
                 return False
         else:
+            if "organization" in d and (wrong := _check_organization(d, res.catalog.get(d["cluster"]))):
+                entry["stopped"] = wrong
+                return False
             recs = res.catalog[d["cluster"]].records if "cluster" in d else datasets[dd].records
         outputs[name][dd] = b"".join(recs)
         entry.setdefault("records", {})[dd] = len(recs)

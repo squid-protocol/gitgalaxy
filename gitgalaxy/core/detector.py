@@ -11958,7 +11958,8 @@ class StructuralExtractor:
             # #6572: Nim's `5'i32` literal suffix is an unpaired `'` just as Haskell's `x'` is.
             single_quote = r"'(?:\\.|[^'\\]){0,10}'"
         if lang_id == "haskell":
-            single_quote = r"'(?:\\.|[^'\\]){0,10}'"
+            # #10128: a prime ending a name opens no char literal (`f' c = c == ' '` blanked its own `=`)
+            single_quote = "(?<![" + ID_CONTINUE + r"'])'(?:\\[^\n][^'\n]{0,7}|[^'\\\n])'"
             comment_marker = r"--[^\n]*"
 
         # Order matters: triple-quote markers must precede the single-char
@@ -12235,6 +12236,8 @@ class StructuralExtractor:
                         # function, which is nearly all of them.
                         if (
                             lang_id == "haskell"
+                            # #10128: an equation's later clause sits at its column; `f n` left of `let f` is a call
+                            and (match.group(3) is None or current_indent == base_indent)
                             and stripped.startswith(name)
                             and not _HASKELL_NAME_CHAR.match(stripped, len(name))
                         ):

@@ -390861,16 +390861,16 @@
         {
           "Control Flow Branches": 4,
           "Control Flow Ratio": "44.4%",
-          "End Line": 35,
+          "End Line": 34,
           "Function Name": "loop",
           "Has Header Comment": 0,
           "Input Parameters": 1,
           "Is Documented": 0,
           "Is Public": 0,
-          "Lines of Code (LOC)": 10,
+          "Lines of Code (LOC)": 9,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 26,
-          "Structural Impact": 7.6
+          "Structural Impact": 7.5
         }
       ],
       "haskell/aeson_core/examples_src_Generic.hs": [
@@ -396501,6 +396501,20 @@
         {
           "Control Flow Branches": 1,
           "Control Flow Ratio": "100.0%",
+          "End Line": 360,
+          "Function Name": "f'",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 360,
+          "Structural Impact": 2.9
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
           "End Line": 481,
           "Function Name": "isHorizontalRule",
           "Has Header Comment": 0,
@@ -398738,6 +398752,20 @@
           "Structural Impact": 4.5
         },
         {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "75.0%",
+          "End Line": 116,
+          "Function Name": "adjust",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 3,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 114,
+          "Structural Impact": 4.2
+        },
+        {
           "Control Flow Branches": 1,
           "Control Flow Ratio": "33.3%",
           "End Line": 335,
@@ -399212,20 +399240,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 629,
           "Structural Impact": 1.6
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 116,
-          "Function Name": "adjust",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 1,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 116,
-          "Structural Impact": 1.5
         },
         {
           "Control Flow Branches": 0,

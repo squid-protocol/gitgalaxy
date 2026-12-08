@@ -30552,7 +30552,7 @@
         "deQuote@384": 1.7e-05,
         "emojisToAliases@480": 9e-06,
         "extractSpaces@330": 9e-06,
-        "f@808": 4e-05,
+        "f@808": 3.5e-05,
         "figureDiv@452": 1.7e-05,
         "fileAndBinary@787": 1.7e-05,
         "filteredFilesFromArchive@783": 9e-06,
@@ -30844,6 +30844,7 @@
         "escapeLink@680": 1e-05,
         "escapeText@344": 1.4e-05,
         "evalMuse@84": 1.3e-05,
+        "f'@360": 9e-06,
         "fixNotes@456": 9e-06,
         "fixOrEscape@489": 1.6e-05,
         "fixOrEscapeStr@492": 2.3e-05,
@@ -31009,7 +31010,7 @@
         "xmonad@62": 1.7e-05
       },
       "haskell/xmonad_core/src_XMonad_Operations.hs": {
-        "adjust@116": 2.8e-05,
+        "adjust@114": 2.8e-05,
         "applyAspectHint@884": 9e-06,
         "applyMaxSizeHint@897": 9e-06,
         "applyResizeIncHint@892": 9e-06,

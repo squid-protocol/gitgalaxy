@@ -2852,13 +2852,13 @@
         "verification": 15.61
       },
       "file_count": 11,
-      "total_mass": 777.36
+      "total_mass": 777.06
     },
     "haskell/pandoc_writers": {
       "avg_exposures": {
         "api_exposure": 0.97,
         "churn": 0.0,
-        "cognitive_load": 7.65,
+        "cognitive_load": 7.66,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 29.74,
@@ -2871,7 +2871,7 @@
         "verification": 65.67
       },
       "file_count": 11,
-      "total_mass": 1893.18
+      "total_mass": 1881.28
     },
     "haskell/xmonad_core": {
       "avg_exposures": {
@@ -2886,11 +2886,11 @@
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 5.74,
-        "tech_debt": 25.86,
+        "tech_debt": 25.54,
         "verification": 21.73
       },
       "file_count": 12,
-      "total_mass": 642.52
+      "total_mass": 642.22
     },
     "hcl": {
       "avg_exposures": {

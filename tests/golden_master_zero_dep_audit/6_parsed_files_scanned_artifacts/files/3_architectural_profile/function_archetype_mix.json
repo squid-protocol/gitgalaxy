@@ -7117,7 +7117,8 @@
         "Compute Cores": 6,
         "Defensive Guards": 3,
         "Generic / Templated Code": 4,
-        "Parameter Forwarders": 9,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 8,
         "State Mutators": 4
       },
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": {

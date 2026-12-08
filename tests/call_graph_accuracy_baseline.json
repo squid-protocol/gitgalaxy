@@ -217,18 +217,18 @@
     "families": {
       "fn:?": 2,
       "fn:constructor-call": 1,
-      "fn:engine-attributes-to-another-function": 11,
+      "fn:engine-attributes-to-another-function": 9,
       "fp:callback-attribution": 5,
       "fp:not-a-call-in-ts": 10,
-      "fp:outside-ts-function": 25
+      "fp:outside-ts-function": 21
     },
-    "fn": 14,
-    "fp": 40,
+    "fn": 12,
+    "fp": 36,
     "matched_functions": 580,
     "parse_failures": 0,
-    "precision_pct": 98.4,
-    "recall_pct": 99.4,
-    "tp": 2438
+    "precision_pct": 98.5,
+    "recall_pct": 99.5,
+    "tp": 2440
   },
   "java": {
     "families": {},

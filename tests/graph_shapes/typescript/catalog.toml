@@ -1446,7 +1446,7 @@ expect = ["app.ts:<module> -> helpers.ts:run"]
 id = "CALL-TS-093"
 kind = "call"
 title = "method behind a same-line decorator makes its own call"
-shape = "call:attribute+name-argument"
+shape = "call:name"
 status = "supported"
 # #10124: the setter is a unit now, so its call is its own (it was only pinned as "not module code").
 expect = ["app.ts:value -> helpers.ts:run"]
@@ -1699,7 +1699,7 @@ expect = ["app.ts:<module> -> helpers.ts:tag", "app.ts:main -> helpers.ts:tag [d
 id = "CALL-TS-123"
 kind = "call"
 title = "function-typed return annotation with an object result keeps the method body"
-shape = "call:attribute+name-argument"
+shape = "call:name"
 status = "supported"
 expect = ["app.ts:main -> helpers.ts:run"]
 [case.files]

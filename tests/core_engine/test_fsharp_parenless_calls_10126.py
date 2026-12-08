@@ -169,6 +169,8 @@ def test_qualifier_is_kept():
     }
 
 
-@pytest.mark.parametrize("piece", ["a.", "|> ", "let! a ", "do! f ", "= ", "((", "x <| ", "    ", "a ", "-> a ", "; a ", "(A ", "A a ", "\n"])
+@pytest.mark.parametrize(
+    "piece", ["a.", "|> ", "let! a ", "do! f ", "= ", "((", "x <| ", "    ", "a ", "-> a ", "; a ", "(A ", "A a ", "\n"]
+)
 def test_linear(piece):
     assert_scales_linearly(lambda n: list(PATTERN.finditer(piece * n)), 20000, 80000, what=repr(piece))

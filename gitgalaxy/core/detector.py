@@ -1476,7 +1476,11 @@ def _is_super_call(text: str, end: int) -> bool:
 
 
 def _call_qualifier(
-    text: str, pos: int, separators: tuple[str, ...] = _QUALIFIER_SEPARATORS, root_scope: bool = False, mark_root: bool = False
+    text: str,
+    pos: int,
+    separators: tuple[str, ...] = _QUALIFIER_SEPARATORS,
+    root_scope: bool = False,
+    mark_root: bool = False,
 ) -> str:
     """The receiver chain written before the callee name that starts at `pos`.
 

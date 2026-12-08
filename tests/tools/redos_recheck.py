@@ -14,9 +14,12 @@ language_standards package and by changed modules, string values directly under 
 pattern is not analysed again. Patterns built at run time inside a function body outside those places are not seen.
 
 recheck reads ECMAScript, so each pattern is re-written from Python's own parse tree. `\\w` `\\d` `\\s` `\\b` become the
-ASCII versions. Possessive and atomic groups become greedy (the verdict is then advisory). Conditional groups and scoped
-flags cannot be written and are listed as not analysed. A verdict from recheck's fuzz checker (lookarounds,
-backreferences, large counts) is an estimate, so it fails only when Python's `re` is slow on its attack string.
+ASCII versions. Possessive and atomic groups become greedy, and a conditional group `(?(1)yes|no)` becomes either branch
+(both match more than Python does, so the verdict is advisory). ECMAScript has no scoped flags, so `(?i:...)` and
+`(?-i:...)` are written as `[aA]` classes, `(?m:...)` as lookarounds and `(?s:...)` as the matching `.`; `(?a:...)` needs
+nothing. A case-blind backreference in such a pattern cannot be written and is listed as not analysed. A verdict from
+recheck's fuzz checker (lookarounds, backreferences, large counts) is an estimate, so it fails only when Python's `re` is
+slow on its attack string.
 
 A change FAILS only on an exact verdict that is exponential, or polynomial of degree 3 or more, and worse than the
 pattern it replaced. recheck counts the unanchored search itself, so one unbounded repeat found anywhere in a string is
@@ -258,25 +261,61 @@ _CATEGORY = {
 }
 
 
-def translate(source: str, flags: int) -> tuple[str, str, bool]:
-    """(ECMAScript source, flags, approximated). Raises Unsupported."""
+def _scoped_bits(node) -> int:
+    """Every flag some group inside the parse tree switches on or off."""
+    bits = 0
+    if isinstance(node, tuple) and len(node) == 2 and str(node[0]) == "SUBPATTERN":
+        bits = node[1][1] | node[1][2]
+    if isinstance(node, (list, tuple, re._parser.SubPattern)):  # type: ignore[attr-defined]
+        for child in node:
+            bits |= _scoped_bits(child)
+    return bits
+
+
+def _cases(code: int) -> list[int]:
+    """The code points an ignore-case literal matches: itself first, then its other case."""
+    char = chr(code)
+    return [code, *sorted({ord(c) for c in (char.lower(), char.upper()) if len(c) == 1 and c != char})]
+
+
+def _other_case_spans(low: int, high: int) -> list[tuple[int, int]]:
+    """The ranges to add to `low-high` so that it matches either case."""
+    others = {other for code in range(low, high + 1) for other in _cases(code)[1:] if not low <= other <= high}
+    spans: list[tuple[int, int]] = []
+    for code in sorted(others):
+        if spans and code == spans[-1][1] + 1:
+            spans[-1] = (spans[-1][0], code)
+        else:
+            spans.append((code, code))
+    return spans
+
+
+def translate(source: str, flags: int) -> tuple[str, str, str]:
+    """(ECMAScript source, flags, why it only approximates the pattern or ""). Raises Unsupported."""
     tree = re._parser.parse(source, flags)  # type: ignore[attr-defined]
     effective = int(tree.state.flags)
+    scoped = _scoped_bits(tree)
+    # A flag some group toggles cannot be an ECMAScript flag: it is then spelled out wherever it is on.
+    spell_i = bool(scoped & re.I)
+    js_i = bool(effective & re.I) and not spell_i
+    js_m = bool(effective & re.M) and not scoped & re.M
     wide: list = []
-    approximated: list = []
+    approximated: dict = {}
 
-    def item_class(op: str, av) -> str:
+    def item_class(op: str, av, local: int) -> str:
+        fold = spell_i and local & re.I
         if op == "LITERAL":
-            return _char(av, wide)
+            return "".join(_char(c, wide) for c in (_cases(av) if fold else [av]))
         if op == "RANGE":
-            return f"{_char(av[0], wide)}-{_char(av[1], wide)}"
+            spans = [av, *(_other_case_spans(*av) if fold else [])]
+            return "".join(f"{_char(low, wide)}-{_char(high, wide)}" for low, high in spans)
         if op == "CATEGORY" and str(av) in _CATEGORY:
             return _CATEGORY[str(av)]
         raise Unsupported(f"class item {op} {av}")
 
-    def repeat(op: str, av) -> str:
+    def repeat(op: str, av, local: int) -> str:
         low, high, sub = av
-        body = emit(sub)
+        body = emit(sub, local)
         single = len(sub) == 1 and (
             str(sub[0][0]) in ("LITERAL", "NOT_LITERAL", "IN", "ANY")
             or (str(sub[0][0]) == "SUBPATTERN" and sub[0][1][0] is not None)
@@ -291,37 +330,38 @@ def translate(source: str, flags: int) -> tuple[str, str, bool]:
         else:
             quantifier = f"{{{low}}}" if low == high else f"{{{low},{high}}}"
         if op == "POSSESSIVE_REPEAT":
-            approximated.append(op)
+            approximated["possessive/atomic read as greedy"] = True
         return body + quantifier + ("?" if op == "MIN_REPEAT" else "")
 
-    def node(op: str, av) -> str:
+    def node(op: str, av, local: int) -> str:
         if op == "LITERAL":
-            return _char(av, wide)
+            chars = item_class(op, av, local)
+            return f"[{chars}]" if spell_i and local & re.I and len(_cases(av)) > 1 else chars
         if op == "NOT_LITERAL":
-            return f"[^{_char(av, wide)}]"
+            return f"[^{item_class('LITERAL', av, local)}]"
         if op == "ANY":
-            return r"[\s\S]" if effective & re.S else r"[^\x0a]"
+            return r"[\s\S]" if local & re.S else r"[^\x0a]"
         if op == "IN":
             negate = str(av[0][0]) == "NEGATE"
-            body = "".join(item_class(str(o), a) for o, a in av[1 if negate else 0 :])
+            body = "".join(item_class(str(o), a, local) for o, a in av[1 if negate else 0 :])
             return f"[{'^' if negate else ''}{body}]"
         if op in ("MAX_REPEAT", "MIN_REPEAT", "POSSESSIVE_REPEAT"):
-            return repeat(op, av)
+            return repeat(op, av, local)
         if op == "SUBPATTERN":
             group, add, delete, sub = av
-            if (add | delete) & (re.I | re.M | re.S | re.A):
-                raise Unsupported("scoped inline flags")
-            return f"({emit(sub)})" if group is not None else f"(?:{emit(sub)})"
+            body = emit(sub, (local | add) & ~delete)
+            return f"({body})" if group is not None else f"(?:{body})"
         if op == "BRANCH":
-            return "(?:" + "|".join(emit(sub) for sub in av[1]) + ")"
+            return "(?:" + "|".join(emit(sub, local) for sub in av[1]) + ")"
         if op == "AT":
             where = str(av)
-            multiline = effective & re.M
+            # Multiline anchors that the ECMAScript `m` flag cannot carry are lookarounds.
+            spelled = local & re.M and not js_m
             anchors = {
-                "AT_BEGINNING": "^",
-                "AT_END": "$",
-                "AT_BEGINNING_STRING": r"(?<![\s\S])" if multiline else "^",
-                "AT_END_STRING": r"(?![\s\S])" if multiline else "$",
+                "AT_BEGINNING": r"(?<![^\x0a])" if spelled else "^",
+                "AT_END": r"(?![^\x0a])" if spelled else "$",
+                "AT_BEGINNING_STRING": r"(?<![\s\S])" if js_m else "^",
+                "AT_END_STRING": r"(?![\s\S])" if js_m else "$",
                 "AT_BOUNDARY": r"\b",
                 "AT_NON_BOUNDARY": r"\B",
             }
@@ -330,22 +370,28 @@ def translate(source: str, flags: int) -> tuple[str, str, bool]:
         if op in ("ASSERT", "ASSERT_NOT"):
             direction, sub = av
             look = ("<" if direction < 0 else "") + ("=" if op == "ASSERT" else "!")
-            return f"(?{look}{emit(sub)})"
+            return f"(?{look}{emit(sub, local)})"
         if op == "GROUPREF":
+            if spell_i and local & re.I:
+                raise Unsupported("backreference under a scoped ignore-case flag")
             return f"(?:\\{av})"
+        if op == "GROUPREF_EXISTS":
+            _, yes, no = av
+            approximated["conditional group read as either branch"] = True
+            return f"(?:{emit(yes, local)}|{emit(no, local) if no else ''})"
         if op == "ATOMIC_GROUP":
-            approximated.append(op)
-            return f"(?:{emit(av)})"
+            approximated["possessive/atomic read as greedy"] = True
+            return f"(?:{emit(av, local)})"
         if op == "FAILURE":
             return "(?!)"
-        raise Unsupported("conditional group" if op == "GROUPREF_EXISTS" else f"{op} {av}")
+        raise Unsupported(f"{op} {av}")
 
-    def emit(sub) -> str:
-        return "".join(node(str(op), av) for op, av in sub)
+    def emit(sub, local: int) -> str:
+        return "".join(node(str(op), av, local) for op, av in sub)
 
-    body = emit(tree)
-    js_flags = ("i" if effective & re.I else "") + ("m" if effective & re.M else "") + ("u" if wide else "")
-    return body, js_flags, bool(approximated)
+    body = emit(tree, effective)
+    js_flags = ("i" if js_i else "") + ("m" if js_m else "") + ("u" if wide else "")
+    return body, js_flags, "; ".join(approximated)
 
 
 # ---------------------------------------------------------------- analysis and verdicts
@@ -456,8 +502,7 @@ def analyse(patterns: list[tuple[str, int]], runner: Callable[[list[dict]], list
         raise AnalyserError(f"{len(verdicts)} verdicts for {len(items)} patterns")
     if rank(verdicts[0]) != EXPONENTIAL or rank(verdicts[1]) != 0:
         raise AnalyserError(f"canary failed: {verdicts[0]} / {verdicts[1]}")
-    for (i, approximated), verdict in zip(slots, verdicts[len(CANARY) :]):
-        advisory = "possessive/atomic read as greedy" if approximated else ""
+    for (i, advisory), verdict in zip(slots, verdicts[len(CANARY) :]):
         fuzzed = (verdict.get("complexity") or {}).get("isFuzz")
         if not advisory and fuzzed and (rank(verdict) or 0) >= FAIL_RANK:
             advisory = unconfirmed(*patterns[i], verdict.get("input") or "")

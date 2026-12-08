@@ -132,6 +132,7 @@ def shell(
 <nav aria-label="Site">
 <a href="/">Viewer</a>
 <a href="/blog/"{cur("blog")}>Blog</a>
+<a href="/about/">About</a>
 <a href="{DOCS_URL}">Docs</a>
 <a href="{GITHUB_URL}">GitHub</a>
 </nav>
@@ -224,6 +225,7 @@ def render_sitemap(posts: list[Post]) -> str:
     urls = [
         (f"{SITE_URL}/", None),
         (f"{SITE_URL}/blog/", posts[0].date if posts else None),
+        (f"{SITE_URL}/about/", None),
     ]
     urls += [(p.url, p.date) for p in posts]
     body = "".join(

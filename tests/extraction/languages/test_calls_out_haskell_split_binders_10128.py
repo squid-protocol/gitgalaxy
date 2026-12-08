@@ -64,6 +64,11 @@ def test_a_record_construction_split_over_lines_stays_a_call():
     assert units["run"] == {"emit", "Leaf"}
 
 
+def test_a_split_construction_before_the_next_binding_stays_a_call():
+    units = _units("run n = do\n  let p = Params\n        { reader = n\n        }\n\n  doc <- load p\n  emit doc\n")
+    assert units["run"] == {"Params", "load", "emit"}
+
+
 def test_a_guarded_local_function_with_its_equals_below_is_a_unit():
     units = _units(
         "run w = do\n"

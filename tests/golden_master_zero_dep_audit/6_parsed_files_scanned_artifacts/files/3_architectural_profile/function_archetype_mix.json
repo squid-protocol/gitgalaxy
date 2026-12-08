@@ -7138,7 +7138,7 @@
       },
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": {
         "Callbacks & Closures": 11,
-        "Compute Cores": 15,
+        "Compute Cores": 16,
         "Defensive Guards": 1,
         "Generic / Templated Code": 2,
         "Interface Declarations": 1,
@@ -7180,12 +7180,12 @@
       },
       "haskell/xmonad_core/src_XMonad_Operations.hs": {
         "Callbacks & Closures": 25,
-        "Compute Cores": 5,
+        "Compute Cores": 6,
         "Defensive Guards": 2,
         "Generic / Templated Code": 4,
         "Interface Declarations": 3,
         "Parameter Forwarders": 8,
-        "State Mutators": 10,
+        "State Mutators": 9,
         "Type Conversions": 10
       },
       "haskell/xmonad_core/tests_Instances.hs": {

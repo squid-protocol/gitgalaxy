@@ -441,6 +441,7 @@ def _hs_open_views(text: str) -> str:
 
 _HS_BRACE_OR_WORD = re.compile("[{}]|" + _HS_DEF_EQ)
 _HS_AFTER_PATTERN = re.compile("[ \t\n)\\]]{0,80}(?:<-|->|" + _HS_DEF_EQ + ")")
+_HS_ENDS_PATTERN_HERE = re.compile(r"[ \t)\]]{0,80}(?:<-|->|" + _HS_DEF_EQ + ")")
 _HS_LAYOUT_BRACE = re.compile("(?<![" + ID_CONTINUE + "'])(?:do|mdo|of|where|let|rec)[ \t\n]*$")
 
 
@@ -477,7 +478,8 @@ def _hs_field_equals(text: str) -> str:
             if not _HS_AFTER_PATTERN.match(text, m.end()):
                 for offset in equals:
                     chars[offset] = ";"
-            elif text.find("\n", brace, m.start()) >= 0:
+            # same line only: a later `<-` is the next statement's, its binder already blanked
+            elif text.find("\n", brace, m.start()) >= 0 and _HS_ENDS_PATTERN_HERE.match(text, m.end()):
                 _hs_blank_split_pattern(text, brace, chars)
     return "".join(chars)
 

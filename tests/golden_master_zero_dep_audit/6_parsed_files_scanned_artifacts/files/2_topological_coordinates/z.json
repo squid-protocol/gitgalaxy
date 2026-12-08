@@ -448,13 +448,13 @@
       "assembly/x86_bare_metal/c_hello_world_entry.S": -8124.23
     },
     "assembly/xv6_x86_kernel": {
-      "assembly/xv6_x86_kernel/bootasm.S": 11357.31,
-      "assembly/xv6_x86_kernel/entry.S": 11708.48,
-      "assembly/xv6_x86_kernel/entryother.S": 11587.81,
-      "assembly/xv6_x86_kernel/initcode.S": 11080.16,
-      "assembly/xv6_x86_kernel/swtch.S": 11290.64,
-      "assembly/xv6_x86_kernel/trapasm.S": 11257.14,
-      "assembly/xv6_x86_kernel/usys.S": 11820.53
+      "assembly/xv6_x86_kernel/bootasm.S": 11357.5,
+      "assembly/xv6_x86_kernel/entry.S": 11708.66,
+      "assembly/xv6_x86_kernel/entryother.S": 11587.99,
+      "assembly/xv6_x86_kernel/initcode.S": 11080.35,
+      "assembly/xv6_x86_kernel/swtch.S": 11290.82,
+      "assembly/xv6_x86_kernel/trapasm.S": 11257.32,
+      "assembly/xv6_x86_kernel/usys.S": 11820.72
     },
     "batch": {
       "batch/SOURCES.md": 12754.58
@@ -467,7 +467,7 @@
       "batch/cpython/Tools/msi/buildrelease.bat": -9994.03
     },
     "blueprint": {
-      "blueprint/SOURCES.md": -437.52
+      "blueprint/SOURCES.md": -437.53
     },
     "blueprint/ghostty": {
       "blueprint/ghostty/command-palette.blp": -11116.0,
@@ -1170,13 +1170,13 @@
       "cobol/gnucobol/xfhfcd3.cpy": -10690.41
     },
     "cobol/gnucobol_internals": {
-      "cobol/gnucobol_internals/COPYING": -1176.34,
-      "cobol/gnucobol_internals/codegen.c": -1620.32,
-      "cobol/gnucobol_internals/fileio.c": -2317.54,
-      "cobol/gnucobol_internals/numeric.c": -1411.95,
-      "cobol/gnucobol_internals/parser.y": -1836.2,
-      "cobol/gnucobol_internals/scanner.l": -1735.23,
-      "cobol/gnucobol_internals/syn_misc.at": -2219.62
+      "cobol/gnucobol_internals/COPYING": -1176.41,
+      "cobol/gnucobol_internals/codegen.c": -1620.39,
+      "cobol/gnucobol_internals/fileio.c": -2317.61,
+      "cobol/gnucobol_internals/numeric.c": -1412.02,
+      "cobol/gnucobol_internals/parser.y": -1836.27,
+      "cobol/gnucobol_internals/scanner.l": -1735.3,
+      "cobol/gnucobol_internals/syn_misc.at": -2219.69
     },
     "cobol/zECS": {
       "cobol/zECS/ECS001.cbl": 7614.69,
@@ -2008,10 +2008,10 @@
       "groovy/retrofit_gradle/retrofit-converters_jaxb_build.gradle": -7786.68
     },
     "groovy/spock": {
-      "groovy/spock/DeepBlockRewriter.java": -1175.25,
-      "groovy/spock/SpecParser.java": -1787.91,
-      "groovy/spock/SpecRewriter.java": -1515.36,
-      "groovy/spock/SpockTransform.java": -945.59
+      "groovy/spock/DeepBlockRewriter.java": -1175.3,
+      "groovy/spock/SpecParser.java": -1787.96,
+      "groovy/spock/SpecRewriter.java": -1515.41,
+      "groovy/spock/SpockTransform.java": -945.65
     },
     "groovy/spock_core_groovy": {
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_AsciiDocLinkVerifier.groovy": 8129.52,
@@ -2126,7 +2126,7 @@
     "haskell/aeson_core": {
       "haskell/aeson_core/benchmarks_bench_Auto_G_BigRecord.hs": 10817.41,
       "haskell/aeson_core/benchmarks_bench_Compare_BufferBuilder.hs": 11613.57,
-      "haskell/aeson_core/benchmarks_bench_ReadFile.hs": 10781.29,
+      "haskell/aeson_core/benchmarks_bench_ReadFile.hs": 10781.37,
       "haskell/aeson_core/examples_src_Generic.hs": 11837.09,
       "haskell/aeson_core/src_Data_Aeson_Decoding.hs": 11591.26,
       "haskell/aeson_core/src_Data_Aeson_Internal_ByteString-2.hs": 11618.79,
@@ -2152,30 +2152,30 @@
     },
     "haskell/pandoc_writers": {
       "haskell/pandoc_writers/COPYING.md": 9899.25,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs": 10644.65,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_ChunkedHTML.hs": 10683.85,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DocBook.hs": 10106.77,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs": 10818.58,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs": 10846.05,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": 10095.08,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": 10472.55,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": 10025.5,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": 10349.93,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs": 10612.55
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs": 10644.74,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_ChunkedHTML.hs": 10683.95,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DocBook.hs": 10106.76,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs": 10818.71,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs": 10846.2,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": 10095.1,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": 10472.6,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": 10025.49,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": 10350.0,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs": 10612.67
     },
     "haskell/xmonad_core": {
-      "haskell/xmonad_core/Main.hs": -374.98,
-      "haskell/xmonad_core/src_XMonad.hs": -431.27,
-      "haskell/xmonad_core/src_XMonad_Core.hs": -687.27,
-      "haskell/xmonad_core/src_XMonad_Main.hs": -1297.61,
-      "haskell/xmonad_core/src_XMonad_Operations.hs": -1084.58,
-      "haskell/xmonad_core/tests_Instances.hs": -805.78,
-      "haskell/xmonad_core/tests_Properties_Delete.hs": -1273.67,
-      "haskell/xmonad_core/tests_Properties_Floating.hs": -1290.03,
-      "haskell/xmonad_core/tests_Properties_GreedyView.hs": -1769.29,
-      "haskell/xmonad_core/tests_Properties_Layout_Full.hs": -1485.86,
-      "haskell/xmonad_core/tests_Properties_Screen.hs": -681.79,
-      "haskell/xmonad_core/tests_Properties_Stack.hs": -939.88
+      "haskell/xmonad_core/Main.hs": -374.87,
+      "haskell/xmonad_core/src_XMonad.hs": -431.16,
+      "haskell/xmonad_core/src_XMonad_Core.hs": -687.19,
+      "haskell/xmonad_core/src_XMonad_Main.hs": -1297.75,
+      "haskell/xmonad_core/src_XMonad_Operations.hs": -1084.6,
+      "haskell/xmonad_core/tests_Instances.hs": -805.74,
+      "haskell/xmonad_core/tests_Properties_Delete.hs": -1273.7,
+      "haskell/xmonad_core/tests_Properties_Floating.hs": -1290.11,
+      "haskell/xmonad_core/tests_Properties_GreedyView.hs": -1769.42,
+      "haskell/xmonad_core/tests_Properties_Layout_Full.hs": -1485.99,
+      "haskell/xmonad_core/tests_Properties_Screen.hs": -681.7,
+      "haskell/xmonad_core/tests_Properties_Stack.hs": -939.85
     },
     "hcl": {
       "hcl/SOURCES.md": 8469.83
@@ -2630,12 +2630,12 @@
       "json/SOURCES.md": -5712.03
     },
     "json/baseline": {
-      "json/baseline/control-package.json": -1690.49
+      "json/baseline/control-package.json": -1690.55
     },
     "json/kafka/message": {
-      "json/kafka/message/DescribeTransactionsResponse.json": -151.46,
+      "json/kafka/message/DescribeTransactionsResponse.json": -151.47,
       "json/kafka/message/SaslAuthenticateRequest.json": -740.28,
-      "json/kafka/message/VoteRequest.json": -189.3
+      "json/kafka/message/VoteRequest.json": -189.31
     },
     "julia": {
       "julia/SOURCES.md": 11274.78
@@ -2873,13 +2873,13 @@
       "lua/cosmopolitan/tracegc.lua": 6798.4
     },
     "lua/darwin-xnu": {
-      "lua/darwin-xnu/benchmark.lua": -501.26,
-      "lua/darwin-xnu/bridgetime.lua": -965.28,
-      "lua/darwin-xnu/fault_throughput.lua": -805.4,
-      "lua/darwin-xnu/kqtrace.lua": -580.28,
-      "lua/darwin-xnu/ktruss.lua": -178.75,
-      "lua/darwin-xnu/perf_madvise.lua": -821.73,
-      "lua/darwin-xnu/wqtrace.lua": -865.11
+      "lua/darwin-xnu/benchmark.lua": -501.28,
+      "lua/darwin-xnu/bridgetime.lua": -965.3,
+      "lua/darwin-xnu/fault_throughput.lua": -805.42,
+      "lua/darwin-xnu/kqtrace.lua": -580.3,
+      "lua/darwin-xnu/ktruss.lua": -178.77,
+      "lua/darwin-xnu/perf_madvise.lua": -821.75,
+      "lua/darwin-xnu/wqtrace.lua": -865.13
     },
     "lua/freebsd-src": {
       "lua/freebsd-src/COPYRIGHT": -7014.3,
@@ -3016,8 +3016,8 @@
       "makefile/cosmopolitan_build_mk/tool_BUILD.mk": 9213.03
     },
     "makefile/freebsd": {
-      "makefile/freebsd/COPYRIGHT": 12050.36,
-      "makefile/freebsd/Makefile": 11959.62
+      "makefile/freebsd/COPYRIGHT": 12050.54,
+      "makefile/freebsd/Makefile": 11959.8
     },
     "makefile/micropython_make": {
       "makefile/micropython_make/docs_Makefile": -7746.79,
@@ -3232,7 +3232,7 @@
       "ocaml/janestreet_base/buffer_intf.ml": -6569.4
     },
     "perl": {
-      "perl/SOURCES.md": -1210.36
+      "perl/SOURCES.md": -1210.41
     },
     "perl/ack3_tests": {
       "perl/ack3_tests/LICENSE.md": -11574.03,
@@ -4059,7 +4059,7 @@
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": -9786.64
     },
     "rust": {
-      "rust/SOURCES.md": 12195.72
+      "rust/SOURCES.md": 12195.89
     },
     "rust/bevy": {
       "rust/bevy/LICENSE-APACHE": -9557.33,
@@ -4073,10 +4073,10 @@
       "rust/bevy/bevy_schedule_graph.rs": -8714.05
     },
     "rust/bevy_asset_examples": {
-      "rust/bevy_asset_examples/LICENSE-APACHE": 10802.73,
-      "rust/bevy_asset_examples/LICENSE-MIT": 11497.11,
-      "rust/bevy_asset_examples/image_node.rs": 11271.13,
-      "rust/bevy_asset_examples/rotation.rs": 11147.99
+      "rust/bevy_asset_examples/LICENSE-APACHE": 10802.88,
+      "rust/bevy_asset_examples/LICENSE-MIT": 11497.26,
+      "rust/bevy_asset_examples/image_node.rs": 11271.28,
+      "rust/bevy_asset_examples/rotation.rs": 11148.14
     },
     "rust/holylang": {
       "rust/holylang/ast.rs": 1392.24,
@@ -4943,7 +4943,7 @@
       "xml/springboot/build-info/pom.xml": 6742.11
     },
     "xml/springboot/getting-started": {
-      "xml/springboot/getting-started/pom.xml": 11446.52
+      "xml/springboot/getting-started/pom.xml": 11446.66
     },
     "xml/springboot/resources": {
       "xml/springboot/resources/pom.xml": -8160.78
@@ -4994,8 +4994,8 @@
       "yaml/ansible/COPYING": -11894.66
     },
     "yaml/ansible/blocks": {
-      "yaml/ansible/blocks/block_fail_tasks.yml": -818.45,
-      "yaml/ansible/blocks/block_in_rescue.yml": -1166.95
+      "yaml/ansible/blocks/block_fail_tasks.yml": -818.48,
+      "yaml/ansible/blocks/block_in_rescue.yml": -1166.97
     },
     "yaml/ansible/include_import_tasks/tasks": {
       "yaml/ansible/include_import_tasks/tasks/test_include_dupe_loop.yml": -11655.08,

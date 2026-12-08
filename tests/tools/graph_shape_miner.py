@@ -2801,6 +2801,423 @@ def solidity_shapes(source: bytes) -> list[Shape]:
     return found
 
 
+# ------------------------------------------------------------------------------------------------ tcl
+
+# The pack's Tcl grammar reads every braced word as a script (so data and `switch` patterns become commands) and
+# loses the command after a `;`. Tcl's own syntax is small, so the extractor splits commands and words itself and
+# walks a braced word only where a known command runs it. The grammar still drives the token check below.
+
+_TCL_LOADS = frozenset({"require", "source", "load"})
+_TCL_SYNTAX = frozenset(  # control flow, declarations and variable words: the language, not a call to count
+    "break catch class constructor continue destructor expr for foreach global if incr lmap method namespace "
+    "package proc return set switch try typemethod upvar variable while".split()
+)
+_TCL_ENSEMBLES = frozenset({"array", "binary", "chan", "clock", "dict", "encoding", "file", "image", "info", "interp",
+                            "namespace", "oo::class", "string"})  # fmt: skip
+_TCL_METHODS = frozenset({"classmethod", "constructor", "destructor", "method", "typemethod"})
+# a class body: `oo::class create`, and any namespaced `...::define` / `...::class` / snit type or widget
+_TCL_DEFINER = re.compile(r".*::(?:define|objdefine|class)|snit::(?:type|widget|widgetadaptor)")
+_TCL_SPACE = b" \t\r"
+_TCL_DEPTH = 100  # deeper nesting than any real file: stop rather than overflow the stack
+
+
+class _TclWord(NamedTuple):
+    kind: str  # bare | brace | quote
+    start: int
+    end: int
+    subs: tuple  # the `[...]` scripts run while this word is substituted
+    expand: bool
+
+
+def _tcl_gap(src: bytes, at: int, end: int) -> int:
+    """Past blanks and backslash-newlines."""
+    while at < end:
+        if src[at] in _TCL_SPACE:
+            at += 1
+        elif src.startswith((b"\\\n", b"\\\r\n"), at):
+            at = src.index(b"\n", at) + 1
+        else:
+            break
+    return at
+
+
+def _tcl_script(src: bytes, at: int, end: int, nested: bool = False, depth: int = 0) -> tuple[list, int]:
+    """([(words, whether a `;` came before it)], where it stopped). `nested` stops past the closing `]`."""
+    commands: list = []
+    semicolon = False
+    while at < end and depth < _TCL_DEPTH:
+        at = _tcl_gap(src, at, end)
+        if at >= end:
+            break
+        char = src[at : at + 1]
+        if char in (b"\n", b";"):
+            semicolon = char == b";"
+            at += 1
+        elif nested and char == b"]":
+            return commands, at + 1
+        elif char == b"#":
+            while at < end and src[at : at + 1] != b"\n":
+                at += 2 if src[at : at + 1] == b"\\" else 1
+        else:
+            words: list[_TclWord] = []
+            while at < end:
+                at = _tcl_gap(src, at, end)
+                if at >= end or src[at : at + 1] in (b"\n", b";") or (nested and src[at : at + 1] == b"]"):
+                    break
+                word = _tcl_word(src, at, end, nested, depth)
+                words.append(word)
+                at = max(word.end, at + 1)
+            if words:
+                commands.append((words, semicolon))
+            semicolon = False
+    return commands, at
+
+
+def _tcl_word(src: bytes, at: int, end: int, nested: bool, depth: int) -> _TclWord:
+    start = at
+    expand = src.startswith(b"{*}", at) and at + 3 < end and src[at + 3] not in b" \t\r\n;"
+    if expand:
+        at += 3
+    opener = src[at : at + 1]
+    subs: list = []
+    if opener == b"{":
+        level = 0
+        while at < end:
+            char = src[at : at + 1]
+            if char == b"\\":
+                at += 1
+            elif char == b"{":
+                level += 1
+            elif char == b"}":
+                level -= 1
+                if not level:
+                    return _TclWord("brace", start, at + 1, (), expand)
+            at += 1
+        return _TclWord("brace", start, end, (), expand)
+    quoted = opener == b'"'
+    at += quoted
+    while at < end:
+        char = src[at : at + 1]
+        if char == b"\\":
+            if not quoted and src[at + 1 : at + 2] in (b"\n", b"\r"):
+                break
+            at += 2
+            continue
+        if char == b"[":
+            commands, at = _tcl_script(src, at + 1, end, nested=True, depth=depth + 1)
+            subs.append(commands)
+            continue
+        if src.startswith(b"${", at):
+            close = src.find(b"}", at, end)
+            at = end if close < 0 else close + 1
+            continue
+        if quoted and char == b'"':
+            return _TclWord("quote", start, at + 1, tuple(subs), expand)
+        if not quoted and (char in (b" ", b"\t", b"\r", b"\n", b";") or (nested and char == b"]")):
+            break
+        at += 1
+    return _TclWord("quote" if quoted else "bare", start, min(at, end), tuple(subs), expand)
+
+
+def _tcl_value(src: bytes, word: _TclWord) -> str:
+    """The word as written, without its quotes or braces."""
+    text = src[word.start : word.end].decode("utf-8", "replace")
+    return text[1:-1] if word.kind in ("brace", "quote") else text
+
+
+def _tcl_list(src: bytes, word: _TclWord) -> list[_TclWord]:
+    """The elements of a braced list (a `switch` body, an `apply` lambda): newlines separate nothing."""
+    at, end = word.start + 1, word.end - 1
+    found: list[_TclWord] = []
+    while at < end:
+        at = _tcl_gap(src, at, end)
+        if src[at : at + 1] == b"\n":
+            at += 1
+        elif at < end:
+            element = _tcl_word(src, at, end, False, 0)
+            found.append(element)
+            at = max(element.end, at + 1)
+    return found
+
+
+def _tcl_name(src: bytes, words: list[_TclWord]) -> str:
+    first = words[0]
+    text = src[first.start : first.end].decode("utf-8", "replace")
+    return text.removeprefix("::") if first.kind == "bare" else ""
+
+
+def _tcl_bodies(src: bytes, name: str, words: list[_TclWord]) -> tuple[list, list]:
+    """([(braced script word, where it runs)], [braced expression words]) of one command."""
+    args = words[1:]
+    values = [_tcl_value(src, w) for w in args]
+    scripts: list[tuple[_TclWord, str]] = []
+    exprs: list[_TclWord] = []
+
+    def run(index: int, where: str = "") -> None:
+        if -len(args) <= index < len(args) and args[index].kind == "brace":
+            scripts.append((args[index], where))
+
+    if name == "proc" and len(args) == 3:
+        run(2, "in-proc")
+    elif name in _TCL_METHODS and args:
+        run(-1, "in-proc")
+    elif name in ("body", "itcl::body") and len(args) == 3:
+        run(2, "in-proc")
+    elif name == "if":
+        at = 0
+        while at < len(args):
+            exprs.append(args[at])
+            at += 1 + (values[at + 1 : at + 2] == ["then"])
+            run(at)
+            at += 1
+            if values[at : at + 1] == ["elseif"]:
+                at += 1
+                continue
+            at += values[at : at + 1] == ["else"]
+            run(at)
+            break
+    elif name == "expr":
+        exprs.extend(args)
+    elif name == "while" and len(args) == 2:
+        exprs.append(args[0])
+        run(1)
+    elif name == "for" and len(args) == 4:
+        exprs.append(args[1])
+        for index in (0, 2, 3):
+            run(index)
+    elif name in ("foreach", "lmap") and len(args) >= 3:
+        run(-1)
+    elif name == "dict" and values[:1] and values[0] in ("for", "map", "update", "with") and len(args) >= 3:
+        run(-1)
+    elif name == "switch":
+        at = 0
+        while at < len(args) and values[at].startswith("-"):
+            if values[at] == "--":
+                at += 1
+                break
+            at += 2 if values[at] in ("-matchvar", "-indexvar") else 1
+        arms = args[at + 1 :]
+        if len(arms) == 1 and arms[0].kind == "brace":
+            arms = _tcl_list(src, arms[0])
+        scripts.extend((arm, "in-switch") for arm in arms[1::2] if arm.kind == "brace")
+    elif name == "catch":
+        run(0, "in-catch")
+    elif name == "try":
+        run(0)
+        at = 1
+        while at < len(args):
+            if values[at] in ("on", "trap"):
+                run(at + 3)
+                at += 4
+            else:
+                run(at + 1)
+                at += 2
+    elif name in ("eval", "uplevel") and args:
+        if name == "eval" and len(args) == 1:
+            run(0, "in-eval")
+        elif name == "uplevel":
+            run(-1, "in-uplevel")
+    elif name == "after" and len(args) == 2:
+        run(1, "in-after")
+    elif (name == "bind" and len(args) == 3) or (name == "fileevent" and len(args) == 3):
+        run(2, "in-callback")
+    elif name in ("time", "timerate"):
+        run(0)
+    elif name == "namespace" and values[:1] == ["eval"] and len(args) == 3:
+        run(2)
+    elif _TCL_DEFINER.fullmatch(name) and len(args) >= 2:
+        if len(args) > 2 and values[1] in _TCL_METHODS:
+            run(-1, "in-proc")
+        else:
+            run(-1)
+    return scripts, exprs
+
+
+def _tcl_expr_subs(src: bytes, word: _TclWord) -> list:
+    """The `[...]` scripts of a braced expression."""
+    at, end = word.start + 1, word.end - 1
+    found = []
+    while at < end:
+        char = src[at : at + 1]
+        if char == b"\\":
+            at += 2
+        elif char == b"[":
+            commands, at = _tcl_script(src, at + 1, end, nested=True)
+            found.append(commands)
+        elif char == b"{":  # a braced operand is literal text
+            at = _tcl_word(src, at, end, False, 0).end
+        else:
+            at += 1
+    return found
+
+
+def _tcl_commands(src: bytes) -> Iterator[tuple[list[_TclWord], frozenset[str]]]:
+    """(words, where it sits) for every command the file runs, in no particular order."""
+    stack: list[tuple[list, frozenset[str], str]] = [(_tcl_script(src, 0, len(src))[0], frozenset(), "")]
+    while stack:
+        commands, inherited, opened = stack.pop()
+        for words, semicolon in commands:
+            where = set(inherited)
+            if semicolon:
+                where.add("after-semicolon")
+            elif opened and b"\n" not in src[int(opened) : words[0].start]:
+                where.add("one-line-body")
+            name = _tcl_name(src, words)
+            if name in ("private", "protected", "public") and len(words) > 1:  # Itcl: the rest is the command
+                words, name = words[1:], _tcl_name(src, words[1:])
+            yield words, frozenset(where)
+            kept = frozenset(inherited - {"in-substitution", "in-quotes"})
+            scripts, exprs = _tcl_bodies(src, name, words)
+            for body, context in scripts:
+                if len(stack) < 100_000:
+                    below = kept | ({context} if context else set())
+                    if context == "in-proc":
+                        below = frozenset({"in-proc"})
+                    stack.append((_tcl_script(src, body.start + 1, body.end - 1)[0], below, str(body.start)))
+            for word in words:
+                position = {"in-substitution", "in-quotes"} if word.kind == "quote" else {"in-substitution"}
+                stack.extend((sub, kept | position, "") for sub in word.subs)
+            for expr in exprs:
+                subs = _tcl_expr_subs(src, expr) if expr.kind == "brace" else []
+                stack.extend((sub, kept | {"in-substitution", "in-expr"}, "") for sub in subs)
+
+
+def _tcl_import(src: bytes, name: str, words: list[_TclWord]) -> tuple[str, set[str], str] | None:
+    """(head, features, the module or file as written) of a load, or None when no name is written."""
+    args = words[1:]
+    features: set[str] = set()
+    if name == "package":
+        if [_tcl_value(src, w) for w in args[:1]] != ["require"]:
+            return None
+        args = args[1:]
+        if args and _tcl_value(src, args[0]) == "-exact":
+            features.add("exact")
+            args = args[1:]
+        if not args or args[0].subs or "$" in _tcl_value(src, args[0]):
+            return None
+        if len(args) > 1:
+            features.add("version")
+        return "package-require", features, _tcl_value(src, args[0])
+    if name == "source" and len(args) > 2 and _tcl_value(src, args[0]) == "-encoding":
+        features.add("encoding")
+        args = args[2:]
+    if name == "load":
+        args = [a for a in args if _tcl_value(src, a) not in ("-global", "-lazy", "--")][:1]
+    if len(args) != 1:
+        return None
+    word = args[0]
+    target = _tcl_value(src, word)
+    if word.subs and target.startswith("["):
+        inner, _ = word.subs[0][0] if word.subs[0] else ([], False)
+        if [_tcl_value(src, w) for w in inner[:2]] == ["file", "join"]:
+            features.add("file-join")
+            target = _tcl_value(src, inner[-1])
+    elif word.subs or "$" in target:
+        features.add("interpolated")
+        target = target.rpartition("/")[2] if "/" in target else ""
+    else:
+        features.add("literal")
+    if not target or "$" in target or "[" in target:
+        return None
+    return name, features, target
+
+
+def _tcl_callee(src: bytes, words: list[_TclWord]) -> tuple[str, str, set[str]] | None:
+    """(head, called name, features) of a command, or None for the language's own syntax."""
+    first = words[0]
+    text = src[first.start : first.end].decode("utf-8", "replace")
+    second = _tcl_value(src, words[1]) if len(words) > 1 and words[1].kind == "bare" else ""
+    method = second if re.fullmatch(r"[A-Za-z_][\w:-]*", second) else ""
+    if first.expand:
+        return "expand", "", set()
+    if text.startswith("$") and first.kind == "bare":
+        return ("object-method", method, set()) if method else ("variable", "", set())
+    if text.startswith("["):
+        return "computed-receiver", method, set()
+    if first.kind != "bare" or first.subs or "$" in text:
+        return "computed-name", "", set()
+    name = text.removeprefix("::")
+    if name in _TCL_SYNTAX or name in ("source", "load"):
+        return None
+    if name == "my":
+        return "my", method, set()
+    if name == "next":
+        return "next", name, set()
+    if text.startswith(".") and len(text) > 1:
+        return "widget-path", method, set()
+    if second in ("create", "new") and name not in _TCL_ENSEMBLES:
+        return "instance", name, {second}
+    if "::" in name:
+        return "qualified", name.rpartition("::")[2], {"absolute"} if text.startswith("::") else set()
+    return ("absolute" if text.startswith("::") else "command"), name, set()
+
+
+def tcl_shapes(source: bytes) -> list[Shape]:
+    """`package require`, `source`, `load` and every command a script runs. Braced data, `switch` patterns, comments
+    and the language's own syntax words make no shape; a script handed to an unknown command is not walked."""
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[tuple[int, Shape]] = []
+    for words, where in _tcl_commands(source):
+        start, end = words[0].start, words[-1].end
+        row = source.count(b"\n", 0, start)
+        name = _tcl_name(source, words)
+        features = set(where)
+        if b"\n" in source[start:end] and any(source.startswith((b"\\\n", b"\\\r\n"), w.end + g)
+                                               for w in words[:-1] for g in (0, 1)):  # fmt: skip
+            features.add("multiline")
+        if name in ("package", "source", "load"):
+            load = _tcl_import(source, name, words)
+            if load is not None:
+                head, written, target = load
+                kept = {f for f in features if f.startswith("in-") and f != "in-substitution"}
+                shape = Shape(_key("import", head, written | kept), import_shape(target), row + 1, anchor=(start, end))
+                found.append((start, shape))
+            continue
+        callee = _tcl_callee(source, words)
+        if callee is None:
+            continue
+        head, called, extra = callee
+        family = shape_family(lines[row], called) if called else "dynamic-call"
+        found.append((start, Shape(_key("call", head, features | extra), family, row + 1, (start, end))))
+    return [shape for _, shape in sorted(found, key=lambda pair: pair[0])]
+
+
+def _tcl_runs(node: Any, ancestors: list[Any]) -> bool:
+    """Whether the grammar reads this word as a load word: a command's name, or `package`'s `require`."""
+    parent = ancestors[-1]
+    if _text(node) != "require":
+        return parent.type in ("command", "ERROR") and parent.children[0] == node
+    command = ancestors[-2] if parent.type == "word_list" else parent
+    return command.children[0] != node and _text(command.children[0]).removeprefix("::") == "package"
+
+
+def _tcl_reason(node: Any, ancestors: list[Any]) -> str:
+    """Why a Tcl load word the grammar reads as run names no file or module."""
+    written = ancestors[0].text.split(b"\n")[node.start_point[0]].strip()
+    if written.startswith(b"#"):
+        return "on a comment line the grammar misreads as code"
+    if _text(node) != "require" and written == node.text + b" {":
+        return "a braced block follows: a switch arm or a list key, no file is named"
+    for depth, outer in enumerate(ancestors):
+        if outer.type != "braced_word" or depth == 0:
+            continue
+        owner = next((a for a in reversed(ancestors[:depth]) if a.type == "command"), None)
+        name = _text(owner.children[0]).removeprefix("::") if owner is not None else ""
+        if owner is not None and name not in ("for", "switch", "after", "uplevel", "eval", "bind", "time", "dict",
+                                              "foreach", "lmap", "method", "constructor") and not _TCL_DEFINER.fullmatch(name):  # fmt: skip
+            return "inside a braced word of a command that may read it as data"
+    line = node.parent.text.split(b"\n")[0].decode("utf-8", "replace")
+    if any(a.type == "ERROR" and a.text.count(b"\n") > 1 for a in ancestors):
+        return "inside a region the grammar could not parse"
+    joined = re.search(r"\[file join [^;]*\s[\w.-]+\]+\s*$", line)  # a literal file name ends it: it is named
+    if not joined and ("$" in line or "[" in line):
+        return "the operand is an expression: no file or module is named"
+    return "no operand: nothing is named" if line.strip() == _text(node) else "UNSEEN"
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -2825,6 +3242,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "shell": ((".sh", ".bash", ".zsh", ".bats"), shell_shapes),
     "solidity": ((".sol",), solidity_shapes),
     "powershell": ((".ps1", ".psm1"), powershell_shapes),
+    "tcl": ((".tcl", ".itcl", ".tm"), tcl_shapes),
 }
 
 
@@ -2942,6 +3360,7 @@ _HEAD_WORDS = {
     "shell": _SH_LOADS,
     "powershell": _PS_LOADS,
     "solidity": frozenset({"import"}),
+    "tcl": _TCL_LOADS,
     "scheme": frozenset({"import", "use-modules", "define-module", "require", *_SCM_LOADS}),
 }
 # words that are a name, not a keyword: they head an import only as the thing called
@@ -2968,6 +3387,10 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
             continue
         if lang == "shell":
             if node.type == "word" and _text(node) in words and _shell_runs(node, ancestors):
+                found.append((_text(node), node, ancestors))
+            continue
+        if lang == "tcl":
+            if node.type == "simple_word" and _text(node) in words and _tcl_runs(node, ancestors):
                 found.append((_text(node), node, ancestors))
             continue
         if node.is_named and node.type not in ("identifier", "import", "symbol"):
@@ -3098,6 +3521,8 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
     parent = ancestors[-1]
     if lang == "powershell":
         return _ps_reason(word, ancestors)
+    if lang == "tcl":
+        return _tcl_reason(node, ancestors)
     if lang == "shell":
         command = ancestors[-2] if parent.type == "command_name" else parent
         after = [c for c in command.named_children if c.start_byte >= node.end_byte]
@@ -3184,7 +3609,9 @@ def token_check(paths: Iterable[Path], lang: str) -> tuple[Counter[str], Counter
             anchors = free["decorator" if word == "@" else "import"]
             # a name that is not called heads nothing: it must not take the anchor of the statement around it
             heads = (
-                lang in ("php", "scheme", "perl") or word not in _CALLED_WORDS or _call_of(node, ancestors) is not None
+                lang in ("php", "scheme", "perl", "tcl")
+                or word not in _CALLED_WORDS
+                or _call_of(node, ancestors) is not None
             )
             around = [a for a in anchors if heads and a[0][0] <= node.start_byte and node.end_byte <= a[0][1]]
             if around:

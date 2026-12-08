@@ -39990,7 +39990,7 @@
         "FormatCSV@3881": 0,
         "FormatJSON@3835": 1,
         "FormatXML@3751": 1,
-        "GetImageInfo@2108": 3,
+        "GetImageInfo@2108": 21,
         "HasWildcards@4180": 0,
         "Image::ExifTool::End@330": 0,
         "Image::ExifTool::EndDir@329": 0,

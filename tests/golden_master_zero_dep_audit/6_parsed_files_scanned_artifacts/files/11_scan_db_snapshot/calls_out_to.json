@@ -134748,7 +134748,6 @@
           "extra_data",
           "already_wrapped",
           "body",
-          "E",
           "uniq"
         ],
         "_extract_multi_selects@1232": [
@@ -135802,8 +135801,6 @@
           "_setup_symbols"
         ],
         "_prevent_unsafe_response@315": [
-          "ml",
-          "c",
           "correct_urlbase",
           "usage_mode",
           "referer",
@@ -136653,8 +136650,6 @@
           "GetTagTable",
           "keys",
           "GetTagInfo",
-          "b",
-          "Doc",
           "push",
           "defined",
           "GroupMatches",
@@ -136950,7 +136945,6 @@
           "NewGUID",
           "gettimeofday",
           "Warn",
-          "SHA",
           "SplitFileName",
           "length",
           "WindowsLongPath",
@@ -137129,7 +137123,6 @@
           "wantarray",
           "sprintf",
           "ord",
-          "MIE",
           "push",
           "shift",
           "join"
@@ -137200,7 +137193,6 @@
           "defined",
           "SetFoundTags",
           "undef",
-          "Group",
           "GetGroup",
           "GetDescriptions"
         ],
@@ -137296,7 +137288,6 @@
           "Tell",
           "Seek",
           "Read",
-          "AXS",
           "undef"
         ],
         "ImageInfo@2382": [
@@ -137344,7 +137335,6 @@
         "IsUTF8@4650": [
           "pos",
           "ord",
-          "G",
           "length",
           "substr"
         ],
@@ -137401,7 +137391,6 @@
           "shift",
           "exists",
           "keys",
-          "Group",
           "ref",
           "defined",
           "delete",
@@ -137475,7 +137464,6 @@
           "Get8u",
           "push",
           "pos",
-          "G",
           "Get32u",
           "Get16u",
           "Get_ue7",
@@ -137643,7 +137631,6 @@
           "shift",
           "push",
           "keys",
-          "bfile",
           "Warn",
           "defined",
           "grep",
@@ -137652,7 +137639,6 @@
           "CopyAltInfo",
           "scalar",
           "RemoveTagsFromList",
-          "Group",
           "ref",
           "GetGroup",
           "GetTagName",
@@ -137944,7 +137930,10 @@
           "lc",
           "defined",
           "IsUTF8",
-          "EncodeBase64"
+          "EncodeBase64",
+          "sprintf",
+          "ord",
+          "FixUTF8"
         ],
         "Exit@333": [
           "print",
@@ -137968,7 +137957,6 @@
           "lc",
           "split",
           "scalar",
-          "G",
           "join",
           "uc"
         ],
@@ -138026,11 +138014,55 @@
           "keys",
           "SetAlternateFile",
           "lc",
-          "ExifTool",
-          "Array",
-          "hex",
+          "EFile",
+          "ImageInfo",
+          "Infile",
+          "InsertTagValues",
+          "chomp",
+          "Progress",
+          "delete",
+          "push",
+          "Rename",
+          "OpenOutputFile",
+          "SetImageInfo",
+          "GetInfo",
+          "PrintErrors",
           "close",
-          "Unlink"
+          "Unlink",
+          "FileNotFound",
+          "EscapeHTML",
+          "new",
+          "GetValue",
+          "shift",
+          "GetGroup",
+          "GetDescription",
+          "GetTagName",
+          "LengthUTF8",
+          "sprintf",
+          "Printable",
+          "printf",
+          "IsEqual",
+          "join",
+          "scalar",
+          "pop",
+          "AddPoints",
+          "CleanXML",
+          "AddGroups",
+          "ref",
+          "EscapeJSON",
+          "MyConvertFileName",
+          "ConvertBinary",
+          "SerializeStruct",
+          "SuggestedExtension",
+          "FixUTF8",
+          "GetTagID",
+          "FullEscapeXML",
+          "GetTableName",
+          "GetTagIndex",
+          "FormatXML",
+          "unpack",
+          "FormatJSON",
+          "ord"
         ],
         "HasWildcards@4180": [
           "shift"
@@ -138230,7 +138262,6 @@
           "pop",
           "unshift",
           "FoundTag",
-          "all",
           "SetNewValuesFromFile",
           "binmode",
           "GetNewValues",
@@ -138279,11 +138310,9 @@
           "close"
         ],
         "SuggestedExtension@4560": [
-          "x0cjP",
           "defined",
           "GetValue",
-          "lc",
-          "ftyp"
+          "lc"
         ],
         "Warn@349": [
           "delete",
@@ -138704,7 +138733,6 @@
           "trim_mark",
           "tag_end",
           "line_start",
-          "E",
           "split",
           "splice",
           "_trim",
@@ -139116,7 +139144,12 @@
           "pop"
         ],
         "html_tests@846": [
-          "exists"
+          "exists",
+          "put_results",
+          "defined",
+          "canon_uri",
+          "encode",
+          "push"
         ],
         "html_text@966": [
           "encode",
@@ -139124,7 +139157,6 @@
           "push",
           "length",
           "html_font_invisible",
-          "b",
           "display_text"
         ],
         "html_uri@404": [
@@ -139278,9 +139310,7 @@
           "get_macro",
           "set_macro",
           "macro_ref",
-          "get_expanded_macro",
-          "usr",
-          "opt"
+          "get_expanded_macro"
         ],
         "_set_macro_PERL_BIN@703": [
           "get_macro",
@@ -139305,8 +139335,6 @@
         "_set_macro_SYMLINK@784": [
           "get_macro",
           "symlink",
-          "splitpath",
-          "die",
           "set_macro",
           "join",
           "macro_ref"
@@ -139315,15 +139343,11 @@
           "get_macro",
           "set_macro",
           "macro_ref",
-          "get_expanded_macro",
-          "usr",
-          "opt"
+          "get_expanded_macro"
         ],
         "bool@25": [
           "undef",
-          "defined",
-          "N",
-          "Y"
+          "defined"
         ],
         "clean_MY_globals@403": [
           "shift",
@@ -139333,8 +139357,7 @@
           "sprintf"
         ],
         "get_expanded_macro@503": [
-          "get_macro",
-          "E"
+          "get_macro"
         ],
         "get_macro@489": [],
         "get_macro_name_from_line@479": [],
@@ -139359,8 +139382,7 @@
         ],
         "repository@536": [],
         "set_EQ_from_line@409": [
-          "defined",
-          "S"
+          "defined"
         ],
         "set_macro@518": [],
         "yesno@35": [
@@ -139386,7 +139408,6 @@
           "substr",
           "splice",
           "new",
-          "E",
           "length",
           "push",
           "chomp",
@@ -139526,7 +139547,6 @@
         ],
         "get_pristine_header@481": [
           "defined",
-          "n",
           "get_header",
           "wantarray"
         ],
@@ -139757,6 +139777,8 @@
           "bless"
         ],
         "pack_eval_args@1224": [
+          "push",
+          "defined",
           "undef"
         ],
         "pack_eval_method@1219": [
@@ -139769,7 +139791,6 @@
           "defined",
           "shift",
           "index",
-          "version",
           "lc",
           "pop",
           "handle_conditional",
@@ -139888,7 +139909,6 @@
           "is_fqdn_valid",
           "idn_to_ascii",
           "trim_domain",
-          "b",
           "reverse_ip_address"
         ],
         "_get_added_headers@1208": [
@@ -139899,7 +139919,6 @@
           "exists",
           "get_score_set",
           "dbg",
-          "bautolearn_",
           "_get_autolearn_testtype",
           "sprintf"
         ],
@@ -139962,8 +139981,6 @@
         ],
         "_replace_tags@1601": [
           "shift",
-          "_",
-          "ADDEDHEADER",
           "get_tag_raw",
           "ref",
           "encode",
@@ -140291,7 +140308,6 @@
           "undef",
           "can",
           "defined",
-          "shift",
           "chomp",
           "push"
         ],
@@ -140323,8 +140339,6 @@
           "get_pristine_header",
           "defined",
           "_replace_tags",
-          "Q",
-          "t",
           "_get_added_headers",
           "exists",
           "lc",
@@ -140335,7 +140349,6 @@
           "time",
           "int",
           "rand",
-          "E",
           "get_header",
           "_fixup_report_line_endings"
         ],
@@ -140696,7 +140709,11 @@
           "time_method",
           "get_mbox_separator",
           "dbg",
-          "get_header"
+          "get_header",
+          "split",
+          "get_pristine_body",
+          "splice",
+          "join"
         ],
         "report_as_spam@970": [
           "init",

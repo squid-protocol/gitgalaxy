@@ -1,27 +1,50 @@
 {
   "format": "s2-job-proofs/1",
-  "commit": "2faba4f12",
+  "commit": "2ab4f4503",
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
+        "ACCTFILE",
         "COMBTRAN",
         "CREASTMT",
+        "DISCGRP",
         "INTCALC",
-        "TRANREPT"
+        "TCATBALF",
+        "TRANCATG",
+        "TRANREPT",
+        "TRANTYPE",
+        "XREFFILE"
       ],
       "passing_cases": [
+        "carddemo-job-acctfile",
         "carddemo-job-creastmt",
         "carddemo-job-creastmt-forged",
         "carddemo-job-creastmt-padded",
+        "carddemo-job-discgrp",
         "carddemo-job-intcalc-combtran-gdg",
         "carddemo-job-posttran-intcalc",
         "carddemo-job-posttran-intcalc-forged",
         "carddemo-job-posttran-tranidx-onekey",
-        "carddemo-job-tranrept"
+        "carddemo-job-tcatbalf",
+        "carddemo-job-trancatg",
+        "carddemo-job-tranrept",
+        "carddemo-job-trantype",
+        "carddemo-job-xreffile"
       ]
     }
   },
   "cases": [
+    {
+      "case": "carddemo-job-acctfile",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "ACCTFILE"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true
+    },
     {
       "case": "carddemo-job-creastmt",
       "corpus": "aws-mainframe-modernization-carddemo",
@@ -52,6 +75,17 @@
       ],
       "steps": 3,
       "steps_passed": 3,
+      "verdict": "PROVEN",
+      "passed": true
+    },
+    {
+      "case": "carddemo-job-discgrp",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "DISCGRP"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
       "verdict": "PROVEN",
       "passed": true
     },
@@ -112,6 +146,28 @@
       "passed": true
     },
     {
+      "case": "carddemo-job-tcatbalf",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "TCATBALF"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true
+    },
+    {
+      "case": "carddemo-job-trancatg",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "TRANCATG"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true
+    },
+    {
       "case": "carddemo-job-tranrept",
       "corpus": "aws-mainframe-modernization-carddemo",
       "declared_jobs": [
@@ -119,6 +175,28 @@
       ],
       "steps": 2,
       "steps_passed": 2,
+      "verdict": "PROVEN",
+      "passed": true
+    },
+    {
+      "case": "carddemo-job-trantype",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "TRANTYPE"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true
+    },
+    {
+      "case": "carddemo-job-xreffile",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "XREFFILE"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
       "verdict": "PROVEN",
       "passed": true
     },

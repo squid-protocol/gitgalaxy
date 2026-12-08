@@ -34636,12 +34636,10 @@
         "fp:ts-parse-error": 14
       },
       "haskell": {
-        "fn:?": 2,
-        "fn:constructor-call": 1,
-        "fn:engine-attributes-to-another-function": 9,
+        "fn:engine-attributes-to-another-function": 2,
         "fp:callback-attribution": 5,
-        "fp:not-a-call-in-ts": 10,
-        "fp:outside-ts-function": 21
+        "fp:not-a-call-in-ts": 9,
+        "fp:outside-ts-function": 19
       },
       "java": {},
       "javascript": {

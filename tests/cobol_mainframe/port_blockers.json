@@ -2053,7 +2053,7 @@
         "PAUDBUNL"
       ],
       "issue": 10494,
-      "fixed_by": null,
+      "fixed_by": "#10573",
       "refused_by_name": true,
       "new_class": false,
       "summary": "CardDemo's UNLDGSAM and UNLDPADB steps forged as utility holes: their DFSRRC00 PARM has N at position 14, and det/ims_region.py refused every value past the PSB. Position 14 of a DLI / DBB region is DBRC= (IMS 15.5 System Definition pp.615, 642, 543). Fix: that exact value is accepted by name (register F4); BMP position 14 (IMSID) and every other option stay refused."

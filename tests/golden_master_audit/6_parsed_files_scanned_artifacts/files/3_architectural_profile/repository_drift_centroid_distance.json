@@ -2148,7 +2148,7 @@
       "haskell/pandoc/Options.hs": 6.7,
       "haskell/pandoc/Pandoc.hs": 4.733,
       "haskell/pandoc/Parsing.hs": 2.575,
-      "haskell/pandoc/Shared.hs": 6.688
+      "haskell/pandoc/Shared.hs": 6.697
     },
     "haskell/pandoc_writers": {
       "haskell/pandoc_writers/COPYING.md": 0.0,

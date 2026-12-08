@@ -5,7 +5,7 @@
   ],
   "value": {
     "Galaxy Column Digests": {
-      "a_dists": "ff022ac31249",
+      "a_dists": "787a090ed55e",
       "a_ids": "7b763ed86d42",
       "author_distribution": "344d9a362c37",
       "c_ids": "218024e42e1c",
@@ -28,7 +28,7 @@
       "tel_cfr": "8cbb2bc3532e",
       "tel_lt": "1faed64d9ea1",
       "tel_pid": "fbc982b16ee9",
-      "tel_pop": "c00fe351073b",
+      "tel_pop": "48184eba20a3",
       "tel_purp": "f712ca77b30a"
     },
     "Galaxy Files": {
@@ -1881,7 +1881,7 @@
       "haskell/pandoc/Options.hs": "35cc9a08357d",
       "haskell/pandoc/Pandoc.hs": "e7f629bd06b7",
       "haskell/pandoc/Parsing.hs": "04b290891be3",
-      "haskell/pandoc/Shared.hs": "af085dc9608a",
+      "haskell/pandoc/Shared.hs": "d7db63306548",
       "haskell/pandoc_writers/COPYING.md": "271a719490e6",
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs": "abb2c9af27d0",
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_ChunkedHTML.hs": "c1a0514c9de3",
@@ -1891,7 +1891,7 @@
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": "4a04a4429b87",
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": "72b86c5016b2",
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": "e11821cd60de",
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": "aadd6a963afd",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": "07567df050b9",
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs": "394fb78d1201",
       "haskell/xmonad_core/Main.hs": "6fa2e63192ac",
       "haskell/xmonad_core/src_XMonad.hs": "962a74fd2013",
@@ -4261,7 +4261,7 @@
       "ecosystem_audits": "ab39c4d78b7c",
       "ecosystem_fingerprint": "5472db93e24f",
       "health": "510492417d61",
-      "network_macro": "5f52c30345d3",
+      "network_macro": "bc673031a262",
       "repo_macro_species": "2bd4f962ad9c",
       "summary": "f1ed91d1f165",
       "typosquat_hits": "5feceb66ffc8",

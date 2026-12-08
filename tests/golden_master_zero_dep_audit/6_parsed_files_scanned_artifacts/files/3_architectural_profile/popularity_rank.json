@@ -2160,7 +2160,7 @@
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": 3,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": 1,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": 0,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": 6,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": 5,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs": 0
     },
     "haskell/xmonad_core": {

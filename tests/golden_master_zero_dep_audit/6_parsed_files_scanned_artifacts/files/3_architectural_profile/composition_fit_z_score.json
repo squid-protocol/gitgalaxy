@@ -2155,12 +2155,12 @@
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs": -0.216,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_ChunkedHTML.hs": -0.34,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_DocBook.hs": 0.686,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs": 0.388,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs": 0.366,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs": -0.639,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": -0.464,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": 0.417,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": 0.439,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": -1.118,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": 0.474,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": 0.45,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs": -0.386
     },
     "haskell/xmonad_core": {

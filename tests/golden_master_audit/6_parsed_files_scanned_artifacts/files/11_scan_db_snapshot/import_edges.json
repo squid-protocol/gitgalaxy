@@ -1956,7 +1956,6 @@
       "haskell/pandoc/Shared.hs": [
         "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs",
         "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs",
-        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs",
         "fcall:haskell/xmonad_core/src_XMonad_Core.hs",
         "import:haskell/pandoc/Pandoc.hs"
       ]

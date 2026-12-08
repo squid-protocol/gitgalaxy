@@ -18,7 +18,7 @@ an unfinished log, not a clean estate.
 | 5 | zecs | 9 | 66 | 0 | 9 | 4 | 2.25 | 0 |
 | 7 | dbb-mortgage-application | 4 | 70 | 0 | 4 | 3 | 1.33 | 0 |
 | 8 | cics-async-api-credit-card-application-example | 4 | 74 | 0 | 4 | 8 | 0.50 | 0 |
-| 9 | example-health-apis | 6 | 80 | 0 | 6 | 15 | 0.40 | 0 |
+| 9 | example-health-apis | 7 | 81 | 0 | 7 | 15 | 0.47 | 0 |
 
 No single estate: 49 (P123 by sibling sweep after round 5, P005 by sibling sweep after round 8, P065 by sibling sweep after round 8, P066 by review after round 8, P067 by review after round 8, P068 by review after round 8, P069 by sibling sweep after round 8, P070 by sibling sweep after round 8, P071 by sibling sweep after round 8, P072 by sibling sweep after round 8, P073 by sibling sweep after round 8, P074 by sibling sweep after round 8, P075 by sibling sweep after round 8, P076 by sibling sweep after round 8, P079 by sibling sweep after round 8, P081 by sibling sweep after round 8, P082 by sibling sweep after round 8, P083 by review after round 8, P084 by review after round 8, P085 by review after round 8, P086 by review after round 8, P087 by review after round 8, P088 by review after round 8, P089 by review after round 8, P090 by crucible after round 8, P091 by crucible after round 8, P092 by sibling sweep after round 8, P093 by sibling sweep after round 8, P095 by crucible after round 8, P096 by crucible after round 8, P097 by crucible after round 8, P098 by crucible after round 8, P099 by crucible after round 8, P100 by crucible after round 8, P101 by crucible after round 8, P102 by crucible after round 8, P103 by review after round 8, P104 by crucible after round 8, P105 by review after round 8, P106 by review after round 8, P108 by sibling sweep after round 8, P109 by sibling sweep after round 8, P110 by sibling sweep after round 8, P111 by sibling sweep after round 8, P112 by sibling sweep after round 8, P113 by sibling sweep after round 8, P114 by sibling sweep after round 8, P115 by sibling sweep after round 8, P116 by sibling sweep after round 8).
 
@@ -26,11 +26,11 @@ No single estate: 49 (P123 by sibling sweep after round 5, P005 by sibling sweep
 
 | side | blockers | | class | blockers | first seen |
 |---|---|---|---|---|---|
-| det | 72 | | cics-command | 26 | P024 |
+| det | 72 | | cics-command | 27 | P024 |
 | transaction-forge | 4 | | cobol-dialect | 24 | P006 |
 | facade | 8 | | commarea-bytes | 24 | P028 |
 | harness | 40 | | data-layout | 9 | P027 |
-| runtime | 5 | | control-flow | 7 | P015 |
+| runtime | 6 | | control-flow | 7 | P015 |
 |  |  | | db2 | 11 | P026 |
 |  |  | | vsam | 9 | P019 |
 |  |  | | eib-fact | 1 | P005 |
@@ -51,62 +51,62 @@ logged blockers per program. A blocker with no estate is counted on its own row,
 | 5 | zecs | 5 | 9 | 1.80 | 66 | 0 | 10 | 2 |
 | 7 | dbb-mortgage-application | 6 | 4 | 0.67 | 70 | 0 | 10 | 3 |
 | 8 | cics-async-api-credit-card-application-example | 10 | 4 | 0.40 | 74 | 0 | 10 | 4 |
-| 9 | example-health-apis | 29 | 6 | 0.21 | 80 | 0 | 10 | 5 |
-| 5 | none (sibling sweep, P123) | | 1 | | 81 | 0 | 10 | |
-| 8 | none (sibling sweep, P005) | | 1 | | 82 | 1 | 11 | |
-| 8 | none (sibling sweep, P065) | | 1 | | 83 | 0 | 11 | |
-| 8 | none (review, P066) | | 1 | | 84 | 0 | 11 | |
-| 8 | none (review, P067) | | 1 | | 85 | 0 | 11 | |
-| 8 | none (review, P068) | | 1 | | 86 | 0 | 11 | |
-| 8 | none (sibling sweep, P069) | | 1 | | 87 | 0 | 11 | |
-| 8 | none (sibling sweep, P070) | | 1 | | 88 | 0 | 11 | |
-| 8 | none (sibling sweep, P071) | | 1 | | 89 | 0 | 11 | |
-| 8 | none (sibling sweep, P072) | | 1 | | 90 | 0 | 11 | |
-| 8 | none (sibling sweep, P073) | | 1 | | 91 | 0 | 11 | |
-| 8 | none (sibling sweep, P074) | | 1 | | 92 | 0 | 11 | |
-| 8 | none (sibling sweep, P075) | | 1 | | 93 | 0 | 11 | |
-| 8 | none (sibling sweep, P076) | | 1 | | 94 | 0 | 11 | |
-| 8 | none (sibling sweep, P079) | | 1 | | 95 | 0 | 11 | |
-| 8 | none (sibling sweep, P081) | | 1 | | 96 | 0 | 11 | |
-| 8 | none (sibling sweep, P082) | | 1 | | 97 | 0 | 11 | |
-| 8 | none (review, P083) | | 1 | | 98 | 0 | 11 | |
-| 8 | none (review, P084) | | 1 | | 99 | 0 | 11 | |
-| 8 | none (review, P085) | | 1 | | 100 | 0 | 11 | |
-| 8 | none (review, P086) | | 1 | | 101 | 0 | 11 | |
-| 8 | none (review, P087) | | 1 | | 102 | 0 | 11 | |
-| 8 | none (review, P088) | | 1 | | 103 | 0 | 11 | |
-| 8 | none (review, P089) | | 1 | | 104 | 0 | 11 | |
-| 8 | none (crucible, P090) | | 1 | | 105 | 0 | 11 | |
-| 8 | none (crucible, P091) | | 1 | | 106 | 0 | 11 | |
-| 8 | none (sibling sweep, P092) | | 1 | | 107 | 0 | 11 | |
-| 8 | none (sibling sweep, P093) | | 1 | | 108 | 0 | 11 | |
-| 8 | none (crucible, P095) | | 1 | | 109 | 0 | 11 | |
-| 8 | none (crucible, P096) | | 1 | | 110 | 0 | 11 | |
-| 8 | none (crucible, P097) | | 1 | | 111 | 0 | 11 | |
-| 8 | none (crucible, P098) | | 1 | | 112 | 0 | 11 | |
-| 8 | none (crucible, P099) | | 1 | | 113 | 0 | 11 | |
-| 8 | none (crucible, P100) | | 1 | | 114 | 0 | 11 | |
-| 8 | none (crucible, P101) | | 1 | | 115 | 0 | 11 | |
-| 8 | none (crucible, P102) | | 1 | | 116 | 0 | 11 | |
-| 8 | none (review, P103) | | 1 | | 117 | 0 | 11 | |
-| 8 | none (crucible, P104) | | 1 | | 118 | 0 | 11 | |
-| 8 | none (review, P105) | | 1 | | 119 | 0 | 11 | |
-| 8 | none (review, P106) | | 1 | | 120 | 0 | 11 | |
-| 8 | none (sibling sweep, P108) | | 1 | | 121 | 0 | 11 | |
-| 8 | none (sibling sweep, P109) | | 1 | | 122 | 0 | 11 | |
-| 8 | none (sibling sweep, P110) | | 1 | | 123 | 0 | 11 | |
-| 8 | none (sibling sweep, P111) | | 1 | | 124 | 0 | 11 | |
-| 8 | none (sibling sweep, P112) | | 1 | | 125 | 0 | 11 | |
-| 8 | none (sibling sweep, P113) | | 1 | | 126 | 0 | 11 | |
-| 8 | none (sibling sweep, P114) | | 1 | | 127 | 0 | 11 | |
-| 8 | none (sibling sweep, P115) | | 1 | | 128 | 0 | 11 | |
-| 8 | none (sibling sweep, P116) | | 1 | | 129 | 0 | 11 | |
+| 9 | example-health-apis | 29 | 7 | 0.24 | 81 | 0 | 10 | 5 |
+| 5 | none (sibling sweep, P123) | | 1 | | 82 | 0 | 10 | |
+| 8 | none (sibling sweep, P005) | | 1 | | 83 | 1 | 11 | |
+| 8 | none (sibling sweep, P065) | | 1 | | 84 | 0 | 11 | |
+| 8 | none (review, P066) | | 1 | | 85 | 0 | 11 | |
+| 8 | none (review, P067) | | 1 | | 86 | 0 | 11 | |
+| 8 | none (review, P068) | | 1 | | 87 | 0 | 11 | |
+| 8 | none (sibling sweep, P069) | | 1 | | 88 | 0 | 11 | |
+| 8 | none (sibling sweep, P070) | | 1 | | 89 | 0 | 11 | |
+| 8 | none (sibling sweep, P071) | | 1 | | 90 | 0 | 11 | |
+| 8 | none (sibling sweep, P072) | | 1 | | 91 | 0 | 11 | |
+| 8 | none (sibling sweep, P073) | | 1 | | 92 | 0 | 11 | |
+| 8 | none (sibling sweep, P074) | | 1 | | 93 | 0 | 11 | |
+| 8 | none (sibling sweep, P075) | | 1 | | 94 | 0 | 11 | |
+| 8 | none (sibling sweep, P076) | | 1 | | 95 | 0 | 11 | |
+| 8 | none (sibling sweep, P079) | | 1 | | 96 | 0 | 11 | |
+| 8 | none (sibling sweep, P081) | | 1 | | 97 | 0 | 11 | |
+| 8 | none (sibling sweep, P082) | | 1 | | 98 | 0 | 11 | |
+| 8 | none (review, P083) | | 1 | | 99 | 0 | 11 | |
+| 8 | none (review, P084) | | 1 | | 100 | 0 | 11 | |
+| 8 | none (review, P085) | | 1 | | 101 | 0 | 11 | |
+| 8 | none (review, P086) | | 1 | | 102 | 0 | 11 | |
+| 8 | none (review, P087) | | 1 | | 103 | 0 | 11 | |
+| 8 | none (review, P088) | | 1 | | 104 | 0 | 11 | |
+| 8 | none (review, P089) | | 1 | | 105 | 0 | 11 | |
+| 8 | none (crucible, P090) | | 1 | | 106 | 0 | 11 | |
+| 8 | none (crucible, P091) | | 1 | | 107 | 0 | 11 | |
+| 8 | none (sibling sweep, P092) | | 1 | | 108 | 0 | 11 | |
+| 8 | none (sibling sweep, P093) | | 1 | | 109 | 0 | 11 | |
+| 8 | none (crucible, P095) | | 1 | | 110 | 0 | 11 | |
+| 8 | none (crucible, P096) | | 1 | | 111 | 0 | 11 | |
+| 8 | none (crucible, P097) | | 1 | | 112 | 0 | 11 | |
+| 8 | none (crucible, P098) | | 1 | | 113 | 0 | 11 | |
+| 8 | none (crucible, P099) | | 1 | | 114 | 0 | 11 | |
+| 8 | none (crucible, P100) | | 1 | | 115 | 0 | 11 | |
+| 8 | none (crucible, P101) | | 1 | | 116 | 0 | 11 | |
+| 8 | none (crucible, P102) | | 1 | | 117 | 0 | 11 | |
+| 8 | none (review, P103) | | 1 | | 118 | 0 | 11 | |
+| 8 | none (crucible, P104) | | 1 | | 119 | 0 | 11 | |
+| 8 | none (review, P105) | | 1 | | 120 | 0 | 11 | |
+| 8 | none (review, P106) | | 1 | | 121 | 0 | 11 | |
+| 8 | none (sibling sweep, P108) | | 1 | | 122 | 0 | 11 | |
+| 8 | none (sibling sweep, P109) | | 1 | | 123 | 0 | 11 | |
+| 8 | none (sibling sweep, P110) | | 1 | | 124 | 0 | 11 | |
+| 8 | none (sibling sweep, P111) | | 1 | | 125 | 0 | 11 | |
+| 8 | none (sibling sweep, P112) | | 1 | | 126 | 0 | 11 | |
+| 8 | none (sibling sweep, P113) | | 1 | | 127 | 0 | 11 | |
+| 8 | none (sibling sweep, P114) | | 1 | | 128 | 0 | 11 | |
+| 8 | none (sibling sweep, P115) | | 1 | | 129 | 0 | 11 | |
+| 8 | none (sibling sweep, P116) | | 1 | | 130 | 0 | 11 | |
 
 ## Expected for the next estate
 
-Logged blockers per program over the last 3 estates: 0.31 pooled (range 0.21 to 0.67); over all 7 estates 0.51. For a next estate of N programs that is about 0.3*N logged blockers (between 0.2*N and 0.7*N): 3.1 per 10 programs, 12 for 40.
+Logged blockers per program over the last 3 estates: 0.33 pooled (range 0.24 to 0.67); over all 7 estates 0.52. For a next estate of N programs that is about 0.3*N logged blockers (between 0.2*N and 0.7*N): 3.3 per 10 programs, 13 for 40.
 
-New classes: 11 of the 129 logged blockers opened a class, and the last 5 estate(s) opened none, so a next estate is expected to bring repeats of known classes, not a new one. The class vocabulary is coarse (zECS used unseen API areas and still logged only repeats), so read that as a floor on novelty, not a guarantee.
+New classes: 11 of the 130 logged blockers opened a class, and the last 5 estate(s) opened none, so a next estate is expected to bring repeats of known classes, not a new one. The class vocabulary is coarse (zECS used unseen API areas and still logged only repeats), so read that as a floor on novelty, not a guarantee.
 
 Read this as an order of magnitude. The ledger is a partial backfill (the issue's keyword count is ~1.3 blockers per program on the first port falling to ~0.25 on the fifth, zECS excepted for new API areas, which is higher than the logged rate here), so the logged rate is a lower bound. There are 7 data points and no variance model: the range is the spread of the last 3, not a confidence interval.
 
@@ -243,3 +243,4 @@ Read this as an order of magnitude. The ledger is a partial backfill (the issue'
 | P127 | 9 | example-health-apis | det | data-layout | no | hcmadb02, hcmaba01 | #8223 / #8269 | no | HCMADB02 frequency 2..4 arms start with `MOVE 08000000 TO WS-START-NUM-TIME`, a numeric literal with a leading zero moved to a group item (hh/mm/ss). The det port emits `Cobol.move(D8000000, ...)` (gen.py move()), so the literal loses its zero and the hour field reads 80: H2 rolls the date over (a missing 08:00 row, an extra row on the next day) where GnuCOBOL keeps 08:00:00. The twice-, three- and four-a-day scenarios are left out of health-hcmadb02 and health-hcmaba01 until the translator keeps the literal's digits; those WHEN arms (3 branch outcomes in HCMADB02) stay uncovered. Sibling gaps: any numeric literal with a leading zero moved to an alphanumeric or group item. |
 | P128 | 9 | example-health-apis | harness | cics-command | no | hcitdb01, hcipdb01, hct1pl01 | #8230 / #8246 | no | A DISPLAY in a LINKed program is not captured on the Java side of a CICS equivalence run: an estate with no batch package generates the standalone Sysout (cobolrt/standalone/Sysout.java, writes System.out), while equivalence_cics reads the per-scenario file named by the gitgalaxy.sysout property, which only the batch Sysout appends to. HCT1PL01's inquire scenarios (HCITDB01 `display 'in get threshold info'`, patient id, SQLCODE) therefore show COBOL lines against Java None with every event equal. health-hct1pl01 sets sysout false (its events, the RETURN COMMAREA bytes and the table are compared). Fix: have the generated test redirect System.out into the scenario's .sysout (or make the standalone Sysout honour gitgalaxy.sysout). Sibling gaps: any CICS case whose chain DISPLAYs on an estate without a batch package (none burned so far; CardDemo / CBSA programs have not been swept for it). |
 | P129 | 9 | example-health-apis | harness | db2 | no | hcimdb01, hcipdb01, hcivdb01, hcm1bi01, hcmaba01, hcp1ba01, hcp1bi01, hct1bi01, hct1pl01, hcv1ba01, hcv1bi01, hcv1pl01 | #10482 / #10489 | no | A model-written port cannot take a planned SQL fault: the CICS harness's sqlFaultPlan reached a fault only through the det runtime's cobolrt.sql.DetSql (by reflection), which a model port's generated project does not carry, and the port ticket named no hook. Every scenario with a planned SQL fault (-913, -904, -803, +100 at a named statement) therefore failed as `faults fired differ or none fired` with java [] however correct the port (the Blind 1 model leg, #8372). Fix: the Db2 forge generates repository.db2.Db2Faults (withFaults / at(PROGRAM, line), the gitgalaxy.sqlfaults.* properties for batch), a Db2 program's ticket carries the rule to call it before every EXEC SQL, and the harness hands the plan to either hook and counts a service calling Db2Faults.at as having the seam. Sibling gaps: DL/I faults (DetDli) and MQ (DetMq) have the same det-only hook; no burned-estate model port needs them yet. |
+| P130 | 9 | example-health-apis | runtime | cics-command | no | hcitdb01, hct1bi01, hct1pl01, hcv1pl01 | #10483 / #10502 | no | A porting rule named a generated class the ticket's project did not have. Rule 8 writes DISPLAY as Sysout.display(...) (batch/Sysout.java), but a CICS-only project got no batch package, so a model-written port either failed to compile on the import or left DISPLAY out and differed on SYSOUT (the Blind 1 model leg, #8372). Fix: Sysout, CobolAbend and MainframeClock are generated for every project with a program. |

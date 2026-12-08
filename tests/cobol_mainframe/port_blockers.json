@@ -1958,6 +1958,24 @@
       "refused_by_name": false,
       "new_class": false,
       "summary": "A model-written port cannot take a planned SQL fault: the CICS harness's sqlFaultPlan reached a fault only through the det runtime's cobolrt.sql.DetSql (by reflection), which a model port's generated project does not carry, and the port ticket named no hook. Every scenario with a planned SQL fault (-913, -904, -803, +100 at a named statement) therefore failed as `faults fired differ or none fired` with java [] however correct the port (the Blind 1 model leg, #8372). Fix: the Db2 forge generates repository.db2.Db2Faults (withFaults / at(PROGRAM, line), the gitgalaxy.sqlfaults.* properties for batch), a Db2 program's ticket carries the rule to call it before every EXEC SQL, and the harness hands the plan to either hook and counts a service calling Db2Faults.at as having the seam. Sibling gaps: DL/I faults (DetDli) and MQ (DetMq) have the same det-only hook; no burned-estate model port needs them yet."
+    },
+    {
+      "id": "P130",
+      "estate": "example-health-apis",
+      "after_round": 9,
+      "side": "runtime",
+      "class": "cics-command",
+      "programs": [
+        "hcitdb01",
+        "hct1bi01",
+        "hct1pl01",
+        "hcv1pl01"
+      ],
+      "issue": 10483,
+      "fixed_by": "#10502",
+      "refused_by_name": false,
+      "new_class": false,
+      "summary": "A porting rule named a generated class the ticket's project did not have. Rule 8 writes DISPLAY as Sysout.display(...) (batch/Sysout.java), but a CICS-only project got no batch package, so a model-written port either failed to compile on the import or left DISPLAY out and differed on SYSOUT (the Blind 1 model leg, #8372). Fix: Sysout, CobolAbend and MainframeClock are generated for every project with a program."
     }
   ]
 }

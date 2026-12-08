@@ -980,7 +980,10 @@ class BatchForge:
         return self.enabled and not self.applications and bool(self.unscheduled)
 
     def sources(self) -> dict[tuple[str, ...], dict[str, str]]:
-        if not self.applications and not self.file_runtime_only:
+        # #10483: every ticket's rules name the program runtime (DISPLAY, abend, clock), so a project with programs and
+        # no batch work (CICS-only, CALLed only) gets those three. No CobolFiles: det's has_batch stays False there.
+        program_only = not self.applications and not self.file_runtime_only
+        if program_only and not self.programs:
             return {}
         pkg = f"{self.package}.{SUBPACKAGE}"
         idcams_used = any(st.idcams_deck for j in self.applications for st in j.steps)
@@ -999,8 +1002,9 @@ class BatchForge:
             .replace("{record_charset}", record_charset_java(self.target.data.record_charset))
             for name, text in _RUNTIME.items()
             if not (self.file_runtime_only and name in _SPRING_BATCH_RUNTIME)
+            and not (program_only and name not in _PROGRAM_RUNTIME)
         }
-        if self.file_runtime_only:
+        if self.file_runtime_only or program_only:
             return {("base_pkg", SUBPACKAGE): out}
         if self.target.features.rest_controllers:
             out["BatchJobController"] = _CONTROLLER.replace("{pkg}", pkg)
@@ -1403,6 +1407,7 @@ class BatchForge:
 
 # Runtime classes that import Spring Batch: left out of a no-JCL estate's file runtime (#6065).
 _SPRING_BATCH_RUNTIME = {"JclSteps", "JclJobLauncher"}
+_PROGRAM_RUNTIME = ("Sysout", "CobolAbend", "MainframeClock")  # #10483: what a program with no files still uses
 
 _RUNTIME = {
     "Sysout": """package {pkg};

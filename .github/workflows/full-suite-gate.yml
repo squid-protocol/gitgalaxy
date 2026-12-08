@@ -190,11 +190,13 @@ jobs:
           GITGALAXY_TEST_TIMES: ${{ runner.temp }}/times-gate-${{ matrix.os }}-${{ matrix.python-version }}-${{ matrix.part }}.json  # #5257: tests/conftest.py writes each test's seconds
         run: |
           split=()
-          if [ -n "$PART" ]; then split=(--splits "$SPLITS" --group "$PART"); fi
+          # #10552: least_duration, not pytest-split's default duration_based_chunks (as smoke-test.yml, #5133). Contiguous
+          # slices give every test the committed file does not know to its neighbours: ubuntu 3.11 part 3/3 got half the suite.
+          if [ -n "$PART" ]; then split=(--splits "$SPLITS" --splitting-algorithm least_duration --group "$PART"); fi
           # "even": ignore the committed .test_durations (measured on Linux; on windows they put the slow tests in one
           # part: 9 min vs a 30-min timeout, #4906). With no durations every test weighs the same and least_duration
           # deals them out round-robin, so the slow ones spread evenly across the parts.
-          if [ -n "$EVEN" ]; then split+=(--splitting-algorithm least_duration --durations-path /nonexistent-durations.json); fi
+          if [ -n "$EVEN" ]; then split+=(--durations-path /nonexistent-durations.json); fi
           # --timeout: a hung test fails by name after 10 min (the slowest real test is ~60 s) instead of eating the
           # job's time limit as a "cancelled" leg (#4840: the macOS box-tools hang, #4862)
           pytest tests/ -n auto -q -ra --durations=25 --timeout=600 "${split[@]}"

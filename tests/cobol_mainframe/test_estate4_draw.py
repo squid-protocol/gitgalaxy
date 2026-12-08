@@ -223,3 +223,46 @@ def test_ims_draw_never_lists_a_repo_held_back_for_cics_or_batch():
     batch = {c["full_name"].lower() for c in json.loads(e4.BATCH_CANDIDATES_JSON.read_text())["candidates"]}
     assert held == cics | batch
     assert len(cics) == 17
+
+
+def test_access_denied_is_wholesale_refusal_not_a_few_private_repos():
+    assert not e4.access_denied(0, 0)
+    assert not e4.access_denied(3, 1000)  # a few repos went private
+    assert e4.access_denied(5, 5) and e4.access_denied(600, 1000)
+    assert not e4.access_denied(4, 4)  # too few to call a pattern
+
+
+def test_build_stops_with_exit_7_and_writes_nothing_when_every_repo_lookup_is_403(tmp_path, monkeypatch, capsys):
+    items = [
+        {
+            "full_name": f"o/r{i}",
+            "fork": False,
+            "private": False,
+            "owner": {"login": "o"},
+            "license": {"spdx_id": "MIT"},
+        }
+        for i in range(60)
+    ]
+    wrote: list[str] = []
+
+    class Denied:
+        def __init__(self, *a, **k):
+            self.log: list = []
+
+        def get(self, path):
+            self.log.append({"url": path, "status": 403})
+            return 403, {"message": "not enabled for this session"}
+
+        def save(self):
+            pass
+
+    monkeypatch.setattr(e4.subprocess, "run", lambda *a, **k: e4.argparse.Namespace(stdout="tok"))
+    monkeypatch.setattr(e4, "ApiClient", Denied)
+    monkeypatch.setattr(e4, "shards", lambda *a: [(None, None, len(items))])
+    monkeypatch.setattr(e4, "search_all", lambda *a: items)
+    monkeypatch.setattr(e4, "kind_paths", lambda kind: (tmp_path / "c.json", tmp_path / "log.json"))
+    monkeypatch.setattr(e4.Path, "write_text", lambda self, *a, **k: wrote.append(str(self)))
+    args = e4.argparse.Namespace(kind="ims", approved_by_owner=True, cache=str(tmp_path / "cache.json"))
+    assert e4.cmd_build(args) == 7
+    assert "ACCESS DENIED" in capsys.readouterr().err
+    assert wrote == []

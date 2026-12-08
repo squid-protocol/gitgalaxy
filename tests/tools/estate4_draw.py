@@ -483,6 +483,14 @@ def ims_evidence(paths: list[str]) -> int:
     return n
 
 
+def access_denied(denied: int, total: int) -> bool:
+    """True when the per-repo lookups were refused wholesale (a token or sandbox scope), not repo by repo.
+
+    A few 403/404s are ordinary (a repo went private); half of them or more means the crawl cannot see the repos at all,
+    and the zero counts it would report downstream say nothing about the estates."""
+    return total > 0 and denied >= max(5, total // 2)
+
+
 def held_back_blind_repos() -> set[str]:
     """Repos on a committed cics or batch candidate list: held back for a later blind trial of that kind.
 
@@ -736,9 +744,16 @@ def cmd_build(args: argparse.Namespace) -> int:
     counts["R2_license_in_set_(search metadata)"] = len(items)
 
     repos: dict[str, dict[str, Any]] = {}
+    denied = 0
+    refused_wholesale = False
     for i, (k, v) in enumerate(sorted(items.items())):
         o, r = v["full_name"].split("/")
         st, meta = client.get(f"/repos/{o}/{r}")
+        if st in (401, 403):
+            denied += 1
+            if i + 1 >= 20 and access_denied(denied, i + 1):  # refused wholesale: stop before 1,000s more calls
+                refused_wholesale = True
+                break
         if st != 200 or meta.get("fork") or meta.get("private"):
             continue
         st, lic = client.get(f"/repos/{o}/{r}/license")
@@ -754,6 +769,14 @@ def cmd_build(args: argparse.Namespace) -> int:
         if i % 50 == 0:
             client.save()
     client.save()
+    if refused_wholesale or access_denied(denied, len(items)):
+        print(
+            f"ACCESS DENIED: {denied} of the first per-repo lookups were refused (401/403), so the crawl cannot see the "
+            "repos. Nothing was written: every later count would be zero because nothing was checked, not because the "
+            "repos lack the evidence. Run it with a token that can read public repos.",
+            file=sys.stderr,
+        )
+        return 7
     counts["R2b_license_confirmed_via_/license_and_repo_still_public_nonfork"] = len(repos)
 
     pool = {k: v for k, v in repos.items() if v["cobol_bytes"] >= MIN_COBOL_BYTES}

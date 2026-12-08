@@ -1,0 +1,36 @@
+{
+  "kind": "job",
+  "job": "TRANFILE",
+  "corpus": "aws-mainframe-modernization-carddemo",
+  "steps": [
+    {
+      "case": "carddemo-tranfile-idcams",
+      "idcams": {
+        "deck": "@corpus/app/jcl/TRANFILE.jcl",
+        "dds": {
+          "TRANSACT": {
+            "reclen": 350
+          },
+          "TRANVSAM": {
+            "cluster": "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS",
+            "reclen": 350,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 16
+              }
+            ]
+          },
+          "TRANPATH": {
+            "path": "AWS.M2.CARDDEMO.TRANSACT.VSAM.AIX.PATH",
+            "reclen": 350
+          }
+        }
+      },
+      "inputs": {
+        "TRANSACT": "@corpus/app/data/EBCDIC/AWS.M2.CARDDEMO.DALYTRAN.PS.INIT"
+      }
+    }
+  ],
+  "notes": "#10497: TRANFILE as the JCL ships it, fed the shipped EBCDIC file. No COBOL runs: the oracle is det/idcams_model.py and cobolrt/job/Idcams.java must agree with it on the IDCAMS steps. The two SDSF steps (CICS file close and open) run on neither side (register X79, assumed). The cluster DD starts as an existing empty cluster (a re-run), so the first-run DELETE of an absent KSDS is not covered. The shipped input is the one-record initialiser DALYTRAN.PS.INIT, so the load and the index build are shown on one record only."
+}

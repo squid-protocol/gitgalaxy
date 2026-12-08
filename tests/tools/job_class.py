@@ -380,6 +380,8 @@ class Result:
 
 def _side_census(root: Path) -> tuple[list[str], list[str], list[str]]:
     """JCL the job census does not count: JOB cards under other extensions, step-only fragments, empty members."""
+    from gitgalaxy.core.source_text import read_source
+
     elsewhere: list[str] = []
     fragments: list[str] = []
     empty: list[str] = []
@@ -387,8 +389,8 @@ def _side_census(root: Path) -> tuple[list[str], list[str], list[str]]:
         if not p.is_file() or any(part.startswith(".") for part in p.relative_to(root).parts[:-1]):
             continue
         try:
-            text = p.read_text(encoding="utf-8", errors="replace") if p.stat().st_size < 2_000_000 else ""
-        except OSError:
+            text = read_source(p).text if p.stat().st_size < 2_000_000 else ""
+        except (OSError, ValueError):
             continue
         rel = p.relative_to(root).as_posix()
         if p.suffix.lower() in s1_wired.JCL_EXT:

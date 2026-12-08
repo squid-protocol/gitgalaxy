@@ -1717,21 +1717,29 @@ def _split_params(text: str, angle: bool = False) -> int:
 def _anonymous_literals(stream: str, spec: dict[str, Any], units: Sequence[Mapping[str, Any]]) -> list[dict[str, int]]:
     """#9890: the unnamed callables (`_anonymous_literals` registry key) in a literal-shielded `stream`, as
     `{start_idx, args}`. A callable no unit owns has no `functions[]` entry, so its declared parameters sit in no unit's
-    `args`; this is the extra surface that carries them. A match whose text before it, back to its unit's start, holds no
-    `(){}[],;` is that unit's own header (`name = (v) =>`): the unit's `args` already counts it."""
+    `args`; this is the extra surface that carries them. The parameter list is the match's last group. The first match
+    after a unit's start with no `(){}[],;` between them (a `[key] =` aside) is that unit's own header (`name = (v) =>`):
+    its `args` already counts it. A `calls_only` bucket is no unit and has no header."""
     pattern = spec["pattern"]
     reject = spec.get("reject_before")
     angle = bool(spec.get("angle"))
-    starts = sorted(int(u["start_idx"]) for u in units if isinstance(u.get("start_idx"), int))
+    starts = sorted(
+        int(u["start_idx"]) for u in units if isinstance(u.get("start_idx"), int) and not u.get("calls_only")
+    )
+    claimed: set[int] = set()
     out: list[dict[str, int]] = []
     for m in pattern.finditer(stream):
         pos = m.start()
         if reject is not None and reject.search(stream, max(0, pos - 200), pos):
             continue
         i = bisect.bisect_right(starts, pos) - 1
-        if i >= 0 and not re.search(r"[(){}\[\],;]", stream[starts[i] : pos]):
-            continue
-        out.append({"start_idx": pos, "args": _split_params(m.group(1) or "", angle)})
+        if i >= 0 and i not in claimed:
+            header = re.sub(r"\[[^\[\]\n]*\](?=[ \t]*=)", "", stream[starts[i] : pos])
+            if not re.search(r"[(){}\[\],;]", header):
+                claimed.add(i)
+                continue
+        params = m.group(m.lastindex) if m.lastindex else ""
+        out.append({"start_idx": pos, "args": _split_params(params, angle)})
     return out
 
 

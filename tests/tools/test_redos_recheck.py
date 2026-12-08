@@ -93,6 +93,90 @@ class K:
     }
 
 
+NAMESPACE = {
+    "WORD": "[a-z]+",
+    "LIMIT": 8,
+    "PARTS": ("a+", "b+"),
+    "KEYS": {"bb", "c", "aa"},
+    "TABLE": {"k": "v"},
+    "OTHER": type("Other", (), {"ID": "i+"}),
+    "COMPILED": re.compile("held+"),
+    "name": "module-value",
+}
+
+
+def built(code):
+    run_time: list = []
+    found = rr.literal_patterns("import re\n" + code, "gitgalaxy/m.py", NAMESPACE, run_time)
+    return [v[0] for v in found.values()], run_time
+
+
+@pytest.mark.parametrize(
+    ("code", "source"),
+    [
+        ("def f(x): re.search(WORD, x)", "[a-z]+"),
+        ("def f(x): re.search(OTHER.ID, x)", "i+"),
+        ("def f(x): re.search(COMPILED.pattern, x)", "held+"),
+        ("def f(x): re.search('^' + WORD + '$', x)", "^[a-z]+$"),
+        ("def f(x): re.search(rf'({WORD}){{0,{LIMIT}}}', x)", "([a-z]+){0,8}"),
+        ("def f(x): re.search('|'.join(PARTS), x)", "a+|b+"),
+        ("def f(x): re.search('|'.join((WORD, 'z')), x)", "[a-z]+|z"),
+        ("def f(x): re.search('|'.join(sorted(KEYS)), x)", "aa|bb|c"),
+        ("def f(x): re.search('|'.join(sorted(KEYS, key=len, reverse=True)), x)", "aa|bb|c"),
+        ("def f(x): re.search('|'.join(TABLE), x)", "k"),
+        ("def f(x):\n    head = WORD + ':'\n    re.search(head + 'v', x)", "[a-z]+:v"),
+        ("def f(x):\n    head: str = 'h+'\n    def g(): re.search(head, x)", "h+"),
+        ("def f(x, name): re.search(r'\\b' + re.escape(name) + r'\\b', x)", r"\bNAME\b"),
+        ("def f(x, name): re.search(f'<{re.escape(name)}>', x)", "<NAME>"),
+        ("def f(x, ns): re.search('|'.join(re.escape(n) for n in ns), x)", "NAME"),
+        ("def f(x): re.search(re.escape('a.b'), x)", r"a\.b"),
+        ("class K:\n    ID = 'c+'\n    P = re.compile(ID)", "c+"),
+    ],
+)
+def test_a_pattern_built_from_constants_is_read(code, source):
+    assert built(code) == ([source], [])
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "def f(x, pattern): re.search(pattern, x)",
+        "def f(x, name): re.search(name, x)",  # a parameter shadows the module's value
+        "def f(x):\n    re.search('a' + name, x)\n    name = other()",
+        "def f(x):\n    p = 'a'\n    p += 'b'\n    re.search(p, x)",
+        "def f(x):\n    p = 'a'\n    p = 'b'\n    re.search(p, x)",
+        "def f(x):\n    ps = []\n    ps.append(x)\n    re.search('|'.join(ps), x)",
+        "def f(x):\n    global WORD\n    WORD = 'a'\n    re.search(WORD, x)",
+        "def f(x):\n    from other import WORD\n    re.search(WORD, x)",
+        "def f(x): [re.search(WORD, x) for WORD in x]",
+        "def f(x, cfg): re.search(cfg['end'], x)",
+        "def f(self, x): re.search(self.number, x)",
+        "def f(x): re.search(make(x), x)",
+        "def f(x, p): re.search(p or WORD, x)",
+        "def f(x, c): re.search('a' if c else 'b', x)",
+        "def f(x, n): re.search('{}+'.format(n), x)",
+        "def f(x, n): re.search('%s+' % n, x)",
+        "def f(x): re.search('|'.join(KEYS), x)",  # set order differs between processes
+        "def f(x, n): re.search('|'.join(f'{v}' for v in n), x)",
+        "class K:\n    WORD = 'a'\n    def f(self, x, WORD): re.search(WORD, x)",
+    ],
+)
+def test_a_run_time_pattern_is_named_never_guessed(code):
+    sources, run_time = built(code)
+    assert sources == []
+    assert len(run_time) == 1 and run_time[0].startswith("gitgalaxy/m.py::")
+
+
+def test_a_held_compiled_pattern_is_neither_read_twice_nor_named():
+    assert built("def f(x): re.sub(COMPILED, '', x)") == ([], [])
+
+
+def test_dependabot_watches_the_pinned_analyser():
+    config = (rr.REPO_ROOT / ".github" / "dependabot.yml").read_text(encoding="utf-8")
+    blocks = config.split("- package-ecosystem:")
+    assert any(b.lstrip().startswith('"npm"') and 'directory: "/ci/recheck"' in b for b in blocks)
+
+
 def test_changed_means_a_new_source_flags_pair():
     base = {
         "kept": ("k+", 0, False),
@@ -369,3 +453,26 @@ def test_the_real_analyser_agrees_with_the_policy():
     entries = [entry(r"^(a+)+$"), entry(r"^abc$"), entry(r"(?s)\A\s*x"), entry("\U0001f600+x"), entry(r"a*a*a*$")]
     entries += [entry(r"^(?i:(a+)+)$"), entry(r"(?m:^)(?i:abc)(?s:.)(?m:$)"), entry(r"^(x)?(?(1)y|z)$")]
     assert outcomes(entries, rr.run_recheck) == ["fail", "safe", "safe", "warn", "fail", "fail", "safe", "safe"]
+
+
+def test_a_catastrophic_pattern_built_in_a_function_turns_the_run_red(repo, capsys, monkeypatch):
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    (repo / "gitgalaxy" / "scan.py").write_bytes(
+        b"import re\nfrom gitgalaxy.standards.language_standards import WORD\n"
+        b"def f(x, name):\n    return re.search('^(' + WORD + ')+' + re.escape(name), x)\n"
+    )
+    assert run_main(repo, fake({"^([a-z]+)+NAME": EXPONENTIAL})) == 1
+    assert "FAIL: gitgalaxy/scan.py::f#0: exponential" in capsys.readouterr().out
+
+
+def test_only_a_new_run_time_pattern_is_noted(repo, capsys, monkeypatch):
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    path = repo / "gitgalaxy" / "scan.py"
+    path.write_bytes(b"import re\ndef f(x, p):\n    return re.search(p, x)\n")
+    git(repo, "commit", "-q", "-a", "-m", "run time")
+    git(repo, "branch", "-f", "main")
+    path.write_bytes(path.read_bytes() + b"def g(x, q):\n    return re.match(q, x)\n")
+    assert run_main(repo, fake()) == 0
+    out = capsys.readouterr().out
+    assert "NOTE: gitgalaxy/scan.py::g: q: built at run time, not analysed" in out
+    assert "scan.py::f:" not in out

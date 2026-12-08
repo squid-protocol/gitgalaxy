@@ -11,7 +11,24 @@ in ci/recheck/, nothing vendored) for the worst-case complexity of each *changed
 Patterns are collected at the merge-base and in the working tree: every compiled (or lazy) pattern held by the
 language_standards package and by changed modules, string values directly under a `rules` dict, and literal patterns of
 `re.<function>(...)` calls in changed files. Changed means the (source, flags) pair is new, so a moved or identical
-pattern is not analysed again. Patterns built at run time inside a function body outside those places are not seen.
+pattern is not analysed again.
+
+A `re.<function>(...)` pattern that is not a literal is built from the source where that needs no code to run: module
+string constants (own or imported), `+`, f-strings, `sep.join(...)` of a constant sequence (or of `sorted(...)`), and a
+local assigned once. `re.escape(x)` of an unknown `x` (alone or joined) is the stand-in word NAME: one real value of it,
+so such a pattern is judged like any other.
+
+OUT OF CONTRACT, with the reason:
+- A pattern built from a parameter, a config subscript, an attribute of `self`, a function call, a name bound more than
+  once, a conditional expression, `.format` or `%`: its text exists only at run time. A new one is named in a NOTE.
+- Regexes under tests/: not shipped, read only this repository and its pinned corpora, a hang is cut by the job's
+  timeout, and some are deliberately catastrophic (canaries, planted defects).
+- JavaScript under site/ and the documentation pages: runs in the viewer's own browser, so a slow match costs only that
+  tab. On 2026-12-08 every one was a regex literal (no `RegExp(` constructor).
+- The cobolrt Java runtime (gitgalaxy/tools/cobol_to_java/det/cobolrt): java.util.regex, which this analyser does not
+  model. On 2026-12-08 they were fixed literals applied to the run's own control cards, definition files and
+  fixed-width fields, none from an untrusted party. The IDCAMS comment pattern is quadratic on many unclosed comment
+  openers, and the DL/I trailing-blank trim runs on an 8-byte name.
 
 recheck reads ECMAScript, so each pattern is re-written from Python's own parse tree. `\\w` `\\d` `\\s` `\\b` become the
 ASCII versions. Possessive and atomic groups become greedy, and a conditional group `(?(1)yes|no)` becomes either branch
@@ -66,6 +83,7 @@ BUDGET_S = 600
 CONFIRM_SLOW_S, CONFIRM_TIMEOUT_S = 0.5, 10
 FAIL_RANK = 3  # polynomial degree; exponential ranks above any degree
 EXPONENTIAL = 1000
+STAND_IN = "NAME"  # what re.escape() of a run-time value reads as
 CANARY = ({"source": "^(a+)+$", "flags": ""}, {"source": "^abc$", "flags": ""})
 
 
@@ -141,14 +159,141 @@ def _literal_flags(node: ast.expr | None) -> int:
     return 0
 
 
-def literal_patterns(text: str, path: str) -> dict:
-    """Constant patterns passed to `re.<function>(...)`, keyed by enclosing definition and order within it."""
+class _RunTime(Exception):
+    """The expression's value exists only at run time."""
+
+
+_FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
+_COMPREHENSIONS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
+
+
+def _bindings(nodes: list[ast.AST]) -> dict:
+    """{name: its value} for the names `nodes` bind; None when bound twice, or by anything but a plain assignment."""
+    count: Counter = Counter()
+    values: dict = {}
+    for node in nodes:
+        if isinstance(node, ast.arg):
+            count[node.arg] += 1
+        elif isinstance(node, ast.Name) and not isinstance(node.ctx, ast.Load):
+            count[node.id] += 1
+        elif isinstance(node, ast.alias):
+            count[(node.asname or node.name).split(".")[0]] += 1
+        elif isinstance(node, (ast.Global, ast.Nonlocal)):
+            count.update(dict.fromkeys(node.names, 2))
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            values[node.targets[0].id] = node.value
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and node.value:
+            values[node.target.id] = node.value
+    return {name: values.get(name) if times == 1 else None for name, times in count.items()}
+
+
+def _is_escape(node: ast.expr) -> bool:
+    return (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "escape"
+        and isinstance(node.func.value, ast.Name)
+        and node.func.value.id in ("re", "_re")
+        and len(node.args) == 1
+    )
+
+
+def _value(node: ast.expr, local: dict, namespace: dict, seen: frozenset = frozenset()):
+    """What `node` evaluates to, read from the source and the module's globals without calling anything of theirs.
+
+    `local` shadows `namespace`: a name the function binds never falls back to the module's value.
+    """
+
+    def get(child: ast.expr):
+        return _value(child, local, namespace, seen)
+
+    if isinstance(node, ast.Constant) and isinstance(node.value, (str, bytes, int)):
+        return node.value
+    if isinstance(node, ast.Name):
+        if node.id in local:
+            bound = local[node.id]
+            # A local list may be appended to after its one assignment, so only an immutable value is followed.
+            if bound is None or node.id in seen or isinstance(bound, (ast.List, ast.Set, ast.Dict)):
+                raise _RunTime
+            return _value(bound, local, namespace, seen | {node.id})
+        if node.id in namespace:
+            return namespace[node.id]
+    if isinstance(node, ast.Attribute):
+        owner = get(node.value)
+        if node.attr == "pattern" and (isinstance(owner, re.Pattern) or type(owner).__name__ == "LazyPattern"):
+            return owner.pattern  # type: ignore[union-attr]
+        if isinstance(owner, (types.ModuleType, type)) and node.attr in vars(owner):
+            return vars(owner)[node.attr]
+    if isinstance(node, (ast.Tuple, ast.List)):
+        return [get(item) for item in node.elts]
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        left, right = get(node.left), get(node.right)
+        if isinstance(left, (str, bytes)) and type(left) is type(right):
+            return left + right  # type: ignore[operator]
+    if isinstance(node, ast.JoinedStr):
+        parts = []
+        for part in node.values:
+            if isinstance(part, ast.FormattedValue):
+                found = get(part.value)
+                if part.conversion != -1 or part.format_spec or not isinstance(found, (str, int)):
+                    raise _RunTime
+                parts.append(str(found))
+            else:
+                parts.append(str(get(part)))
+        return "".join(parts)
+    if _is_escape(node):
+        try:
+            found = get(node.args[0])  # type: ignore[attr-defined]
+        except _RunTime:
+            return STAND_IN
+        return re.escape(found) if isinstance(found, (str, bytes)) else STAND_IN
+    if isinstance(node, ast.Call) and not node.keywords and len(node.args) == 1:
+        func, argument = node.func, node.args[0]
+        if isinstance(func, ast.Attribute) and func.attr == "join":
+            separator = get(func.value)
+            if isinstance(argument, (ast.GeneratorExp, ast.ListComp)) and _is_escape(argument.elt):
+                return STAND_IN
+            items = get(argument)
+            # A set has no stable order: it must come through sorted().
+            ordered_items = isinstance(items, (list, tuple, dict)) and all(isinstance(item, str) for item in items)
+            if isinstance(separator, str) and ordered_items:
+                return separator.join(items)  # type: ignore[arg-type]
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "sorted" and node.args:
+        items = get(node.args[0])
+        options = {k.arg: k.value for k in node.keywords}
+        key = options.pop("key", None)
+        reverse = options.pop("reverse", None)
+        collection = isinstance(items, (list, tuple, set, frozenset, dict))
+        if not options and collection and all(isinstance(item, str) for item in items):  # type: ignore[union-attr]
+            ordered = sorted(items)  # type: ignore[call-overload]  # ties of key=len then agree between processes
+            flip = isinstance(reverse, ast.Constant) and bool(reverse.value)
+            if key is None:
+                return ordered[::-1] if flip else ordered
+            if isinstance(key, ast.Name) and key.id == "len":
+                return sorted(ordered, key=len, reverse=flip)
+    raise _RunTime
+
+
+def literal_patterns(text: str, path: str, namespace: dict | None = None, run_time: list | None = None) -> dict:
+    """Patterns passed to `re.<function>(...)`, keyed by enclosing definition and order within it.
+
+    `namespace` is the imported module's globals. A call whose pattern cannot be built is added to `run_time`.
+    """
     out: dict = {}
     seen: Counter = Counter()
+    names = namespace or {}
 
-    def visit(node: ast.AST, scope: str) -> None:
+    def visit(node: ast.AST, scope: str, closure: dict, local: dict) -> None:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             scope = f"{scope}.{node.name}" if scope else node.name
+        if isinstance(node, _FUNCTIONS):
+            closure = local = {**closure, **_bindings(list(ast.walk(node))[1:])}
+        elif isinstance(node, ast.ClassDef):  # its names are visible to its body, not to its methods
+            body = [s for s in node.body if not isinstance(s, (*_FUNCTIONS, ast.ClassDef))]
+            local = {**closure, **_bindings([n for s in body for n in ast.walk(s)])}
+        elif isinstance(node, _COMPREHENSIONS):
+            targets = [n for g in node.generators for n in ast.walk(g.target)]
+            local = {**local, **_bindings(targets)}
         if (
             isinstance(node, ast.Call)
             and isinstance(node.func, ast.Attribute)
@@ -156,25 +301,32 @@ def literal_patterns(text: str, path: str) -> dict:
             and node.func.value.id in ("re", "_re")
             and node.func.attr in SEARCH_FLAG_ARG
             and node.args
-            and isinstance(node.args[0], ast.Constant)
-            and isinstance(node.args[0].value, (str, bytes))
         ):
             position = SEARCH_FLAG_ARG[node.func.attr]
             flag_node = node.args[position] if len(node.args) > position else None
             flag_node = next((k.value for k in node.keywords if k.arg == "flags"), flag_node)
-            found = _pair(node.args[0].value, _literal_flags(flag_node))
+            try:
+                source = _value(node.args[0], local, names)
+                # An already compiled pattern is read where it is held.
+                if not isinstance(source, (str, bytes, re.Pattern)) and type(source).__name__ != "LazyPattern":
+                    raise _RunTime
+            except _RunTime:
+                source = None
+                if run_time is not None:
+                    run_time.append(f"{path}::{scope}: {ast.unparse(node.args[0])[:160]}")
+            found = _pair(source, _literal_flags(flag_node)) if isinstance(source, (str, bytes)) else None
             if found:
                 out[f"{path}::{scope}#{seen[scope]}"] = found
                 seen[scope] += 1
         for child in ast.iter_child_nodes(node):
-            visit(child, scope)
+            visit(child, scope, closure, local)
 
-    visit(ast.parse(text), "")
+    visit(ast.parse(text), "", {}, {})
     return out
 
 
 def collect(tree: Path, files: list[str]) -> dict:
-    """{"patterns": {key: [source, flags, is_bytes]}, "problems": [...]} for the checkout at `tree`."""
+    """{"patterns": {key: [source, flags, is_bytes]}, "problems": [...], "run_time": [...]} for `tree`."""
     sys.path.insert(0, str(tree))
     patterns: dict = {}
     problems: list[str] = []
@@ -185,33 +337,43 @@ def collect(tree: Path, files: list[str]) -> dict:
             raise RuntimeError(f"{REGISTRY} was imported from {registry.__file__}, not from {tree}")
         names.append(REGISTRY)
         names += [m.name for m in pkgutil.walk_packages(registry.__path__, REGISTRY + ".")]
+    present: dict = {}  # path -> its module name, "" when it has none
     for path in files:
         if not (tree / path).is_file():
             continue
         parts = list(Path(path).with_suffix("").parts)
         if parts[-1] == "__init__":
             parts.pop()
-        if parts and parts[-1] != "__main__" and all(p.isidentifier() for p in parts):
-            names.append(".".join(parts))
-        try:
-            patterns.update(literal_patterns((tree / path).read_text(encoding="utf-8"), path))
-        except (SyntaxError, UnicodeDecodeError) as exc:
-            problems.append(f"{path}: not parsed ({type(exc).__name__})")
+        named = bool(parts) and parts[-1] != "__main__" and all(p.isidentifier() for p in parts)
+        present[path] = ".".join(parts) if named else ""
+        if named:
+            names.append(present[path])
+    modules: dict = {}
     for name in dict.fromkeys(names):
         try:
             module = importlib.import_module(name)
-        except BaseException as exc:  # an optional dependency or an import-time exit: say so, read the literals only
-            problems.append(f"{name}: not imported ({type(exc).__name__}); only its literal re.* calls were read")
+        except BaseException as exc:  # an optional dependency or an import-time exit: say so, read the source only
+            problems.append(f"{name}: not imported ({type(exc).__name__}); only its re.* calls were read")
             continue
         if Path(str(module.__file__ or "")).resolve().is_relative_to(tree.resolve()):
+            modules[name] = module
             module_patterns(module, patterns)
-    return {"patterns": patterns, "problems": problems}
+    run_time: list[str] = []
+    for path, name in present.items():
+        namespace = vars(modules[name]) if name in modules else {}
+        try:
+            text = (tree / path).read_text(encoding="utf-8")
+            patterns.update(literal_patterns(text, path, namespace, run_time))
+        except (SyntaxError, UnicodeDecodeError) as exc:
+            problems.append(f"{path}: not parsed ({type(exc).__name__})")
+    return {"patterns": patterns, "problems": problems, "run_time": run_time}
 
 
 def collect_in_subprocess(tree: Path, files: list[str]) -> dict:
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "patterns.json"
-        env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONPATH": str(tree)}
+        # A fixed hash seed: a constant joined from a set must read the same in both trees.
+        env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONPATH": str(tree), "PYTHONHASHSEED": "0"}
         cmd = [sys.executable, str(Path(__file__).resolve()), "--dump", str(tree), "--out", str(out), "--files", *files]
         proc = subprocess.run(cmd, env=env, capture_output=True, text=True, check=False)
         if proc.returncode != 0:
@@ -235,6 +397,11 @@ def changed(base: dict, head: dict) -> list[dict]:
         if before and tuple(before) not in current and tuple(before)[:2] not in entry["previous"]:
             entry["previous"].append(tuple(before)[:2])
     return list(new.values())
+
+
+def run_time_notes(base: list[str], head: list[str]) -> list[str]:
+    """One line for each head call, not present at base, whose pattern text exists only at run time."""
+    return [f"{site}: built at run time, not analysed" for site in sorted((Counter(head) - Counter(base)).elements())]
 
 
 # ---------------------------------------------------------------- Python -> ECMAScript
@@ -583,13 +750,14 @@ def changed_patterns(repo: Path, base: str) -> tuple[list[dict], list[str]]:
             tar.extractall(tree, filter="data")
         old = collect_in_subprocess(tree, files)
     new = collect_in_subprocess(repo, files)
-    return changed(old["patterns"], new["patterns"]), new["problems"]
+    notes = run_time_notes(old["run_time"], new["run_time"])
+    return changed(old["patterns"], new["patterns"]), new["problems"] + notes
 
 
 def every_pattern(repo: Path) -> tuple[list[dict], list[str]]:
     files = sorted(_git(repo, "ls-files", "--", f"{PACKAGE}/*.py").splitlines())
     found = collect_in_subprocess(repo, files)
-    return changed({}, found["patterns"]), found["problems"]
+    return changed({}, found["patterns"]), found["problems"] + run_time_notes([], found["run_time"])
 
 
 def main(argv: list[str] | None = None, runner: Callable[[list[dict]], list[dict]] = run_recheck) -> int:

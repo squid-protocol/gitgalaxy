@@ -597,17 +597,17 @@
 <text class="n" x="324" y="631">n=139 imports</text>
 <text class="n" x="324" y="643">repos 1 · files 31</text>
 </g>
-<g><title>haskell callee names: precision 99.9% of 2,482, recall 100.0% of 2,453</title>
+<g><title>haskell callee names: precision 100.0% of 2,483, recall 100.0% of 2,457</title>
 <text class="pr" x="426" y="630.5">Precision</text>
 <rect class="track" x="472" y="623" width="110" height="8" rx="2"/>
-<rect x="472" y="623" width="109.9" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="631">99.9%</text>
+<rect x="472" y="623" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="587" y="631">100.0%</text>
 <text class="pr" x="426" y="642.5">Recall</text>
 <rect class="track" x="472" y="635" width="110" height="8" rx="2"/>
 <rect x="472" y="635" width="110.0" height="8" rx="2" fill="#eda100"/>
 <text class="val" x="587" y="643">100.0%</text>
-<text class="n" x="630" y="631">n=2,453 calls</text>
-<text class="n" x="630" y="643">functions 581</text>
+<text class="n" x="630" y="631">n=2,457 calls</text>
+<text class="n" x="630" y="643">functions 582</text>
 </g>
 <text class="none" x="732" y="636.0">not measured</text>
 <g><title>haskell hubs: 100% / 1.00 (repos=1, small n) (overlap@10 / Spearman)</title>

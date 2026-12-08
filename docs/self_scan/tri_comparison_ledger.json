@@ -13,7 +13,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "ada",
-      "last_reconciled_at": "2026-12-08T02:39:09Z",
+      "last_reconciled_at": "2026-12-08T04:09:38Z",
       "last_seen_count": 52,
       "last_seen_examples": [
         {
@@ -125,7 +125,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "ada",
-      "last_reconciled_at": "2026-12-08T02:39:09Z",
+      "last_reconciled_at": "2026-12-08T04:09:38Z",
       "last_seen_count": 52,
       "last_seen_examples": [
         {
@@ -226,7 +226,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "ada",
-      "last_reconciled_at": "2026-12-08T02:39:09Z",
+      "last_reconciled_at": "2026-12-08T04:09:38Z",
       "last_seen_count": 8,
       "last_seen_examples": [
         {
@@ -321,7 +321,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "ada",
-      "last_reconciled_at": "2026-12-08T02:39:09Z",
+      "last_reconciled_at": "2026-12-08T04:09:38Z",
       "last_seen_count": 20,
       "last_seen_examples": [
         {
@@ -434,7 +434,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "ada",
-      "last_reconciled_at": "2026-12-08T02:39:09Z",
+      "last_reconciled_at": "2026-12-08T04:09:38Z",
       "last_seen_count": 31,
       "last_seen_examples": [
         {
@@ -546,7 +546,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "ada",
-      "last_reconciled_at": "2026-12-08T02:39:09Z",
+      "last_reconciled_at": "2026-12-08T04:09:38Z",
       "last_seen_count": 51,
       "last_seen_examples": [
         {
@@ -649,7 +649,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "ada",
-      "last_reconciled_at": "2026-12-08T02:39:09Z",
+      "last_reconciled_at": "2026-12-08T04:09:38Z",
       "last_seen_count": 218,
       "last_seen_examples": [
         {
@@ -762,7 +762,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "ada",
-      "last_reconciled_at": "2026-12-08T02:39:09Z",
+      "last_reconciled_at": "2026-12-08T04:09:38Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -847,7 +847,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "ada",
-      "last_reconciled_at": "2026-12-08T02:39:09Z",
+      "last_reconciled_at": "2026-12-08T04:09:38Z",
       "last_seen_count": 248,
       "last_seen_examples": [
         {
@@ -950,7 +950,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "ada",
-      "last_reconciled_at": "2026-12-08T02:39:09Z",
+      "last_reconciled_at": "2026-12-08T04:09:38Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -982,7 +982,7 @@
       "investigated_at": "2026-08-20T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), direct investigation via tri-comparison-ledger-sweep",
       "language": "agc_assembly",
-      "last_reconciled_at": "2026-12-08T02:39:13Z",
+      "last_reconciled_at": "2026-12-08T04:09:40Z",
       "last_seen_count": 1454,
       "last_seen_examples": [
         {
@@ -1087,7 +1087,7 @@
       "investigated_at": "2026-08-20T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), direct investigation via tri-comparison-ledger-sweep",
       "language": "agc_assembly",
-      "last_reconciled_at": "2026-12-08T02:39:13Z",
+      "last_reconciled_at": "2026-12-08T04:09:40Z",
       "last_seen_count": 69,
       "last_seen_examples": [
         {
@@ -1189,7 +1189,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "apex",
-      "last_reconciled_at": "2026-12-08T02:39:15Z",
+      "last_reconciled_at": "2026-12-08T04:09:42Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -1258,7 +1258,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "apex",
-      "last_reconciled_at": "2026-12-08T02:39:15Z",
+      "last_reconciled_at": "2026-12-08T04:09:42Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -1297,7 +1297,7 @@
       "investigated_at": "2026-08-20T22:17:39Z",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep (direct investigation, no Gemini dispatch needed -- root cause was immediately clear from source)",
       "language": "apex",
-      "last_reconciled_at": "2026-12-08T02:39:15Z",
+      "last_reconciled_at": "2026-12-08T04:09:42Z",
       "last_seen_count": 43,
       "last_seen_examples": [
         {
@@ -1399,7 +1399,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "apex",
-      "last_reconciled_at": "2026-12-08T02:39:15Z",
+      "last_reconciled_at": "2026-12-08T04:09:42Z",
       "last_seen_count": 18,
       "last_seen_examples": [
         {
@@ -1502,7 +1502,7 @@
       "investigated_at": "2026-08-31",
       "investigated_by": "Claude (Sonnet 5), direct investigation via tri-comparison-ledger-sweep",
       "language": "assembly",
-      "last_reconciled_at": "2026-12-08T02:39:22Z",
+      "last_reconciled_at": "2026-12-08T04:09:47Z",
       "last_seen_count": 1551,
       "last_seen_examples": [
         {
@@ -1607,7 +1607,7 @@
       "investigated_at": "2026-08-31",
       "investigated_by": "Claude (Sonnet 5), direct investigation via tri-comparison-ledger-sweep",
       "language": "assembly",
-      "last_reconciled_at": "2026-12-08T02:39:22Z",
+      "last_reconciled_at": "2026-12-08T04:09:47Z",
       "last_seen_count": 83,
       "last_seen_examples": [
         {
@@ -1711,7 +1711,7 @@
       "investigated_at": "2026-08-19T00:00:00Z",
       "investigated_by": "Claude Sonnet 5 (resolved + fixed directly, no dispatch needed)",
       "language": "c",
-      "last_reconciled_at": "2026-12-08T02:39:33Z",
+      "last_reconciled_at": "2026-12-08T04:09:56Z",
       "last_seen_count": 23,
       "last_seen_examples": [
         {
@@ -1825,7 +1825,7 @@
       "investigated_at": "2026-08-19T00:00:00Z",
       "investigated_by": "Gemini (dispatched via tri-comparison-ledger-sweep), confirmed by Claude Sonnet 5",
       "language": "c",
-      "last_reconciled_at": "2026-12-08T02:39:33Z",
+      "last_reconciled_at": "2026-12-08T04:09:56Z",
       "last_seen_count": 9,
       "last_seen_examples": [
         {
@@ -1930,7 +1930,7 @@
       "investigated_at": "2026-08-19T00:00:00Z",
       "investigated_by": "Gemini (dispatched via tri-comparison-ledger-sweep), confirmed by Claude Sonnet 5",
       "language": "c",
-      "last_reconciled_at": "2026-12-08T02:39:33Z",
+      "last_reconciled_at": "2026-12-08T04:09:56Z",
       "last_seen_count": 525,
       "last_seen_examples": [
         {
@@ -2044,7 +2044,7 @@
       "investigated_at": "2026-08-19T00:00:00Z",
       "investigated_by": "Claude Sonnet 5 (resolved directly, no dispatch needed) -- corrected after cross-referencing #1837",
       "language": "c",
-      "last_reconciled_at": "2026-12-08T02:39:33Z",
+      "last_reconciled_at": "2026-12-08T04:09:56Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -2077,7 +2077,7 @@
       "investigated_at": "2026-08-19T00:00:00Z",
       "investigated_by": "Claude Sonnet 5 (resolved + fixed directly, no dispatch needed)",
       "language": "c",
-      "last_reconciled_at": "2026-12-08T02:39:33Z",
+      "last_reconciled_at": "2026-12-08T04:09:56Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -2110,7 +2110,7 @@
       "investigated_at": "2026-08-19T00:00:00Z",
       "investigated_by": "Gemini (dispatched via tri-comparison-ledger-sweep), confirmed by Claude Sonnet 5",
       "language": "c",
-      "last_reconciled_at": "2026-12-08T02:39:33Z",
+      "last_reconciled_at": "2026-12-08T04:09:56Z",
       "last_seen_count": 13,
       "last_seen_examples": [
         {
@@ -2227,7 +2227,7 @@
       "investigated_at": "2026-08-19T00:00:00Z",
       "investigated_by": "Claude Sonnet 5 (resolved directly, no dispatch needed)",
       "language": "c",
-      "last_reconciled_at": "2026-12-08T02:39:33Z",
+      "last_reconciled_at": "2026-12-08T04:09:56Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -2278,7 +2278,7 @@
       "investigated_at": "2026-08-19T00:00:00Z",
       "investigated_by": "Claude Sonnet 5 (resolved + fixed directly, no dispatch needed)",
       "language": "c",
-      "last_reconciled_at": "2026-12-08T02:39:33Z",
+      "last_reconciled_at": "2026-12-08T04:09:56Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -2365,7 +2365,7 @@
       "investigated_at": "2026-08-21T00:00:00Z",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "c",
-      "last_reconciled_at": "2026-12-08T02:39:33Z",
+      "last_reconciled_at": "2026-12-08T04:09:56Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -2418,7 +2418,7 @@
       "investigated_at": "2026-08-19T00:00:00Z",
       "investigated_by": "Claude Sonnet 5 (resolved directly, no dispatch needed)",
       "language": "c",
-      "last_reconciled_at": "2026-12-08T02:39:33Z",
+      "last_reconciled_at": "2026-12-08T04:09:56Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -2477,7 +2477,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "c",
-      "last_reconciled_at": "2026-12-08T02:39:33Z",
+      "last_reconciled_at": "2026-12-08T04:09:56Z",
       "last_seen_count": 17,
       "last_seen_examples": [
         {
@@ -2581,7 +2581,7 @@
       "investigated_at": "2026-08-19T00:00:00Z",
       "investigated_by": "Gemini (dispatched via tri-comparison-ledger-sweep), confirmed by Claude Sonnet 5",
       "language": "c",
-      "last_reconciled_at": "2026-12-08T02:39:33Z",
+      "last_reconciled_at": "2026-12-08T04:09:56Z",
       "last_seen_count": 74,
       "last_seen_examples": [
         {
@@ -2694,7 +2694,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "c",
-      "last_reconciled_at": "2026-12-08T02:39:33Z",
+      "last_reconciled_at": "2026-12-08T04:09:56Z",
       "last_seen_count": 88,
       "last_seen_examples": [
         {
@@ -2799,7 +2799,7 @@
       "investigated_at": "2026-08-19",
       "investigated_by": "gemini-3.1-pro-high (agy), dispatched via tri-comparison-ledger-sweep, self-corrected and reviewed by claude-sonnet-5",
       "language": "cobol",
-      "last_reconciled_at": "2026-12-08T02:40:08Z",
+      "last_reconciled_at": "2026-12-08T04:10:24Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -2832,7 +2832,7 @@
       "investigated_at": "2026-08-28",
       "investigated_by": "Claude (Sonnet 5), direct investigation via tri-comparison-ledger-sweep",
       "language": "cobol",
-      "last_reconciled_at": "2026-12-08T02:40:08Z",
+      "last_reconciled_at": "2026-12-08T04:10:24Z",
       "last_seen_count": 164,
       "last_seen_examples": [
         {
@@ -2935,7 +2935,7 @@
       "investigated_at": "2026-08-28",
       "investigated_by": "Claude (Sonnet 5), direct investigation via tri-comparison-ledger-sweep",
       "language": "cobol",
-      "last_reconciled_at": "2026-12-08T02:40:08Z",
+      "last_reconciled_at": "2026-12-08T04:10:24Z",
       "last_seen_count": 3534,
       "last_seen_examples": [
         {
@@ -3040,7 +3040,7 @@
       "investigated_at": "2026-08-30",
       "investigated_by": "Claude (Sonnet 5), direct investigation + fix (gitgalaxy#2480 follow-up)",
       "language": "cobol",
-      "last_reconciled_at": "2026-12-08T02:40:08Z",
+      "last_reconciled_at": "2026-12-08T04:10:24Z",
       "last_seen_count": 63,
       "last_seen_examples": [
         {
@@ -3144,7 +3144,7 @@
       "investigated_at": "2026-08-21T00:00:00Z",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-08T02:40:21Z",
+      "last_reconciled_at": "2026-12-08T04:10:35Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -3186,7 +3186,7 @@
       "investigated_at": "2026-08-21T00:00:00Z",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-08T02:40:21Z",
+      "last_reconciled_at": "2026-12-08T04:10:35Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -3228,7 +3228,7 @@
       "investigated_at": "2026-08-21T00:00:00Z",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-08T02:40:21Z",
+      "last_reconciled_at": "2026-12-08T04:10:35Z",
       "last_seen_count": 84,
       "last_seen_examples": [
         {
@@ -3342,7 +3342,7 @@
       "investigated_at": "2026-08-21T00:00:00Z",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-08T02:40:21Z",
+      "last_reconciled_at": "2026-12-08T04:10:35Z",
       "last_seen_count": 22,
       "last_seen_examples": [
         {
@@ -3456,7 +3456,7 @@
       "investigated_at": "2026-08-21T00:00:00Z",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-08T02:40:21Z",
+      "last_reconciled_at": "2026-12-08T04:10:35Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -3498,7 +3498,7 @@
       "investigated_at": "2026-08-21T00:00:00Z",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-08T02:40:21Z",
+      "last_reconciled_at": "2026-12-08T04:10:35Z",
       "last_seen_count": 61,
       "last_seen_examples": [
         {
@@ -3612,7 +3612,7 @@
       "investigated_at": "2026-08-21T00:00:00Z",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-08T02:40:21Z",
+      "last_reconciled_at": "2026-12-08T04:10:35Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -3644,7 +3644,7 @@
       "investigated_at": "2026-08-21T00:00:00Z",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-08T02:40:21Z",
+      "last_reconciled_at": "2026-12-08T04:10:35Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -3675,7 +3675,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-08T02:40:21Z",
+      "last_reconciled_at": "2026-12-08T04:10:35Z",
       "last_seen_count": 76,
       "last_seen_examples": [
         {
@@ -3779,7 +3779,7 @@
       "investigated_at": "2026-08-21T00:00:00Z",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-08T02:40:21Z",
+      "last_reconciled_at": "2026-12-08T04:10:35Z",
       "last_seen_count": 14,
       "last_seen_examples": [
         {
@@ -3893,7 +3893,7 @@
       "investigated_at": "2026-08-21T00:00:00Z",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-08T02:40:21Z",
+      "last_reconciled_at": "2026-12-08T04:10:35Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -3926,7 +3926,7 @@
       "investigated_at": "2026-08-21T00:00:00Z",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-08T02:40:21Z",
+      "last_reconciled_at": "2026-12-08T04:10:35Z",
       "last_seen_count": 30,
       "last_seen_examples": [
         {
@@ -4040,7 +4040,7 @@
       "investigated_at": "2026-08-21T00:00:00Z",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-08T02:40:21Z",
+      "last_reconciled_at": "2026-12-08T04:10:35Z",
       "last_seen_count": 22,
       "last_seen_examples": [
         {
@@ -4154,7 +4154,7 @@
       "investigated_at": "2026-08-21T00:00:00Z",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-08T02:40:21Z",
+      "last_reconciled_at": "2026-12-08T04:10:35Z",
       "last_seen_count": 12,
       "last_seen_examples": [
         {
@@ -4267,7 +4267,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-08T02:40:21Z",
+      "last_reconciled_at": "2026-12-08T04:10:35Z",
       "last_seen_count": 64,
       "last_seen_examples": [
         {
@@ -4371,7 +4371,7 @@
       "investigated_at": "2026-08-21T00:00:00Z",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-08T02:40:21Z",
+      "last_reconciled_at": "2026-12-08T04:10:35Z",
       "last_seen_count": 135,
       "last_seen_examples": [
         {
@@ -4484,7 +4484,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-08T02:40:21Z",
+      "last_reconciled_at": "2026-12-08T04:10:35Z",
       "last_seen_count": 195,
       "last_seen_examples": [
         {
@@ -4586,7 +4586,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "crystal",
-      "last_reconciled_at": "2026-12-08T02:40:24Z",
+      "last_reconciled_at": "2026-12-08T04:10:38Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -4648,7 +4648,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "crystal",
-      "last_reconciled_at": "2026-12-08T02:40:24Z",
+      "last_reconciled_at": "2026-12-08T04:10:38Z",
       "last_seen_count": 31,
       "last_seen_examples": [
         {
@@ -4749,7 +4749,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "crystal",
-      "last_reconciled_at": "2026-12-08T02:40:24Z",
+      "last_reconciled_at": "2026-12-08T04:10:38Z",
       "last_seen_count": 48,
       "last_seen_examples": [
         {
@@ -4851,7 +4851,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "crystal",
-      "last_reconciled_at": "2026-12-08T02:40:24Z",
+      "last_reconciled_at": "2026-12-08T04:10:38Z",
       "last_seen_count": 46,
       "last_seen_examples": [
         {
@@ -4953,7 +4953,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "crystal",
-      "last_reconciled_at": "2026-12-08T02:40:24Z",
+      "last_reconciled_at": "2026-12-08T04:10:38Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -5033,7 +5033,7 @@
       "investigated_at": "2026-08-21T18:13:27Z",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-08T02:40:35Z",
+      "last_reconciled_at": "2026-12-08T04:10:46Z",
       "last_seen_count": 9,
       "last_seen_examples": [
         {
@@ -5137,7 +5137,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "csharp",
-      "last_reconciled_at": "2026-12-08T02:40:35Z",
+      "last_reconciled_at": "2026-12-08T04:10:46Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -5224,7 +5224,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-08T02:40:35Z",
+      "last_reconciled_at": "2026-12-08T04:10:46Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -5257,7 +5257,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-08T02:40:35Z",
+      "last_reconciled_at": "2026-12-08T04:10:46Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -5289,7 +5289,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-08T02:40:35Z",
+      "last_reconciled_at": "2026-12-08T04:10:46Z",
       "last_seen_count": 9,
       "last_seen_examples": [
         {
@@ -5388,7 +5388,7 @@
       "investigated_at": "2026-08-21T20:06:45Z",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-08T02:40:35Z",
+      "last_reconciled_at": "2026-12-08T04:10:46Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -5421,7 +5421,7 @@
       "investigated_at": "2026-08-21T20:06:45Z",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-08T02:40:35Z",
+      "last_reconciled_at": "2026-12-08T04:10:46Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -5511,7 +5511,7 @@
       "investigated_at": "2026-08-21T20:06:45Z",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-08T02:40:35Z",
+      "last_reconciled_at": "2026-12-08T04:10:46Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -5561,7 +5561,7 @@
       "investigated_at": "2026-08-21T20:06:45Z",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-08T02:40:35Z",
+      "last_reconciled_at": "2026-12-08T04:10:46Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -5594,7 +5594,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-08T02:40:35Z",
+      "last_reconciled_at": "2026-12-08T04:10:46Z",
       "last_seen_count": 26,
       "last_seen_examples": [
         {
@@ -5698,7 +5698,7 @@
       "investigated_at": "2026-08-21T18:13:27Z",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-08T02:40:35Z",
+      "last_reconciled_at": "2026-12-08T04:10:46Z",
       "last_seen_count": 272,
       "last_seen_examples": [
         {
@@ -5812,7 +5812,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-08T02:40:35Z",
+      "last_reconciled_at": "2026-12-08T04:10:46Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -5899,7 +5899,7 @@
       "investigated_at": "2026-08-21T18:13:27Z",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-08T02:40:35Z",
+      "last_reconciled_at": "2026-12-08T04:10:46Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -5950,7 +5950,7 @@
       "investigated_at": "2026-08-21T18:13:44Z",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-08T02:40:35Z",
+      "last_reconciled_at": "2026-12-08T04:10:46Z",
       "last_seen_count": 149,
       "last_seen_examples": [
         {
@@ -6066,7 +6066,7 @@
       "investigated_at": "2026-08-21T21:45:53Z",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-08T02:40:35Z",
+      "last_reconciled_at": "2026-12-08T04:10:46Z",
       "last_seen_count": 46,
       "last_seen_examples": [
         {
@@ -6179,7 +6179,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-08T02:40:35Z",
+      "last_reconciled_at": "2026-12-08T04:10:46Z",
       "last_seen_count": 317,
       "last_seen_examples": [
         {
@@ -6283,7 +6283,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-08T02:40:35Z",
+      "last_reconciled_at": "2026-12-08T04:10:46Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -6352,7 +6352,7 @@
       "investigated_at": "2026-08-21T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), direct investigation via tri-comparison-ledger-sweep",
       "language": "css",
-      "last_reconciled_at": "2026-12-08T02:40:46Z",
+      "last_reconciled_at": "2026-12-08T04:10:56Z",
       "last_seen_count": 164,
       "last_seen_examples": [
         {
@@ -6466,7 +6466,7 @@
       "investigated_at": "2026-08-30T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "css",
-      "last_reconciled_at": "2026-12-08T02:40:46Z",
+      "last_reconciled_at": "2026-12-08T04:10:56Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -6535,7 +6535,7 @@
       "investigated_at": "2026-08-30T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "css",
-      "last_reconciled_at": "2026-12-08T02:40:46Z",
+      "last_reconciled_at": "2026-12-08T04:10:56Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -6593,7 +6593,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "dart",
-      "last_reconciled_at": "2026-12-08T02:40:53Z",
+      "last_reconciled_at": "2026-12-08T04:11:01Z",
       "last_seen_count": 9,
       "last_seen_examples": [
         {
@@ -6687,7 +6687,7 @@
       "investigated_at": "2026-08-21T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), direct investigation via tri-comparison-ledger-sweep",
       "language": "dart",
-      "last_reconciled_at": "2026-12-08T02:40:53Z",
+      "last_reconciled_at": "2026-12-08T04:11:01Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -6758,7 +6758,7 @@
       "investigated_at": "2026-08-21T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), direct investigation via tri-comparison-ledger-sweep",
       "language": "dart",
-      "last_reconciled_at": "2026-12-08T02:40:53Z",
+      "last_reconciled_at": "2026-12-08T04:11:01Z",
       "last_seen_count": 14,
       "last_seen_examples": [
         {
@@ -6861,7 +6861,7 @@
       "investigated_at": "2026-08-21T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), direct investigation via tri-comparison-ledger-sweep",
       "language": "dart",
-      "last_reconciled_at": "2026-12-08T02:40:53Z",
+      "last_reconciled_at": "2026-12-08T04:11:01Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -6907,7 +6907,7 @@
       "investigated_at": "2026-08-31T00:00:00Z",
       "investigated_by": "Claude Sonnet 5, direct investigation via tri-comparison-ledger-sweep",
       "language": "embedded_python",
-      "last_reconciled_at": "2026-12-08T02:41:02Z",
+      "last_reconciled_at": "2026-12-08T04:11:08Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -6938,7 +6938,7 @@
       "investigated_at": "2026-08-31T00:00:00Z",
       "investigated_by": "Claude Sonnet 5, direct investigation via tri-comparison-ledger-sweep",
       "language": "embedded_python",
-      "last_reconciled_at": "2026-12-08T02:41:02Z",
+      "last_reconciled_at": "2026-12-08T04:11:08Z",
       "last_seen_count": 69,
       "last_seen_examples": [
         {
@@ -7040,7 +7040,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "erlang",
-      "last_reconciled_at": "2026-12-08T02:41:05Z",
+      "last_reconciled_at": "2026-12-08T04:11:11Z",
       "last_seen_count": 52,
       "last_seen_examples": [
         {
@@ -7141,7 +7141,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "erlang",
-      "last_reconciled_at": "2026-12-08T02:41:05Z",
+      "last_reconciled_at": "2026-12-08T04:11:11Z",
       "last_seen_count": 41,
       "last_seen_examples": [
         {
@@ -7243,7 +7243,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "erlang",
-      "last_reconciled_at": "2026-12-08T02:41:05Z",
+      "last_reconciled_at": "2026-12-08T04:11:11Z",
       "last_seen_count": 501,
       "last_seen_examples": [
         {
@@ -7347,7 +7347,7 @@
       "investigated_at": "2026-08-21T23:35:49Z",
       "investigated_by": "Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-08T02:41:12Z",
+      "last_reconciled_at": "2026-12-08T04:11:17Z",
       "last_seen_count": 8,
       "last_seen_examples": [
         {
@@ -7442,7 +7442,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "fortran",
-      "last_reconciled_at": "2026-12-08T02:41:12Z",
+      "last_reconciled_at": "2026-12-08T04:11:17Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -7501,7 +7501,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "fortran",
-      "last_reconciled_at": "2026-12-08T02:41:12Z",
+      "last_reconciled_at": "2026-12-08T04:11:17Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -7539,7 +7539,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-08T02:41:12Z",
+      "last_reconciled_at": "2026-12-08T04:11:17Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -7571,7 +7571,7 @@
       "investigated_at": "2026-08-21T00:00:00Z",
       "investigated_by": "Claude Sonnet 5, direct investigation (surfaced while re-blessing the tri-comparison chart after #1973/#1985)",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-08T02:41:12Z",
+      "last_reconciled_at": "2026-12-08T04:11:17Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -7603,7 +7603,7 @@
       "investigated_at": "2026-08-21T23:35:49Z",
       "investigated_by": "Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-08T02:41:12Z",
+      "last_reconciled_at": "2026-12-08T04:11:17Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -7634,7 +7634,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-08T02:41:12Z",
+      "last_reconciled_at": "2026-12-08T04:11:17Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -7666,7 +7666,7 @@
       "investigated_at": "2026-08-21T23:35:49Z",
       "investigated_by": "Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-08T02:41:12Z",
+      "last_reconciled_at": "2026-12-08T04:11:17Z",
       "last_seen_count": 20,
       "last_seen_examples": [
         {
@@ -7780,7 +7780,7 @@
       "investigated_at": "2026-08-21T23:35:49Z",
       "investigated_by": "Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-08T02:41:12Z",
+      "last_reconciled_at": "2026-12-08T04:11:17Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -7821,7 +7821,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "fortran",
-      "last_reconciled_at": "2026-12-08T02:41:12Z",
+      "last_reconciled_at": "2026-12-08T04:11:17Z",
       "last_seen_count": 8,
       "last_seen_examples": [
         {
@@ -7919,7 +7919,7 @@
       "investigated_at": "2026-08-21T23:35:49Z",
       "investigated_by": "Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-08T02:41:12Z",
+      "last_reconciled_at": "2026-12-08T04:11:17Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -7951,7 +7951,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-08T02:41:12Z",
+      "last_reconciled_at": "2026-12-08T04:11:17Z",
       "last_seen_count": 16,
       "last_seen_examples": [
         {
@@ -8053,7 +8053,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-08T02:41:15Z",
+      "last_reconciled_at": "2026-12-08T04:11:19Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -8106,7 +8106,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-08T02:41:15Z",
+      "last_reconciled_at": "2026-12-08T04:11:19Z",
       "last_seen_count": 26,
       "last_seen_examples": [
         {
@@ -8208,7 +8208,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-08T02:41:15Z",
+      "last_reconciled_at": "2026-12-08T04:11:19Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -8278,7 +8278,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-08T02:41:15Z",
+      "last_reconciled_at": "2026-12-08T04:11:19Z",
       "last_seen_count": 65,
       "last_seen_examples": [
         {
@@ -8387,7 +8387,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "go",
-      "last_reconciled_at": "2026-12-08T02:41:20Z",
+      "last_reconciled_at": "2026-12-08T04:11:23Z",
       "last_seen_count": 77,
       "last_seen_examples": [
         {
@@ -8499,7 +8499,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "go",
-      "last_reconciled_at": "2026-12-08T02:41:20Z",
+      "last_reconciled_at": "2026-12-08T04:11:23Z",
       "last_seen_count": 75,
       "last_seen_examples": [
         {
@@ -8603,7 +8603,7 @@
       "investigated_at": "2026-08-31T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), direct investigation via tri-comparison-ledger-sweep",
       "language": "groovy",
-      "last_reconciled_at": "2026-12-08T02:41:25Z",
+      "last_reconciled_at": "2026-12-08T04:11:27Z",
       "last_seen_count": 721,
       "last_seen_examples": [
         {
@@ -8707,7 +8707,7 @@
       "investigated_at": "2026-08-19T00:00:00Z",
       "investigated_by": "Claude Sonnet 5 (session investigation)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T02:41:29Z",
+      "last_reconciled_at": "2026-12-08T04:11:30Z",
       "last_seen_count": 60,
       "last_seen_examples": [
         {
@@ -8820,7 +8820,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T02:41:29Z",
+      "last_reconciled_at": "2026-12-08T04:11:30Z",
       "last_seen_count": 20,
       "last_seen_examples": [
         {
@@ -8933,7 +8933,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T02:41:29Z",
+      "last_reconciled_at": "2026-12-08T04:11:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -8964,7 +8964,7 @@
       "investigated_at": "2026-08-19T00:00:00Z",
       "investigated_by": "Claude Sonnet 5 (session investigation)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T02:41:29Z",
+      "last_reconciled_at": "2026-12-08T04:11:30Z",
       "last_seen_count": 21,
       "last_seen_examples": [
         {
@@ -9078,7 +9078,7 @@
       "investigated_at": "2026-08-29",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T02:41:29Z",
+      "last_reconciled_at": "2026-12-08T04:11:30Z",
       "last_seen_count": 11,
       "last_seen_examples": [
         {
@@ -9192,7 +9192,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T02:41:29Z",
+      "last_reconciled_at": "2026-12-08T04:11:30Z",
       "last_seen_count": 48,
       "last_seen_examples": [
         {
@@ -9306,7 +9306,7 @@
       "investigated_at": "2026-08-19T00:00:00Z",
       "investigated_by": "Claude Sonnet 5 (dispatched agent investigation)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T02:41:29Z",
+      "last_reconciled_at": "2026-12-08T04:11:30Z",
       "last_seen_count": 529,
       "last_seen_examples": [
         {
@@ -9420,7 +9420,7 @@
       "investigated_at": "2026-08-19T00:00:00Z",
       "investigated_by": "Claude Sonnet 5 (dispatched agent investigation)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T02:41:29Z",
+      "last_reconciled_at": "2026-12-08T04:11:30Z",
       "last_seen_count": 211,
       "last_seen_examples": [
         {
@@ -9536,8 +9536,8 @@
       "investigated_at": "2026-08-19T00:00:00Z",
       "investigated_by": "Claude Sonnet 5 (session investigation)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T02:41:29Z",
-      "last_seen_count": 11,
+      "last_reconciled_at": "2026-12-08T04:11:30Z",
+      "last_seen_count": 5,
       "last_seen_examples": [
         {
           "file_path": "pandoc/Options.hs",
@@ -9545,15 +9545,6 @@
           "readings": {
             "ctags": null,
             "gitgalaxy": 63,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "pandoc_writers/src_Text_Pandoc_Writers_Jira.hs",
-          "name": "mathInlines",
-          "readings": {
-            "ctags": null,
-            "gitgalaxy": 294,
             "tree_sitter": null
           }
         },
@@ -9581,42 +9572,6 @@
           "readings": {
             "ctags": null,
             "gitgalaxy": 794,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "xmonad_core/src_XMonad_Core.hs",
-          "name": "maybe",
-          "readings": {
-            "ctags": null,
-            "gitgalaxy": 537,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "xmonad_core/src_XMonad_Core.hs",
-          "name": "libTs",
-          "readings": {
-            "ctags": null,
-            "gitgalaxy": 681,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "xmonad_core/src_XMonad_Main.hs",
-          "name": "traverse_",
-          "readings": {
-            "ctags": null,
-            "gitgalaxy": 453,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "xmonad_core/src_XMonad_Main.hs",
-          "name": "forever",
-          "readings": {
-            "ctags": null,
-            "gitgalaxy": 254,
             "tree_sitter": null
           }
         },
@@ -9649,7 +9604,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T02:41:29Z",
+      "last_reconciled_at": "2026-12-08T04:11:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -9681,7 +9636,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T02:41:29Z",
+      "last_reconciled_at": "2026-12-08T04:11:30Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -9741,7 +9696,7 @@
       "investigated_at": "2026-08-29",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "html",
-      "last_reconciled_at": "2026-12-08T02:41:36Z",
+      "last_reconciled_at": "2026-12-08T04:11:35Z",
       "last_seen_count": 37,
       "last_seen_examples": [
         {
@@ -9855,7 +9810,7 @@
       "investigated_at": "2026-08-30",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "html",
-      "last_reconciled_at": "2026-12-08T02:41:36Z",
+      "last_reconciled_at": "2026-12-08T04:11:35Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -9888,7 +9843,7 @@
       "investigated_at": "2026-08-30",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "html",
-      "last_reconciled_at": "2026-12-08T02:41:36Z",
+      "last_reconciled_at": "2026-12-08T04:11:35Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -9930,7 +9885,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "java",
-      "last_reconciled_at": "2026-12-08T02:41:40Z",
+      "last_reconciled_at": "2026-12-08T04:11:38Z",
       "last_seen_count": 28,
       "last_seen_examples": [
         {
@@ -10044,7 +9999,7 @@
       "investigated_at": "2026-08-22T01:15:53Z",
       "investigated_by": "Sonnet 5, direct investigation via tri-comparison-ledger-sweep",
       "language": "java",
-      "last_reconciled_at": "2026-12-08T02:41:40Z",
+      "last_reconciled_at": "2026-12-08T04:11:38Z",
       "last_seen_count": 12,
       "last_seen_examples": [
         {
@@ -10158,7 +10113,7 @@
       "investigated_at": "2026-08-22T01:15:53Z",
       "investigated_by": "Sonnet 5, direct investigation via tri-comparison-ledger-sweep",
       "language": "java",
-      "last_reconciled_at": "2026-12-08T02:41:40Z",
+      "last_reconciled_at": "2026-12-08T04:11:38Z",
       "last_seen_count": 28,
       "last_seen_examples": [
         {
@@ -10271,7 +10226,7 @@
       "investigated_at": "2026-08-22T01:15:53Z",
       "investigated_by": "Sonnet 5, direct investigation via tri-comparison-ledger-sweep",
       "language": "java",
-      "last_reconciled_at": "2026-12-08T02:41:40Z",
+      "last_reconciled_at": "2026-12-08T04:11:38Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -10304,7 +10259,7 @@
       "investigated_at": "2026-08-22T01:15:53Z",
       "investigated_by": "Sonnet 5, direct investigation via tri-comparison-ledger-sweep",
       "language": "java",
-      "last_reconciled_at": "2026-12-08T02:41:40Z",
+      "last_reconciled_at": "2026-12-08T04:11:38Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -10355,7 +10310,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "java",
-      "last_reconciled_at": "2026-12-08T02:41:40Z",
+      "last_reconciled_at": "2026-12-08T04:11:38Z",
       "last_seen_count": 315,
       "last_seen_examples": [
         {
@@ -10469,7 +10424,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "java",
-      "last_reconciled_at": "2026-12-08T02:41:40Z",
+      "last_reconciled_at": "2026-12-08T04:11:38Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -10520,7 +10475,7 @@
       "investigated_at": "2026-08-21",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "javascript",
-      "last_reconciled_at": "2026-12-08T02:41:47Z",
+      "last_reconciled_at": "2026-12-08T04:11:44Z",
       "last_seen_count": 99,
       "last_seen_examples": [
         {
@@ -10634,7 +10589,7 @@
       "investigated_at": "2026-08-21",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "javascript",
-      "last_reconciled_at": "2026-12-08T02:41:47Z",
+      "last_reconciled_at": "2026-12-08T04:11:44Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -10721,7 +10676,7 @@
       "investigated_at": "2026-08-21",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "javascript",
-      "last_reconciled_at": "2026-12-08T02:41:47Z",
+      "last_reconciled_at": "2026-12-08T04:11:44Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -10761,7 +10716,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "javascript",
-      "last_reconciled_at": "2026-12-08T02:41:47Z",
+      "last_reconciled_at": "2026-12-08T04:11:44Z",
       "last_seen_count": 45,
       "last_seen_examples": [
         {
@@ -10865,7 +10820,7 @@
       "investigated_at": "2026-08-21",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "javascript",
-      "last_reconciled_at": "2026-12-08T02:41:47Z",
+      "last_reconciled_at": "2026-12-08T04:11:44Z",
       "last_seen_count": 13,
       "last_seen_examples": [
         {
@@ -10979,7 +10934,7 @@
       "investigated_at": "2026-08-21",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "javascript",
-      "last_reconciled_at": "2026-12-08T02:41:47Z",
+      "last_reconciled_at": "2026-12-08T04:11:44Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -11057,7 +11012,7 @@
       "investigated_at": "2026-08-21",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "javascript",
-      "last_reconciled_at": "2026-12-08T02:41:47Z",
+      "last_reconciled_at": "2026-12-08T04:11:44Z",
       "last_seen_count": 277,
       "last_seen_examples": [
         {
@@ -11173,7 +11128,7 @@
       "investigated_at": "2026-08-21",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "javascript",
-      "last_reconciled_at": "2026-12-08T02:41:47Z",
+      "last_reconciled_at": "2026-12-08T04:11:44Z",
       "last_seen_count": 189,
       "last_seen_examples": [
         {
@@ -11286,7 +11241,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "javascript",
-      "last_reconciled_at": "2026-12-08T02:41:47Z",
+      "last_reconciled_at": "2026-12-08T04:11:44Z",
       "last_seen_count": 194,
       "last_seen_examples": [
         {
@@ -11390,7 +11345,7 @@
       "investigated_at": "2026-08-21",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "javascript",
-      "last_reconciled_at": "2026-12-08T02:41:47Z",
+      "last_reconciled_at": "2026-12-08T04:11:44Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -11421,7 +11376,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "julia",
-      "last_reconciled_at": "2026-12-08T02:41:55Z",
+      "last_reconciled_at": "2026-12-08T04:11:49Z",
       "last_seen_count": 24,
       "last_seen_examples": [
         {
@@ -11522,7 +11477,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "julia",
-      "last_reconciled_at": "2026-12-08T02:41:55Z",
+      "last_reconciled_at": "2026-12-08T04:11:49Z",
       "last_seen_count": 12,
       "last_seen_examples": [
         {
@@ -11624,7 +11579,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "julia",
-      "last_reconciled_at": "2026-12-08T02:41:55Z",
+      "last_reconciled_at": "2026-12-08T04:11:49Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -11686,7 +11641,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "julia",
-      "last_reconciled_at": "2026-12-08T02:41:55Z",
+      "last_reconciled_at": "2026-12-08T04:11:49Z",
       "last_seen_count": 22,
       "last_seen_examples": [
         {
@@ -11790,7 +11745,7 @@
       "investigated_at": "2026-08-22T11:40:48Z",
       "investigated_by": "claude-sonnet-5, dispatched via tri-comparison-ledger-sweep (direct investigation, no Gemini dispatch -- small occurrence counts, answer was directly checkable)",
       "language": "kotlin",
-      "last_reconciled_at": "2026-12-08T02:41:59Z",
+      "last_reconciled_at": "2026-12-08T04:11:53Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -11840,7 +11795,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "kotlin",
-      "last_reconciled_at": "2026-12-08T02:41:59Z",
+      "last_reconciled_at": "2026-12-08T04:11:53Z",
       "last_seen_count": 15,
       "last_seen_examples": [
         {
@@ -11956,7 +11911,7 @@
       "investigated_at": "2026-08-22T11:40:48Z",
       "investigated_by": "claude-sonnet-5, dispatched via tri-comparison-ledger-sweep (direct investigation, no Gemini dispatch -- small occurrence counts, answer was directly checkable)",
       "language": "kotlin",
-      "last_reconciled_at": "2026-12-08T02:41:59Z",
+      "last_reconciled_at": "2026-12-08T04:11:53Z",
       "last_seen_count": 217,
       "last_seen_examples": [
         {
@@ -12070,7 +12025,7 @@
       "investigated_at": "2026-08-22T11:45:48Z",
       "investigated_by": "claude-sonnet-5, dispatched via tri-comparison-ledger-sweep (direct investigation, no Gemini dispatch)",
       "language": "kotlin",
-      "last_reconciled_at": "2026-12-08T02:41:59Z",
+      "last_reconciled_at": "2026-12-08T04:11:53Z",
       "last_seen_count": 22,
       "last_seen_examples": [
         {
@@ -12184,7 +12139,7 @@
       "investigated_at": "2026-08-22T11:40:48Z",
       "investigated_by": "claude-sonnet-5, dispatched via tri-comparison-ledger-sweep (direct investigation, no Gemini dispatch -- small occurrence counts, answer was directly checkable)",
       "language": "kotlin",
-      "last_reconciled_at": "2026-12-08T02:41:59Z",
+      "last_reconciled_at": "2026-12-08T04:11:53Z",
       "last_seen_count": 51,
       "last_seen_examples": [
         {
@@ -12297,7 +12252,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "kotlin",
-      "last_reconciled_at": "2026-12-08T02:41:59Z",
+      "last_reconciled_at": "2026-12-08T04:11:53Z",
       "last_seen_count": 51,
       "last_seen_examples": [
         {
@@ -12411,7 +12366,7 @@
       "investigated_at": "2026-08-29",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "lua",
-      "last_reconciled_at": "2026-12-08T02:42:08Z",
+      "last_reconciled_at": "2026-12-08T04:11:59Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -12442,7 +12397,7 @@
       "investigated_at": "2026-08-29",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "lua",
-      "last_reconciled_at": "2026-12-08T02:42:08Z",
+      "last_reconciled_at": "2026-12-08T04:11:59Z",
       "last_seen_count": 42,
       "last_seen_examples": [
         {
@@ -12556,7 +12511,7 @@
       "investigated_at": "2026-08-29",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "lua",
-      "last_reconciled_at": "2026-12-08T02:42:08Z",
+      "last_reconciled_at": "2026-12-08T04:11:59Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -12634,7 +12589,7 @@
       "investigated_at": "2026-08-29",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "lua",
-      "last_reconciled_at": "2026-12-08T02:42:08Z",
+      "last_reconciled_at": "2026-12-08T04:11:59Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -12667,7 +12622,7 @@
       "investigated_at": "2026-08-29",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "lua",
-      "last_reconciled_at": "2026-12-08T02:42:08Z",
+      "last_reconciled_at": "2026-12-08T04:11:59Z",
       "last_seen_count": 487,
       "last_seen_examples": [
         {
@@ -12781,7 +12736,7 @@
       "investigated_at": "2026-08-29",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "lua",
-      "last_reconciled_at": "2026-12-08T02:42:08Z",
+      "last_reconciled_at": "2026-12-08T04:11:59Z",
       "last_seen_count": 22,
       "last_seen_examples": [
         {
@@ -12895,7 +12850,7 @@
       "investigated_at": "2026-08-29",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "lua",
-      "last_reconciled_at": "2026-12-08T02:42:08Z",
+      "last_reconciled_at": "2026-12-08T04:11:59Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -12928,7 +12883,7 @@
       "investigated_at": "2026-08-29",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "lua",
-      "last_reconciled_at": "2026-12-08T02:42:08Z",
+      "last_reconciled_at": "2026-12-08T04:11:59Z",
       "last_seen_count": 12,
       "last_seen_examples": [
         {
@@ -13043,7 +12998,7 @@
       "investigated_at": "2026-08-24T03:52:19Z",
       "investigated_by": "Antigravity (direct source read)",
       "language": "m4",
-      "last_reconciled_at": "2026-12-08T02:42:11Z",
+      "last_reconciled_at": "2026-12-08T04:12:02Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -13100,7 +13055,7 @@
       "investigated_at": "2026-08-24T03:52:19Z",
       "investigated_by": "Antigravity (direct source read)",
       "language": "m4",
-      "last_reconciled_at": "2026-12-08T02:42:11Z",
+      "last_reconciled_at": "2026-12-08T04:12:02Z",
       "last_seen_count": 98,
       "last_seen_examples": [
         {
@@ -13205,7 +13160,7 @@
       "investigated_at": "2026-08-24T03:52:19Z",
       "investigated_by": "Antigravity (direct source read)",
       "language": "m4",
-      "last_reconciled_at": "2026-12-08T02:42:11Z",
+      "last_reconciled_at": "2026-12-08T04:12:02Z",
       "last_seen_count": 86,
       "last_seen_examples": [
         {
@@ -13308,7 +13263,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "makefile",
-      "last_reconciled_at": "2026-12-08T02:42:13Z",
+      "last_reconciled_at": "2026-12-08T04:12:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -13340,7 +13295,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "makefile",
-      "last_reconciled_at": "2026-12-08T02:42:13Z",
+      "last_reconciled_at": "2026-12-08T04:12:04Z",
       "last_seen_count": 81,
       "last_seen_examples": [
         {
@@ -13454,7 +13409,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "makefile",
-      "last_reconciled_at": "2026-12-08T02:42:13Z",
+      "last_reconciled_at": "2026-12-08T04:12:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -13486,7 +13441,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "makefile",
-      "last_reconciled_at": "2026-12-08T02:42:13Z",
+      "last_reconciled_at": "2026-12-08T04:12:04Z",
       "last_seen_count": 15,
       "last_seen_examples": [
         {
@@ -13602,7 +13557,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "matlab",
-      "last_reconciled_at": "2026-12-08T02:42:17Z",
+      "last_reconciled_at": "2026-12-08T04:12:06Z",
       "last_seen_count": 12,
       "last_seen_examples": [
         {
@@ -13713,7 +13668,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "nim",
-      "last_reconciled_at": "2026-12-08T02:42:20Z",
+      "last_reconciled_at": "2026-12-08T04:12:09Z",
       "last_seen_count": 103,
       "last_seen_examples": [
         {
@@ -13815,7 +13770,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "nim",
-      "last_reconciled_at": "2026-12-08T02:42:20Z",
+      "last_reconciled_at": "2026-12-08T04:12:09Z",
       "last_seen_count": 99,
       "last_seen_examples": [
         {
@@ -13918,7 +13873,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-08T02:42:25Z",
+      "last_reconciled_at": "2026-12-08T04:12:12Z",
       "last_seen_count": 14,
       "last_seen_examples": [
         {
@@ -14031,7 +13986,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-08T02:42:25Z",
+      "last_reconciled_at": "2026-12-08T04:12:12Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -14108,7 +14063,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-08T02:42:25Z",
+      "last_reconciled_at": "2026-12-08T04:12:12Z",
       "last_seen_count": 14,
       "last_seen_examples": [
         {
@@ -14220,7 +14175,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-08T02:42:25Z",
+      "last_reconciled_at": "2026-12-08T04:12:12Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14253,7 +14208,7 @@
       "investigated_at": "2026-08-25T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), direct investigation via tri-comparison-ledger-sweep",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-08T02:42:25Z",
+      "last_reconciled_at": "2026-12-08T04:12:12Z",
       "last_seen_count": 19,
       "last_seen_examples": [
         {
@@ -14369,7 +14324,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-08T02:42:25Z",
+      "last_reconciled_at": "2026-12-08T04:12:12Z",
       "last_seen_count": 368,
       "last_seen_examples": [
         {
@@ -14483,7 +14438,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-08T02:42:25Z",
+      "last_reconciled_at": "2026-12-08T04:12:12Z",
       "last_seen_count": 404,
       "last_seen_examples": [
         {
@@ -14599,7 +14554,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-08T02:42:25Z",
+      "last_reconciled_at": "2026-12-08T04:12:12Z",
       "last_seen_count": 13,
       "last_seen_examples": [
         {
@@ -14712,7 +14667,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-08T02:42:25Z",
+      "last_reconciled_at": "2026-12-08T04:12:12Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14746,7 +14701,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-08T02:42:25Z",
+      "last_reconciled_at": "2026-12-08T04:12:12Z",
       "last_seen_count": 24,
       "last_seen_examples": [
         {
@@ -14859,7 +14814,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-08T02:42:25Z",
+      "last_reconciled_at": "2026-12-08T04:12:12Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -14899,7 +14854,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-08T02:42:32Z",
+      "last_reconciled_at": "2026-12-08T04:12:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14932,7 +14887,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "perl",
-      "last_reconciled_at": "2026-12-08T02:42:32Z",
+      "last_reconciled_at": "2026-12-08T04:12:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14964,7 +14919,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "perl",
-      "last_reconciled_at": "2026-12-08T02:42:32Z",
+      "last_reconciled_at": "2026-12-08T04:12:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14994,7 +14949,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-08T02:42:32Z",
+      "last_reconciled_at": "2026-12-08T04:12:18Z",
       "last_seen_count": 12,
       "last_seen_examples": [
         {
@@ -15108,7 +15063,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-08T02:42:32Z",
+      "last_reconciled_at": "2026-12-08T04:12:18Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -15195,7 +15150,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-08T02:42:32Z",
+      "last_reconciled_at": "2026-12-08T04:12:18Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -15284,7 +15239,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "perl",
-      "last_reconciled_at": "2026-12-08T02:42:32Z",
+      "last_reconciled_at": "2026-12-08T04:12:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -15318,7 +15273,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "perl",
-      "last_reconciled_at": "2026-12-08T02:42:32Z",
+      "last_reconciled_at": "2026-12-08T04:12:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -15350,7 +15305,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), direct investigation correcting a prior misdiagnosis",
       "language": "perl",
-      "last_reconciled_at": "2026-12-08T02:42:32Z",
+      "last_reconciled_at": "2026-12-08T04:12:18Z",
       "last_seen_count": 122,
       "last_seen_examples": [
         {
@@ -15463,7 +15418,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "perl",
-      "last_reconciled_at": "2026-12-08T02:42:32Z",
+      "last_reconciled_at": "2026-12-08T04:12:18Z",
       "last_seen_count": 122,
       "last_seen_examples": [
         {
@@ -15567,7 +15522,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "php",
-      "last_reconciled_at": "2026-12-08T02:42:39Z",
+      "last_reconciled_at": "2026-12-08T04:12:24Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -15600,7 +15555,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "php",
-      "last_reconciled_at": "2026-12-08T02:42:39Z",
+      "last_reconciled_at": "2026-12-08T04:12:24Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -15633,7 +15588,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "php",
-      "last_reconciled_at": "2026-12-08T02:42:39Z",
+      "last_reconciled_at": "2026-12-08T04:12:24Z",
       "last_seen_count": 68,
       "last_seen_examples": [
         {
@@ -15746,7 +15701,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "php",
-      "last_reconciled_at": "2026-12-08T02:42:39Z",
+      "last_reconciled_at": "2026-12-08T04:12:24Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -15778,7 +15733,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "powershell",
-      "last_reconciled_at": "2026-12-08T02:42:48Z",
+      "last_reconciled_at": "2026-12-08T04:12:31Z",
       "last_seen_count": 33,
       "last_seen_examples": [
         {
@@ -15892,7 +15847,7 @@
       "investigated_at": "2026-08-29",
       "investigated_by": "Claude Sonnet 5, dispatched via tri-comparison-ledger-sweep",
       "language": "powershell",
-      "last_reconciled_at": "2026-12-08T02:42:48Z",
+      "last_reconciled_at": "2026-12-08T04:12:31Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -15923,7 +15878,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "powershell",
-      "last_reconciled_at": "2026-12-08T02:42:48Z",
+      "last_reconciled_at": "2026-12-08T04:12:31Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -15974,7 +15929,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "powershell",
-      "last_reconciled_at": "2026-12-08T02:42:48Z",
+      "last_reconciled_at": "2026-12-08T04:12:31Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -16007,7 +15962,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "powershell",
-      "last_reconciled_at": "2026-12-08T02:42:48Z",
+      "last_reconciled_at": "2026-12-08T04:12:31Z",
       "last_seen_count": 91,
       "last_seen_examples": [
         {
@@ -16120,7 +16075,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "powershell",
-      "last_reconciled_at": "2026-12-08T02:42:48Z",
+      "last_reconciled_at": "2026-12-08T04:12:31Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -16151,7 +16106,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "powershell",
-      "last_reconciled_at": "2026-12-08T02:42:48Z",
+      "last_reconciled_at": "2026-12-08T04:12:31Z",
       "last_seen_count": 30,
       "last_seen_examples": [
         {
@@ -16265,7 +16220,7 @@
       "investigated_at": "2026-08-21T03:23:52Z",
       "investigated_by": "claude sonnet 5, tri-comparison-ledger-sweep (direct investigation, no dispatch needed)",
       "language": "python",
-      "last_reconciled_at": "2026-12-08T02:43:08Z",
+      "last_reconciled_at": "2026-12-08T04:12:47Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -16324,7 +16279,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "python",
-      "last_reconciled_at": "2026-12-08T02:43:08Z",
+      "last_reconciled_at": "2026-12-08T04:12:47Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -16380,7 +16335,7 @@
       "investigated_at": "2026-08-21T03:23:52Z",
       "investigated_by": "claude sonnet 5, tri-comparison-ledger-sweep (direct investigation, no dispatch needed)",
       "language": "python",
-      "last_reconciled_at": "2026-12-08T02:43:08Z",
+      "last_reconciled_at": "2026-12-08T04:12:47Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -16413,7 +16368,7 @@
       "investigated_at": "2026-08-21T12:03:03Z",
       "investigated_by": "claude sonnet 5, tri-comparison-ledger-sweep (direct investigation, no dispatch needed)",
       "language": "python",
-      "last_reconciled_at": "2026-12-08T02:43:08Z",
+      "last_reconciled_at": "2026-12-08T04:12:47Z",
       "last_seen_count": 100,
       "last_seen_examples": [
         {
@@ -16529,7 +16484,7 @@
       "investigated_at": "2026-08-21T12:03:03Z",
       "investigated_by": "claude sonnet 5, tri-comparison-ledger-sweep (direct investigation, no dispatch needed)",
       "language": "python",
-      "last_reconciled_at": "2026-12-08T02:43:08Z",
+      "last_reconciled_at": "2026-12-08T04:12:47Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -16598,7 +16553,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "python",
-      "last_reconciled_at": "2026-12-08T02:43:08Z",
+      "last_reconciled_at": "2026-12-08T04:12:47Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -16666,7 +16621,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "python",
-      "last_reconciled_at": "2026-12-08T02:43:08Z",
+      "last_reconciled_at": "2026-12-08T04:12:47Z",
       "last_seen_count": 100,
       "last_seen_examples": [
         {
@@ -16768,7 +16723,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "r",
-      "last_reconciled_at": "2026-12-08T02:43:11Z",
+      "last_reconciled_at": "2026-12-08T04:12:49Z",
       "last_seen_count": 14,
       "last_seen_examples": [
         {
@@ -16870,7 +16825,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "r",
-      "last_reconciled_at": "2026-12-08T02:43:11Z",
+      "last_reconciled_at": "2026-12-08T04:12:49Z",
       "last_seen_count": 8,
       "last_seen_examples": [
         {
@@ -16957,7 +16912,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "ruby",
-      "last_reconciled_at": "2026-12-08T02:43:17Z",
+      "last_reconciled_at": "2026-12-08T04:12:54Z",
       "last_seen_count": 75,
       "last_seen_examples": [
         {
@@ -17073,7 +17028,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "ruby",
-      "last_reconciled_at": "2026-12-08T02:43:17Z",
+      "last_reconciled_at": "2026-12-08T04:12:54Z",
       "last_seen_count": 33,
       "last_seen_examples": [
         {
@@ -17187,7 +17142,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "ruby",
-      "last_reconciled_at": "2026-12-08T02:43:17Z",
+      "last_reconciled_at": "2026-12-08T04:12:54Z",
       "last_seen_count": 9,
       "last_seen_examples": [
         {
@@ -17292,7 +17247,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "ruby",
-      "last_reconciled_at": "2026-12-08T02:43:17Z",
+      "last_reconciled_at": "2026-12-08T04:12:54Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -17352,7 +17307,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "ruby",
-      "last_reconciled_at": "2026-12-08T02:43:17Z",
+      "last_reconciled_at": "2026-12-08T04:12:54Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -17402,7 +17357,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "ruby",
-      "last_reconciled_at": "2026-12-08T02:43:17Z",
+      "last_reconciled_at": "2026-12-08T04:12:54Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -17444,7 +17399,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "ruby",
-      "last_reconciled_at": "2026-12-08T02:43:17Z",
+      "last_reconciled_at": "2026-12-08T04:12:54Z",
       "last_seen_count": 9,
       "last_seen_examples": [
         {
@@ -17539,7 +17494,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "ruby",
-      "last_reconciled_at": "2026-12-08T02:43:17Z",
+      "last_reconciled_at": "2026-12-08T04:12:54Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -17580,7 +17535,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "ruby",
-      "last_reconciled_at": "2026-12-08T02:43:17Z",
+      "last_reconciled_at": "2026-12-08T04:12:54Z",
       "last_seen_count": 16,
       "last_seen_examples": [
         {
@@ -17693,7 +17648,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "ruby",
-      "last_reconciled_at": "2026-12-08T02:43:17Z",
+      "last_reconciled_at": "2026-12-08T04:12:54Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -17726,7 +17681,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "rust",
-      "last_reconciled_at": "2026-12-08T02:43:34Z",
+      "last_reconciled_at": "2026-12-08T04:13:08Z",
       "last_seen_count": 14,
       "last_seen_examples": [
         {
@@ -17840,7 +17795,7 @@
       "investigated_at": "2026-08-19T00:00:00Z",
       "investigated_by": "Claude Sonnet 5 (resolved directly via live ctags run, no dispatch)",
       "language": "rust",
-      "last_reconciled_at": "2026-12-08T02:43:34Z",
+      "last_reconciled_at": "2026-12-08T04:13:08Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -17893,7 +17848,7 @@
       "investigated_at": "2026-08-19T00:00:00Z",
       "investigated_by": "Gemini (dispatched via tri-comparison-ledger-sweep), confirmed by Claude Sonnet 5",
       "language": "rust",
-      "last_reconciled_at": "2026-12-08T02:43:34Z",
+      "last_reconciled_at": "2026-12-08T04:13:08Z",
       "last_seen_count": 26,
       "last_seen_examples": [
         {
@@ -18006,7 +17961,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "rust",
-      "last_reconciled_at": "2026-12-08T02:43:34Z",
+      "last_reconciled_at": "2026-12-08T04:13:08Z",
       "last_seen_count": 25,
       "last_seen_examples": [
         {
@@ -18112,7 +18067,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "rust",
-      "last_reconciled_at": "2026-12-08T02:43:34Z",
+      "last_reconciled_at": "2026-12-08T04:13:08Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -18163,7 +18118,7 @@
       "investigated_at": "2026-08-19T00:00:00Z",
       "investigated_by": "Gemini (dispatched via tri-comparison-ledger-sweep, 2 rounds with self-correction), confirmed by Claude Sonnet 5",
       "language": "rust",
-      "last_reconciled_at": "2026-12-08T02:43:34Z",
+      "last_reconciled_at": "2026-12-08T04:13:08Z",
       "last_seen_count": 21,
       "last_seen_examples": [
         {
@@ -18275,7 +18230,7 @@
       "investigated_at": "2026-08-19T00:00:00Z",
       "investigated_by": "Gemini (dispatched via tri-comparison-ledger-sweep), confirmed by Claude Sonnet 5",
       "language": "rust",
-      "last_reconciled_at": "2026-12-08T02:43:34Z",
+      "last_reconciled_at": "2026-12-08T04:13:08Z",
       "last_seen_count": 21,
       "last_seen_examples": [
         {
@@ -18389,7 +18344,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "rust",
-      "last_reconciled_at": "2026-12-08T02:43:34Z",
+      "last_reconciled_at": "2026-12-08T04:13:08Z",
       "last_seen_count": 83,
       "last_seen_examples": [
         {
@@ -18503,7 +18458,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "rust",
-      "last_reconciled_at": "2026-12-08T02:43:34Z",
+      "last_reconciled_at": "2026-12-08T04:13:08Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -18536,7 +18491,7 @@
       "investigated_at": "2026-08-19T00:00:00Z",
       "investigated_by": "Claude Sonnet 5 (resolved directly via live ctags run, no dispatch)",
       "language": "rust",
-      "last_reconciled_at": "2026-12-08T02:43:34Z",
+      "last_reconciled_at": "2026-12-08T04:13:08Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -18571,7 +18526,7 @@
       "investigated_at": "2026-08-19T00:00:00Z",
       "investigated_by": "Claude Sonnet 5 (resolved from existing Claim 6 documentation, no dispatch)",
       "language": "rust",
-      "last_reconciled_at": "2026-12-08T02:43:34Z",
+      "last_reconciled_at": "2026-12-08T04:13:08Z",
       "last_seen_count": 159,
       "last_seen_examples": [
         {
@@ -18684,7 +18639,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "rust",
-      "last_reconciled_at": "2026-12-08T02:43:34Z",
+      "last_reconciled_at": "2026-12-08T04:13:08Z",
       "last_seen_count": 152,
       "last_seen_examples": [
         {
@@ -18786,7 +18741,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "scala",
-      "last_reconciled_at": "2026-12-08T02:43:38Z",
+      "last_reconciled_at": "2026-12-08T04:13:12Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -18820,7 +18775,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-08T02:43:38Z",
+      "last_reconciled_at": "2026-12-08T04:13:12Z",
       "last_seen_count": 17,
       "last_seen_examples": [
         {
@@ -18922,7 +18877,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "scala",
-      "last_reconciled_at": "2026-12-08T02:43:38Z",
+      "last_reconciled_at": "2026-12-08T04:13:12Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -18993,7 +18948,7 @@
       "investigated_at": "2026-08-20",
       "investigated_by": "gemini-3.1-pro-high (agy), dispatched via tri-comparison-ledger-sweep, reviewed and fixed by claude-sonnet-5",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-08T02:43:45Z",
+      "last_reconciled_at": "2026-12-08T04:13:16Z",
       "last_seen_count": 67,
       "last_seen_examples": [
         {
@@ -19100,7 +19055,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-08T02:43:45Z",
+      "last_reconciled_at": "2026-12-08T04:13:16Z",
       "last_seen_count": 651,
       "last_seen_examples": [
         {
@@ -19202,7 +19157,7 @@
       "investigated_at": "2026-08-28T23:59:00Z",
       "investigated_by": "Claude (Sonnet 5), direct investigation via tri-comparison-ledger-sweep",
       "language": "shell",
-      "last_reconciled_at": "2026-12-08T02:43:52Z",
+      "last_reconciled_at": "2026-12-08T04:13:22Z",
       "last_seen_count": 11,
       "last_seen_examples": [
         {
@@ -19316,7 +19271,7 @@
       "investigated_at": "2026-08-28T23:59:00Z",
       "investigated_by": "Claude (Sonnet 5), direct investigation via tri-comparison-ledger-sweep",
       "language": "shell",
-      "last_reconciled_at": "2026-12-08T02:43:52Z",
+      "last_reconciled_at": "2026-12-08T04:13:22Z",
       "last_seen_count": 15,
       "last_seen_examples": [
         {
@@ -19430,7 +19385,7 @@
       "investigated_at": "2026-08-28T23:59:00Z",
       "investigated_by": "Claude (Sonnet 5), direct investigation via tri-comparison-ledger-sweep",
       "language": "shell",
-      "last_reconciled_at": "2026-12-08T02:43:52Z",
+      "last_reconciled_at": "2026-12-08T04:13:22Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -19517,7 +19472,7 @@
       "investigated_at": "2026-08-28T23:59:00Z",
       "investigated_by": "Claude (Sonnet 5), direct investigation via tri-comparison-ledger-sweep",
       "language": "shell",
-      "last_reconciled_at": "2026-12-08T02:43:52Z",
+      "last_reconciled_at": "2026-12-08T04:13:22Z",
       "last_seen_count": 49,
       "last_seen_examples": [
         {
@@ -19631,7 +19586,7 @@
       "investigated_at": "2026-08-28T23:59:00Z",
       "investigated_by": "Claude (Sonnet 5), direct investigation via tri-comparison-ledger-sweep",
       "language": "shell",
-      "last_reconciled_at": "2026-12-08T02:43:52Z",
+      "last_reconciled_at": "2026-12-08T04:13:22Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -19667,7 +19622,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "solidity",
-      "last_reconciled_at": "2026-12-08T02:43:55Z",
+      "last_reconciled_at": "2026-12-08T04:13:24Z",
       "last_seen_count": 18,
       "last_seen_examples": [
         {
@@ -19766,11 +19721,11 @@
       "dissenting_tools": [
         "tree_sitter"
       ],
-      "first_seen_at": "2026-12-08T02:43:59Z",
+      "first_seen_at": "2026-12-08T04:13:27Z",
       "investigated_at": null,
       "investigated_by": null,
       "language": "sqlite",
-      "last_reconciled_at": "2026-12-08T02:43:59Z",
+      "last_reconciled_at": "2026-12-08T04:13:27Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -19852,11 +19807,11 @@
         "gitgalaxy",
         "tree_sitter"
       ],
-      "first_seen_at": "2026-12-08T02:43:59Z",
+      "first_seen_at": "2026-12-08T04:13:27Z",
       "investigated_at": null,
       "investigated_by": null,
       "language": "sqlite",
-      "last_reconciled_at": "2026-12-08T02:43:59Z",
+      "last_reconciled_at": "2026-12-08T04:13:27Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -19896,7 +19851,7 @@
       "investigated_at": "2026-08-30",
       "investigated_by": "Claude (Sonnet 5), direct investigation via tri-comparison-ledger-sweep",
       "language": "sqlite",
-      "last_reconciled_at": "2026-12-08T02:43:59Z",
+      "last_reconciled_at": "2026-12-08T04:13:27Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -19931,11 +19886,11 @@
       "dissenting_tools": [
         "ctags"
       ],
-      "first_seen_at": "2026-12-08T02:43:59Z",
+      "first_seen_at": "2026-12-08T04:13:27Z",
       "investigated_at": null,
       "investigated_by": null,
       "language": "sqlite",
-      "last_reconciled_at": "2026-12-08T02:43:59Z",
+      "last_reconciled_at": "2026-12-08T04:13:27Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -20022,7 +19977,7 @@
       "investigated_at": "2026-08-30",
       "investigated_by": "Claude (Sonnet 5), direct investigation via tri-comparison-ledger-sweep",
       "language": "sqlite",
-      "last_reconciled_at": "2026-12-08T02:43:59Z",
+      "last_reconciled_at": "2026-12-08T04:13:27Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -20102,7 +20057,7 @@
       "investigated_at": "2026-08-30",
       "investigated_by": "Claude (Sonnet 5), direct investigation via tri-comparison-ledger-sweep",
       "language": "sqlite",
-      "last_reconciled_at": "2026-12-08T02:43:59Z",
+      "last_reconciled_at": "2026-12-08T04:13:27Z",
       "last_seen_count": 734,
       "last_seen_examples": [
         {
@@ -20204,7 +20159,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "swift",
-      "last_reconciled_at": "2026-12-08T02:44:02Z",
+      "last_reconciled_at": "2026-12-08T04:13:30Z",
       "last_seen_count": 11,
       "last_seen_examples": [
         {
@@ -20309,7 +20264,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "swift",
-      "last_reconciled_at": "2026-12-08T02:44:02Z",
+      "last_reconciled_at": "2026-12-08T04:13:30Z",
       "last_seen_count": 14,
       "last_seen_examples": [
         {
@@ -20414,7 +20369,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "swift",
-      "last_reconciled_at": "2026-12-08T02:44:02Z",
+      "last_reconciled_at": "2026-12-08T04:13:30Z",
       "last_seen_count": 11,
       "last_seen_examples": [
         {
@@ -20518,7 +20473,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "tcl",
-      "last_reconciled_at": "2026-12-08T02:44:07Z",
+      "last_reconciled_at": "2026-12-08T04:13:33Z",
       "last_seen_count": 21,
       "last_seen_examples": [
         {
@@ -20637,7 +20592,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "tcl",
-      "last_reconciled_at": "2026-12-08T02:44:07Z",
+      "last_reconciled_at": "2026-12-08T04:13:33Z",
       "last_seen_count": 18,
       "last_seen_examples": [
         {
@@ -20751,7 +20706,7 @@
       "investigated_at": "2026-08-30",
       "investigated_by": "Claude (Sonnet 5), direct investigation via tri-comparison-ledger-sweep",
       "language": "tcl",
-      "last_reconciled_at": "2026-12-08T02:44:07Z",
+      "last_reconciled_at": "2026-12-08T04:13:33Z",
       "last_seen_count": 93,
       "last_seen_examples": [
         {
@@ -20865,7 +20820,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "tcl",
-      "last_reconciled_at": "2026-12-08T02:44:07Z",
+      "last_reconciled_at": "2026-12-08T04:13:33Z",
       "last_seen_count": 17,
       "last_seen_examples": [
         {
@@ -20981,7 +20936,7 @@
       "investigated_at": "2026-08-30",
       "investigated_by": "Claude (Sonnet 5), enriched during docs/language_status/tcl.md write-up via tri-comparison-ledger-sweep",
       "language": "tcl",
-      "last_reconciled_at": "2026-12-08T02:44:07Z",
+      "last_reconciled_at": "2026-12-08T04:13:33Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -21040,7 +20995,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "tcl",
-      "last_reconciled_at": "2026-12-08T02:44:07Z",
+      "last_reconciled_at": "2026-12-08T04:13:33Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -21084,7 +21039,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "tcl",
-      "last_reconciled_at": "2026-12-08T02:44:07Z",
+      "last_reconciled_at": "2026-12-08T04:13:33Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -21129,7 +21084,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "tcl",
-      "last_reconciled_at": "2026-12-08T02:44:07Z",
+      "last_reconciled_at": "2026-12-08T04:13:33Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -21169,7 +21124,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-08T02:44:40Z",
+      "last_reconciled_at": "2026-12-08T04:14:00Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -21211,7 +21166,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-08T02:44:40Z",
+      "last_reconciled_at": "2026-12-08T04:14:00Z",
       "last_seen_count": 702,
       "last_seen_examples": [
         {
@@ -21323,7 +21278,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-08T02:44:40Z",
+      "last_reconciled_at": "2026-12-08T04:14:00Z",
       "last_seen_count": 41,
       "last_seen_examples": [
         {
@@ -21437,7 +21392,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-08T02:44:40Z",
+      "last_reconciled_at": "2026-12-08T04:14:00Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -21470,7 +21425,7 @@
       "investigated_at": "2026-08-26T16:02:21Z",
       "investigated_by": "Claude (Sonnet 5), tri-comparison-ledger-sweep skill",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-08T02:44:40Z",
+      "last_reconciled_at": "2026-12-08T04:14:00Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -21557,7 +21512,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-08T02:44:40Z",
+      "last_reconciled_at": "2026-12-08T04:14:00Z",
       "last_seen_count": 204,
       "last_seen_examples": [
         {
@@ -21671,7 +21626,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-08T02:44:40Z",
+      "last_reconciled_at": "2026-12-08T04:14:00Z",
       "last_seen_count": 6024,
       "last_seen_examples": [
         {
@@ -21787,7 +21742,7 @@
       "investigated_at": "2026-08-24T04:14:26Z",
       "investigated_by": "Antigravity (direct sweep)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-08T02:44:40Z",
+      "last_reconciled_at": "2026-12-08T04:14:00Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -21828,7 +21783,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-08T02:44:40Z",
+      "last_reconciled_at": "2026-12-08T04:14:00Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -21870,7 +21825,7 @@
       "investigated_at": "2026-08-26T16:02:21Z",
       "investigated_by": "Claude (Sonnet 5), tri-comparison-ledger-sweep skill",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-08T02:44:40Z",
+      "last_reconciled_at": "2026-12-08T04:14:00Z",
       "last_seen_count": 14,
       "last_seen_examples": [
         {
@@ -21985,7 +21940,7 @@
       "investigated_at": "2026-08-26T00:00:00Z",
       "investigated_by": "Claude (Sonnet 5), dispatched via tri-comparison-ledger-sweep",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-08T02:44:40Z",
+      "last_reconciled_at": "2026-12-08T04:14:00Z",
       "last_seen_count": 183,
       "last_seen_examples": [
         {
@@ -22088,7 +22043,7 @@
       "investigated_at": "2026-08-27",
       "investigated_by": "claude-sonnet-5, dispatched via tri-comparison-ledger-sweep",
       "language": "yacc",
-      "last_reconciled_at": "2026-12-08T02:44:43Z",
+      "last_reconciled_at": "2026-12-08T04:14:02Z",
       "last_seen_count": 140,
       "last_seen_examples": [
         {
@@ -22195,7 +22150,7 @@
       "investigated_at": "2026-08-23T18:02:16Z",
       "investigated_by": "Antigravity",
       "language": "zig",
-      "last_reconciled_at": "2026-12-08T02:44:59Z",
+      "last_reconciled_at": "2026-12-08T04:14:16Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -22230,7 +22185,7 @@
       "investigated_at": "2026-08-23T18:02:16Z",
       "investigated_by": "Antigravity",
       "language": "zig",
-      "last_reconciled_at": "2026-12-08T02:44:59Z",
+      "last_reconciled_at": "2026-12-08T04:14:16Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -22273,7 +22228,7 @@
       "investigated_at": "2026-08-23T18:02:16Z",
       "investigated_by": "Antigravity",
       "language": "zig",
-      "last_reconciled_at": "2026-12-08T02:44:59Z",
+      "last_reconciled_at": "2026-12-08T04:14:16Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {

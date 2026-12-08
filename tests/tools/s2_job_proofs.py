@@ -199,6 +199,8 @@ def result_row(
     row["failed_jobs"] = failed
     row["not_reached"] = list((rep.get("ibm_stop") or {}).get("not_reached") or [])
     row["stopped"] = [f"{st.get('case')}: {st['stopped']}" for st in rep.get("steps") or [] if st.get("stopped")]
+    if made := [m for st in rep.get("steps") or [] for m in st.get("made_up_input") or []]:
+        row["made_up_inputs"] = made  # proven on invented input only: the record says so (#10497)
     return row
 
 

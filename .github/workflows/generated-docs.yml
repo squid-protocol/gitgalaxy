@@ -34,6 +34,10 @@ on:
       - "tests/tools/readiness_report.py"
       - "tests/tools/progress_report.py"
       - "tests/tools/progress_slide.py"
+      - "tests/tools/s1_wired.py"
+      - "tests/tools/s2_job_proofs.py"
+      - "tests/fixtures/s1_wired.json"
+      - "tests/fixtures/s2_job_proofs.json"
       - "tests/tools/family_validity_chart.py"  # #8863: the keyword-family charts and the language sheets
       - "tests/tools/language_sheets.py"
       - "tests/family_validity_baseline.json"

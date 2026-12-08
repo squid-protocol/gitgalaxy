@@ -26,7 +26,7 @@ for the CardDemo answers), `control_members` / `catalog_seeds` are not supplied 
 member stays a named refusal, which reads as a hole), and the DD / GDG half is the forge's own refusal, not an
 IBM answer key.
 
-    python tests/tools/s1_wired.py CORPORA [--estate NAME ...] [--json OUT]
+    python tests/tools/s1_wired.py CORPORA [--estate NAME ...] [--json OUT] [--write]
 """
 
 from __future__ import annotations
@@ -44,11 +44,15 @@ TOOLS = Path(__file__).resolve().parent
 REPO = TOOLS.parents[1]
 sys.path.insert(0, str(REPO))  # before any gitgalaxy import: a shared venv may install another checkout
 
+RECORD = REPO / "tests" / "fixtures" / "s1_wired.json"
+FORMAT = "s1-wired/1"
 JCL_EXT = {".jcl", ".proc", ".prc"}
 ESTATES = (
     "aws-mainframe-modernization-carddemo",
+    "cics-async-api-credit-card-application-example",
     "cics-banking-sample-application-cbsa",
     "cics-genapp",
+    "dbb-mortgage-application",
     "example-health-apis",
     "zecs",
 )
@@ -262,11 +266,32 @@ def render(results: list[Result]) -> str:
     return "\n".join(lines)
 
 
+def load(path: Path = RECORD) -> dict[str, dict[str, Any]]:
+    """Recorded S1 measurements per estate, or {} if the fixture is absent."""
+    if not path.is_file():
+        return {}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return dict(data.get("estates") or {})
+
+
+def fixture_payload(results: list[Result]) -> dict[str, Any]:
+    """Compact per-estate S1 record for tests/fixtures/s1_wired.json (read by progress_report.py)."""
+    estates: dict[str, Any] = {}
+    for r in sorted(results, key=lambda x: x.estate):
+        estates[r.estate] = {
+            "counts": r.counts(),
+            "census_jobs": sorted({name for _, name in r.census}),
+            "wired_jobs": sorted({j.job for j in r.jobs if j.no_hole and j.flow in FLOW_MET}),
+        }
+    return {"format": FORMAT, "estates": estates}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("corpora", type=Path)
-    ap.add_argument("--estate", action="append", help="default: the five training estates")
+    ap.add_argument("--estate", action="append", help="default: the training estates")
     ap.add_argument("--json", type=Path, help="write per-job records and counts here")
+    ap.add_argument("--write", action="store_true", help=f"rewrite {RECORD.relative_to(REPO)}")
     args = ap.parse_args(argv)
     results = []
     with tempfile.TemporaryDirectory(prefix="s1-wired-") as tmp:
@@ -283,6 +308,9 @@ def main(argv: list[str] | None = None) -> int:
             ),
             encoding="utf-8",
         )
+    if args.write:
+        RECORD.write_text(json.dumps(fixture_payload(results), indent=2) + "\n", encoding="utf-8")
+        print(f"wrote {RECORD.relative_to(REPO)}")
     return 0
 
 

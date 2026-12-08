@@ -698,6 +698,32 @@ def test_mining_a_tree_reports_uncovered_shapes(tmp_path):
     assert "2 shapes, 1 uncovered; 1 of 2 occurrences" in text
 
 
+def test_shell_keys_cover_loads_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b'source "$f"\n. "$d/$n.sh"\nsource lib/*.sh\nsource\ncommand -v g\necho g\nlocal x\ntrap - EXIT\n'
+        b"cat <<'E'\ng\nE\n# g\nrun() {\n    g\n    a::b\n    a.b\n    a-b\n    ./x.sh\n    $d/x.sh\n    \"$cmd\" 1\n"
+        b"    sudo -u me g\n    nice -n 5 g\n    trap g EXIT\n    trap 'g 1' INT\n    eval g\n    complete -F g t\n}\n"
+    )
+    assert [s.key for s in miner.shell_shapes(source)] == [
+        "import:source+glob+path",
+        "call:name",  # `cat`: an external command is a call too, and resolves to nothing
+        "call:name+in-function",
+        "call:namespaced+in-function",
+        "call:dotted+in-function",
+        "call:hyphenated+in-function",
+        "call:path+in-function",
+        "call:path+in-function+variable",
+        "call:dynamic+in-function",
+        "call:wrapped+in-function+sudo",
+        "call:wrapped+in-function+nice",
+        "call:trap-word+in-function",
+        "call:trap-string+in-function",
+        "call:eval-word+in-function",
+        "call:function-argument+in-function",
+    ]
+
+
 def test_perl_keys_cover_loads_and_every_call_head():
     pytest.importorskip("tree_sitter_language_pack")
     source = (
@@ -743,6 +769,7 @@ def test_perl_keys_cover_loads_and_every_call_head():
 
 # Bare, member, chained, constructor and multi-line calls, in each language's spelling.
 CALL_FIXTURES = {
+    "shell": b"f() {\n    g\n}\n",
     "python": b"f()\na.b()\na.b().c()\nFoo(1)\nrun(\n    1,\n)\n",
     "javascript": b"f();\na.b();\na.b().c();\nnew Foo(1);\nrun(\n  1,\n);\ntag`x`;\na.tag`y`;\n",
     "typescript": b"f<T>();\na.b();\na!.b().c();\nnew Foo<T>(1);\nrun(\n  1,\n);\na.tag`y`;\n",
@@ -847,6 +874,10 @@ def test_ruby_words_that_are_not_counted_are_named(tmp_path):
 
 # Every import and decorator form the extractors key, per language: one head token each.
 HEAD_FIXTURES = {
+    "shell": (
+        b'source a.sh\n. ./b.sh\nsource ../c.sh\nsource "$D/e.sh"\n. "$(dirname "$0")/f.sh"\nsource ~/g\n. /etc/h\n'
+        b"builtin source i.sh\nif true; then\n    command . j.sh\nfi\n"
+    ),
     "python": (
         b"from __future__ import annotations\n"
         b"import os, sys as s\nimport a.b\nfrom a import b\nfrom . import c\nfrom ..d import e as f\n"
@@ -1045,6 +1076,8 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
         ("perl", b"do { 1 };\n", "do/do_expression", "`do` runs a block: no file is loaded"),
         ("perl", b"require $f;\n", "require/require_expression", "the operand is an expression: no module is named"),
         ("perl", b'do "$d/a.pl";\n', "do/eval_expression", "the string interpolates: no module is named"),
+        ("shell", b'source "$f"\n', "source/command_name", "the operand is an expression: no file is named"),
+        ("shell", b".\n", "./command_name", "no operand: no file is named"),
     ],
 )
 def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tmp_path):
@@ -1085,6 +1118,11 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
             b"=pod\n\nuse C;\n\n=cut\n__END__\nuse D;\n",
         ),
         ("go", b'package p\n// import "a"\nvar x = "import \\"b\\""\nvar y = `import "c"`\nvar importPath = 1\n'),
+        (
+            "shell",
+            b"# source a\necho source . b\nfind . -name c\nx='source d'\ncommand -v source\ncat <<'E'\nsource e\nE\n"
+            b'echo "${a[@]}"\n',
+        ),
     ],
 )
 def test_strings_comments_and_property_names_hold_no_head_token(lang, source):

@@ -137,6 +137,90 @@ def test_rerun_only_when_every_failed_job_lost_its_runner_on_a_first_attempt():
     assert not mw.rerun_wanted(1, [])  # only cancelled legs: nothing to rerun
 
 
+EXIT = "Process completed with exit code 1."
+FETCH = "INFRASTRUCTURE (not a code defect): 'mvn -B -q -U dependency:get' failed after 4 attempts (exit 1); re-run the job."
+REFRESH = "Evidence Refresh"
+# run 47834070193 (#10444): one Db2 shard could not fetch the driver; `db2` and `refresh` only summarise it
+SHARD = ("db2 1/6", [EXIT, FETCH])
+DB2 = ("db2", [EXIT, "a Db2 shard or the Db2 records failed, or the merged sweep broke the ratchet"])
+SUMMARY = ("refresh", [EXIT, "a record's proof, the det sweep, the Db2 job or the blocker-feed leak scan failed"])
+
+
+def test_a_network_fetch_that_gave_up_is_infra_in_ci_retrys_own_words():
+    assert mw.infra_loss([EXIT, FETCH]) and mw.rerun_wanted(1, [SHARD])
+    said = (REPO / "tests/tools/ci_retry.sh").read_text(encoding="utf-8")
+    assert said.count("::error::INFRASTRUCTURE (not a code defect)") == 2  # both modes still emit the mark
+
+
+@pytest.mark.parametrize(
+    "jobs", [[SHARD, DB2, SUMMARY], [SUMMARY, DB2, SHARD], [("db2 records", [FETCH]), DB2, SUMMARY]]
+)
+def test_summary_jobs_over_a_flaked_db2_part_are_rerun(jobs):
+    assert mw.rerun_wanted(1, jobs, REFRESH)
+    assert not mw.rerun_wanted(2, jobs, REFRESH)  # never a second retry
+
+
+@pytest.mark.parametrize(
+    "jobs",
+    [
+        [DB2, SUMMARY],  # no failed part: the summary failed on its own (ratchet, leak scan)
+        [SUMMARY],
+        [SHARD, ("db2 2/6", [EXIT]), DB2, SUMMARY],  # one real shard among the flakes
+        [SHARD, DB2, SUMMARY, ("sweep 2/5", [EXIT])],
+        [SHARD, DB2, SUMMARY, ("records 1/5", [EXIT])],
+        [SHARD, DB2, SUMMARY, ("det-mutation (1)", [EXIT])],
+    ],
+)
+def test_a_real_failure_beside_the_flake_is_not_rerun(jobs):
+    assert not mw.rerun_wanted(1, jobs, REFRESH)
+
+
+def test_evidence_summary_names_apply_to_that_workflow_only():
+    # elsewhere `db2` is a job with proofs of its own and `refresh` is any job at all
+    assert not mw.rerun_wanted(1, [SHARD, DB2], "Equivalence E2E")
+    assert not mw.rerun_wanted(1, [SHARD, SUMMARY], "Det Sweep")
+
+
+@pytest.mark.parametrize(
+    ("summary", "part"),
+    [
+        ("full-suite", "full-suite part 2/5"),
+        ("ground-truth", "ground-truth part 1/3"),
+        ("det", "shard 3/8"),
+        ("equivalence-e2e", "db2"),
+        ("crucible", "measure (shard 1/4)"),
+    ],
+)
+def test_every_ci_digest_summary_over_a_flaked_part_is_rerun(summary, part):
+    assert set(mw.ci_digest.PARTS) == {"full-suite", "ground-truth", "det", "equivalence-e2e", "crucible"}
+    assert mw.rerun_wanted(1, [(part, [FETCH]), (summary, [EXIT])])
+    assert not mw.rerun_wanted(1, [(part, [EXIT]), (summary, [EXIT])])
+
+
+def test_the_rollup_map_names_jobs_evidence_refresh_has():
+    text = (REPO / ".github/workflows/evidence-refresh.yml").read_text(encoding="utf-8")
+    assert set(mw.ROLLUPS) == {REFRESH} and f"name: {REFRESH}\n" in text
+    for job in (*mw.ROLLUPS[REFRESH], "db2-part"):
+        assert f"\n  {job}:\n" in text, job
+    assert "name: db2 ${{ matrix.part }}" in text
+
+
+def test_the_event_path_reruns_the_flaked_evidence_run(monkeypatch):
+    calls, applied = [], []
+    for k, v in {"WF": REFRESH, "CONCLUSION": "failure", "EVENT": "schedule", "SHA": "a" * 40, "RUN_URL": URL,
+                 "RUN_ID": "101", "RUN_ATTEMPT": "1"}.items():  # fmt: skip
+        monkeypatch.setenv(k, v)
+    monkeypatch.setattr(mw, "open_issues", lambda repo: {})
+    monkeypatch.setattr(mw, "reopen_candidate", lambda repo, wf, run_id: None)
+    monkeypatch.setattr(mw, "run_legs", lambda repo, run_id: (["db2 1/6", "db2", "refresh"], []))
+    monkeypatch.setattr(mw, "failed_jobs", lambda repo, run_id: [SHARD, DB2, SUMMARY])
+    monkeypatch.setattr(mw, "apply", lambda repo, acts, dry: applied.extend(acts))
+    monkeypatch.setattr(mw, "gh", lambda *args: calls.append(args))
+    mw.cmd_event("x/y", False)
+    assert [a["op"] for a in applied] == ["create"] and "rerun once" in applied[0]["body"]
+    assert calls == [("api", "-X", "POST", "repos/x/y/actions/runs/101/rerun-failed-jobs")]
+
+
 def test_a_retried_failure_says_so_in_the_issue():
     (a,) = mw.decide(snap(retry=True))
     assert a["op"] == "create" and "lost its runner" in a["body"] and "rerun once" in a["body"]

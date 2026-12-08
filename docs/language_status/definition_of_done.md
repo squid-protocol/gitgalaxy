@@ -61,9 +61,11 @@ are at L2, so neither ladder implies the other. An estate's S level is the share
 | S3 chain proven from the JCL | S2, with the wiring read from the JCL by the generated job |
 | S4 cycle proven | an operating cycle (the nightly batch and the online transactions over the same data) proven as one run |
 
-The oracle is the same as for L2+ (GnuCOBOL plus the stubs and models, Db2 for Linux), not z/OS. S2 counts a job only
-from a chain proof CI records; a written job case alone counts nothing, and a level with no measure yet reads "not
-measured", never 0 (the progress page and slide, `progress_report.system_ladder`).
+The oracle is the same as for L2+ (GnuCOBOL plus the stubs and models, Db2 for Linux), not z/OS. S1 is recorded by
+`tests/tools/s1_wired.py` (`tests/fixtures/s1_wired.json`, reporting `no_hole` and `flow_matches` apart) and S2 is
+recorded by `tests/tools/s2_job_proofs.py` (`tests/fixtures/s2_job_proofs.json`, intersecting passing job cases with
+each estate's JCL census). A written job case alone counts nothing, and a level with no measure yet (S3, S4) reads
+"not measured", never 0 (the progress page and slide, `progress_report.system_ladder`).
 
 **Decided (#8888):** the default promise adds **S2** for every batch job in scope, next to the program promise above.
 

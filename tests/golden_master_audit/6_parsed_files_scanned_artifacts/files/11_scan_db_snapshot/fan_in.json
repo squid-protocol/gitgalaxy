@@ -20787,7 +20787,7 @@
         "io@832": 0,
         "new@200": 0,
         "new@230": 0,
-        "new@251": 9,
+        "new@251": 8,
         "new_request@828": 4,
         "raise_invalid_host@172": 1,
         "read_timeout=@283": 0,
@@ -20958,7 +20958,7 @@
         "next@30": 1
       },
       "crystal/crystal_stdlib_http/formdata_part.cr": {
-        "initialize@13": 0
+        "initialize@13": 1
       },
       "crystal/crystal_stdlib_http/headers.cr": {
         "==@21": 0,
@@ -20993,7 +20993,7 @@
         "hash@240": 1,
         "includes_word?@100": 0,
         "includes_word_in_header_value?@117": 1,
-        "initialize@61": 0,
+        "initialize@61": 4,
         "inspect@317": 2,
         "invalid_value_char@467": 2,
         "merge!@199": 1,

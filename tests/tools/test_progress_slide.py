@@ -410,10 +410,10 @@ def test_each_training_codebase_has_an_s_bar_from_the_report(report):
         if sy["jobs"]:
             n0 = sy["levels"]["S0"]
             assert f"{nm}: {n0} job{'s' * (n0 != 1)} at S0 (jobs inventoried)" in titles
-            assert any(t.startswith(f"S2 chain-proven: {sy['levels']['S2']} of {sy['jobs']} jobs") for t in texts)
+            assert any(f"S2 chain-proven: {sy['levels']['S2']} of {sy['jobs']} jobs" in t for t in texts)
             drawn += 1
     assert drawn  # the committed estate sizes (tests/fixtures/estate_size.json) give the fixture estates their jobs
-    assert "(S1, S3, S4 not measured yet)" in texts  # said once, in the S key; never a 0 for them
+    assert "(S3, S4 not measured yet)" in texts  # said once, in the S key; never a 0 for them
 
 
 def test_the_l5_tile_counts_only_finished_programs_and_says_how_many_wait(report):

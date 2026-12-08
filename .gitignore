@@ -271,6 +271,8 @@ tests/telemetry_out/
 !tests/fixtures/gap_prevalence/summary.json
 !tests/fixtures/estate_size.json
 !tests/fixtures/job_class.json
+!tests/fixtures/s1_wired.json
+!tests/fixtures/s2_job_proofs.json
 !tests/fixtures/gap_prevalence/census_summary.json
 
 # #4825: the per-program evidence pages are rendered from the records and published to the `generated` branch by

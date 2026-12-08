@@ -7606,7 +7606,7 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
       every get; "P command code" sets parentage at the level of the SSA it is coded on, and the C SSA is the path down to
       its segment): parentage is the C segment, so a GNP after the call walks that segment's children. Both runtimes carry
       the P onto the expanded C level. Also accepted on a GNP / GHNP, alone or before lower-level SSAs (APIs p.208: the call runs on the
-      old parentage, then parentage is set at the P level, here the C segment). P on an ISRT's C is accepted too (Table 57 lists P and C for ISRT; as P on any ISRT it changes nothing modelled, so `EMP *CP(key)` then the object answers as with `*C`; proof `CP_ISRT_STEPS`). Still refused: P on a lower SSA after C. The proof
+      old parentage, then parentage is set at the P level, here the C segment). P on an ISRT's C is accepted too (Table 57 lists P and C for ISRT; as P on any ISRT it changes nothing modelled, so `EMP *CP(key)` then the object answers as with `*C`; proof `CP_ISRT_STEPS`). P on a lower SSA after C is accepted on a GU / GHU / GN / GHN (`DEPT *C(key)`, `EMP *P`, `SKILL`: parentage at the P level; proof `CP_AFTER_C_STEPS`); still refused on a GNP / GHNP. The proof
       is `test_det_dli.py` (`CP_LOWER_STEPS`, `GNP_CP_STEPS`), expected output written from that text before either runtime ran it.
     - MATCHED, Q on the C SSA of a get, alone on a GNP / GHNP or before lower-level SSAs (#4893; APIs 15.4, Table 57 marks Q and C for
       every get; Q "stops another program from updating a segment until your program reaches a commit point" and "IMS

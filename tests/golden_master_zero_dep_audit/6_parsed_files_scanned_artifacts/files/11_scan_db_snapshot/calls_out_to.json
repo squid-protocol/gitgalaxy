@@ -188526,6 +188526,7 @@
           "handleAcknowledgements",
           "handle",
           "releaseSession",
+          "whenComplete",
           "debug",
           "info",
           "processShareAcknowledgeResponse"

@@ -141,7 +141,7 @@
       "agc_assembly/apollo-11_comanche055_cm/ORBITAL_INTEGRATION.agc": 2.818,
       "agc_assembly/apollo-11_comanche055_cm/RCS-CSM_DIGITAL_AUTOPILOT.agc": 0.674,
       "agc_assembly/apollo-11_comanche055_cm/REENTRY_CONTROL.agc": 2.041,
-      "agc_assembly/apollo-11_comanche055_cm/SERVICE_ROUTINES.agc": 0.664,
+      "agc_assembly/apollo-11_comanche055_cm/SERVICE_ROUTINES.agc": 0.693,
       "agc_assembly/apollo-11_comanche055_cm/T4RUPT_PROGRAM.agc": 1.121
     },
     "agc_assembly/apollo-11_luminary099_lm": {
@@ -1224,7 +1224,7 @@
       "cpp/godot/main.h": 1.188,
       "cpp/godot/node.cpp": -0.005,
       "cpp/godot/node.h": 0.636,
-      "cpp/godot/object.cpp": -0.255,
+      "cpp/godot/object.cpp": -0.231,
       "cpp/godot/object.h": 0.531,
       "cpp/godot/rendering_server_default.cpp": 0.265,
       "cpp/godot/rendering_server_default.h": 0.093,
@@ -2128,10 +2128,10 @@
       "haskell/aeson_core/benchmarks_bench_Compare_BufferBuilder.hs": 2.126,
       "haskell/aeson_core/benchmarks_bench_ReadFile.hs": 0.312,
       "haskell/aeson_core/examples_src_Generic.hs": -0.391,
-      "haskell/aeson_core/src_Data_Aeson_Decoding.hs": 0.707,
+      "haskell/aeson_core/src_Data_Aeson_Decoding.hs": 0.725,
       "haskell/aeson_core/src_Data_Aeson_Internal_ByteString-2.hs": -0.801,
       "haskell/aeson_core/src_Data_Aeson_Internal_ByteString.hs": -0.801,
-      "haskell/aeson_core/src_Data_Aeson_Parser_Time.hs": -0.604,
+      "haskell/aeson_core/src_Data_Aeson_Parser_Time.hs": -0.699,
       "haskell/aeson_core/tests_DataFamilies_Instances.hs": -0.441,
       "haskell/aeson_core/tests_PropUtils.hs": 1.078,
       "haskell/aeson_core/tests_Regression_Issue1198.hs": -0.397,
@@ -2157,22 +2157,22 @@
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_DocBook.hs": 0.686,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs": 0.388,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs": -0.639,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": -0.697,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": -0.721,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": 0.483,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": -1.118,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": 0.427,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": 0.382,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs": -0.386
     },
     "haskell/xmonad_core": {
       "haskell/xmonad_core/Main.hs": 0.0,
       "haskell/xmonad_core/src_XMonad.hs": 0.043,
-      "haskell/xmonad_core/src_XMonad_Core.hs": 0.86,
-      "haskell/xmonad_core/src_XMonad_Main.hs": 0.119,
-      "haskell/xmonad_core/src_XMonad_Operations.hs": -0.011,
+      "haskell/xmonad_core/src_XMonad_Core.hs": 0.818,
+      "haskell/xmonad_core/src_XMonad_Main.hs": 0.094,
+      "haskell/xmonad_core/src_XMonad_Operations.hs": -0.018,
       "haskell/xmonad_core/tests_Instances.hs": -0.329,
       "haskell/xmonad_core/tests_Properties_Delete.hs": -0.304,
       "haskell/xmonad_core/tests_Properties_Floating.hs": -0.521,
-      "haskell/xmonad_core/tests_Properties_GreedyView.hs": 0.121,
+      "haskell/xmonad_core/tests_Properties_GreedyView.hs": 0.04,
       "haskell/xmonad_core/tests_Properties_Layout_Full.hs": -0.42,
       "haskell/xmonad_core/tests_Properties_Screen.hs": -0.206,
       "haskell/xmonad_core/tests_Properties_Stack.hs": -0.124
@@ -3263,7 +3263,7 @@
     "perl/spamassassin": {
       "perl/spamassassin/AsyncLoop.pm": 0.444,
       "perl/spamassassin/Bayes.pm": 2.019,
-      "perl/spamassassin/HTML.pm": 1.599,
+      "perl/spamassassin/HTML.pm": 1.614,
       "perl/spamassassin/Makefile.PL": 1.459,
       "perl/spamassassin/Message.pm": 1.045,
       "perl/spamassassin/Parser.pm": 0.322,
@@ -3605,7 +3605,7 @@
       "python/fastapi/fastapi/cli.py": 0.107,
       "python/fastapi/fastapi/concurrency.py": 1.656,
       "python/fastapi/fastapi/datastructures.py": 1.26,
-      "python/fastapi/fastapi/encoders.py": -0.038,
+      "python/fastapi/fastapi/encoders.py": -0.012,
       "python/fastapi/fastapi/exception_handlers.py": -0.046,
       "python/fastapi/fastapi/exceptions.py": -0.004,
       "python/fastapi/fastapi/logger.py": 0.0,
@@ -4124,7 +4124,7 @@
       "rust/tokio/tokio_udp.rs": 1.411
     },
     "rust/tokio_util_rand": {
-      "rust/tokio_util_rand/rand.rs": -1.146
+      "rust/tokio_util_rand/rand.rs": -1.12
     },
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": -0.664,
@@ -4246,7 +4246,7 @@
       "shell/curl/ech_tests.sh": 2.34,
       "shell/curl/firefox-db2pem.sh": 0.279,
       "shell/curl/gnv_curl_configure.sh": 0.276,
-      "shell/curl/initscript.sh": 0.497,
+      "shell/curl/initscript.sh": 0.521,
       "shell/curl/make-docs.sh": 0.208,
       "shell/curl/make-include.sh": -0.015,
       "shell/curl/make-lib.sh": 0.567,

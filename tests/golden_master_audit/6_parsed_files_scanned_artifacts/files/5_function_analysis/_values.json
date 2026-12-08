@@ -398822,20 +398822,6 @@
           "Structural Impact": 2.7
         },
         {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "100.0%",
-          "End Line": 476,
-          "Function Name": "pure",
-          "Has Header Comment": 0,
-          "Input Parameters": 0,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 5,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 472,
-          "Structural Impact": 2.2
-        },
-        {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
           "End Line": 867,

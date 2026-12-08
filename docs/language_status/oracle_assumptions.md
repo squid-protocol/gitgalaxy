@@ -7665,7 +7665,7 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     after another in the I/O area (the segments are fixed length, so no LL fields). D on the last SSA adds nothing. PCB
     feedback, position, parentage and status are those of the last segment found. The I/O area must hold the whole
     concatenation: the Java runtime refuses a shorter one, the C twin cannot see the area's size, so the program's area is
-    the program's job there. Refused by name: D on a REPL / DLET (the path replace is modelled only as a REPL after a D get-hold, with N), D on a lower SSA after C or on an ISRT's C (`*CD(` on a get, alone or before lower SSAs, is accepted, below). IBM check (#4893):
+    the program's job there. Refused by name: D on a REPL / DLET (the path replace is modelled only as a REPL after a D get-hold, with N), D on an ISRT's lower SSA after C (D on a lower SSA after a get's C is accepted: an ordinary path SSA, `DEPT *C(key)`, `EMP *D`, `SKILL`, the area holds the EMP then the SKILL; proof `CD_AFTER_C_STEPS`) (`*CD(` on a get, alone or before lower SSAs, is accepted, below). IBM check (#4893):
     - MATCHED, D on gets, GN included: "The segments in the I/O area are placed one after the other, left to right ... The D
       command code has no effect on the IMS retrieval logic", with a `GN PATIENT*D BILLING*D PAYMENT` example (APIs
       pp.203-204).

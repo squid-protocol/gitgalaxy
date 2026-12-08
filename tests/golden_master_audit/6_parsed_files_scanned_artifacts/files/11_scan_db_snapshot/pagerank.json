@@ -20836,7 +20836,7 @@
         "parse_header@164": 9e-06,
         "parse_header@169": 1.8e-05,
         "parse_headers_and_body@29": 1.8e-05,
-        "parse_time@387": 3.3e-05,
+        "parse_time@387": 3.2e-05,
         "quote_string@448": 3.6e-05,
         "quote_string@473": 9e-06,
         "read_header_line@102": 1.1e-05,
@@ -20941,7 +20941,7 @@
         "build@215": 3.3e-05,
         "parse@118": 3.7e-05,
         "parse@95": 9e-06,
-        "parse_content_disposition@133": 2.2e-05
+        "parse_content_disposition@133": 2.1e-05
       },
       "crystal/crystal_stdlib_http/formdata_builder.cr": {
         "content_type@38": 1.9e-05,
@@ -20953,12 +20953,12 @@
         "initialize@26": 2.2e-05
       },
       "crystal/crystal_stdlib_http/formdata_parser.cr": {
-        "has_next?@41": 1.9e-05,
-        "initialize@4": 9e-06,
-        "next@30": 1.3e-05
+        "has_next?@41": 1.7e-05,
+        "initialize@4": 1.2e-05,
+        "next@30": 1.2e-05
       },
       "crystal/crystal_stdlib_http/formdata_part.cr": {
-        "initialize@13": 1.5e-05
+        "initialize@13": 1.4e-05
       },
       "crystal/crystal_stdlib_http/headers.cr": {
         "==@21": 9e-06,
@@ -58121,7 +58121,7 @@
         "getExportSymbolOfValueSymbolIfExported@5505": 9e-06,
         "getExportSymbolOfValueSymbolIfExported@5506": 7e-05,
         "getExportsAndPropertiesOfModule@5116": 9e-06,
-        "getExportsOfModule@5182": 0.000114,
+        "getExportsOfModule@5182": 0.000115,
         "getExportsOfModuleAsArray@5112": 1.6e-05,
         "getExportsOfModuleWorker@5229": 5.6e-05,
         "getExportsOfSymbol@5176": 0.000116,

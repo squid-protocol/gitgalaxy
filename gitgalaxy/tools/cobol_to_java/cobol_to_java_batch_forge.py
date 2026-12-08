@@ -66,9 +66,17 @@ _PLI_COMPILER = "IBM" + "ZPLI"
 BUILD_PROGRAMS = frozenset({
     "IGYCRCTL", "IGYCRCTL2", "HEWL", "IEWL", "IEWBLINK", "HEWLH096", "HEWLKED", "ASMA90", "IEV90",
     "DFHECP1$", "DFHEAP1$", "DFHEPP1$", "DFHEDP1$", _PLI_COMPILER, "IEL0AA", "IEL1AA", "DSNHPC", "DSNHPSM",
-    "DSNHLI", "DFHCSDUP", "DFHMAPS", "EYU9XDUT", "EYU9XECS", "IEBCOPY", "SDSF", "BPXBATCH", "ITPSTL",
+    "DSNHLI", "DFHCSDUP", "DFHMAPS", "EYU9XDUT", "EYU9XECS", "IEBCOPY", "BPXBATCH", "ITPSTL",
     "ITPENTER", "ITPLL", "IEBUPDTE", "AMBLIST", "IKJEFT1A",
 })  # fmt: skip
+# #10493: SDSF in batch issues the commands of its ISFIN. The one shape modelled is a MODIFY asking a CICS region to
+# open, close, enable or disable one file (register X79): CEMT's minimum abbreviations, as in `CEMT SET FIL(X) CLO`.
+SDSF = frozenset({"SDSF"})
+_SDSF_FILE_STATE = re.compile(
+    r"/(?:F|MODIFY) +[A-Z0-9$@#]{1,8}, *'CEMT +SET +FI(?:L|LE)?\( *[A-Z0-9$@#]{1,8} *\) *"
+    r"(?:OP(?:EN?)?|CL(?:O|OS|OSE|OSED)?|ENA(?:B|BL|BLE|BLED)?|DIS(?:A|AB|ABL|ABLE|ABLED)?)'",
+    re.I,
+)
 RUNNERS = frozenset({"IKJEFT01", "IKJEFT1A", "IKJEFT1B", "DFSRRC00", "DFSRRC0"})
 COPY = frozenset({"IEBGENER", "ICEGENER"})
 IDCAMS = frozenset({"IDCAMS"})  # #4268: a REPRO INFILE/OUTFILE step is a record copy
@@ -122,6 +130,12 @@ class Step:
     idcams_deck: str | None = (
         None  # #8886: an IDCAMS deck the det model runs (cobolrt/job/Idcams.java), not a REPRO copy
     )
+    operator_commands: list[str] = field(default_factory=list)  # #10493: an SDSF step's modelled ISFIN commands
+
+    @property
+    def hole_kind(self) -> str:
+        """#10493: the S1 hole kind of a step that has one of its own, "" for the job's kind."""
+        return "sdsf" if self.program in SDSF else ""
 
 
 @dataclass
@@ -444,6 +458,8 @@ class BatchForge:
                     st.refused = self._idcams_refusal(unit, s["ordinal"], st)
                 elif prog in SORTS:
                     st.refused = self._sort_refusal(unit, s["ordinal"], st)
+                elif prog in SDSF:
+                    st.refused = self._sdsf_refusal(unit, s["ordinal"], st)
                 if not st.refused and (unit, s["ordinal"], st.proc_step) in self.sysin_symbolic:
                     st.refused = "has an in-stream deck inside its PROC that holds symbols (not substituted here)"
                 self._through_runner(st, ps.get("runner_programs") or [], unit, s["ordinal"])
@@ -505,7 +521,7 @@ class BatchForge:
             open_ = sorted({f"{st.program} ({st.unresolved})" for st in steps if st.program in RUNNERS
                             and not st.commands_only})  # fmt: skip
             kind, reason = "runner", f"runs {', '.join(open_)}"
-        elif progs and progs <= (BUILD_PROGRAMS | {p for p in progs if p.startswith("&")}):
+        elif progs - SDSF and progs <= (BUILD_PROGRAMS | SDSF | {p for p in progs if p.startswith("&")}):
             kind, reason = "build", f"builds / installs ({', '.join(sorted(progs))})"
         elif progs and not (progs & BUILD_PROGRAMS):
             kind, reason = "utility", f"data utilities only ({', '.join(sorted(progs))})"
@@ -605,6 +621,27 @@ class BatchForge:
                 dfsort.iebgener(body)
             except dfsort.Refused as e:
                 return str(e)
+        return None
+
+    def _sdsf_refusal(self, unit: tuple, ordinal: int, st: Step) -> str | None:
+        """#10493: an SDSF step is modelled only while every command of its one in-stream ISFIN asks a CICS region to
+        open, close, enable or disable a file: that changes who may use the file and none of its records, and the
+        migrated job has no region to ask (register X79, assumed). Every other command, panel or output dataset is
+        refused by name."""
+        if st.parm:
+            return f"codes PARM={st.parm}, which is not modelled"
+        for d in st.dds:
+            if d.get("dd") != "STEPLIB" and d.get("dsn"):
+                return f"binds the dataset {d['dsn']} to {d.get('dd')}, which is not modelled"
+        decks = self._deck(unit, ordinal, st, "ISFIN")
+        if len(decks) != 1:
+            return f"has {len(decks)} in-stream ISFIN decks, not one, so its commands are not known"
+        commands = [line.strip() for line in decks[0].split("\n") if line.strip()]
+        if other := next((c for c in commands if not _SDSF_FILE_STATE.fullmatch(c)), None):
+            return f"issues `{other}`, which is not a CEMT SET FILE open / close / enable / disable"
+        if not commands:
+            return "has an empty ISFIN"
+        st.operator_commands = commands
         return None
 
     def _idcams_refusal(self, unit: tuple, ordinal: int, st: Step) -> str | None:
@@ -1238,6 +1275,10 @@ class BatchForge:
             return f"TODO: {st.jcl} runs {p} through {st.runner}, which {st.refused} -- not run: a utility step to port"
         if st.concat_refused:
             return f"TODO: {st.jcl} runs {p}, which {st.concat_refused} -- not run: a utility step to port"
+        if p in SDSF:
+            if st.refused:
+                return f"TODO: {st.jcl} runs SDSF, which {st.refused} -- not run: an SDSF operator command step"
+            return None
         if p in IDCAMS and st.refused:
             return f"TODO: {st.jcl} runs {p}, which {st.refused} -- not run as a record copy: a utility step to port"
         if p in IDCAMS and (st.copy_dds or st.idcams_deck):
@@ -1323,6 +1364,11 @@ class BatchForge:
             return f"steps.ended({head}, 16, {_jstr(f'{st.program}: {st.ice043a}')})"
         if st.sort_service:  # #4268: the lowered SORT / MERGE, det-translated, on the step's DDs
             return f"steps.program({head}, () -> {self._sort_var(st)}.runBatch({dds}, null))"
+        if (
+            st.program in SDSF and st.operator_commands
+        ):  # #10493: no data effect, so RC 0 and a log of what was not done
+            why = f"SDSF: not issued, no CICS region here: {'; '.join(st.operator_commands)}"
+            return f"steps.ended({head}, 0, {_jstr(why)})"
         if st.program == "IEFBR14":
             return f"steps.iefbr14({head}, {consts})"
         if st.program in COPY and not st.refused:

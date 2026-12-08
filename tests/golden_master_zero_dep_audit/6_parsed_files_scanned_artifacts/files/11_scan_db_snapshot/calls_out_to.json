@@ -105095,8 +105095,7 @@
         ],
         "stripFirstAndLast@210": [
           "uncons",
-          "unsnoc",
-          "Just"
+          "unsnoc"
         ],
         "stripTrailingNewlines@174": [
           "dropWhileEnd"
@@ -105324,6 +105323,7 @@
         ],
         "secInfoToContext@146": [
           "Context",
+          "fromList",
           "SimpleVal",
           "literal",
           "stringify",
@@ -105340,6 +105340,7 @@
         ],
         "tocTreeToContext@139": [
           "Context",
+          "fromList",
           "MapVal",
           "secInfoToContext",
           "ListVal",
@@ -105402,7 +105403,6 @@
           "last"
         ],
         "blockToDocBook@174": [
-          "Div",
           "null",
           "Para",
           "tshow",
@@ -105523,6 +105523,7 @@
           "convertMath",
           "pack",
           "ppcElement",
+          "fixNS",
           "removeAttr",
           "texMathToInlines",
           "useShortEmptyTags",
@@ -106224,7 +106225,6 @@
           "ColNumber"
         ],
         "multicolumnDescriptor@388": [
-          "ColumnCount",
           "fromIntegral",
           "length",
           "sum",
@@ -106276,6 +106276,7 @@
         ],
         "toColDescriptor@162": [
           "pack",
+          "printf",
           "unpack",
           "alignCommand"
         ],
@@ -107569,7 +107570,6 @@
           "when"
         ],
         "containedIn@341": [
-          "Rectangle",
           "and",
           "fromIntegral"
         ],
@@ -107894,7 +107894,6 @@
         ],
         "scaleRationalRect@254": [
           "Rectangle",
-          "RationalRect",
           "scale"
         ],
         "screenWorkspace@603": [

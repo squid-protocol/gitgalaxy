@@ -9,7 +9,8 @@ are measured and reported apart:
                  job whose every step runs a modelled utility) and `BatchForge._step_todo` finds no TODO
                  for any of its steps, and the job's flow is not refused (`Step.job_refused`). A job the forge does
                  not generate (a build / runner job, a utility job with an unmodelled step) is NOT wired: it is
-                 counted, with its kind, as a hole.
+                 counted, with its kind, as a hole. An open SDSF step is counted under its own kind, "sdsf", not the
+                 job's (#10493).
   flow_matches   the job's step flow, by the strongest evidence the repo holds for it:
                    answered          an IBM-written answer key names the job (`tests/equivalence/jcl/<case>/scenarios.json`)
                                      and `JclFlow` reproduces every answer on the real member
@@ -71,6 +72,7 @@ class JobS1:
     job: str
     ordinal: int  # the job's position among the file's censused jobs (a file may hold several JOB cards)
     kind: str = ""  # the forge's classification, "" when the forge did not run
+    hole_kind: str = ""  # #10493: the kind of an open step that has one of its own (SDSF)
     no_hole: bool | None = None  # None = not measured
     holes: list[str] = field(default_factory=list)
     flow: str = "not_measured"  # one of FLOW_STATES
@@ -102,7 +104,7 @@ class Result:
     def counts(self) -> dict[str, Any]:
         """The two numbers over the jobs the test ran, from the records alone."""
         tested = [j for j in self.jobs if not j.not_measured]
-        hole = Counter(j.kind for j in tested if j.no_hole is False)
+        hole = Counter(j.hole_kind or j.kind for j in tested if j.no_hole is False)
         flow = Counter(j.flow for j in tested)
         return {
             "jobs": len(self.jobs),
@@ -239,6 +241,8 @@ def measure_ir(estate: str, root: Path, ir) -> Result:
             else:
                 r.holes = [t for st in job.steps if (t := forge._step_todo(st))]
                 r.no_hole = not r.holes
+            if not r.no_hole and job.kind != "build":  # a compile job's hole is that it is a build
+                r.hole_kind = next((st.hole_kind for st in job.steps if st.hole_kind and forge._step_todo(st)), "")
             refused = next((st.job_refused for st in job.steps if st.job_refused), "")
             r.flow, r.flow_note = _flow_of(r.file, r.job, rows, answers, refused)
         except Exception as exc:

@@ -9,9 +9,9 @@
         "no_hole": 29,
         "holes_by_kind": {
           "application": 3,
-          "build": 11,
+          "build": 6,
           "runner": 2,
-          "utility": 10
+          "utility": 15
         },
         "flow_matches": 55,
         "flow": {

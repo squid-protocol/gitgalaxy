@@ -51,7 +51,7 @@
 #     those (`DD *` / `DD DATA`, PATH=, SUBSYS=, any other form naming no dataset) is also an UNCARRIED row
 #     (step_name, dd_name, in_proc, line), so no reader takes the rest for the whole concatenation.
 #     An in-stream control deck (`DD *` / `DD DATA` named SYSIN, SYMNAMES, SORTCNTL, DFSPARM, ICETOOL's TOOLIN and its USING(xxxx) xxxxCNTL, IKJEFT01's
-#     SYSTSIN, BPXBATCH's STDPARM / STDIN / STDENV, #4268) is an INSTREAM row: step_name, dd_name, in_proc, line,
+#     SYSTSIN, BPXBATCH's STDPARM / STDIN / STDENV, SDSF's ISFIN, #4268, #10493) is an INSTREAM row: step_name, dd_name, in_proc, line,
 #     instream (the body as written); `line` is the DD statement's last physical line (the body starts on the next). Other in-stream DDs (SORTIN, SYSUT1 data) are not kept,
 #     except that a qualified (call override) one leaves a DD_STAR row: step_name, dd_name, in_proc, line (#4891). SYSTSIN's commands
 #     are also read by the runs / systsin_member channel (RUN PROGRAM).
@@ -172,9 +172,9 @@ _INSTREAM_DD = re.compile(r"^//([^ \t]*)[ \t]+DD[ \t]+(\*|DATA)((?:,[^ \t]*)?)(?
 _ANY_DD = re.compile(r"^//([^ \t]*)[ \t]+DD(?:[ \t]|$)", re.I)
 _DLM = re.compile(r"DLM=(?:'(..)'|(..))", re.I)
 # The control-statement DDs a utility reads in-stream (DFSORT: SYSIN / SYMNAMES, SORTCNTL, DFSPARM; ICETOOL: TOOLIN;
-# IKJEFT01: SYSTSIN, the DSN / BIND subcommands; BPXBATCH: STDPARM, STDIN, STDENV, #4890).
+# IKJEFT01: SYSTSIN, the DSN / BIND subcommands; BPXBATCH: STDPARM, STDIN, STDENV, #4890; SDSF: ISFIN, #10493).
 _CONTROL_DDS = frozenset(
-    {"SYSIN", "SYMNAMES", "SORTCNTL", "DFSPARM", "TOOLIN", "SYSTSIN", "STDPARM", "STDIN", "STDENV"}
+    {"SYSIN", "SYMNAMES", "SORTCNTL", "DFSPARM", "TOOLIN", "SYSTSIN", "STDPARM", "STDIN", "STDENV", "ISFIN"}
 )
 # ICETOOL `USING(xxxx)` reads its operator control statements from the DD `xxxxCNTL` (xxxx is 1-4 characters).
 _USING_CNTL_DD = re.compile(r"^[A-Z" + NATIONAL + r"0-9@#$]{1,4}CNTL$", re.I)
@@ -507,13 +507,14 @@ def jcl_assembler_instream(code_stream: str) -> str:
 
 def _mark_uncarried(rows: list[dict[str, Any]], concats: list[list[dict[str, Any]]]) -> list[dict[str, Any]]:
     """#4891: `rows` plus an UNCARRIED row, in line order, for each member of a concatenation that has no row naming
-    what it binds while another member has one. A DD_DISP row is a procedure override, not such a member."""
+    what it binds (#10086: a concatenation of such members alone is marked too, not only one mixed with a dataset).
+    A DD_DISP row is a procedure override, not such a member."""
     carried = {r["line"] for r in rows if r["kind"] in ("DD", "DUMMY", "SYSOUT", "TEMP")}
     overrides = {r["line"] for r in rows if r["kind"] == "DD_DISP"}
     marks = [
         m
         for group in concats
-        if len(group) > 1 and any(m["line"] in carried for m in group)
+        if len(group) > 1
         for m in group
         if m["dd_name"] and m["line"] not in carried and m["line"] not in overrides
     ]

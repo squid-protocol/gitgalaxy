@@ -60,6 +60,7 @@ LANG_CODES = {
     "scheme": "SC",
     "shell": "SH",
     "powershell": "PS",
+    "solidity": "SOL",
 }
 KINDS = {"import": "IMP", "call": "CALL"}
 STATUSES = ("supported", "gap", "out-of-contract", "truth-bug")

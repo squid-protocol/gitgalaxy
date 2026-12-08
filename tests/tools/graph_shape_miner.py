@@ -2689,6 +2689,118 @@ def powershell_shapes(source: bytes) -> list[Shape]:
     return found
 
 
+# ------------------------------------------------------------------------------------------------ solidity
+
+_SOLIDITY_BODIES = {
+    "function_definition": "in-function",
+    "constructor_definition": "in-constructor",
+    "modifier_definition": "in-modifier",
+    "fallback_receive_definition": "in-fallback",
+}
+
+
+def _solidity_inner(node):
+    """The node inside the grammar's `expression` wrapper."""
+    while node is not None and node.type == "expression" and node.named_child_count == 1:
+        node = node.named_child(0)
+    return node
+
+
+def _solidity_import(node) -> tuple[str, set]:
+    """(path text, features) of an `import_directive`."""
+    words = [c.type for c in node.children if not c.is_named]
+    path = next((_text(c)[1:-1] for c in node.named_children if c.type == "string"), "")
+    features = {"named"} if "{" in words else {"star"} if "*" in words else set()
+    if "as" in words and "*" not in words:
+        features.add("alias")
+    if "," in words:
+        features.add("list")
+    if path.startswith("../"):
+        features.add("parent")
+    elif path.startswith("./"):
+        features.add("relative")
+    elif path.startswith("@"):
+        features.add("package")
+    else:
+        features.add("bare")
+    if node.start_point[0] != node.end_point[0]:
+        features.add("multiline")
+    return path, features
+
+
+def _solidity_callee(node) -> tuple[str | None, str, set]:
+    """(head, called name, features) of a callee. A None head is no call: a built-in type is made, not called."""
+    features: set = set()
+    node = _solidity_inner(node)
+    if node is not None and node.type == "struct_expression":  # `f{value: v}(x)`
+        features.add("options")
+        node = _solidity_inner(node.named_child(0))
+    if node is None:
+        return None, "", features
+    if node.type == "identifier":
+        name = _text(node)
+        return ("type-named" if name[:1].isupper() else "name"), name, features
+    if node.type == "new_expression":
+        made = node.named_child(0)
+        user = made.named_child(0) if made is not None else None
+        if user is None or user.type != "user_defined_type":
+            return None, "", features
+        return "new", _text(user), features
+    if node.type == "member_expression":
+        receiver = _solidity_inner(node.named_child(0))
+        while receiver.type in ("binary_expression", "unary_expression", "ternary_expression"):
+            # the grammar binds `a || b.f()` as `(a || b).f()`: the receiver written is the last operand
+            receiver = _solidity_inner(receiver.named_children[-1])
+        text = _text(receiver)
+        if receiver.type == "primitive_type":
+            word = "type"
+        elif receiver.type == "identifier":
+            word = text if text in ("this", "super") else "type" if text[:1].isupper() else "name"
+        else:
+            kinds = {"member_expression": "member", "call_expression": "chained", "array_access": "index"}
+            kinds |= {"type_cast_expression": "cast", "payable_conversion_expression": "cast"}
+            word = kinds.get(receiver.type, "expression")
+        features.add(f"receiver-{word}")
+        return "member", _text(node.named_children[-1]), features
+    return "computed", "", features | {node.type.removesuffix("_expression").replace("_", "-")}
+
+
+def solidity_shapes(source: bytes) -> list[Shape]:
+    """`import` directives, calls, modifier uses and base constructor arguments. `emit E()` and `revert E()` raise a
+    declared event or error, a built-in type cast makes a value and Yul inside `assembly` calls opcodes: no shape."""
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "solidity")
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        multiline = node.start_point[0] != node.end_point[0]
+        if node.type == "import_directive":
+            path, features = _solidity_import(node)
+            found.append(Shape(_key("import", "import", features), import_shape(path), line, anchor=_span(node)))
+            continue
+        within = next((_SOLIDITY_BODIES[a.type] for a in reversed(ancestors) if a.type in _SOLIDITY_BODIES), None)
+        if node.type == "call_expression":
+            head, name, features = _solidity_callee(node.named_child(0))
+            if head is None:
+                continue
+            features.add(within or "outside-function")
+        elif node.type == "modifier_invocation":  # on a constructor, also how a base constructor is run
+            head = "modifier"
+            name = _text(node.named_child(0))
+            features = {within or "outside-function", "args" if any(c.type == "(" for c in node.children) else "bare"}
+        elif node.type == "inheritance_specifier" and any(c.type == "(" for c in node.children):
+            head, name, features = "base", _text(node.named_child(0)), {"in-inheritance"}
+        else:
+            continue
+        if multiline:
+            features.add("multiline")
+        found.append(Shape(_key("call", head, features), shape_family(lines[line - 1], name), line, _span(node)))
+    return found
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -2711,6 +2823,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "perl": ((".pl", ".pm", ".t", ".plx", ".cgi"), perl_shapes),
     "scheme": ((".scm", ".ss", ".sld", ".sls", ".sps", ".sch"), scheme_shapes),
     "shell": ((".sh", ".bash", ".zsh", ".bats"), shell_shapes),
+    "solidity": ((".sol",), solidity_shapes),
     "powershell": ((".ps1", ".psm1"), powershell_shapes),
 }
 
@@ -2828,6 +2941,7 @@ _HEAD_WORDS = {
     "perl": _PERL_LOADS,
     "shell": _SH_LOADS,
     "powershell": _PS_LOADS,
+    "solidity": frozenset({"import"}),
     "scheme": frozenset({"import", "use-modules", "define-module", "require", *_SCM_LOADS}),
 }
 # words that are a name, not a keyword: they head an import only as the thing called

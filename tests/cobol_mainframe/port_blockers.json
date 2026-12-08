@@ -1976,6 +1976,19 @@
       "refused_by_name": false,
       "new_class": false,
       "summary": "A porting rule named a generated class the ticket's project did not have. Rule 8 writes DISPLAY as Sysout.display(...) (batch/Sysout.java), but a CICS-only project got no batch package, so a model-written port either failed to compile on the import or left DISPLAY out and differed on SYSOUT (the Blind 1 model leg, #8372). Fix: Sysout, CobolAbend and MainframeClock are generated for every project with a program."
+    },
+    {
+      "id": "P132",
+      "estate": "aws-mainframe-modernization-carddemo",
+      "after_round": 3,
+      "side": "harness",
+      "class": "vsam",
+      "programs": [],
+      "issue": 10497,
+      "fixed_by": "#10523",
+      "refused_by_name": true,
+      "new_class": false,
+      "summary": "The CARDFILE, CUSTFILE and TRANFILE jobs could not be job cases: the harness refused their two SDSF steps, which close and re-open CICS files around the IDCAMS load. Fix: an SDSF step of CEMT SET FILE state commands runs on neither side and is reported as not issued (register X79, assumed); any other SDSF step is still refused."
     }
   ]
 }

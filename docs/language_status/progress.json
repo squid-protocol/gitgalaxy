@@ -1,5 +1,5 @@
 {
- "commit": "9fda28a61",
+ "commit": "3c7aab4b6",
  "components": {
   "capabilities": {
    "groups": [
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-08T19:18:02Z",
+  "as_of": "2026-12-08T19:41:34Z",
   "core": {
    "closed": 274,
    "open": 15,
@@ -1633,13 +1633,13 @@
        "ftp": 1,
        "ims-utility": 1,
        "runner": 2,
-       "utility": 5
+       "utility": 3
       },
       "jobs": 55,
-      "no_hole": 37,
+      "no_hole": 39,
       "not_measured": 0,
       "tested": 55,
-      "wired_both": 37
+      "wired_both": 39
      },
      "wired_jobs": [
       "ACCTFILE",
@@ -1656,6 +1656,8 @@
       "DEFGDGB",
       "DEFGDGD",
       "DISCGRP",
+      "DUSRSECJ",
+      "ESDSRRDS",
       "INTCALC",
       "INTRDRJ1",
       "INTRDRJ2",

@@ -1,0 +1,25 @@
+{
+  "kind": "job",
+  "job": "DEFGDGD",
+  "corpus": "aws-mainframe-modernization-carddemo",
+  "steps": [
+    {
+      "case": "carddemo-defgdgd-idcams",
+      "idcams": {
+        "deck": "@corpus/app/jcl/DEFGDGD.jcl",
+        "dds": {},
+        "sources": {
+          "AWS.M2.CARDDEMO.TRANTYPE.PS": {"file": "@corpus/app/data/EBCDIC/AWS.M2.CARDDEMO.TRANTYPE.PS", "reclen": 60},
+          "AWS.M2.CARDDEMO.TRANCATG.PS": {"file": "@corpus/app/data/EBCDIC/AWS.M2.CARDDEMO.TRANCATG.PS", "reclen": 60},
+          "AWS.M2.CARDDEMO.DISCGRP.PS": {"file": "@corpus/app/data/EBCDIC/AWS.M2.CARDDEMO.DISCGRP.PS", "reclen": 50}
+        },
+        "generations": {
+          "AWS.M2.CARDDEMO.TRANTYPE.BKUP": {"reclen": 60},
+          "AWS.M2.CARDDEMO.TRANCATG.PS.BKUP": {"reclen": 60},
+          "AWS.M2.CARDDEMO.DISCGRP.BKUP": {"reclen": 50}
+        }
+      }
+    }
+  ],
+  "notes": "#10497: CardDemo DEFGDGD. STEP10/30/50 define a generation data group each (IDCAMS, model and Java twin compared); STEP20/40/60 copy a shipped .PS to its first generation (IEBGENER, harness only, no Java side). COND=(0,NE) is false wherever the case runs on, since a nonzero code stops it."
+}

@@ -4966,18 +4966,19 @@
   {
    "id": "RT-IDC-DEFINE",
    "family": "IDC",
-   "title": "DEFINE CLUSTER, ALTERNATEINDEX and PATH: the entry, its keys and its record sizes; a name already cataloged or an unmodelled attribute is refused",
+   "title": "DEFINE CLUSTER, ALTERNATEINDEX, PATH and GENERATIONDATAGROUP: the entry, its keys, record sizes or limit; a name already cataloged or an unmodelled attribute is refused",
    "methods": [
     "define",
     "scan",
     "componentsFree",
     "isCisz",
     "defineAix",
-    "definePath"
+    "definePath",
+    "defineGdg"
    ],
    "ibm": {
     "doc": "idcams",
-    "section": "DEFINE CLUSTER; DEFINE ALTERNATEINDEX; DEFINE PATH"
+    "section": "DEFINE CLUSTER; DEFINE ALTERNATEINDEX; DEFINE PATH; DEFINE GENERATIONDATAGROUP"
    },
    "options": [],
    "register": [

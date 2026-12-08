@@ -23,7 +23,7 @@ import java.util.regex.Pattern;
  * deck, and a command or operand the model does not cover is refused by name ({@link Refused}) with the same text.
  *
  * <p>Reference: IBM z/OS DFSMS Access Method Services Commands (SC23-6846-60): "REPRO", "DELETE", "DEFINE CLUSTER",
- * "DEFINE ALTERNATEINDEX", "DEFINE PATH", "BLDINDEX", "SET", "IF-THEN-ELSE command sequence", "Condition codes",
+ * "DEFINE ALTERNATEINDEX", "DEFINE PATH", "DEFINE GENERATIONDATAGROUP", "BLDINDEX", "SET", "IF-THEN-ELSE command sequence", "Condition codes",
  * "Modal commands", "Continuing commands and comments". The model:
  * <ul>
  * <li>Each command ends with a code (0 ok, 8 a problem the command could not finish, 12 a serious error); LASTCC is
@@ -35,6 +35,8 @@ import java.util.regex.Pattern;
  * records 1..n in input order (ASSUMED).</li>
  * <li>BLDINDEX builds an alternate index; reading the base through its path gives the base's records in alternate-key
  * order, records sharing a key in the order the base holds them (key order for a KSDS, arrival order for an ESDS).</li>
+ * <li>DEFINE GENERATIONDATAGROUP catalogs a base (LIMIT 1..255, [NO]SCRATCH, [NO]EMPTY) that holds no generation
+ * here; DELETE or REPRO of a base is refused.</li>
  * </ul>
  * The oracle is this model, not z/OS: docs/language_status/register/F6.md lists what it assumes.
  *
@@ -139,6 +141,25 @@ public final class Idcams {
             super(name);
             this.aix = aix;
             this.update = update;
+        }
+
+        @Override
+        Entry copy() {
+            return this;
+        }
+    }
+
+    /** A generation data group base (DEFINE GENERATIONDATAGROUP): its roll-off limit and options. */
+    public static final class Gdg extends Entry {
+        public final int limit;
+        public final boolean scratch;
+        public final boolean empty;
+
+        public Gdg(String name, int limit, boolean scratch, boolean empty) {
+            super(name);
+            this.limit = limit;
+            this.scratch = scratch;
+            this.empty = empty;
         }
 
         @Override
@@ -269,12 +290,23 @@ public final class Idcams {
         path.put("UPD", new String[] {"update", "UPDATE"});
         path.put("NOUPDATE", new String[] {"update", "NOUPDATE"});
         path.put("NUPD", new String[] {"update", "NOUPDATE"});
+        Map<String, String[]> gdg = new HashMap<>();
+        gdg.put("SCRATCH", new String[] {"scratch", "SCRATCH"});
+        gdg.put("SCR", new String[] {"scratch", "SCRATCH"});
+        gdg.put("NOSCRATCH", new String[] {"scratch", "NOSCRATCH"});
+        gdg.put("NSCR", new String[] {"scratch", "NOSCRATCH"});
+        gdg.put("EMPTY", new String[] {"empty", "EMPTY"});
+        gdg.put("EMP", new String[] {"empty", "EMPTY"});
+        gdg.put("NOEMPTY", new String[] {"empty", "NOEMPTY"});
+        gdg.put("NEMP", new String[] {"empty", "NOEMPTY"});
+        FLAGS.put("GENERATIONDATAGROUP", gdg);
         FLAGS.put("CLUSTER", cluster);
         FLAGS.put("ALTERNATEINDEX", aix);
         FLAGS.put("PATH", path);
         VALUED.put("CLUSTER", Set.of("NAME", "KEYS", "RECORDSIZE"));
         VALUED.put("ALTERNATEINDEX", Set.of("NAME", "RELATE", "KEYS", "RECORDSIZE"));
         VALUED.put("PATH", Set.of("NAME", "PATHENTRY"));
+        VALUED.put("GENERATIONDATAGROUP", Set.of("NAME", "LIMIT"));
     }
 
     private static final class Op {
@@ -620,6 +652,9 @@ public final class Idcams {
                 throw new Refused("the IDCAMS DELETE ALTERNATEINDEX of " + name
                     + ", an entry in the catalog (only an absent one is modelled)");
             }
+            if (ent instanceof Gdg) {
+                throw new Refused("the IDCAMS DELETE of " + name + ", a generation data group base (not modelled)");
+            }
             if (ent != null && !(ent instanceof Cluster)) {
                 throw new Refused("the IDCAMS DELETE of " + name
                     + ", an alternate index or path (its dependents are not modelled)");
@@ -653,7 +688,7 @@ public final class Idcams {
             List<String> names = new ArrayList<>();
             Set<String> seen = new HashSet<>();
             for (Op op : ops) {
-                if (kind.equals("PATH") || !(op.name.equals("DATA") || op.name.equals("INDEX"))) {
+                if (kind.equals("PATH") || kind.equals("GENERATIONDATAGROUP") || !(op.name.equals("DATA") || op.name.equals("INDEX"))) {
                     throw new Refused("the IDCAMS DEFINE " + kind + " operand " + op.name + " outside " + kind
                         + "(...) (only DATA / INDEX with NAME(...) is modelled)");
                 }
@@ -681,6 +716,8 @@ public final class Idcams {
                 String key = ALLOC.getOrDefault(op.name, op.name);
                 if (key.equals("RECSZ")) {
                     key = "RECORDSIZE";
+                } else if (key.equals("LIM")) {
+                    key = "LIMIT";
                 }
                 String[] flag = FLAGS.get(kind).get(key);
                 if (flag != null) {
@@ -693,7 +730,7 @@ public final class Idcams {
                         throw new Refused("the IDCAMS DEFINE " + kind + " " + key + " parameter twice");
                     }
                     got.put(key, op.args);
-                } else if (!kind.equals("PATH") && ALLOC.containsValue(key)) {
+                } else if ((kind.equals("CLUSTER") || kind.equals("ALTERNATEINDEX")) && ALLOC.containsValue(key)) {
                     continue;
                 } else if (kind.equals("CLUSTER") && isCisz(op)) {
                     continue;
@@ -708,10 +745,15 @@ public final class Idcams {
 
         // [rule RT-IDC-DEFINE]
         void define(List<Op> ops) {
-            String kind = ops.isEmpty() ? "" : (ops.get(0).name.equals("AIX") ? "ALTERNATEINDEX" : ops.get(0).name);
+            String kind = ops.isEmpty() ? "" : ops.get(0).name;
+            if (kind.equals("AIX")) {
+                kind = "ALTERNATEINDEX";
+            } else if (kind.equals("GDG")) {
+                kind = "GENERATIONDATAGROUP";
+            }
             if (!VALUED.containsKey(kind)) {
                 throw new Refused("the IDCAMS DEFINE " + (ops.isEmpty() ? "(nothing)" : ops.get(0).name)
-                    + " (only DEFINE CLUSTER, ALTERNATEINDEX and PATH are modelled)");
+                    + " (only DEFINE CLUSTER, ALTERNATEINDEX and PATH, plus GENERATIONDATAGROUP, are modelled)");
             }
             List<String> comps = components(ops.subList(1, ops.size()), kind);
             Map<String, List<Op>> got = new HashMap<>();
@@ -720,6 +762,10 @@ public final class Idcams {
             String name = entry(got.get("NAME").get(0).name, "DEFINE " + kind + " NAME");
             if (kind.equals("PATH")) {
                 definePath(name, got, flags);
+                return;
+            }
+            if (kind.equals("GENERATIONDATAGROUP")) {
+                defineGdg(name, got, flags);
                 return;
             }
             if (!got.containsKey("RECORDSIZE")) {
@@ -769,6 +815,24 @@ public final class Idcams {
             defined.numbered = numbered;
             catalog.put(name, defined);
             end(0, "DEFINE CLUSTER " + name + (numbered ? " NUMBERED" : ""));
+        }
+
+        private void defineGdg(String name, Map<String, List<Op>> got, Map<String, String> flags) {
+            List<Op> values = got.getOrDefault("LIMIT", List.of());
+            if (values.size() != 1 || values.get(0).args != null) {
+                throw new Refused("the IDCAMS DEFINE GENERATIONDATAGROUP without a single LIMIT");
+            }
+            long limit = num(values.get(0).name, "LIMIT");
+            if (limit < 1 || limit > 255) {
+                throw new Refused("the IDCAMS DEFINE GENERATIONDATAGROUP LIMIT(" + limit + ") outside 1..255");
+            }
+            if (catalog.containsKey(name)) {
+                end(12, "DEFINE GDG " + name + ": duplicate data set name");
+                return;
+            }
+            catalog.put(name, new Gdg(name, (int) limit, "SCRATCH".equals(flags.get("scratch")),
+                "EMPTY".equals(flags.get("empty"))));
+            end(0, "DEFINE GDG " + name);
         }
 
         private void componentsFree(String name, List<String> comps) {
@@ -943,6 +1007,9 @@ public final class Idcams {
                         + ") is not a cluster in the catalog (a cataloged sequential is not modelled)");
                 }
                 ent = catalog.get(name);
+            }
+            if (ent instanceof Gdg) {
+                throw new Refused("REPRO " + kind + "(" + name + ") is a generation data group base (not modelled)");
             }
             if (ent instanceof Aix) {
                 throw new Refused("REPRO " + kind + "(" + name + ") is an alternate index (its records are not modelled)");
@@ -1228,6 +1295,9 @@ public final class Idcams {
         if (e instanceof Aix a) {
             return "AIX " + a.name + " " + a.relate + " " + a.keyLen + " " + a.keyOff + " " + a.avg + " " + a.max + " "
                 + a.unique + " " + a.upgrade + " " + a.built;
+        }
+        if (e instanceof Gdg g) {
+            return "GDG " + g.name + " " + g.limit + " " + g.scratch + " " + g.empty;
         }
         PathEntry p = (PathEntry) e;
         return "PATH " + p.name + " " + p.aix + " " + p.update;

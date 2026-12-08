@@ -72,8 +72,10 @@ The registered model backend (`anthropic`, `claude-sonnet-5-5`), at the same fro
 `full_skeleton`, checked by regenerating twice). One request per program through the frozen `port_runner` (`max_tokens`
 32000, no feedback, no retry), on its own project copy `java_h2_anthropic`, then proved under both instruments:
 `trial.py run trial-001 --estate-path P --work W --backend anthropic`. Owner decision before the run: a **separate reported
-figure**, not a reopening of trial-001, so the ledger is unchanged. Spend: 5.58M input tokens (counted exactly before the
-run, $11.16) plus output, about $12-20 in all.
+figure**, not a reopening of trial-001, so the ledger is unchanged; the command writes only `run_summary_anthropic.json`.
+Spend, paid from the owner's API credits: 5.58M input tokens (counted exactly before the run, $11.16)
+plus output (at most 28 x 32000 tokens, $8.96), so at most $20. The frozen engine keeps no per-request usage, so the exact
+bill is in the Anthropic Console, not here.
 
 | | proven first try | not proven (oracle judged) | not judged (cause `harness`) | no port |
 |---|---|---|---|---|
@@ -116,3 +118,4 @@ registered system); this page records that the booked run is the det backend.
 * The #8073 post is made by the orchestrator, with this page's two runs and the 82% headline, n=1.
 
 Reproduce: `trial.py tickets trial-001 --estate-path P --work W`, then `trial.py run trial-001 --estate-path P --work W`.
+The model leg adds `--backend anthropic` (needs an API key in `ANTHROPIC_API_KEY`) and writes `run_summary_anthropic.json`.

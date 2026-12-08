@@ -20954,7 +20954,7 @@
       },
       "crystal/crystal_stdlib_http/formdata_parser.cr": {
         "has_next?@41": 2,
-        "initialize@4": 0,
+        "initialize@4": 1,
         "next@30": 1
       },
       "crystal/crystal_stdlib_http/formdata_part.cr": {

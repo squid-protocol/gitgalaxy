@@ -599,3 +599,109 @@ def test_the_path_survives_a_delta_scan(tmp_path):
     assert {(s["src_name"], s["dst_path"], s["dst_name"]) for s in sites if s["dst_name"]} == {
         ("main", "a.rb", "initialize")
     }
+
+
+# #10123: an unscoped or partly scoped name is looked up from where the call is written. `app` sits beside Beta's
+# file, so the nearest-file rule alone picks Beta.
+
+
+def _from(app: str, lang: str = "ruby", alpha: str = ALPHA, beta: str = BETA) -> set[str]:
+    ext = {"ruby": "rb", "crystal": "cr"}[lang]
+    files = {f"z/app.{ext}": app, f"a/a.{ext}": alpha, f"z/b.{ext}": beta}
+    return {target for caller, target in _edges(files, lang) if caller == "go"}
+
+
+def _go(call: str, head: str = "module Alpha\n  class User\n", tail: str = "  end\nend\n") -> str:
+    return f"{head}    def go\n      {call}\n    end\n{tail}"
+
+
+@pytest.mark.parametrize("lang, ext", [("ruby", "rb"), ("crystal", "cr")])
+@pytest.mark.parametrize(
+    "app",
+    [
+        _go("Widget.new"),
+        _go("Widget.new(1)"),
+        _go("[1].each { |x| Widget.new(x) }"),
+        "module Alpha\n  def self.go\n    Widget.new\n  end\nend\n",
+        "module Alpha\n  class User\n    def self.go\n      Widget.new\n    end\n  end\nend\n",
+        _go("Widget.new", "module Alpha\n  module Deep\n    class User\n", "    end\n  end\nend\n"),
+    ],
+    ids=["method", "args", "block", "module-method", "singleton", "outer-scope"],
+)
+def test_an_unscoped_name_is_the_enclosing_module_s(lang, ext, app):
+    assert _from(app, lang) == {f"a/a.{ext}:initialize"}
+
+
+def test_the_innermost_scope_wins():
+    inner = "module Beta\n module Alpha\n  class Widget\n" + INIT + "  end\n end\nend\n"
+    app = _go("Widget.new", "module Beta\n module Alpha\n  class User\n", "  end\n end\nend\n")
+    assert _from(app, beta=inner) == {"z/b.rb:initialize"}
+
+
+@pytest.mark.parametrize("lang, ext, found", [("ruby", "rb", "z/b"), ("crystal", "cr", "a/a")])
+def test_a_compact_header_opens_the_outer_namespace_only_in_crystal(lang, ext, found):
+    # Ruby: no scope declares it, so the nearest-file rule still decides
+    app = _go("Widget.new", "class Alpha::User\n", "end\n")
+    assert _from(app, lang) == {f"{found}.{ext}:initialize"}
+
+
+@pytest.mark.parametrize("call", ["Inner::Widget.new", "Inner::Widget::new"])
+def test_a_partly_scoped_name_is_looked_up_the_same_way(call):
+    deep = "module %s\n module Inner\n  class Widget\n" + INIT + "  end\n end\nend\n"
+    assert _from(_go(call), alpha=deep % "Alpha", beta=deep % "Beta") == {"a/a.rb:initialize"}
+
+
+def test_a_class_without_initialize_is_the_lexical_target():
+    assert _from(_go("Widget.new"), alpha=_nested("Alpha", "")) == {"a/a.rb:Widget"}
+
+
+@pytest.mark.parametrize(
+    "alpha",
+    [
+        ALPHA + _nested("Gamma"),
+        _nested("Alpha", INIT + "    def self.new\n      1\n    end\n"),
+    ],
+    ids=["two-in-one-file", "own-new"],
+)
+def test_a_scoped_class_that_cannot_be_pinned_picks_no_other(alpha):
+    assert not {e for e in _from(_go("Widget.new"), alpha=alpha) if e.endswith((":initialize", ":Widget"))}
+
+
+def test_a_path_reopened_in_two_files_picks_no_other():
+    files = {"z/app.rb": _go("Widget.new"), "a/a.rb": ALPHA, "a/again.rb": ALPHA, "z/b.rb": BETA}
+    assert not {e for e in _edges(files) if e[0] == "go"}
+
+
+def test_a_member_the_found_namespace_lacks_picks_no_other():
+    other = "module Beta\n module Inner\n  class Widget\n" + INIT + "  end\n end\nend\n"
+    alpha = "module Alpha\n  module Inner\n  end\nend\n"
+    assert not _from(_go("Inner::Widget.new"), alpha=alpha + _nested("Gamma"), beta=other)
+
+
+@pytest.mark.parametrize("lang, ext", [("ruby", "rb"), ("crystal", "cr")])
+def test_a_rooted_name_is_not_rebound_by_the_caller_s_scope(lang, ext):
+    top = "class Widget\n" + INIT + "end\n"
+    assert _from(_go("::Widget.new"), lang, beta=top) == {f"z/b.{ext}:initialize"}
+    assert _from(_go("::Beta::Widget.new"), lang) == {f"z/b.{ext}:initialize"}
+    both = _from(_go("::Widget.new\n      Widget.new"), lang, beta=top)
+    assert both == {f"a/a.{ext}:initialize", f"z/b.{ext}:initialize"}
+
+
+def test_a_top_level_caller_and_a_lone_path_are_unchanged():
+    assert _from("def go\n  Widget.new\nend\n") == {"z/b.rb:initialize"}
+    assert _from(_go("Widget.new"), alpha="module Alpha\nend\n") == {"z/b.rb:initialize"}
+
+
+def test_the_caller_s_scope_and_the_root_survive_a_delta_scan(tmp_path):
+    top = "class Widget\n" + INIT + "end\n"
+    app = _go("Widget.new") + "def rooted\n  ::Widget.new\nend\n"
+    parsed = _parse({"z/app.rb": app, "a/a.rb": ALPHA, "z/b.rb": top})
+    sites, stats = resolve_calls(parsed)
+    want = {("go", "a/a.rb"), ("rooted", "z/b.rb")}
+    assert {(s["src_name"], s["dst_path"]) for s in sites if s["dst_name"]} == want
+    session = {"target": "R", "git_audit": {"commit_hash": "c10123b", "latest_commit_date": "2026-12-07T00:00:00Z"}}
+    db = str(tmp_path / "s.db")
+    RecordKeeper().record_mission(parsed, [], {}, session, db, fcall_sites=sites, call_resolution=stats)
+    cache = StateRehydrator(db).load_state("R")["ram_cache"]
+    sites, _ = resolve_calls([{**node, "path": path, "lang_id": "ruby"} for path, node in cache.items()])
+    assert {(s["src_name"], s["dst_path"]) for s in sites if s["dst_name"]} == want

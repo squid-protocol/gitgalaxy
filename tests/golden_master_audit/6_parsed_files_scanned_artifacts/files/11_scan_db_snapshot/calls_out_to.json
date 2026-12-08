@@ -100461,6 +100461,8 @@
           "shouldAcceptForUpgradedProperty",
           "AcceptedApiChange",
           "error",
+          "relativePathToMainApiChanges",
+          "prettyPrintJson",
           "stripIndent"
         ],
         "getCurrentVersion@212": [
@@ -100908,6 +100910,7 @@
       },
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildEventsListenerIntegrationTest.groovy": {
         "\"can ignore unsupported build events listener\"@138": [
+          "nonServiceTaskListener",
           "TaskListener",
           "onTaskCompletion",
           "configurationCacheRun",
@@ -100917,6 +100920,7 @@
           "outputDoesNotContain"
         ],
         "\"can use build service provider as build events listener\"@30": [
+          "taskListenerService",
           "registerIfAbsent",
           "onTaskCompletion",
           "configurationCacheRun",
@@ -100926,6 +100930,8 @@
         ],
         "\"cannot use #object as build events listener in builds without work\"@103": [
           "buildFile",
+          "nonServiceTaskListener",
+          "taskListenerService",
           "TaskListener",
           "registerIfAbsent",
           "onTaskCompletion",
@@ -100933,12 +100939,14 @@
           "assertUnsupportedListenerReported"
         ],
         "\"cannot use custom listener objects as build events listener\"@82": [
+          "nonServiceTaskListener",
           "TaskListener",
           "onTaskCompletion",
           "configurationCacheFails",
           "assertUnsupportedListenerReported"
         ],
         "\"cannot use mapped build service provider as build events listener\"@60": [
+          "taskListenerService",
           "registerIfAbsent",
           "onTaskCompletion",
           "configurationCacheFails",
@@ -101077,15 +101085,19 @@
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheClassLoaderCachingIntegrationTest.groovy": {
         "\"reuses cached ClassLoaders\"@55": [
           "file",
+          "toURI",
           "outputContains"
         ],
         "\"reuses strict ClassLoaders but discards scripts with non-strict ones\"@124": [
+          "endsWith",
+          "toURI",
           "withEagerClassLoaderCreationCheckDisabled",
           "outputContains"
         ],
         "buildscriptWithCustomClasspath@181": [
           "file",
-          "jarWithClasses"
+          "jarWithClasses",
+          "toURI"
         ],
         "configurationCacheRun@189": [
           "run"
@@ -101101,6 +101113,7 @@
           "newConfigurationCacheFixture",
           "file",
           "jarWithPrintTask",
+          "toURI",
           "contains",
           "assertStateStored",
           "assertStateLoaded"
@@ -101258,6 +101271,7 @@
           "newConfigurationCacheFixture",
           "buildFile",
           "settingsFile",
+          "name",
           "file",
           "configurationCacheRun",
           "assertStateStored",
@@ -101374,10 +101388,12 @@
         ],
         "withLavaLampPluginFor@209": [],
         "withLavaLampServicePluginFor@305": [
-          "scriptFileFor"
+          "scriptFileFor",
+          "applyPluginUsing"
         ],
         "withSimpleLavaLampPluginFor@226": [
-          "scriptFileFor"
+          "scriptFileFor",
+          "applyPluginUsing"
         ]
       },
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheGradlePropertiesFileIntegrationTest.groovy": {
@@ -103774,7 +103790,10 @@
           "readLines",
           "startsWith",
           "join",
-          "trim"
+          "trim",
+          "testEvents",
+          "succeeded",
+          "list"
         ],
         "\"multiple tables joined\"@70": [],
         "\"multiple tables with top border\"@84": [],
@@ -103790,14 +103809,20 @@
           "readLines",
           "startsWith",
           "join",
-          "trim"
+          "trim",
+          "testEvents",
+          "succeeded",
+          "list"
         ],
         "\"only single data providers are combined - part 2\"@244": [
           "stripIndent",
           "readLines",
           "startsWith",
           "join",
-          "trim"
+          "trim",
+          "testEvents",
+          "succeeded",
+          "list"
         ],
         "\"single column\"@37": [],
         "\"type coercion for data variable values with own coercion\"@507": [
@@ -150864,6 +150889,9 @@
           "Get-Content",
           "ForEach-Object",
           "SuppressMessageAttribute",
+          "New-Guid",
+          "ToString",
+          "ToUpper",
           "Set-Content"
         ],
         "Generate-FileList@7": [

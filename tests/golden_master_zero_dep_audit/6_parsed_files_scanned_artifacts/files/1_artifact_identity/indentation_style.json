@@ -3484,7 +3484,7 @@
       "powershell/nvda/licenseCheck.ps1": "Tabs",
       "powershell/nvda/setBuildVersionVars.ps1": "Tabs",
       "powershell/nvda/setSconsArgs.ps1": "Tabs",
-      "powershell/nvda/sign.ps1": "Mixed (14.3% Spaces / 85.7% Tabs)",
+      "powershell/nvda/sign.ps1": "Mixed (4.8% Spaces / 95.2% Tabs)",
       "powershell/nvda/systemTests.ps1": "Tabs",
       "powershell/nvda/translationCheck.ps1": "Tabs",
       "powershell/nvda/typeCheck.ps1": "Mixed (50.0% Spaces / 50.0% Tabs)",

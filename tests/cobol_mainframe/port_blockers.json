@@ -1954,7 +1954,7 @@
         "hcv1pl01"
       ],
       "issue": 10482,
-      "fixed_by": null,
+      "fixed_by": "#10489",
       "refused_by_name": false,
       "new_class": false,
       "summary": "A model-written port cannot take a planned SQL fault: the CICS harness's sqlFaultPlan reached a fault only through the det runtime's cobolrt.sql.DetSql (by reflection), which a model port's generated project does not carry, and the port ticket named no hook. Every scenario with a planned SQL fault (-913, -904, -803, +100 at a named statement) therefore failed as `faults fired differ or none fired` with java [] however correct the port (the Blind 1 model leg, #8372). Fix: the Db2 forge generates repository.db2.Db2Faults (withFaults / at(PROGRAM, line), the gitgalaxy.sqlfaults.* properties for batch), a Db2 program's ticket carries the rule to call it before every EXEC SQL, and the harness hands the plan to either hook and counts a service calling Db2Faults.at as having the seam. Sibling gaps: DL/I faults (DetDli) and MQ (DetMq) have the same det-only hook; no burned-estate model port needs them yet."

@@ -13282,17 +13282,9 @@
       "investigated_at": "2026-10-24T14:33:04Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T06:04:52Z",
-      "last_seen_count": 11,
+      "last_reconciled_at": "2026-12-08T07:08:44Z",
+      "last_seen_count": 9,
       "last_seen_examples": [
-        {
-          "file_path": "haskell/pandoc/Shared.hs",
-          "name": "normalizeDate' -> parseTimeM",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 286
-          }
-        },
         {
           "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_DocBook.hs",
           "name": "fixNS' -> Just",
@@ -13307,14 +13299,6 @@
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 214
-          }
-        },
-        {
-          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs",
-          "name": "imageToJira -> stringify",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 256
           }
         },
         {
@@ -13351,18 +13335,18 @@
         },
         {
           "file_path": "haskell/xmonad_core/src_XMonad_Operations.hs",
-          "name": "mkGrabs -> pure",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 472
-          }
-        },
-        {
-          "file_path": "haskell/xmonad_core/src_XMonad_Operations.hs",
           "name": "mkGrabs -> keysymToKeycodes",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 474
+          }
+        },
+        {
+          "file_path": "haskell/xmonad_core/src_XMonad_Operations.hs",
+          "name": "mkGrabs -> pure",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 472
           }
         },
         {
@@ -14825,11 +14809,11 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T07:26:48Z",
-      "investigated_at": "2026-10-24T13:50:00Z",
-      "investigated_by": "claude (churn worker, #3799)",
+      "investigated_at": "2026-12-08T07:30:00Z",
+      "investigated_by": "claude (churn worker, #10128)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T06:04:52Z",
-      "last_seen_count": 25,
+      "last_reconciled_at": "2026-12-08T07:08:44Z",
+      "last_seen_count": 21,
       "last_seen_examples": [
         {
           "file_path": "haskell/aeson_core/src_Data_Aeson_Internal_ByteString-2.hs",
@@ -14921,14 +14905,6 @@
         },
         {
           "file_path": "haskell/pandoc/Shared.hs",
-          "name": "rejectBadYear -> parseTimeM",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "haskell/pandoc/Shared.hs",
           "name": "go -> Just",
           "readings": {
             "gitgalaxy": null,
@@ -14945,7 +14921,7 @@
         },
         {
           "file_path": "haskell/pandoc/Shared.hs",
-          "name": "go -> RawInline",
+          "name": "go -> Format",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -14953,7 +14929,7 @@
         },
         {
           "file_path": "haskell/pandoc/Shared.hs",
-          "name": "go -> Format",
+          "name": "go -> RawInline",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -14977,14 +14953,6 @@
         },
         {
           "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs",
-          "name": "blockToOutput -> Err",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs",
           "name": "blockToOutput -> ExecuteResult",
           "readings": {
             "gitgalaxy": null,
@@ -15000,8 +14968,8 @@
           }
         },
         {
-          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs",
-          "name": "imageWithParams -> stringify",
+          "file_path": "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs",
+          "name": "blockToOutput -> Err",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -15014,29 +14982,13 @@
             "gitgalaxy": null,
             "tree_sitter": null
           }
-        },
-        {
-          "file_path": "haskell/xmonad_core/src_XMonad_Operations.hs",
-          "name": "maybeShow -> mapLayout",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "haskell/xmonad_core/src_XMonad_Operations.hs",
-          "name": "maybeShow -> mapMaybe",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
         }
       ],
       "metric": "outside-ts-function",
       "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": "GitGalaxy wrong on most of the recorded names. Read in pandoc Shared.hs: `camelCaseStrToHyphenated -> a, c` are pattern-bound arguments (`isLower a`, `isUpper b`), `compactify -> others` is bound by `let (others, final) = ..`, `tabFilter -> s1` is a local; a variable used as an argument is not a call. Haskell application is juxtaposition, so the engine cannot tell `f x` from `x` on the lexical level and reports the bound name. A few names in the shape (`init`, `map`, `fmap`, `reverse`, `replicate`) are real calls that the reference files in a unit the harness does not match; no credit because the claim as a whole is not right. Engine defect: a name bound by a pattern or a let in the enclosing equation is not a callee."
+      "verdict": "Mixed; all 21 names read against source. GitGalaxy right on 16: calls in the #else branch of a CPP conditional (`mkBS -> PS`, `withBS -> plusForeignPtr`, `liftSBS -> unpack`, `convertWithOpts -> queryTerminal`) and record construction (`blockToOutput -> Err`, `extractCells -> Cell`, `handle -> WindowChanges`), in code the reference does not give to a matched unit. Wrong on 5: a type on a signature continuation line (`toParseJSON -> Parser`), constructors of a clause head whose `=` is on the next line (`go -> RawInline`, `go -> Format`), the constructor after a view pattern arrow (`go -> Just`) and a primed name also read without its prime (`splitAt' -> splitAt`). No credit because the shape is not right as a whole."
     },
     "haskell/call/record-pattern/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -34868,10 +34820,10 @@
       "haskell": {
         "fn:?": 2,
         "fn:constructor-call": 1,
-        "fn:engine-attributes-to-another-function": 11,
+        "fn:engine-attributes-to-another-function": 9,
         "fp:callback-attribution": 5,
         "fp:not-a-call-in-ts": 10,
-        "fp:outside-ts-function": 25
+        "fp:outside-ts-function": 21
       },
       "java": {},
       "javascript": {

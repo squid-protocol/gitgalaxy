@@ -2345,6 +2345,272 @@ def shell_shapes(source: bytes) -> list[Shape]:
     return found
 
 
+# ------------------------------------------------------------------------------------------------ powershell
+
+_PS_LOADS = frozenset({"import-module", "ipmo", "using", ".", "#requires"})  # lower case: names are case-insensitive
+_PS_IMPORT_COMMANDS = frozenset({"import-module", "ipmo"})
+# parameters of Import-Module whose next word is their value, not the module
+_PS_VALUE_PARAMETERS = (
+    "-alias", "-argumentlist", "-cmdlet", "-function", "-maximumversion", "-minimumversion", "-prefix",
+    "-requiredversion", "-scope", "-variable", "-version",
+)  # fmt: skip
+_PS_REQUIRES = re.compile(r"#requires\b.*?\s-modules?\s+(.+)", re.I)
+_PS_SCRIPT_EXTS = (".ps1", ".psm1", ".psd1")
+_PS_VERB_NOUN = re.compile(r"[A-Za-z]+-[A-Za-z0-9_]+")
+# a bare `./x.ps1` or `$PSScriptRoot/x` word
+_PS_SLASH_PATH = re.compile(rb"(?:(?<![^\s=({|;&])\.{1,2}/|\$\{?PSScriptRoot\}?(?=/))[^\s;|(){}'\",]*", re.I)
+
+
+def _ps_source(source: bytes) -> bytes:
+    """The source with backslashes for `/` in bare path words, byte for byte as long: the grammar reads `./x.ps1` as the dot
+    operator on a broken operand and loses the lines after it; PowerShell takes either separator."""
+    return _PS_SLASH_PATH.sub(lambda m: m.group(0).replace(b"/", b"\\"), source)
+
+
+def _ps_value(node: Any) -> Any:
+    """The operand under the grammar's one-child expression wrappers."""
+    while node.named_child_count == 1 and (
+        node.type == "command_name_expr"
+        or (node.type.endswith("expression") and node.type[:6] not in ("script", "parent"))
+    ):
+        if node.type == "invokation_expression":
+            break
+        node = node.named_children[0]
+    return node
+
+
+def _ps_target(operand: Any) -> tuple[str, set[str]] | None:
+    """(path or module name as written, features) of what a load operand names, or None when it names none."""
+    node = _ps_value(operand)
+    features: set[str] = set()
+    if node.type == "parenthesized_expression":
+        inner = [n for n, _ in _walk(node) if n.type == "command_name"]
+        strings = sorted((n for n, _ in _walk(node) if n.type == "string_literal"), key=lambda n: n.start_byte)
+        if not inner or _text(inner[0]).lower() != "join-path" or not strings:
+            return None
+        node, features = strings[-1], {"join-path"}
+    elif node.type not in ("string_literal", "generic_token", "command_name", "path_command_name") and not (
+        node.type == "member_access" and re.match(r"\$[\w:{}]+[\\/]", _text(node))  # an unquoted `$dir\x.psm1`
+    ):
+        return None
+    text = _text(node).strip()
+    if node.type == "string_literal":
+        features.add("quoted")
+        text = text.strip("\"'")
+    path = text.replace("\\", "/")
+    lowered = path.lower()
+    if lowered.startswith(("$psscriptroot/", "${psscriptroot}/")):
+        features.add("script-dir")
+    elif "$" in path:
+        # only a literal `/name` after the last variable names a file
+        tail = path.rsplit("$", 1)[1]
+        if "/" not in tail or not tail.rsplit("/", 1)[1]:
+            return None
+        features.add("variable-prefix")
+    elif path.startswith(("./", "../")):
+        features |= _path_features(path)
+    elif "join-path" not in features:
+        features.add("path" if "/" in path else "file" if lowered.endswith(_PS_SCRIPT_EXTS) else "name")
+    return (path, features) if path else None
+
+
+def _ps_arguments(command: Any) -> list[Any]:
+    elements = next((c for c in command.named_children if c.type == "command_elements"), None)
+    return [] if elements is None else [c for c in elements.children if c.type != "command_argument_sep"]
+
+
+def _ps_module_operand(command: Any) -> tuple[Any, set[str]]:
+    """(the operand of an Import-Module that names the module or None, features of how it is given)."""
+    args = _ps_arguments(command)
+    skip = False
+    for index, arg in enumerate(args):
+        text = _text(arg).lower()
+        if arg.type == "command_parameter":
+            name = text.rstrip(":")
+            if name in ("-name", "-path", "-fullyqualifiedname") and index + 1 < len(args):
+                return args[index + 1], {"named-parameter"}
+            skip = name in _PS_VALUE_PARAMETERS
+        elif skip:
+            skip = False
+        else:
+            return arg, set()
+    return None, set()
+
+
+def _ps_context(node: Any, ancestors: list[Any]) -> set[str]:
+    """The nearest construct around a call that changes when or where it runs."""
+    chain = [*ancestors, node]
+    for depth in range(len(ancestors) - 1, -1, -1):
+        outer, inner = chain[depth], chain[depth + 1]
+        if outer.type == "sub_expression":
+            quoted = depth and chain[depth - 1].type.startswith("expandable")
+            return {"in-string" if quoted else "in-subexpression"}
+        if outer.type in ("if_statement", "elseif_clause", "while_statement") and inner.type == "pipeline":
+            return {"condition"}
+        if outer.type == "pipeline_chain" and any(
+            c.type == "|" and c.end_byte <= inner.start_byte for c in outer.children
+        ):
+            return {"piped"}
+        found = {
+            "assignment_expression": "assigned",
+            "class_method_definition": "in-method",
+            "foreach_statement": "in-loop",
+            "for_statement": "in-loop",
+            "while_statement": "in-loop",
+            "function_statement": "in-function",
+            "if_statement": "in-if",
+            "script_block_expression": "in-script-block",
+            "switch_statement": "in-switch",
+            "try_statement": "in-try",
+        }.get(outer.type)
+        if found:
+            return {found}
+    return set()
+
+
+def _ps_command(node: Any, ancestors: list[Any]) -> list[tuple[str, str, str]]:
+    """(kind, key, raw token or callee) for what one command loads or calls."""
+    from gitgalaxy.standards.language_standards.languages.powershell import DEFINITION
+
+    keywords = DEFINITION["rules"]["_calls_out_ignore"]
+    operator = next((c for c in node.children if c.type == "command_invokation_operator"), None)
+    name_node = next((c for c in node.children if c.type in ("command_name", "command_name_expr")), None)
+    if name_node is None:
+        return []
+    features = _ps_context(node, ancestors)
+    if node.start_point[0] != node.end_point[0]:
+        features.add("multiline")
+    if operator is not None:
+        value = _ps_value(name_node)
+        invoke = "dot" if _text(operator) == "." else "amp"
+        if value.type == "script_block_expression":
+            return [("call", _key("call", "script-block", features | {invoke}), "")]
+        target = _ps_target(value) if value.type != "parenthesized_expression" or invoke == "dot" else None
+        if invoke == "dot" and target is not None and target[0].lower().endswith(".ps1"):
+            return [("import", _key("import", "dot-source", features | target[1]), target[0])]
+        text = _text(value).strip("\"'")
+        features.add(invoke)
+        if value.type == "parenthesized_expression" or (text.startswith("$") and "\\" not in text and "/" not in text):
+            return [("call", _key("call", "dynamic", features), "")]
+        if "$" in text:
+            features.add("variable")
+        if value.type == "string_literal":
+            features.add("quoted")
+        script = "\\" in text or "/" in text or text.lower().endswith(".ps1")
+        return [("call", _key("call", "script-path" if script else "name", features), text)]
+    name = _text(name_node)
+    lowered = name.lower()
+    args = _ps_arguments(node)
+    if lowered in _PS_IMPORT_COMMANDS:
+        operand, how = _ps_module_operand(node)
+        target = None if operand is None else _ps_target(operand)
+        if target is None:
+            return []
+        if any(c.type == "," for c in operand.children) or node.parent.type == "ERROR":
+            how.add("list")
+        head = "ipmo" if lowered == "ipmo" else "import-module"
+        return [("import", _key("import", head, features | target[1] | how), target[0])]
+    if lowered == "using":
+        kind = _text(args[0]).lower() if args else ""
+        target = _ps_target(args[1]) if len(args) > 1 and kind in ("assembly", "module", "namespace") else None
+        if target is None:
+            return []
+        return [("import", _key("import", f"using-{kind}", features | target[1]), target[0])]
+    if lowered in keywords or not re.search(r"[A-Za-z]", name):
+        return []
+    if lowered == "new-object":
+        made = next((a for a in args if a.type != "command_parameter"), None)
+        return [("call", _key("call", "new-object", features), _text(made).strip("\"'"))]
+    if re.match(r"(?:global|script|local|private):", lowered):
+        features.add("scoped")
+        name = name.split(":", 1)[1]
+    if name.startswith((".", "/", "$")) or lowered.endswith(".ps1"):
+        form = "script-path"
+    elif "\\" in name:
+        form = "module-qualified"
+    elif _PS_VERB_NOUN.fullmatch(name):
+        form = "verb-noun"
+    elif "." in name:
+        form = "executable"
+    else:
+        form = "hyphenated" if "-" in name else "name"
+    return [("call", _key("call", form, features), name.rsplit("\\", 1)[-1] if form == "module-qualified" else name)]
+
+
+def _ps_invocation(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(key, callee) of a `.Method()` or `[Type]::Static()` invocation."""
+    receiver = node.named_children[0]
+    member = next((c for c in node.named_children[1:] if c.type == "member_name"), None)
+    features = _ps_context(node, ancestors)
+    if node.start_point[0] != node.end_point[0]:
+        features.add("multiline")
+    if member is None or not member.named_children or member.named_children[0].type != "simple_name":
+        return _key("call", "dynamic-method", features), ""
+    name = _text(member)
+    if any(c.type == "::" for c in node.children):
+        if receiver.type != "type_literal":
+            return _key("call", "dynamic-static", features), name
+        if name.lower() == "new":
+            return _key("call", "constructor", features), _text(receiver)[1:-1].rsplit(".", 1)[-1]
+        return _key("call", "static", features), name
+    written = _text(receiver).lower()
+    if written == "$this":
+        head = "this-method"
+    elif written in ("$_", "$psitem"):
+        head = "pipeline-item-method"
+    elif receiver.type == "variable":
+        head = "method"
+    elif receiver.type == "invokation_expression":
+        head = "chained-method"
+    elif receiver.type == "member_access":
+        head = "member-method"
+    elif written.startswith("([") and written.endswith("$this)"):
+        head = "base-method"
+    else:
+        head = "expression-method"
+    return _key("call", head, features), name
+
+
+def powershell_shapes(source: bytes) -> list[Shape]:
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    source = _ps_source(source)
+    root, _ = _parse(source, "powershell")
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in sorted(_walk(root), key=lambda row: row[0].start_byte):
+        line = node.start_point[0]
+        if node.type == "command":
+            for kind, key, token in _ps_command(node, ancestors):
+                if kind == "import":
+                    found.append(Shape(key, import_shape(token), line + 1, anchor=_span(node)))
+                else:
+                    family = shape_family(lines[line], token) if token else "dynamic-call"
+                    found.append(Shape(key, family, line + 1, _span(node)))
+        elif node.type == "comment":
+            needed = _PS_REQUIRES.match(_text(node))
+            if needed:
+                name = needed.group(1).split(",")[0].strip().strip("\"'")
+                features = {"list"} if "," in needed.group(1) else set()
+                if name.startswith("@{"):
+                    features.add("table")
+                found.append(
+                    Shape(_key("import", "requires", features), import_shape(name), line + 1, anchor=_span(node))
+                )
+        elif node.type == "invokation_expression" and node.named_children:
+            key, callee = _ps_invocation(node, ancestors)
+            row = next((c for c in node.named_children if c.type == "member_name"), node).start_point[0]
+            family = shape_family(lines[row], callee) if callee else "dynamic-call"
+            found.append(Shape(key, family, row + 1, _span(node)))
+        elif node.type == "ERROR" and ancestors and ancestors[-1].type == "class_method_definition":
+            # the grammar has no rule for a constructor's `: base(...)`
+            words = [_text(c).strip().lower() for c in node.children[:2]]
+            if words == [":", "base"]:
+                found.append(Shape("call:base-ctor", "other-call-shape", line + 1, _span(node)))
+    return found
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -2366,6 +2632,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "perl": ((".pl", ".pm", ".t", ".plx", ".cgi"), perl_shapes),
     "scheme": ((".scm", ".ss", ".sld", ".sls", ".sps", ".sch"), scheme_shapes),
     "shell": ((".sh", ".bash", ".zsh", ".bats"), shell_shapes),
+    "powershell": ((".ps1", ".psm1"), powershell_shapes),
 }
 
 
@@ -2472,6 +2739,7 @@ _HEAD_WORDS = {
     "zig": _ZIG_LOADS,
     "perl": _PERL_LOADS,
     "shell": _SH_LOADS,
+    "powershell": _PS_LOADS,
     "scheme": frozenset({"import", "use-modules", "define-module", "require", *_SCM_LOADS}),
 }
 # words that are a name, not a keyword: they head an import only as the thing called
@@ -2480,11 +2748,18 @@ _CALLED_WORDS = frozenset({"__import__", "import_module", "require"}) | _RB_LOAD
 
 def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
     """(word, leaf, its ancestors) for each token that can head an import or a decorator, in source order."""
+    if lang == "powershell":
+        source = _ps_source(source)
     root, _ = _parse(source, "bash" if lang == "shell" else lang)
     words = _HEAD_WORDS[lang]
     found = []
     for node, ancestors in _walk(root):
         if node.child_count or not ancestors:
+            continue
+        if lang == "powershell":
+            word = _ps_head_word(node, ancestors)
+            if word in words:
+                found.append((word, node, ancestors))
             continue
         if lang == "shell":
             if node.type == "word" and _text(node) in words and _shell_runs(node, ancestors):
@@ -2511,6 +2786,45 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
             continue  # `import x = require(...)` is headed by `import`
         found.append((word, node, ancestors))
     return sorted(found, key=lambda row: row[1].start_byte)
+
+
+def _ps_head_word(node: Any, ancestors: list[Any]) -> str:
+    """The load word a PowerShell leaf spells: a command's name, the dot operator, or a `#Requires -Modules`."""
+    if node.type == "command_name" and ancestors[-1].type == "command":
+        return _text(node).lower()
+    if node.type == "." and ancestors[-1].type == "command_invokation_operator":
+        return "."
+    if node.type == "comment" and _PS_REQUIRES.match(_text(node)):
+        return "#requires"
+    return ""
+
+
+def _ps_reason(word: str, ancestors: list[Any]) -> str:
+    """Why a PowerShell load word names no file or module."""
+    if word == "#requires":
+        return "UNSEEN"  # the head word is matched only when it names a module
+    command = ancestors[-2] if word == "." else ancestors[-1]
+    if word == ".":
+        name = next((c for c in command.children if c.type in ("command_name", "command_name_expr")), None)
+        if name is None:
+            return "no operand: no file is named"
+        value = _ps_value(name)
+        if value.type == "script_block_expression":
+            return "a script block runs in the current scope: no file is loaded"
+        target = _ps_target(value)
+        if target is not None:
+            return "UNSEEN" if target[0].lower().endswith(".ps1") else "the operand is no script file"
+        return "the operand is an expression: no file is named"
+    args = _ps_arguments(command)
+    if word == "using":
+        if not args or _text(args[0]).lower() not in ("assembly", "module", "namespace"):
+            return "`using` is a name here, not a statement"
+        operand = args[1] if len(args) > 1 else None
+    else:
+        operand = _ps_module_operand(command)[0]
+    if operand is None:
+        return "no operand: no module is named"
+    return "the operand is an expression: no module is named" if _ps_target(operand) is None else "UNSEEN"
 
 
 def _shell_runs(node: Any, ancestors: list[Any]) -> bool:
@@ -2572,6 +2886,8 @@ def _perl_reason(word: str, parent: Any) -> str:
 def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
     """Why an unpaired token heads no import or decorator, or UNSEEN."""
     parent = ancestors[-1]
+    if lang == "powershell":
+        return _ps_reason(word, ancestors)
     if lang == "shell":
         command = ancestors[-2] if parent.type == "command_name" else parent
         after = [c for c in command.named_children if c.start_byte >= node.end_byte]

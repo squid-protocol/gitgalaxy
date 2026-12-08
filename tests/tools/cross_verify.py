@@ -48,15 +48,21 @@ no longer disagrees when re-graded against the current key. It then sets each
 program's `verification.tier` to `cross_verified` with `cross_by`, and records
 the sample and its agreement in the key's top-level `cross_verification` list,
 so the evidence behind the tier stays in the key.
+
+Provenance (#9240): answers.json must say how it was made (`"made_by"`: read,
+grep or script), and `sign --model ID` records that, the model id, the sha256 of
+the brief.md the reviewer was given and the sample rule, as the record's `review`.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import random
 import re
 import sys
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -87,6 +93,16 @@ through: GOBACK, STOP RUN, EXIT PROGRAM, GO TO, EXEC CICS RETURN / XCTL / ABEND,
 never returns. A unit reached only from unreachable code is unreachable. When a PERFORM range ends (its last unit
 finishes), control returns to the PERFORM statement rather than falling into the next unit."""
 
+# #9240: how a reviewer produced answers.json, least to most mechanical.
+MADE_BY = ("read", "grep", "script")
+
+MADE_BY_RULE = """
+ALSO REQUIRED, at the top level of that same JSON object: "made_by", saying how you produced these answers:
+"read" (you read the source), "grep" (you located them by text search) or "script" (a program or pipeline you wrote
+produced them). If you used more than one, give the most mechanical (script over grep over read). Any of the three is
+acceptable; an answers file without it is refused.
+"""
+
 
 def truth_dir_for(d: Path, truth_out: Path | None = None) -> Path:
     """Where the key's answers for reviewer directory `d` live: never inside `d` (#9240).
@@ -103,6 +119,68 @@ def write_truth(d: Path, truth: dict[str, Any], truth_out: Path | None = None) -
     path = t / "truth.json"
     path.write_text(json.dumps(truth, indent=2) + "\n", encoding="utf-8")
     return path
+
+
+def write_batch(d: Path, brief: str, truth: dict[str, Any], truth_out: Path | None = None) -> Path:
+    """Write the reviewer's brief.md (with the made_by rule) and the truth, which keeps the brief's hash."""
+    path = d / "brief.md"
+    path.write_text(brief + MADE_BY_RULE, encoding="utf-8")
+    truth["brief_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return write_truth(d, truth, truth_out)
+
+
+def answer_method(answers: dict[str, Any]) -> str:
+    """The reviewer's `made_by`, or SystemExit: a review that does not say how it was made is not graded."""
+    made_by = answers.get("made_by")
+    if made_by not in MADE_BY:
+        sys.exit(f'answers.json needs "made_by": one of {", ".join(MADE_BY)} (got {made_by!r}); ask the reviewer')
+    return str(made_by)
+
+
+def brief_hash(d: Path, truth: dict[str, Any]) -> str:
+    """sha256 of the batch's brief.md, refused when it is gone or is not the one the truth was cut with.
+    A truth.json written before the hash was kept takes the file as it is."""
+    path = d / "brief.md"
+    if not path.is_file():
+        sys.exit(f"{path}: the brief the reviewer was given is needed to sign")
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    if truth.get("brief_sha256") not in (None, digest):
+        sys.exit(f"{path}: changed since this batch was cut; sign with the brief the reviewer was given")
+    return digest
+
+
+def model_id(value: str) -> str:
+    """argparse type for --model: an id such as the API's, not a description."""
+    if not value or any(ch.isspace() for ch in value):
+        raise argparse.ArgumentTypeError(f"a model id has no spaces (got {value!r})")
+    return value
+
+
+def review_record(
+    d: Path, truth: dict[str, Any], answers: dict[str, Any], model: str, sample_rule: dict[str, Any]
+) -> dict[str, Any]:
+    """What `sign` keeps about the review itself (#9240)."""
+    return {
+        "model": model,
+        "brief_sha256": brief_hash(d, truth),
+        "made_by": answer_method(answers),
+        "sample_rule": sample_rule,
+    }
+
+
+def method_mix(records: list[dict[str, Any]]) -> str:
+    """How a key's signed reviews were made; records signed before #9240 say nothing."""
+    mix = Counter((r.get("review") or {}).get("made_by", "not recorded") for r in records)
+    return ", ".join(f"{name} {mix[name]}" for name in (*MADE_BY, "not recorded") if mix[name])
+
+
+def sample_rule(truth: dict[str, Any]) -> dict[str, Any]:
+    """How this batch's questions were drawn."""
+    names = ("mode", "seed", "sample_live", "sample_programs", "batch", "of", "max_units")
+    rule = {k: truth[k] for k in names if truth.get(k) is not None}
+    if truth.get("mode", "sample") == "sample":
+        rule["always"] = "every dead unit; every program with a verification note"
+    return rule
 
 
 def truth_path(d: Path, truth_dir: Path | None = None) -> Path:
@@ -170,7 +248,8 @@ def build(key: dict[str, Any], repo: Path, live: int, programs: int, seed: int) 
     # Programs whose verification notes record a finding are the likeliest to be
     # wrong; always include them, so a finding is re-checked blind.
     sample = sorted(set(sample) | {p for p, v in progs.items() if v["verification"].get("notes")})
-    return render(key, repo, units, sample, None, {"seed": seed, "mode": "sample"})
+    meta = {"seed": seed, "mode": "sample", "sample_live": live, "sample_programs": programs}
+    return render(key, repo, units, sample, None, meta)
 
 
 def census_batches(key: dict[str, Any], max_units: int) -> list[list[str]]:
@@ -369,6 +448,7 @@ def sign(
     rulings: dict[str, Any],
     by: str,
     at: str | None = None,
+    review: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """The key, re-tiered `cross_verified` -- or SystemExit naming what is unsettled."""
     unruled = [d["id"] for d in g["disagreements"] if d["id"] not in rulings]
@@ -405,6 +485,8 @@ def sign(
         record["programs"] = covered
     else:
         record["seed"] = truth["seed"]
+    if review:
+        record["review"] = review
     key.setdefault("cross_verification", []).append(record)
     return key
 
@@ -461,6 +543,7 @@ def main() -> int:
         )
         if name == "sign":
             s.add_argument("--by", required=True)
+            s.add_argument("--model", required=True, type=model_id, help="the reviewer's model id (#9240)")
     args = ap.parse_args()
 
     (corpus,) = mc.select([args.corpus])
@@ -489,15 +572,14 @@ def main() -> int:
             d = args.out / f"batch_{i:02d}"
             d.mkdir(parents=True, exist_ok=True)
             brief, truth = build_census(key, repo, batch, i, len(batches))
-            (d / "brief.md").write_text(brief, encoding="utf-8")
-            write_truth(d, truth, args.truth_out)
+            truth["max_units"] = args.max_units
+            write_batch(d, brief, truth, args.truth_out)
             print(f"{d}: {len(batch)} programs, {len(truth['A'])} units")
         return 0
     if args.cmd == "brief":
         brief, truth = build(key, repo, args.live, args.programs, args.seed)
         args.out.mkdir(parents=True, exist_ok=True)
-        (args.out / "brief.md").write_text(brief, encoding="utf-8")
-        write_truth(args.out, truth, args.truth_out)
+        write_batch(args.out, brief, truth, args.truth_out)
         print(
             f"{args.out / 'brief.md'}: {len(truth['A'])} units, {len(truth['B'])} PROGRAM-IDs, {len(truth['C'])} programs for C/D/E"
         )
@@ -506,6 +588,7 @@ def main() -> int:
     truth = json.loads(truth_path(args.dir, args.truth_dir).read_text(encoding="utf-8"))
     repo = Path(truth.get("root") or repo)  # the tree the reviewer was pointed at
     answers = parse_answers((args.answers or args.dir / "answers.json").read_text(encoding="utf-8"))
+    answer_method(answers)
     g = grade(truth, answers, repo)
     if args.cmd == "grade":
         (args.dir / "grade.json").write_text(json.dumps(g, indent=2) + "\n", encoding="utf-8")
@@ -523,10 +606,12 @@ def main() -> int:
     g = grade(current, answers, repo)
     rulings_path = args.dir / "rulings.json"
     rulings = json.loads(rulings_path.read_text(encoding="utf-8")) if rulings_path.is_file() else {}
-    signed = sign(key, truth, g, rulings, args.by)
+    review = review_record(args.dir, truth, answers, args.model, sample_rule(truth))
+    signed = sign(key, truth, g, rulings, args.by, review=review)
     (REPO_ROOT / corpus["answer_key"]).write_text(json.dumps(signed, indent=2) + "\n", encoding="utf-8")
     covered = signed["cross_verification"][-1].get("programs") or signed["programs"]
     print(f"{corpus['answer_key']}: {len(covered)} program(s) signed by {args.by} ({truth.get('mode', 'sample')})")
+    print(f"how the signed reviews were made: {method_mix(signed['cross_verification'])}")
     return 0
 
 

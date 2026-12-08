@@ -5137,7 +5137,7 @@ def _ts_return_type_start(safe: str, name_end: int) -> int | None:
     span = _ts_js_params_span(safe, name_end, True)
     colon = _TS_RETURN_COLON.match(safe, span[1] + 1) if span else None
     word = _JS_LAST_WORD.search(safe, max(0, name_end - 128), name_end) if colon else None
-    if colon is None or word is None:
+    if colon is None or word is None or safe[word.start() : name_end] == "async":  # `async (x): T => y` is an arrow
         return None
     prefix = _TS_JS_HEADER_PREFIX.search(safe, max(0, word.start() - 200), word.start())
     before = _js_back(safe, prefix.start() if prefix else word.start())

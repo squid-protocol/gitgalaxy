@@ -116,6 +116,12 @@ def test_a_ternary_arm_is_not_read_as_a_return_type():
     assert [(u[0], u[2], u[5]) for u in _units("typescript", code)] == [("m", ["f", "run"], 3)]
 
 
+def test_a_typed_async_arrow_argument_is_not_a_method_named_async():
+    code = "function m() {\n  go(id, async (...a: x[]): Promise<any> => {\n    run();\n  });\n}\n"
+    functions, _ = _scan("typescript", code)
+    assert [(f["name"], f["calls_out_to"]) for f in functions] == [("m", ["go", "run"])]
+
+
 @pytest.mark.parametrize(
     "line",
     ["  @d @d @d @d @d m{i}() {{}}\n", "  m{i}(a): () => {{ a: 1 }} {{}}\n"],

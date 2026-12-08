@@ -50,8 +50,9 @@ def _forge(steps: list[tuple], application: bool = True) -> BatchForge:
         if sysin is not None:
             decks.append({"file": FILE, "ordinal": n, "proc_step": None, "dd": "SYSIN", "body": sysin})
     sections = {
-        "job_steps": {"facts": [{"file": FILE, "job": "UTILJOB", "cond": None, "steps": rows},
-                                *([APPJOB] if application else [])]},
+        "job_steps": {
+            "facts": [{"file": FILE, "job": "UTILJOB", "cond": None, "steps": rows}, *([APPJOB] if application else [])]
+        },
         "job_dds": {"facts": dds},
         "job_sysin": {"facts": decks},
     }

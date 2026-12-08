@@ -512,9 +512,8 @@ class BatchForge:
         else:
             kind, reason = "build", f"tooling ({', '.join(sorted(progs)) or 'no program'})"
         # #10492: every step a utility the forge models (no runner, no TSO commands, no unknown program)
-        modelled = (
-            kind == "utility"
-            and all(st.program in MODELLED_UTILITIES and not st.runner and not st.commands_only for st in steps)
+        modelled = kind == "utility" and all(
+            st.program in MODELLED_UTILITIES and not st.runner and not st.commands_only for st in steps
         )
         return Job(j["file"], j.get("job") or "", j.get("cond"), kind, reason, steps, index=j.get("job_index"),
                    modelled=modelled)  # fmt: skip

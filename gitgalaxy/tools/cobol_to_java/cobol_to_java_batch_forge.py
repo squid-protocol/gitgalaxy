@@ -17,7 +17,7 @@
 #   utility       only data utilities (IDCAMS, IEBGENER, SORT, IEFBR14, ...) --
 #                 VSAM defines, loads, copies. #10492: generated like an application
 #                 job when every step runs a modelled utility (MODELLED_UTILITIES) and
-#                 the estate has COBOL programs; a step whose deck is refused is a
+#                 the estate has an application job; a step whose deck is refused is a
 #                 named TODO. Otherwise listed, not generated;
 #   build         compilers, linkers, CSD updates, tooling -- listed, not generated.
 #
@@ -382,6 +382,11 @@ class BatchForge:
         }
         self.flows = (sections.get("job_dataset_flow") or {}).get("facts", [])
         self.jobs = [self._plan(j, dds) for j in (sections.get("job_steps") or {}).get("facts", [])]
+        # #10492: only beside an application job. A generated job brings the batch runtime (CobolFiles), which changes
+        # how every program of the estate is ported (det's has_batch, runBatch): a utility job alone must not.
+        if not any(j.kind == "application" for j in self.jobs):
+            for j in self.jobs:
+                j.modelled = False
         taken: set[str] = set()
         for j in self.jobs:
             base = java_class_base(j.job or j.file.rsplit("/", 1)[-1].split(".")[0]) + "JobConfig"
@@ -506,11 +511,9 @@ class BatchForge:
             kind, reason = "utility", f"data utilities only ({', '.join(sorted(progs))})"
         else:
             kind, reason = "build", f"tooling ({', '.join(sorted(progs)) or 'no program'})"
-        # #10492: every step a utility the forge models (no runner, no TSO commands, no unknown program), in an estate
-        # with COBOL programs: only those emit the CobolRecords a ported SORT's service imports (#4890 [c:3d027069])
+        # #10492: every step a utility the forge models (no runner, no TSO commands, no unknown program)
         modelled = (
             kind == "utility"
-            and bool(self.programs)
             and all(st.program in MODELLED_UTILITIES and not st.runner and not st.commands_only for st in steps)
         )
         return Job(j["file"], j.get("job") or "", j.get("cond"), kind, reason, steps, index=j.get("job_index"),

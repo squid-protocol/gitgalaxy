@@ -4,8 +4,8 @@
 hole even though each step had a model: IDCAMS (a REPRO copy, the `Idcams` deck model, GDG defines), IEBGENER /
 ICEGENER, DFSORT (lowered and det-ported) and IEFBR14. Such a job is now generated (`Job.forged`), still listed as
 kind `utility`. A step whose deck the model refuses stays a named TODO in the generated job, never a silent skip. A job
-with any step the forge does not model (ADRDSSU), a build job and a job in an estate with no COBOL program are not
-generated.
+with any step the forge does not model (ADRDSSU), a build job and a job in an estate with no application job are not
+generated: a generated job brings the batch runtime, which changes how the estate's programs are ported.
 
 The generated job's guard is replayed with slice 1's driver (`test_jcl_forged_job_carddemo.py`): each scenario's run /
 bypass answer is written from IBM's JCL Reference (an EXEC COND test that is true bypasses the step; an abend flushes
@@ -34,9 +34,14 @@ REPRO = " REPRO INFILE(IN1) OUTFILE(OUT1)\n"
 COPY_DDS = [{"dd": "IN1", "dsn": "APP.IN"}, {"dd": "OUT1", "dsn": "APP.OUT"}]
 
 
-def _forge(steps: list[tuple], skeletons: dict | None = POSTIT) -> BatchForge:
+APPJOB = {"file": "jcl/APP.jcl", "job": "APPJOB", "cond": None,
+          "steps": [{"step": "RUN", "ordinal": 1, "line": 2, "program": "POSTIT", "proc": None, "cond": None,
+                     "if_cond": None}]}  # fmt: skip
+
+
+def _forge(steps: list[tuple], application: bool = True) -> BatchForge:
     """`steps`: (name, program, cond, dds, sysin) per step, in JCL order. The estate has a COBOL program (POSTIT) that
-    this job does not run, unless `skeletons` says otherwise."""
+    this job does not run; APPJOB runs it, unless `application` says otherwise."""
     rows, dds, decks = [], [], []
     for n, (name, program, cond, step_dds, sysin) in enumerate(steps, 1):
         rows.append({"step": name, "ordinal": n, "line": n * 2, "program": program, "proc": None, "cond": cond,
@@ -45,16 +50,21 @@ def _forge(steps: list[tuple], skeletons: dict | None = POSTIT) -> BatchForge:
         if sysin is not None:
             decks.append({"file": FILE, "ordinal": n, "proc_step": None, "dd": "SYSIN", "body": sysin})
     sections = {
-        "job_steps": {"facts": [{"file": FILE, "job": "UTILJOB", "cond": None, "steps": rows}]},
+        "job_steps": {"facts": [{"file": FILE, "job": "UTILJOB", "cond": None, "steps": rows},
+                                *([APPJOB] if application else [])]},
         "job_dds": {"facts": dds},
         "job_sysin": {"facts": decks},
     }
-    return BatchForge(skeletons or {}, {"sections": sections}, "com.gitgalaxy", load_target(None))
+    return BatchForge(POSTIT, {"sections": sections}, "com.gitgalaxy", load_target(None))
 
 
 def _config(forge: BatchForge) -> str:
-    (cfg,) = (t for k, t in forge.sources()[("base_pkg", "batch")].items() if k.endswith("JobConfig"))
-    return cfg
+    return forge.sources()[("base_pkg", "batch")]["UtiljobJobConfig"]
+
+
+def _utility(forge: BatchForge):
+    (job,) = (j for j in forge.applications if j.job == "UTILJOB")
+    return job
 
 
 def _forged_steps(forge: BatchForge) -> list[dict]:
@@ -97,7 +107,7 @@ REPRO_JOB = [
 
 def test_a_repro_only_job_is_generated_and_listed_as_utility():
     forge = _forge(REPRO_JOB)
-    (job,) = forge.applications
+    job = _utility(forge)
     assert job.kind == "utility" and job.forged and job.reason == "data utilities only (IDCAMS)"
     assert not [t for st in job.steps if (t := forge._step_todo(st))]  # both steps are record copies: no hole
     assert _listing(forge)["generated"] == job.cls == "UtiljobJobConfig"
@@ -129,7 +139,7 @@ SORT_JOB = [
 def test_a_sort_and_idcams_job_is_generated_with_its_sort_ported():
     pytest.importorskip("tree_sitter_language_pack")
     forge = _forge(SORT_JOB)
-    (job,) = forge.applications
+    job = _utility(forge)
     assert job.kind == "utility" and [st.program for st in job.steps] == ["SORT", "IDCAMS", "IEFBR14"]
     srt = job.steps[0]
     assert srt.lowered and srt.sort_service and srt.not_ported == ""  # #4268's det port, now in a utility job
@@ -172,7 +182,7 @@ ONE_STEP = {
 def test_every_modelled_utility_makes_a_generated_job_and_a_refused_deck_is_a_named_todo(case):
     program, dds, sysin = ONE_STEP[case]
     forge = _forge([("S1", program, None, dds, sysin)])
-    (job,) = forge.applications
+    job = _utility(forge)
     assert job.kind == "utility" and _listing(forge)["generated"] == job.cls
     (step,) = job.steps
     todo = forge._step_todo(step)
@@ -192,25 +202,25 @@ def test_the_gate_names_the_modelled_utilities():
 
 def test_a_utility_job_with_an_unmodelled_step_is_listed_not_generated():
     forge = _forge([("COPY1", "IDCAMS", None, COPY_DDS, REPRO), ("DUMP", "ADRDSSU", None, [], None)])
-    (job,) = forge.jobs
-    assert job.kind == "utility" and not job.forged and not forge.applications
+    job = forge.jobs[0]
+    assert job.kind == "utility" and not job.forged and [j.job for j in forge.applications] == ["APPJOB"]
     assert _listing(forge)["generated"] is None
-    assert ("base_pkg", "batch") not in forge.sources() or not any(
-        k.endswith("JobConfig") for k in forge.sources()[("base_pkg", "batch")]
-    )
+    assert "UtiljobJobConfig" not in forge.sources()[("base_pkg", "batch")]
 
 
 def test_a_build_job_stays_out():
     forge = _forge([("COPY", "IEBCOPY", None, [], None), ("COPY1", "IDCAMS", None, COPY_DDS, REPRO)])
-    (job,) = forge.jobs
-    assert job.kind == "build" and not job.forged and not forge.applications
+    job = forge.jobs[0]
+    assert job.kind == "build" and not job.forged and [j.job for j in forge.applications] == ["APPJOB"]
 
 
-def test_an_estate_with_no_cobol_program_generates_no_utility_job():
-    """#4890 [c:3d027069]: only an estate with COBOL programs emits the CobolRecords a ported SORT's service imports."""
-    forge = _forge(REPRO_JOB, skeletons=None)
+def test_an_estate_with_no_application_job_generates_no_utility_job():
+    """A CICS-only estate with a VSAM-define job (GenApp): no CobolFiles, so det's has_batch stays False and its ports
+    keep the standalone Sysout / CobolAbend."""
+    forge = _forge(REPRO_JOB, application=False)
     (job,) = forge.jobs
     assert job.kind == "utility" and not job.forged and not forge.applications
+    assert "CobolFiles" not in forge.sources()[("base_pkg", "batch")]
 
 
 if __name__ == "__main__":  # pragma: no cover

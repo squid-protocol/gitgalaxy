@@ -15,7 +15,10 @@
 #                 counts as that program: an estate program makes the job an
 #                 application job, an IBM utility (DSNTEP2, DSNTIAD) a utility job;
 #   utility       only data utilities (IDCAMS, IEBGENER, SORT, IEFBR14, ...) --
-#                 VSAM defines, loads, copies: listed, not generated;
+#                 VSAM defines, loads, copies. #10492: generated like an application
+#                 job when every step runs a modelled utility (MODELLED_UTILITIES) and
+#                 the estate has COBOL programs; a step whose deck is refused is a
+#                 named TODO. Otherwise listed, not generated;
 #   build         compilers, linkers, CSD updates, tooling -- listed, not generated.
 #
 # The listing is resources/batch/jcl-jobs.json. An application job becomes one
@@ -70,6 +73,8 @@ RUNNERS = frozenset({"IKJEFT01", "IKJEFT1A", "IKJEFT1B", "DFSRRC00", "DFSRRC0"})
 COPY = frozenset({"IEBGENER", "ICEGENER"})
 IDCAMS = frozenset({"IDCAMS"})  # #4268: a REPRO INFILE/OUTFILE step is a record copy
 SORTS = frozenset({"SORT", "DFSORT", "ICEMAN", "SYNCSORT", "ICETOOL"})
+# #10492: the utilities the forge models; a utility job whose every step runs one is generated
+MODELLED_UTILITIES = COPY | IDCAMS | SORTS | {"IEFBR14"}
 DFSORT = frozenset({"SORT", "DFSORT", "ICEMAN"})  # #4268: the programs whose SYSIN is DFSORT control statements
 
 
@@ -130,6 +135,12 @@ class Job:
     cls: str = ""
     spring: str = ""  # the Spring Batch job name
     index: int | None = None  # #10008: which job of a file with several JOB cards (`job_index`), else None
+    modelled: bool = False  # #10492: a utility job whose every step runs a modelled utility
+
+    @property
+    def forged(self) -> bool:
+        """#10492: the forge generates this job: an application job, or a utility job of modelled utilities only."""
+        return self.kind == "application" or (self.kind == "utility" and self.modelled)
 
 
 def _unit(row: dict) -> tuple[str, int | None]:
@@ -382,7 +393,7 @@ class BatchForge:
             j.cls = name
             for st in j.steps:
                 st.lowered_path = f"batch/sort/{name[: -len('JobConfig')]}-{self._const(st.name)}.cbl"
-                if st.lowered and j.kind == "application" and self.enabled:
+                if st.lowered and j.forged and self.enabled:
                     self._port_sort(name[: -len("JobConfig")], st)
         # A JCL job name is not unique across files (nor is it a Spring bean name): the Spring Batch
         # job carries it, suffixed with its file's stem when another generated job has it too.
@@ -397,7 +408,7 @@ class BatchForge:
 
     @property
     def applications(self) -> list[Job]:
-        return [j for j in self.jobs if j.kind == "application"] if self.enabled else []
+        return [j for j in self.jobs if j.forged] if self.enabled else []
 
     def _plan(self, j: dict, dds: dict) -> Job:
         steps: list[Step] = []
@@ -495,7 +506,15 @@ class BatchForge:
             kind, reason = "utility", f"data utilities only ({', '.join(sorted(progs))})"
         else:
             kind, reason = "build", f"tooling ({', '.join(sorted(progs)) or 'no program'})"
-        return Job(j["file"], j.get("job") or "", j.get("cond"), kind, reason, steps, index=j.get("job_index"))
+        # #10492: every step a utility the forge models (no runner, no TSO commands, no unknown program), in an estate
+        # with COBOL programs: only those emit the CobolRecords a ported SORT's service imports (#4890 [c:3d027069])
+        modelled = (
+            kind == "utility"
+            and bool(self.programs)
+            and all(st.program in MODELLED_UTILITIES and not st.runner and not st.commands_only for st in steps)
+        )
+        return Job(j["file"], j.get("job") or "", j.get("cond"), kind, reason, steps, index=j.get("job_index"),
+                   modelled=modelled)  # fmt: skip
 
     def _call_refusal(self, call: dict, inner: list[dict], steps: list[Step]) -> str | None:
         """#4891: why the steps of one procedure call are not run. The facts apply no symbolic parameters, so a value
@@ -1033,7 +1052,7 @@ class BatchForge:
         if not self.enabled or not self.jobs:
             return {}
         rows = [{"job": j.job, "file": j.file, "kind": j.kind, "reason": j.reason,
-                 "generated": j.cls if j.kind == "application" else None, "spring_job": j.spring or None,
+                 "generated": j.cls if j.forged else None, "spring_job": j.spring or None,
                  "steps": [{"step": s.jcl, "program": s.program} for s in j.steps]} for j in self.jobs]  # fmt: skip
         out = {"batch/jcl-jobs.json": json.dumps(rows, indent=2) + "\n"}
         out.update({st.lowered_path: st.lowered for j in self.applications for st in j.steps if st.lowered})  # #4268
@@ -1373,11 +1392,13 @@ class BatchForge:
 
     def audit_line(self) -> str:
         kinds = [j.kind for j in self.jobs]
+        made = sum(1 for j in self.applications if j.kind == "utility")
         steps = sum(len(j.steps) for j in self.applications)
         todo = sum(1 for j in self.applications for st in j.steps if self._step_todo(st))
-        return (f"  • Batch jobs (#3622)       : {len(self.jobs)} JCL jobs -- {kinds.count('application')} application "
-                f"(generated: {steps} steps, {todo} utility steps to port), {kinds.count('runner')} runner, "
-                f"{kinds.count('utility')} utility, {kinds.count('build')} build (resources/batch/jcl-jobs.json)\n")  # fmt: skip
+        return (f"  • Batch jobs (#3622)       : {len(self.jobs)} JCL jobs -- {len(self.applications)} generated "
+                f"({kinds.count('application')} application, {made} utility; {steps} steps, {todo} utility steps to "
+                f"port), {kinds.count('runner')} runner, {kinds.count('utility')} utility, {kinds.count('build')} build "
+                f"(resources/batch/jcl-jobs.json)\n")  # fmt: skip
 
 
 # Runtime classes that import Spring Batch: left out of a no-JCL estate's file runtime (#6065).

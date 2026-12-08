@@ -194,3 +194,27 @@ def test_parameter_list_on_the_next_line_is_a_function_9200():
     )
     names = sorted(f["name"] for f in _splice(src)["functions"])
     assert names == ["NegotiateWithAsync", "negotiateWith"]
+
+
+# --- #9200: a type variable's apostrophe is not a char-literal opener ------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "src,expected",
+    [
+        ("type X =\n    static member A<'T>(c: int) = c.Get<L<'T>>()\n    static member F(c: int) = 2\n", {"A", "F"}),
+        (
+            "type X =\n    member __.D<'T>(j: string) : 'T =\n        foo\n    member __.E(j: string) : int =\n        foo\n",
+            {"D", "E"},
+        ),
+        ("let conv<'a, 'b> (f: 'a -> 'b) (x: 'a) : 'b = f x\n", {"conv"}),
+        ("let first<'T> (xs: 'T list) : 'T = List.head xs\n", {"first"}),
+    ],
+)
+def test_type_variables_do_not_hide_a_definition_header(src, expected):
+    assert {f["name"] for f in _splice(src)["functions"]} == expected
+
+
+def test_char_literals_are_still_shielded():
+    src = "let isOpen (c: char) = c = '('\nlet quote () = '\\''\nlet brace c = c = '{'\n"
+    assert {f["name"] for f in _splice(src)["functions"]} == {"isOpen", "quote", "brace"}

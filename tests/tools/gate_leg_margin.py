@@ -14,8 +14,9 @@ check is unconfirmed until main has run.
 The planner floors each cap at the measured worst wall plus the margin, so the run that sets a new worst is often within
 the margin of the cap it ran under although the next plan already raises it. `--replan` (the daily report) judges a
 passed step against that next cap (#10204), and skips a step run under a part count the planner has since raised
-(a cut at 3 parts once the leg has 3+ measured runs at 4, #10333). Still tight: a cut step, a wall the cap ceiling cannot cover, and a leg the
-planner has no floor for (too few runs at that part count and no table entry).
+(a cut at 3 parts once the leg has 3+ measured runs at 4, #10333), and a cut step that a newer run of the same leg
+(os, python, part, part count) passed under a higher step cap (#10565). Still tight: any other cut step, a wall the cap
+ceiling cannot cover, and a leg the planner has no floor for (too few runs at that part count and no table entry).
 """
 
 from __future__ import annotations
@@ -108,15 +109,18 @@ def margins(
 ) -> dict[tuple, tuple[int, float, int]]:
     """(os, python, part) -> (step cap, wall minutes of the tightest run, runs seen) over the runs' completed jobs.
 
-    `replan`: a step that passed is judged against `replanned_cap` (the next plan's cap, from these runs' walls) instead
-    of the cap it ran under; a step that was cut or failed keeps its recorded cap."""
+    `jobs_by_run` is newest first (`main_jobs`). `replan`: a step that passed is judged against `replanned_cap` (the
+    next plan's cap, from these runs' walls) instead of the cap it ran under; a step that was cut keeps its recorded
+    cap, and is left out when a newer run passed the same leg and part count under a higher cap (#10565)."""
     history: dict[tuple[str, str, int], list[float]] = {}
     if replan:
         import suite_shard_plan as ssp  # lazy: it imports this module
 
         history = ssp.leg_walls(jobs_by_run)
     rows: dict[tuple, tuple[int, float, int]] = {}
+    raised: dict[tuple[str, str, int, int], int] = {}  # highest step cap a newer run passed this leg under
     for jobs in jobs_by_run:
+        passes: list[tuple[tuple[str, str, int, int], int]] = []  # this run's: they answer older runs only
         for job in jobs:
             leg = parse_leg(job.get("name", ""))
             if not leg or not leg["os"].startswith(os_prefix) or not job.get("completed_at"):
@@ -128,11 +132,18 @@ def margins(
             key = (leg["os"], leg["python"], leg["part"])
             cap, wall, seen = rows.get(key, (leg["step_timeout"], 0.0, 0))
             passed = full_suite_step(job).get("conclusion") == "success"
+            plan_key = (*key, leg["splits"])
+            if passed:
+                passes.append((plan_key, leg["step_timeout"]))
+            elif replan and raised.get(plan_key, 0) > leg["step_timeout"]:
+                continue
             this = (replanned_cap(leg, history) if replan and passed else leg["step_timeout"], step_minutes(job))
             # the tightest observation, each judged against its own cap (the plan moves between runs)
             if seen == 0 or this[0] - this[1] < cap - wall:
                 cap, wall = this
             rows[key] = (cap, wall, seen + 1)
+        for plan_key, step_cap in passes:
+            raised[plan_key] = max(raised.get(plan_key, 0), step_cap)
     return rows
 
 

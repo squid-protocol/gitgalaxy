@@ -1,0 +1,518 @@
+# The shell graph shape catalog (#3641 step 4). Format and statuses: tests/graph_shapes/README.md.
+# Run: python tests/tools/graph_shapes.py shell
+# An id is permanent: never renumber or reuse one. Every fixture is our own code.
+
+[[case]]
+id = "IMP-SH-001"
+kind = "import"
+title = "source of a quoted variable prefix"
+shape = "import:source+quoted+variable-prefix"
+status = "supported"
+expect = ["main.sh -> lib/util.sh"]
+[case.files]
+"main.sh" = "source \"$APP_HOME/lib/util.sh\"\n"
+"lib/util.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "IMP-SH-002"
+kind = "import"
+title = "guarded source of a variable prefix"
+shape = "import:source+in-if+quoted+variable-prefix"
+status = "supported"
+expect = ["main.sh -> lib/util.sh"]
+[case.files]
+"main.sh" = "if [ -n \"$APP_HOME\" ]; then\n  source \"$APP_HOME/lib/util.sh\"\nfi\n"
+"lib/util.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "IMP-SH-003"
+kind = "import"
+title = "source from the script's own directory"
+shape = "import:source+quoted+script-dir"
+status = "supported"
+expect = ["main.sh -> lib.sh"]
+[case.files]
+"main.sh" = "source \"$(dirname \"$0\")/lib.sh\"\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "IMP-SH-004"
+kind = "import"
+title = "dot load from the script directory by suffix strip"
+shape = "import:dot+script-dir"
+status = "supported"
+expect = ["main.sh -> lib.sh"]
+[case.files]
+"main.sh" = ". ${0%/*}/lib.sh\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "IMP-SH-005"
+kind = "import"
+title = "dot load of a quoted variable prefix"
+shape = "import:dot+quoted+variable-prefix"
+status = "supported"
+expect = ["main.sh -> lib/util.sh"]
+[case.files]
+"main.sh" = ". \"$APP_HOME/lib/util.sh\"\n"
+"lib/util.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "IMP-SH-006"
+kind = "import"
+title = "source of an unquoted variable prefix"
+shape = "import:source+variable-prefix"
+status = "supported"
+expect = ["main.sh -> lib/util.sh"]
+[case.files]
+"main.sh" = "source $APP_HOME/lib/util.sh\n"
+"lib/util.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "IMP-SH-007"
+kind = "import"
+title = "source of a bare file name"
+shape = "import:source+name"
+status = "supported"
+expect = ["main.sh -> lib.sh"]
+[case.files]
+"main.sh" = "source lib.sh\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "IMP-SH-008"
+kind = "import"
+title = "source of a parent-relative path"
+shape = "import:source+parent"
+status = "supported"
+expect = ["bin/main.sh -> lib.sh"]
+[case.files]
+"bin/main.sh" = "source ../lib.sh\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "IMP-SH-009"
+kind = "import"
+title = "dot load of a relative path"
+shape = "import:dot+relative"
+status = "supported"
+expect = ["main.sh -> lib.sh"]
+[case.files]
+"main.sh" = ". ./lib.sh\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "IMP-SH-010"
+kind = "import"
+title = "source inside a function"
+shape = "import:source+in-function+name+quoted"
+status = "supported"
+expect = ["main.sh -> lib.sh"]
+[case.files]
+"main.sh" = "load() {\n  source \"lib.sh\"\n}\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "IMP-SH-011"
+kind = "import"
+title = "source after a test in a list"
+shape = "import:source+in-list+quoted+variable-prefix"
+status = "supported"
+expect = ["main.sh -> lib.sh"]
+[case.files]
+"main.sh" = "[ -r \"$APP_HOME/lib.sh\" ] && source \"$APP_HOME/lib.sh\"\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "IMP-SH-012"
+kind = "import"
+title = "source behind builtin"
+shape = "import:source+builtin+name"
+status = "gap"
+issue = 10127
+observed = []
+expect = ["main.sh -> lib.sh"]
+[case.files]
+"main.sh" = "builtin source lib.sh\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "IMP-SH-013"
+kind = "import"
+title = "source of an absolute system file"
+shape = "import:dot+absolute"
+status = "supported"
+expect = []
+[case.files]
+"main.sh" = ". /etc/profile\n"
+"profile" = "help() { echo ok; }\n"
+
+[[case]]
+id = "IMP-SH-014"
+kind = "import"
+title = "source of a file in the user's home"
+shape = "import:source+home"
+status = "supported"
+expect = []
+[case.files]
+"main.sh" = "source ~/lib.sh\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "IMP-SH-015"
+kind = "import"
+title = "source line inside a here-document"
+decoy = "string"
+status = "gap"
+issue = 10127
+observed = ["main.sh -> lib.sh"]
+expect = []
+[case.files]
+"main.sh" = "cat <<'END'\nsource lib.sh\nEND\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "IMP-SH-016"
+kind = "import"
+title = "source line inside a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"main.sh" = "# source lib.sh\necho ok\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "IMP-SH-017"
+kind = "import"
+title = "source as an argument, not a command"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.sh" = "echo source lib.sh\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "CALL-SH-001"
+kind = "call"
+title = "call at the top level"
+shape = "call:name"
+status = "supported"
+expect = ["main.sh:<module> -> lib.sh:help"]
+[case.files]
+"main.sh" = "source lib.sh\nhelp\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "CALL-SH-002"
+kind = "call"
+title = "call inside a function"
+shape = "call:name+in-function"
+status = "supported"
+expect = ["main.sh:run -> lib.sh:help"]
+[case.files]
+"main.sh" = "source lib.sh\nrun() {\n  help one\n}\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "CALL-SH-003"
+kind = "call"
+title = "call in a pipeline"
+shape = "call:name+in-pipeline"
+status = "supported"
+expect = ["main.sh:run -> lib.sh:help"]
+[case.files]
+"main.sh" = "source lib.sh\nrun() {\n  help | sort\n}\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "CALL-SH-004"
+kind = "call"
+title = "call in an if body"
+shape = "call:name+in-if"
+status = "supported"
+expect = ["main.sh:run -> lib.sh:help"]
+[case.files]
+"main.sh" = "source lib.sh\nrun() {\n  if true; then\n    help\n  fi\n}\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "CALL-SH-005"
+kind = "call"
+title = "call as an if condition"
+shape = "call:name+condition"
+status = "supported"
+expect = ["main.sh:run -> lib.sh:help"]
+[case.files]
+"main.sh" = "source lib.sh\nrun() {\n  if help; then\n    :\n  fi\n}\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "CALL-SH-006"
+kind = "call"
+title = "call in a command substitution"
+shape = "call:name+in-substitution"
+status = "supported"
+expect = ["main.sh:run -> lib.sh:help"]
+[case.files]
+"main.sh" = "source lib.sh\nrun() {\n  out=$(help)\n}\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "CALL-SH-007"
+kind = "call"
+title = "call in a substitution inside a string"
+shape = "call:name+in-string-substitution"
+status = "supported"
+expect = ["main.sh:run -> lib.sh:help"]
+[case.files]
+"main.sh" = "source lib.sh\nrun() {\n  echo \"got $(help)\"\n}\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "CALL-SH-008"
+kind = "call"
+title = "call in backticks"
+shape = "call:name+in-backtick"
+status = "gap"
+issue = 10127
+observed = []
+expect = ["main.sh:run -> lib.sh:help"]
+[case.files]
+"main.sh" = "source lib.sh\nrun() {\n  out=`help`\n}\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "CALL-SH-009"
+kind = "call"
+title = "call after && in a list"
+shape = "call:name+in-list"
+status = "supported"
+expect = ["main.sh:run -> lib.sh:help"]
+[case.files]
+"main.sh" = "source lib.sh\nrun() {\n  true && help\n}\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "CALL-SH-010"
+kind = "call"
+title = "call in a case arm"
+shape = "call:name+in-case"
+status = "supported"
+expect = ["main.sh:run -> lib.sh:help"]
+[case.files]
+"main.sh" = "source lib.sh\nrun() {\n  case \"$1\" in\n    a) help ;;\n  esac\n}\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "CALL-SH-011"
+kind = "call"
+title = "call in a subshell"
+shape = "call:name+in-subshell"
+status = "supported"
+expect = ["main.sh:run -> lib.sh:help"]
+[case.files]
+"main.sh" = "source lib.sh\nrun() {\n  ( help )\n}\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "CALL-SH-012"
+kind = "call"
+title = "call in a process substitution"
+shape = "call:name+in-process-substitution"
+status = "supported"
+expect = ["main.sh:run -> lib.sh:help"]
+[case.files]
+"main.sh" = "source lib.sh\nrun() {\n  diff <(help) expected\n}\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "CALL-SH-013"
+kind = "call"
+title = "call behind an assignment prefix"
+shape = "call:name+assignment-prefix+in-function"
+status = "supported"
+expect = ["main.sh:run -> lib.sh:help"]
+[case.files]
+"main.sh" = "source lib.sh\nrun() {\n  MODE=fast help\n}\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "CALL-SH-014"
+kind = "call"
+title = "call continued over two lines"
+shape = "call:name+in-function+multiline"
+status = "supported"
+expect = ["main.sh:run -> lib.sh:help"]
+[case.files]
+"main.sh" = "source lib.sh\nrun() {\n  help one \\\n    two\n}\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "CALL-SH-015"
+kind = "call"
+title = "hyphenated function name"
+shape = "call:hyphenated+in-function"
+status = "supported"
+expect = ["main.sh:run -> lib.sh:show-help"]
+[case.files]
+"main.sh" = "source lib.sh\nrun() {\n  show-help\n}\n"
+"lib.sh" = "show-help() { echo ok; }\n"
+
+[[case]]
+id = "CALL-SH-016"
+kind = "call"
+title = "namespaced function name"
+shape = "call:namespaced+in-function"
+status = "gap"
+issue = 10127
+observed = []
+expect = ["main.sh:run -> lib.sh:log::info"]
+[case.files]
+"main.sh" = "source lib.sh\nrun() {\n  log::info hi\n}\n"
+"lib.sh" = "log::info() { echo ok; }\n"
+
+[[case]]
+id = "CALL-SH-017"
+kind = "call"
+title = "dotted function name"
+shape = "call:dotted+in-function"
+status = "gap"
+issue = 10127
+observed = []
+expect = ["main.sh:run -> lib.sh:log.info"]
+[case.files]
+"main.sh" = "source lib.sh\nrun() {\n  log.info hi\n}\n"
+"lib.sh" = "log.info() { echo ok; }\n"
+
+[[case]]
+id = "CALL-SH-018"
+kind = "call"
+title = "completion function named by complete -F"
+shape = "call:function-argument"
+status = "gap"
+issue = 10127
+observed = []
+expect = ["main.sh:<module> -> lib.sh:_comp"]
+[case.files]
+"main.sh" = "source lib.sh\ncomplete -F _comp tool\n"
+"lib.sh" = "_comp() { echo ok; }\n"
+
+[[case]]
+id = "CALL-SH-019"
+kind = "call"
+title = "trap handler given as a word"
+shape = "call:trap-word+in-function"
+status = "supported"
+expect = ["main.sh:run -> lib.sh:help"]
+[case.files]
+"main.sh" = "source lib.sh\nrun() {\n  trap help EXIT\n}\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "CALL-SH-020"
+kind = "call"
+title = "trap handler given as a string"
+shape = "call:trap-string+in-function"
+status = "gap"
+issue = 10127
+observed = []
+expect = ["main.sh:run -> lib.sh:help"]
+[case.files]
+"main.sh" = "source lib.sh\nrun() {\n  trap 'help now' INT\n}\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "CALL-SH-021"
+kind = "call"
+title = "eval of a string naming a function"
+shape = "call:eval-string+in-function"
+status = "out-of-contract"
+why = "eval builds code from a string at run time; the engine does not read string contents as code"
+observed = []
+expect = ["main.sh:run -> lib.sh:help"]
+[case.files]
+"main.sh" = "source lib.sh\nrun() {\n  eval \"help $1\"\n}\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "CALL-SH-022"
+kind = "call"
+title = "call behind command"
+shape = "call:wrapped+command+in-function"
+status = "gap"
+issue = 10127
+observed = []
+expect = ["main.sh:run -> lib.sh:help"]
+[case.files]
+"main.sh" = "source lib.sh\nrun() {\n  command help\n}\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "CALL-SH-023"
+kind = "call"
+title = "call behind time"
+shape = "call:wrapped+in-function+time"
+status = "supported"
+expect = ["main.sh:run -> lib.sh:help"]
+[case.files]
+"main.sh" = "source lib.sh\nrun() {\n  time help\n}\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "CALL-SH-024"
+kind = "call"
+title = "substitution in an unquoted here-document"
+shape = "call:name+in-heredoc"
+status = "gap"
+issue = 10127
+observed = []
+expect = ["main.sh:run -> lib.sh:help"]
+[case.files]
+"main.sh" = "source lib.sh\nrun() {\n  cat <<END\n$(help)\nEND\n}\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "CALL-SH-025"
+kind = "call"
+title = "command held in a variable"
+shape = "call:dynamic+in-function"
+status = "supported"
+expect = []
+[case.files]
+"main.sh" = "source lib.sh\nrun() {\n  \"$cmd\" one\n}\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "CALL-SH-026"
+kind = "call"
+title = "function name in a here-document"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.sh" = "source lib.sh\nrun() {\n  cat <<'END'\nhelp\nEND\n}\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "CALL-SH-027"
+kind = "call"
+title = "function name in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"main.sh" = "source lib.sh\nrun() {\n  # help\n  :\n}\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "CALL-SH-028"
+kind = "call"
+title = "function name as an argument"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.sh" = "source lib.sh\nrun() {\n  echo help\n}\n"
+"lib.sh" = "help() { echo ok; }\n"

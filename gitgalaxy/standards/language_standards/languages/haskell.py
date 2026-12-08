@@ -184,7 +184,7 @@ _HS_REC_BRACE = "(?=[ \t]*\\{(?![^{}\n]{0,200}\\}[ \t)\\]]*(?:<-|->|" + _HS_DEF_
 # #10128: EVERY other prime is masked, not only the first after a name: `x''`, a Template Haskell quote (`'foo`,
 # `''Foo`) and a promoted constructor (`'True`) paired up the same way.
 _HS_PRIME_STAND_IN = chr(0x2B9)
-_HS_PRIME_OR_CHAR = re.compile(r"(?<![" + ID_CONTINUE + r"'])'(?:\\[^\n']{1,8}|[^'\\\n])'|'")
+_HS_PRIME_OR_CHAR = re.compile(r"(?<![" + ID_CONTINUE + r"'])'(?:\\[^\n][^\n']{0,7}|[^'\\\n])'|'")
 
 
 def _hs_mask_primes(text: str) -> str:

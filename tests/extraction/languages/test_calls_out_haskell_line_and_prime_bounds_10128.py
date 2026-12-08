@@ -39,9 +39,10 @@ def test_a_name_quote_does_not_open_a_char_literal(quoted):
     assert "f" in _calls(f"run x = do\n  f {quoted}\n  g (h x)\n")
 
 
-@pytest.mark.parametrize("literal", ["'a'", "'\\n'", "'\\''", "'('"])
+@pytest.mark.parametrize("literal", ["'a'", "'\\n'", "'\\''", "'\\\\'", "'\\x41'", "'('"])
 def test_a_char_literal_still_hides_its_content(literal):
     assert _calls(f"run x = g (h {literal}) x\n") == {"g", "h"}
+    assert _calls(f"run x = g 'a' {literal} x\n") == {"g"}
 
 
 @pytest.mark.parametrize(

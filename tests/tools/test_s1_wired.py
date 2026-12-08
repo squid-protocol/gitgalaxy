@@ -123,3 +123,16 @@ def test_fixture_payload_and_load_roundtrip(estate, tmp_path):
     out.write_text(json.dumps(payload), encoding="utf-8")
     assert s1.load(out) == payload["estates"]
     assert s1.load(tmp_path / "missing.json") == {}
+
+
+def test_census_and_estate_size_skip_hidden_dot_directories(tmp_path):
+    """Hidden dirs like `.expanded/` are skipped by Aperture and must not be double-counted in the JCL census."""
+    import estate_size
+
+    root = tmp_path / ".corpora" / "est"  # hidden parent above root stays allowed
+    (root / "jcl" / ".expanded").mkdir(parents=True)
+    (root / "jcl" / "RUN.jcl").write_text(RUNS, encoding="utf-8")
+    (root / "jcl" / ".expanded" / "RUN.JCL").write_text(RUNS, encoding="utf-8")
+    assert s1.census_jobs(root) == [("jcl/RUN.jcl", "RUNJOB")]
+    measured = estate_size.measure_estate(root, [], "est")
+    assert measured["jcl_members"] == 1 and measured["jcl_jobs"] == 1

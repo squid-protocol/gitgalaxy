@@ -101,7 +101,7 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch (Control Flow / Branching)
         # Decisions and logical jumps. Includes modern typed throws (throws(Error)).
-        # EXCLUDES throw/rethrows (bailout_hits).
+        # EXCLUDES throw/rethrows (Error Exits).
         # #2859 (branch contract C3, #2822): a switch `default:` is a decision, but
         # the dotted singleton accessor (`FileManager.default`, `.default`) is not --
         # it is io/events' hit. The `(?<!\.)` guard keeps the switch case and drops
@@ -158,7 +158,7 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 3. structural_boundaries (Structural Keywords)
-        # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and let (freeze_hits).
+        # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and let (Immutability).
         "structural_boundaries": re.compile(
             r"\b(func|init|subscript|var|struct|class|enum|protocol|extension|actor|macro|import|typealias|associatedtype|mutating|nonmutating|isolated|nonisolated|return|yield|await|inout|try|throws|defer|do)\b|(?<!\blet )(?<!\bvar )(?<!\bfunc )(?<!\bclass )(?<!\bstruct )\b(some|any|consume|borrow|discard)\b|~Copyable"
         ),
@@ -219,7 +219,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:guard\s+let|if\s+let|guard\s+var|if\s+var|catch|is|Sendable|Result|assert|precondition|Mutex)\b"
             r"|try\?|as\?|@MainActor|\?\?"
         ),
-        # 7. safety_neg: safety_bypasses (Unsafe Constructs: unowned, unsafe casts, linter disables)
+        # 7. safety_bypasses (Unsafe Constructs: unowned, unsafe casts, linter disables)
         # Unsafe pointers and linter bypasses. EXCLUDES forced unwraps (moved to friction).
         "safety_bypasses": re.compile(
             r"\bunowned(?:\(unsafe\))?\b|\bnonisolated\(unsafe\)|\bunsafeDowncast\b|//\s*swiftlint:disable"
@@ -272,7 +272,7 @@ DEFINITION: dict[str, Any] = {
             r"|@usableFromInline|@objc|@objcMembers|@_exported|@IBAction|@IBOutlet|@Published"
         ),
         # 11. flux (State Mutation)
-        # Mutation of state. EXCLUDES let (freeze_hits).
+        # Mutation of state. EXCLUDES let (Immutability).
         "state_mutation": re.compile(
             # #2765 contract: one hit is a statement that writes a new value into state
             # that already exists. A declaration is not a write, even with an initializer,

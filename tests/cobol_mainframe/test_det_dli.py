@@ -1260,6 +1260,54 @@ def test_command_code_d_on_the_c_ssa_before_a_lower_ssa_answers_the_same_on_both
     assert cobol_db == java_db
 
 
+# #4893: command code N beside D on the C SSA of a get-hold with a lower SSA after it (`EMP *CDN(key)` then SKILL), calls appended
+# to DLICMD (so after Q82). IBM IMS 15.4 APIs, "N command code": N "designates segments that you do not intend to replace", used
+# with D on a get-hold so that a REPL of the path leaves them alone; "C command code": the concatenated key is the SSAs of the
+# path qualified on their keys, so D (and N) on it code the C segment's own level, the EMP. Table 57 marks C, D and N. The path
+# is EMP (N) then SKILL: the REPL changes the SKILL name and leaves the EMP name, which the program also changed, as it was.
+# Written from that text before either runtime ran it (ASSUMPTION in I5: N on a concatenated-key SSA).
+CDN_LOWER_STEPS = [("GHU", "C-CE1DN S-SKL", "IOP", "SHOWP", "[  ] E001/S1CO/")]
+CDN_LOWER_THEN = (
+    "MOVE 'NEWSKL' TO IOP(23:6)",
+    "MOVE 'QQQQQ' TO IOP(5:5)",
+    "MOVE 84 TO W-Q",
+    "CALL 'CBLTDLI' USING F-REPL PCB1 IOP",
+    "PERFORM SHOWP",
+    "MOVE 85 TO W-Q",
+    "MOVE SPACES TO IOA",
+    "CALL 'CBLTDLI' USING F-GU PCB1 IOA C-CE1 S-SKL",
+    "PERFORM SHOW1",
+    "MOVE 86 TO W-Q",
+    "MOVE SPACES TO IOA",
+    "CALL 'CBLTDLI' USING F-GU PCB1 IOA C-CE1",
+    "PERFORM SHOW1",
+)
+CDN_LOWER_EXPECTED = [
+    "Q83 [  ] E001/S1CO/",
+    "Q84 [  ] E001/S1NE/",
+    "Q85 [  ] S1NEWSKL",
+    "Q86 [  ] E001NEWNM",
+]  # E001 was renamed NEWNM at Q67; QQQQQ was not replaced
+
+
+@E2E
+def test_command_code_n_beside_d_on_the_c_ssa_before_a_lower_ssa_answers_the_same_on_both_runtimes(tmp_path):
+    appended = _appended(CDN_LOWER_STEPS, CDN_LOWER_THEN)
+    item = """       01  C-CE1DN.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CDN'.
+           05 FILLER             PIC X(10) VALUE '(D100E001)'.
+"""
+
+    def edit(s: str) -> str:
+        return appended(_swap("       LINKAGE SECTION.", CPATH_ITEMS + item + "       LINKAGE SECTION.")(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CDN_LOWER_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CDN_LOWER_EXPECTED
+    assert cobol_db == java_db
+
+
 # #4893: D on a lower SSA after the C SSA (`EMP *C(key)` then `SKILL *D`) stays refused by name on both runtimes, and so does
 # the C SSA's D on an ISRT.
 @E2E

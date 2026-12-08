@@ -241,8 +241,8 @@
     },
     "example-health-apis": {
       "counts": {
-        "jobs": 16,
-        "not_measured": 8,
+        "jobs": 8,
+        "not_measured": 0,
         "tested": 8,
         "no_hole": 0,
         "holes_by_kind": {

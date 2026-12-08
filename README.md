@@ -515,7 +515,7 @@ Commands guaranteed with `--offline`:
 - the three cobol_to_cobol reporters (`cobol_system_limits_reporter`, `cobol_jcl_auditor`, `cobol_graveyard_finder`)
   and the four forges (`cobol_schema_forge`, `cobol_jcl_forge`, `cobol_dag_architect`, `cobol_compiler_forge`);
 - the three supply-chain commands (`vault_sentinel`, `import_policy_gate`, `binary_anomaly_detector`);
-- the two log scanners (`pii_leak_hunter`, `terabyte_log_scanner`);
+- the two log scanners (`pii_leak_hunter`, `log_scanner`);
 - the ETL unpacker and the microservice slicer (`cobol_etl_unpacker`, `cobol_microservice_slicer`);
 - the `gitgalaxy` sensor subcommands (`reach`, `libsurface`, `activity`, `change`) and the API network map
   (`full_api_network_map`);

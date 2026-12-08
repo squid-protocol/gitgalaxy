@@ -102,7 +102,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch (Control Flow / Branching)
-        # Control flow. Includes modern match expression. EXCLUDES throw (bailout_hits).
+        # Control flow. Includes modern match expression. EXCLUDES throw (Error Exits).
         # BUG FIX (#2541): the bare ternary `\?` alternation matched the `?`
         # inside PHP's own tag syntax -- `<?php`, `<?=` (short echo), and `?>`
         # -- so every PHP file recorded branch >= 1 from its open tag alone.
@@ -130,7 +130,7 @@ DEFINITION: dict[str, Any] = {
             re.M | re.I,
         ),
         # 3. structural_boundaries (Structural Keywords)
-        # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and const/readonly (freeze_hits).
+        # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and const/readonly (Immutability).
         "structural_boundaries": re.compile(
             r"(?<!\$)(?<!->)(?<!::)\b(namespace|use|class|interface|trait|enum|function|return|yield|declare|require|require_once|include|include_once|as|implements|extends|clone|new|goto)\b"
         ),
@@ -150,7 +150,7 @@ DEFINITION: dict[str, Any] = {
         "safety": re.compile(
             r"\b(try|catch|finally|declare\s*\(\s*strict_types[ \t]*=\s*1\s*\)|readonly|Throwable|Exception|assert|isset|empty|is_null|instanceof)\b|\?\?|\?->|#\[Override\]"
         ),
-        # 7. safety_neg: safety_bypasses (Unsafe Constructs: error suppression, eval, loose equality)
+        # 7. safety_bypasses (Unsafe Constructs: error suppression, eval, loose equality)
         # Error suppression, dangerous eval, and loose equality.
         # (?<![=!]) on the == branch: without it, `===`/`!==` (strict
         # equality/inequality, explicitly SAFE per this language's own

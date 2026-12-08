@@ -987,7 +987,65 @@ def test_tcl_text_that_only_looks_like_a_command_has_no_shape():
     assert miner.tcl_shapes(arms) == []
 
 
+def _fortran_keys(source: bytes) -> list[str]:
+    pytest.importorskip("tree_sitter_language_pack")
+    return [shape.key for shape in sorted(miner.fortran_shapes(source), key=lambda s: (s.line, s.key))]
+
+
+def test_fortran_keys_cover_every_load_form_in_any_letter_case():
+    source = (
+        b"#include <a.h>\nsubmodule (b:c) d\n  USE e\n  use, intrinsic :: f, only: g\n  Use h, i => j\n"
+        b"  use k, only: operator(+)\n  INCLUDE 'l.inc'\nend submodule d\n"
+    )
+    assert _fortran_keys(source) == [
+        "import:#include+system",
+        "import:submodule+nested-parent",
+        "import:use",
+        "import:use+double-colon+intrinsic+only",
+        "import:use+rename",
+        "import:use+only+operator",
+        "import:include",
+    ]
+
+
+def test_fortran_keys_cover_every_call_head():
+    source = (
+        b"subroutine s\n  type t\n    integer :: n\n  end type t\n  call a\n  call b(1)\n  call o%c(1)\n"
+        b"  call o%p%d()\n  call q(1)%e(2)\n  x = f(2)\n  y = o%g(3)\n  z = t(4)\n  if (x > 0) call h(x)\n"
+        b"end subroutine s\n"
+    )
+    assert _fortran_keys(source) == [
+        "call:subroutine+in-subroutine+no-args",
+        "call:subroutine+in-subroutine",
+        "call:type-bound+in-subroutine",
+        "call:type-bound+chained+in-subroutine+no-args",
+        "call:type-bound+element-receiver+in-subroutine",
+        "call:function+in-subroutine",
+        "call:member-reference+in-subroutine",
+        "call:constructor+in-subroutine",
+        "call:subroutine+in-if+in-subroutine",
+    ]
+
+
+def test_fortran_array_uses_and_intrinsics_are_no_calls():
+    source = (
+        b"subroutine s\n  real :: a(4)\n  integer, dimension(4) :: b\n  real, allocatable :: c(:)\n"
+        b"  common /k/ d(3)\n  data (h(i), i=1,2) /1, 2/\n  x = a(1) + b(2) + c(3) + d(1)\n  y = name(1:2) // m(1)(2:3)\n  e(1) = 0\n"
+        b"  read(*,*) g(1)\n  z = sqrt(abs(x)) + size(c)\nend subroutine s\n"
+    )
+    assert _fortran_keys(source) == []
+
+
+def test_fortran_fixed_form_comments_and_continuations_are_read_as_such():
+    source = (
+        b"C     USE A\n*     CALL B\n      SUBROUTINE S\nc     INCLUDE 'd'\n      CALL E(1,\n     $     2)\n      END\n"
+    )
+    assert _fortran_keys(source) == ["call:subroutine+in-subroutine+multiline"]
+    assert _fortran_keys(b"c = f(1)\n") == ["call:function"]  # free form: `c` in column 1 is a variable
+
+
 CALL_FIXTURES = {
+    "fortran": b"subroutine f\n  call g\n  x = h(1)\n  call a%b()\nend\n",
     "tcl": b"proc f {} {\n    g\n    set a [h]\n    ns::i\n    $o j\n    k; l\n}\n",
     "solidity": b"contract P {\n    function f() public {\n        g();\n        a.b();\n    }\n}\n",
     "objective-c": b"@implementation P\n- (void)f {\n    g();\n    [self a];\n}\n@end\n",
@@ -1097,6 +1155,11 @@ def test_ruby_words_that_are_not_counted_are_named(tmp_path):
 
 # Every import and decorator form the extractors key, per language: one head token each.
 HEAD_FIXTURES = {
+    "fortran": (
+        b'#include "a.h"\n#include <b.h>\nsubmodule (c) d\n  use e\n  use, intrinsic :: f\n  use g, only: h\n'
+        b"  USE i, j => k\n  include 'l.inc'\ncontains\n  subroutine m\n    use n\n  end subroutine m\n"
+        b"end\n"
+    ),
     "tcl": (
         b"package require a\npackage require b 1.0\npackage require -exact c 2\nsource d.tcl\n"
         b"source -encoding utf-8 e.tcl\nsource [file join $dir f.tcl]\nload ./h.so\n"
@@ -1340,6 +1403,12 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
             "./command_invokation_operator",
             "a script block runs in the current scope: no file is loaded",
         ),
+        (
+            "fortran",
+            b"submodule (a) b\nend submodule b\n",
+            "submodule/end_submodule_statement",
+            "`end submodule` closes a unit, loads nothing",
+        ),
     ],
 )
 def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tmp_path):
@@ -1395,6 +1464,7 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
             b"# . ./a.ps1\n<#\nImport-Module b\n#>\n$s = 'ipmo c'\n$t = @'\n. ./d.ps1\n'@\n$o.using(1)\n"
             b"./e.ps1 -x\nImport-ModuleHelper f\n",
         ),
+        ("fortran", b"! use a\nC     include 'b'\nx = 'use c'\ny = \"#include d\"\nreused = 1\n"),
     ],
 )
 def test_strings_comments_and_property_names_hold_no_head_token(lang, source):

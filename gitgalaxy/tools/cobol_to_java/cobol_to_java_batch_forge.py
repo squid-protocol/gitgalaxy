@@ -20,7 +20,8 @@
 #                 the estate has an application job; a step whose deck is refused is a
 #                 named TODO. Otherwise listed, not generated. #10493: a PGM=FTP step is
 #                 refused by name (a remote transfer is not modelled), so its job is listed; likewise a
-#                 DSNTIAUL / DSNTEP2 / DSNTEP4 / DSNTIAD step (DB2_SAMPLES);
+#                 DSNTIAUL / DSNTEP2 / DSNTEP4 / DSNTIAD step (DB2_SAMPLES) and an IMS database
+#                 utility step (IMS_UTILITIES: PGM=, or a DFSRRC00 PARM that names it);
 #   build         compilers, linkers, CSD updates, tooling -- listed, not generated.
 #
 # The listing is resources/batch/jcl-jobs.json. An application job becomes one
@@ -90,6 +91,21 @@ DB2_SAMPLES = {
     "DSNTEP4": "runs the SQL statements of SYSIN",
     "DSNTIAD": "runs the SQL statements of SYSIN",
 }
+# #10493: IMS's database utilities (names and purposes: IBM IMS Database Utilities), run directly or as the program of a
+# DFSRRC00 utility region (PARM=(ULU,name,dbd)). Not modelled: no oracle runs them, and their data sets are in IMS's own
+# formats (the HD unload layout this repository reads is one file's observation, register I6).
+IMS_UTILITIES = {
+    "DFSURGU0": "unloads a database (HD reorganization unload)",
+    "DFSURGL0": "reloads a database (HD reorganization reload)",
+    "DFSURUL0": "unloads a database (HISAM reorganization unload)",
+    "DFSURRL0": "reloads a database (HISAM reorganization reload)",
+    "DFSURPR0": "prepares the reorganization of databases (prereorganization)",
+    "DFSURGS0": "scans a database for logical relationships",
+    "DFSURG10": "resolves segment prefixes (prefix resolution)",
+    "DFSURGP0": "updates segment prefixes (prefix update)",
+    "DFSUDMP0": "takes an image copy of a database",
+    "DFSURDB0": "recovers a database",
+}
 RUNNERS = frozenset({"IKJEFT01", "IKJEFT1A", "IKJEFT1B", "DFSRRC00", "DFSRRC0"})
 COPY = frozenset({"IEBGENER", "ICEGENER"})
 IDCAMS = frozenset({"IDCAMS"})  # #4268: a REPRO INFILE/OUTFILE step is a record copy
@@ -152,6 +168,8 @@ class Step:
             return "ftp"
         if self.program in DB2_SAMPLES and not self.key:  # an estate program of the same name is run
             return "db2-sql"
+        if self.program in IMS_UTILITIES and not self.key:
+            return "ims-utility"
         return "sdsf" if self.program in SDSF else ""
 
 
@@ -1327,6 +1345,9 @@ class BatchForge:
             return f"TODO: {st.jcl} runs {p}, which {st.symbol_refused} -- not run: {todo}"
         if st.program is None and st.refused:
             return f"TODO: {st.jcl} {st.refused} -- not run: a utility step to port"
+        if p in IMS_UTILITIES and not st.key:  # before the runner's refusal: the DL/I region model refuses ULU / UDR
+            return (f"TODO: {st.jcl} runs {p}, an IMS utility that {IMS_UTILITIES[p]} (not modelled) "
+                    "-- not run: an IMS database utility step")  # fmt: skip
         if st.runner and st.refused:
             return f"TODO: {st.jcl} runs {p} through {st.runner}, which {st.refused} -- not run: a utility step to port"
         if st.concat_refused:

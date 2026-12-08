@@ -1126,6 +1126,37 @@ def test_command_codes_u_v_f_on_the_c_ssa_answer_the_same_on_both_runtimes(tmp_p
     assert cobol_db == java_db
 
 
+# #4893: command code Q on a lower SSA after the C SSA (`EMP *C(key)` then `SKILL *Q`), calls appended to DLICMD (so after
+# Q82). IBM IMS 15.4 Application Programming APIs, Table 57 marks Q for every get; "Q command code": Q holds the segment until
+# the commit point and "IMS ignores Q in non-data sharing batch programs", so with one program the call answers as the same
+# call without Q; "C command code": the key is the path "qualified on their keys", so the SSAs after it keep their own codes.
+# Written from that text before either runtime ran it.
+CQ_LOWER_STEPS = [
+    ("GU", "C-CE1 S-SKQ", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GN", "C-CE1 S-SKQ", "IOA", "SHOW1", "[  ] S2JAVA"),  # forward from S1COBOL: the next skill of E001
+    ("GHU", "C-CE1 S-SKQ", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GU", "C-CX9 S-SKQ", "IOA", "SHOW1", "[GE]"),  # a get that fails answers GE as ever
+]
+CQ_LOWER_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CQ_LOWER_STEPS, 83)]
+
+
+@E2E
+def test_command_code_q_on_a_lower_ssa_after_c_answers_the_same_on_both_runtimes(tmp_path):
+    cpath = _cpath(CQ_LOWER_STEPS)  # CPATH_ITEMS already holds C-CE1 and C-CX9
+    item = """       01  S-SKQ.
+           05 FILLER             PIC X(11) VALUE 'SKILL   *Q '.
+"""
+
+    def edit(s: str) -> str:
+        return cpath(_swap("       LINKAGE SECTION.", item + "       LINKAGE SECTION.")(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CQ_LOWER_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CQ_LOWER_EXPECTED
+    assert cobol_db == java_db
+
+
 # #4893: U or V on a lower SSA after C stays refused by name on both runtimes (only the C SSA itself takes them: it is
 # qualified, so IBM ignores them there; a lower SSA beside C is not modelled).
 @E2E

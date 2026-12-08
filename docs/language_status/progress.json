@@ -1,5 +1,5 @@
 {
- "commit": "eba2f4337",
+ "commit": "9e367432c",
  "components": {
   "capabilities": {
    "groups": [
@@ -1122,15 +1122,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-08T01:44:57Z",
+  "as_of": "2026-12-08T01:57:13Z",
   "core": {
-   "closed": 271,
-   "open": 11,
+   "closed": 272,
+   "open": 10,
    "total": 282
   },
   "core_last_window": {
-   "closed": 4,
-   "net_closed": 3,
+   "closed": 5,
+   "net_closed": 4,
    "opened": 1
   },
   "core_milestone": {
@@ -1146,7 +1146,7 @@
    "4893": "open",
    "4894": "open"
   },
-  "eta": "26 days",
+  "eta": "18 days",
   "frontier": {
    "closed": 154,
    "found_last_window": 19,
@@ -1440,9 +1440,9 @@
     "total": 0
    },
    {
-    "closed": 8,
+    "closed": 9,
     "number": 42,
-    "open": 1,
+    "open": 0,
     "title": "Night Shift \ud83c\udf19 \u2014 CardDemo's nightly in the translation proofs",
     "total": 9
    },
@@ -1580,7 +1580,12 @@
     },
     "stale": 0,
     "system": {
-     "chain_proven": [],
+     "chain_proven": [
+      "COMBTRAN",
+      "CREASTMT",
+      "INTCALC",
+      "TRANREPT"
+     ],
      "job_cases": [
       "CREASTMT",
       "CREASTMT-FORGED",
@@ -1594,15 +1599,49 @@
      ],
      "jobs": 55,
      "levels": {
-      "S0": 55,
-      "S1": null,
-      "S2": 0,
+      "S0": 40,
+      "S1": 11,
+      "S2": 4,
       "S3": null,
       "S4": null
      },
      "measured": [
       "S0",
+      "S1",
       "S2"
+     ],
+     "s1_counts": {
+      "flow": {
+       "answered": 9,
+       "modelled_no_tests": 46
+      },
+      "flow_matches": 55,
+      "holes_by_kind": {
+       "application": 3,
+       "build": 11,
+       "runner": 2,
+       "utility": 26
+      },
+      "jobs": 55,
+      "no_hole": 13,
+      "not_measured": 0,
+      "tested": 55,
+      "wired_both": 13
+     },
+     "wired_jobs": [
+      "CBEXPORT",
+      "CBIMPORT",
+      "CBPAUP0J",
+      "CREASTMT",
+      "INTCALC",
+      "LOADPADB",
+      "MNTTRDB2",
+      "POSTTRAN",
+      "READACCT",
+      "READCARD",
+      "READCUST",
+      "READXREF",
+      "WAITSTEP"
      ]
     },
     "translated_whole": 42
@@ -1645,15 +1684,27 @@
      "jobs": 0,
      "levels": {
       "S0": 0,
-      "S1": null,
+      "S1": 0,
       "S2": 0,
       "S3": null,
       "S4": null
      },
      "measured": [
       "S0",
+      "S1",
       "S2"
-     ]
+     ],
+     "s1_counts": {
+      "flow": {},
+      "flow_matches": 0,
+      "holes_by_kind": {},
+      "jobs": 0,
+      "no_hole": 0,
+      "not_measured": 0,
+      "tested": 0,
+      "wired_both": 0
+     },
+     "wired_jobs": []
     },
     "translated_whole": 10
    },
@@ -1695,15 +1746,36 @@
      "jobs": 46,
      "levels": {
       "S0": 46,
-      "S1": null,
+      "S1": 0,
       "S2": 0,
       "S3": null,
       "S4": null
      },
      "measured": [
       "S0",
+      "S1",
       "S2"
-     ]
+     ],
+     "s1_counts": {
+      "flow": {
+       "modelled_no_tests": 40,
+       "modelled_tests": 1,
+       "refused": 4,
+       "unacted": 1
+      },
+      "flow_matches": 41,
+      "holes_by_kind": {
+       "application": 1,
+       "build": 9,
+       "utility": 36
+      },
+      "jobs": 46,
+      "no_hole": 0,
+      "not_measured": 0,
+      "tested": 46,
+      "wired_both": 0
+     },
+     "wired_jobs": []
     },
     "translated_whole": 31
    },
@@ -1745,15 +1817,33 @@
      "jobs": 29,
      "levels": {
       "S0": 29,
-      "S1": null,
+      "S1": 0,
       "S2": 0,
       "S3": null,
       "S4": null
      },
      "measured": [
       "S0",
+      "S1",
       "S2"
-     ]
+     ],
+     "s1_counts": {
+      "flow": {
+       "modelled_no_tests": 24,
+       "modelled_tests": 5
+      },
+      "flow_matches": 29,
+      "holes_by_kind": {
+       "build": 21,
+       "utility": 8
+      },
+      "jobs": 29,
+      "no_hole": 0,
+      "not_measured": 0,
+      "tested": 29,
+      "wired_both": 0
+     },
+     "wired_jobs": []
     },
     "translated_whole": 31
    },
@@ -1795,15 +1885,33 @@
      "jobs": 3,
      "levels": {
       "S0": 3,
-      "S1": null,
+      "S1": 0,
       "S2": 0,
       "S3": null,
       "S4": null
      },
      "measured": [
       "S0",
+      "S1",
       "S2"
-     ]
+     ],
+     "s1_counts": {
+      "flow": {
+       "modelled_no_tests": 1,
+       "modelled_tests": 2
+      },
+      "flow_matches": 3,
+      "holes_by_kind": {
+       "build": 1,
+       "utility": 2
+      },
+      "jobs": 3,
+      "no_hole": 0,
+      "not_measured": 0,
+      "tested": 3,
+      "wired_both": 0
+     },
+     "wired_jobs": []
     },
     "translated_whole": 5
    },
@@ -1845,15 +1953,33 @@
      "jobs": 8,
      "levels": {
       "S0": 8,
-      "S1": null,
+      "S1": 0,
       "S2": 0,
       "S3": null,
       "S4": null
      },
      "measured": [
       "S0",
+      "S1",
       "S2"
-     ]
+     ],
+     "s1_counts": {
+      "flow": {
+       "modelled_no_tests": 6,
+       "modelled_tests": 2
+      },
+      "flow_matches": 8,
+      "holes_by_kind": {
+       "build": 4,
+       "utility": 4
+      },
+      "jobs": 8,
+      "no_hole": 0,
+      "not_measured": 0,
+      "tested": 8,
+      "wired_both": 0
+     },
+     "wired_jobs": []
     },
     "translated_whole": 28
    },
@@ -1895,15 +2021,32 @@
      "jobs": 10,
      "levels": {
       "S0": 10,
-      "S1": null,
+      "S1": 0,
       "S2": 0,
       "S3": null,
       "S4": null
      },
      "measured": [
       "S0",
+      "S1",
       "S2"
-     ]
+     ],
+     "s1_counts": {
+      "flow": {
+       "modelled_no_tests": 10
+      },
+      "flow_matches": 10,
+      "holes_by_kind": {
+       "build": 7,
+       "runner": 3
+      },
+      "jobs": 10,
+      "no_hole": 0,
+      "not_measured": 0,
+      "tested": 10,
+      "wired_both": 0
+     },
+     "wired_jobs": []
     },
     "translated_whole": 7
    }
@@ -2025,6 +2168,6 @@
   "ladder": "docs/language_status/evidence_report/<estate>/report.json (evidence_report.py, generated branch)",
   "mutation": "docs/language_status/mutation_scores.json",
   "rules": "docs/language_status/cobolrt_rules.json",
-  "system": "S0: the estate's JCL jobs (estate_size.py jcl_jobs); job cases: tests/equivalence/jobs/*.json (#4268); S2 counts a job only from a recorded chain proof, and no CI job records one yet (the det sweep proves step cases); S1, S3, S4 are not measured (#8888)"
+  "system": "S0: the estate's JCL jobs (estate_size.py jcl_jobs); S1: s1_wired.py (tests/fixtures/s1_wired.json, no_hole and flow_matches); S2: s2_job_proofs.py (tests/fixtures/s2_job_proofs.json, passing job cases in tests/equivalence/jobs/*.json intersected with the JCL census); S3 and S4 are not measured yet (#8888)"
  }
 }

@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `eba2f4337` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `9e367432c` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -37,6 +37,20 @@ Test estates, written to break the translator and so never in the denominator ab
 | Test estate | Programs | L0 | L1 | L2 | L3 | L4 | L5 |
 |---|---|---|---|---|---|---|---|
 | `cics-crucible` | 139 | 3 | 51 | 0 | 0 | 83 | 2 |
+
+## System ladder (S0-S4)
+
+Rated per JCL job (a second axis beside L0-L5). Source: S0: the estate's JCL jobs (estate_size.py jcl_jobs); S1: s1_wired.py (tests/fixtures/s1_wired.json, no_hole and flow_matches); S2: s2_job_proofs.py (tests/fixtures/s2_job_proofs.json, passing job cases in tests/equivalence/jobs/*.json intersected with the JCL census); S3 and S4 are not measured yet (#8888).
+
+| Estate | Jobs | S0 | S1 (wired) | S1 detail (no hole / flow) | S2 (chain) | S3 | S4 |
+|---|---|---|---|---|---|---|---|
+| `aws-mainframe-modernization-carddemo` | 55 | 40 | 11 | 13/55 no hole, 55/55 flow | 4 | not measured | not measured |
+| `cics-async-api-credit-card-application-example` | 0 | 0 | 0 | 0/0 no hole, 0/0 flow | 0 | not measured | not measured |
+| `cics-banking-sample-application-cbsa` | 46 | 46 | 0 | 0/46 no hole, 41/46 flow | 0 | not measured | not measured |
+| `cics-genapp` | 29 | 29 | 0 | 0/29 no hole, 29/29 flow | 0 | not measured | not measured |
+| `dbb-mortgage-application` | 3 | 3 | 0 | 0/3 no hole, 3/3 flow | 0 | not measured | not measured |
+| `example-health-apis` | 8 | 8 | 0 | 0/8 no hole, 8/8 flow | 0 | not measured | not measured |
+| `zecs` | 10 | 10 | 0 | 0/10 no hole, 10/10 flow | 0 | not measured | not measured |
 
 
 Code we had never seen when we met it, never in the denominator above. L1 is measured from first contact; L2
@@ -135,12 +149,12 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-08T01:44:57Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-08T01:57:13Z.
 
-- `scope:core`: 11 open, 271 closed.
+- `scope:core`: 10 open, 272 closed.
 - Milestone 28: 0 open, 136 closed.
-- Last 7 days: 1 opened, 4 closed, net +3 closed.
-- ETA (open / net closure rate): **26 days**.
+- Last 7 days: 1 opened, 5 closed, net +4 closed.
+- ETA (open / net closure rate): **18 days**.
 
 ## 5. Gap Atlas
 

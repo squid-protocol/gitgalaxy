@@ -1,5 +1,5 @@
 {
- "commit": "d87e189b0",
+ "commit": "ebcda9bae",
  "components": {
   "capabilities": {
    "groups": [
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-08T16:02:03Z",
+  "as_of": "2026-12-08T16:37:21Z",
   "core": {
    "closed": 273,
    "open": 16,
@@ -1629,8 +1629,9 @@
        "build": 6,
        "db2-sql": 1,
        "ftp": 1,
+       "ims-utility": 1,
        "runner": 2,
-       "utility": 6
+       "utility": 5
       },
       "jobs": 55,
       "no_hole": 37,

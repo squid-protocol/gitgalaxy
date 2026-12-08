@@ -1173,7 +1173,63 @@ def test_a_literate_haskell_file_is_read_without_its_prose():
     assert [s.line for s in miner.haskell_shapes(latex)] == [3, 4]
 
 
+def _elixir_keys(source):
+    pytest.importorskip("tree_sitter_language_pack")
+    return [s.key for s in sorted(miner.elixir_shapes(source), key=lambda s: (s.line, s.span or s.anchor))]
+
+
+def test_elixir_import_forms_have_their_own_shapes():
+    source = (
+        b"alias A.{B, C}\nalias D, as: E\nimport F, only: [f: 1]\nrequire :g\nuse H, otp_app: :x\n"
+        b"alias __MODULE__.I\ndefmacro m(x) do\n  quote do\n    import unquote(x)\n  end\nend\n"
+    )
+    assert _elixir_keys(source) == [
+        "import:alias+multi",
+        "import:alias+as",
+        "import:import+only",
+        "import:require+erlang",
+        "import:use+opts",
+        "import:alias+module-self",
+        "import:import+dynamic+in-function+in-quote",
+    ]
+
+
+def test_elixir_call_heads_and_the_places_that_hold_them():
+    source = (
+        b"x |> trim |> M.up()\nM.f()\n:lists.sum(x)\n__MODULE__.g()\nmod.run()\nfun.(1)\n"
+        b'a(&b/1)\na(&C.d/2)\napply(M, :f, [])\n"#{e()}"\ndefdelegate h(x), to: M\n'
+        b"def i(x) when j(x), do: k(x)\n"
+    )
+    assert _elixir_keys(source) == [
+        "call:pipe-bare",
+        "call:remote+in-pipe",
+        "call:remote",
+        "call:erlang",
+        "call:self-module",
+        "call:variable-module",
+        "call:anonymous",
+        "call:name",
+        "call:capture",
+        "call:name",
+        "call:capture",
+        "call:apply",
+        "call:name+in-interpolation",
+        "call:delegate",
+        "call:name+in-guard",
+        "call:name+in-do-keyword",
+    ]
+
+
+def test_elixir_text_that_only_looks_like_a_call_has_no_shape():
+    source = (
+        b"@spec f(integer()) :: String.t()\n@behaviour B\ndef f(a) do\n  user.name\n"
+        b'  <<n::binary-size(a)>> = "g() # alias H"\n  # i()\nend\n'
+    )
+    assert _elixir_keys(source) == []
+
+
 CALL_FIXTURES = {
+    "elixir": b"a(1)\nM.b()\n:c.d()\nx |> e\nf.(2)\ng(&H.i/1)\n",
     "haskell": b"f n = g n\nh = do\n  M.act\n  a `b` c\n  d $ e\n",
     "apex": b"class P {\n  void f() {\n    g();\n    a.b();\n    a.b().c();\n    new G(1);\n    this.g();\n  }\n}\n",
     "fortran": b"subroutine f\n  call g\n  x = h(1)\n  call a%b()\nend\n",
@@ -1286,6 +1342,10 @@ def test_ruby_words_that_are_not_counted_are_named(tmp_path):
 
 # Every import and decorator form the extractors key, per language: one head token each.
 HEAD_FIXTURES = {
+    "elixir": (
+        b"alias A\nalias B.{C, D}\nalias E, as: F\nimport G\nimport H, only: [h: 1]\nrequire I\nuse J\n"
+        b"use K, a: 1\n# alias L\n"
+    ),
     "haskell": (
         b"import A\nimport B (b)\nimport C hiding (c)\nimport qualified D as E\nimport F qualified\n"
         b'import "p" G\nimport {-# SOURCE #-} H\nimport safe I\n-- import J\n'
@@ -1452,6 +1512,9 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
             "import/foreign_import",
             "a foreign import binds a foreign symbol: it loads no module",
         ),
+        ("elixir", b"f(require)\n", "require/arguments", "`require` is a name here, not a directive"),
+        ("elixir", b"def use(x), do: x\n", "use/call", "the head a definition declares"),
+        ("elixir", b"use()\n", "use/call", "no operand: no module is named"),
         ("dart", b"var part = 1;\n", "part/initialized_identifier", "`part` is a name here, not a directive"),
         (
             "dart",

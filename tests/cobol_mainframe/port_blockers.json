@@ -1989,6 +1989,19 @@
       "refused_by_name": false,
       "new_class": false,
       "summary": "The DUSRSECJ job could not be a job case: the harness ran no IEFBR14 or IEBGENER step, and both IDCAMS implementations refused DEFINE CLUSTER with REUSE or a cluster-level CISZ. Fix: leading utility steps carry sequential datasets by DSN into the IDCAMS steps, and the two parameters are accepted (an alternate index over a REUSE cluster stays refused)."
+    },
+    {
+      "id": "P132",
+      "estate": "aws-mainframe-modernization-carddemo",
+      "after_round": 3,
+      "side": "harness",
+      "class": "vsam",
+      "programs": [],
+      "issue": null,
+      "fixed_by": "#10523",
+      "refused_by_name": false,
+      "new_class": false,
+      "summary": "The CARDFILE, CUSTFILE and TRANFILE jobs could not be job cases: the harness refused their two SDSF steps, which close and re-open CICS files around the IDCAMS load. Fix: an SDSF step of CEMT SET FILE state commands runs on neither side and is reported as not issued (register X79, assumed); any other SDSF step is still refused."
     }
   ]
 }

@@ -828,7 +828,7 @@ Source: `language-crucible@v1.9.0`, `rack/rack@a9833c8f3bd6b6d1e0ab35de00a1f1a16
 | 36 | 36 | 0 | `call:name+block+parenthesized` | bare-name-call | **UNCOVERED** |
 | 34 | 34 | 0 | `call:local+bang+parenthesized` | receiver-qualified-call | **UNCOVERED** |
 | 34 | 25 | 0 | `call:self+no-parens` | other-call-shape | CALL-RB-017, CALL-RB-022, CALL-RB-135 |
-| 33 | 33 | 0 | `call:new+no-parens` | other-call-shape | CALL-RB-014, CALL-RB-043, CALL-RB-073, CALL-RB-074, CALL-RB-091, CALL-RB-092, CALL-RB-093, CALL-RB-094, CALL-RB-097, CALL-RB-098, CALL-RB-099, CALL-RB-141 |
+| 33 | 33 | 0 | `call:new+no-parens` | other-call-shape | CALL-RB-014, CALL-RB-043, CALL-RB-073, CALL-RB-074, CALL-RB-091, CALL-RB-092, CALL-RB-093, CALL-RB-094, CALL-RB-097, CALL-RB-098, CALL-RB-099, CALL-RB-141, CALL-RB-148 |
 | 33 | 33 | 0 | `call:writer` | callee-not-written | CALL-RB-032, CALL-RB-102, CALL-RB-103, CALL-RB-104, CALL-RB-105, CALL-RB-107, CALL-RB-113 |
 | 32 | 32 | 0 | `call:expression-attribute+block+in-block+no-parens` | other-call-shape | **UNCOVERED** |
 | 32 | 32 | 0 | `call:new+command+in-block` | constructor-call | **UNCOVERED** |
@@ -2068,7 +2068,7 @@ Import and decorator tokens with no shape: 0.
 
 Source: `language-crucible@v1.9.0`, `circe/circe@4e8d5262f0f2c49589739edbcd0d80b8a6392a0a` (259 files).
 
-97 shapes, 83 uncovered; 7535 of 17040 occurrences (44.2%) have a catalog entry.
+97 shapes, 82 uncovered; 7537 of 17040 occurrences (44.2%) have a catalog entry.
 
 | count | tags.scm | tokens | shape | family | catalog |
 |---:|---:|---:|---|---|---|
@@ -2162,7 +2162,7 @@ Source: `language-crucible@v1.9.0`, `circe/circe@4e8d5262f0f2c49589739edbcd0d80b
 | 2 | 0 | 0 | `call:other+in-body+multiline` | bare-name-call | **UNCOVERED** |
 | 2 | 0 | 0 | `call:selector+in-body+multiline+type-args` | other-call-shape | **UNCOVERED** |
 | 2 | 0 | 0 | `call:selector+in-body+trailing-block+type-args` | other-call-shape | **UNCOVERED** |
-| 2 | 0 | 0 | `call:this+in-method+trailing-block` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:this+in-method+trailing-block` | other-call-shape | CALL-SCA-016 |
 | 1 | 0 | 0 | `call:chained+in-body+type-args` | other-call-shape | **UNCOVERED** |
 | 1 | 0 | 0 | `call:curried+in-lambda+multiline` | bare-name-call | **UNCOVERED** |
 | 1 | 0 | 0 | `call:name+in-given+type-args` | other-call-shape | **UNCOVERED** |
@@ -2980,6 +2980,82 @@ Import and decorator tokens with no shape: 54.
 |---:|---|---|
 | 45 | `source/command_name` | the operand is an expression: no file is named |
 | 9 | `./command_name` | the operand is an expression: no file is named |
+
+## solidity
+
+Source: `language-crucible@v1.9.0`, `OpenZeppelin/openzeppelin-contracts@4858ab13a5ad897f59753028f6315f9d487c4322` (449 files).
+
+63 shapes, 33 uncovered; 7935 of 8102 occurrences (97.9%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 3399 | 0 | 0 | `call:name+in-function` | bare-name-call | CALL-SOL-001, CALL-SOL-003, CALL-SOL-004 |
+| 986 | 0 | 0 | `call:member+in-function+receiver-type` | receiver-qualified-call | CALL-SOL-007 |
+| 968 | 0 | 0 | `call:member+in-function+receiver-name` | receiver-qualified-call | CALL-SOL-008, CALL-SOL-009 |
+| 670 | 0 | 670 | `import:import+named+parent` | relative-path | IMP-SOL-015 |
+| 497 | 0 | 0 | `call:member+in-function+receiver-chained` | chained-call | CALL-SOL-010 |
+| 212 | 0 | 0 | `call:member+in-function+receiver-super` | self-receiver-call | CALL-SOL-006 |
+| 133 | 0 | 133 | `import:import+named+relative` | relative-path | IMP-SOL-007 |
+| 131 | 0 | 0 | `call:type-named+in-function` | bare-name-call | CALL-SOL-025 |
+| 118 | 0 | 0 | `call:modifier+bare+in-function` | other-call-shape | CALL-SOL-017 |
+| 118 | 0 | 0 | `call:name+in-function+multiline` | bare-name-call | CALL-SOL-002 |
+| 90 | 0 | 0 | `call:name+in-constructor` | bare-name-call | CALL-SOL-020 |
+| 80 | 0 | 0 | `call:modifier+args+in-constructor` | bare-name-call | CALL-SOL-018 |
+| 71 | 0 | 71 | `import:import+relative` | relative-path | IMP-SOL-001, IMP-SOL-011 |
+| 69 | 0 | 0 | `call:member+in-function+receiver-member` | receiver-qualified-call | CALL-SOL-011 |
+| 69 | 0 | 69 | `import:import+named+package` | path-with-dirs | IMP-SOL-017 |
+| 60 | 0 | 60 | `import:import+list+named+parent` | relative-path | IMP-SOL-016 |
+| 45 | 0 | 0 | `call:member+in-function+multiline+receiver-name` | receiver-qualified-call | **UNCOVERED** |
+| 40 | 0 | 0 | `call:name+in-modifier` | bare-name-call | CALL-SOL-021 |
+| 36 | 0 | 0 | `call:member+in-function+multiline+receiver-type` | receiver-qualified-call | CALL-SOL-034 |
+| 32 | 0 | 0 | `call:member+in-function+receiver-index` | bare-name-call | CALL-SOL-012 |
+| 31 | 0 | 31 | `import:import+bare+named` | path-with-dirs | IMP-SOL-018 |
+| 28 | 0 | 0 | `call:modifier+args+in-function` | bare-name-call | CALL-SOL-016 |
+| 23 | 0 | 0 | `call:member+in-function+receiver-this` | self-receiver-call | CALL-SOL-005 |
+| 22 | 0 | 0 | `call:name+outside-function` | bare-name-call | CALL-SOL-024 |
+| 14 | 0 | 0 | `call:member+in-function+multiline+receiver-chained` | callee-not-written | **UNCOVERED** |
+| 14 | 0 | 0 | `call:new+in-function` | constructor-call | CALL-SOL-014, CALL-SOL-015 |
+| 13 | 0 | 0 | `call:member+in-function+multiline+receiver-super` | callee-not-written | **UNCOVERED** |
+| 12 | 0 | 0 | `call:member+in-function+options+receiver-name` | other-call-shape | CALL-SOL-013 |
+| 11 | 0 | 0 | `call:member+in-function+multiline+receiver-this` | self-receiver-call | **UNCOVERED** |
+| 8 | 0 | 0 | `call:name+multiline+outside-function` | bare-name-call | **UNCOVERED** |
+| 7 | 0 | 0 | `call:member+in-function+receiver-cast` | chained-call | CALL-SOL-033 |
+| 7 | 0 | 0 | `call:member+in-function+receiver-expression` | chained-call | **UNCOVERED** |
+| 7 | 0 | 7 | `import:import+parent` | relative-path | IMP-SOL-002 |
+| 6 | 0 | 0 | `call:member+in-constructor+receiver-name` | receiver-qualified-call | **UNCOVERED** |
+| 6 | 0 | 0 | `call:type-named+in-function+multiline` | bare-name-call | **UNCOVERED** |
+| 5 | 0 | 0 | `call:member+outside-function+receiver-type` | receiver-qualified-call | **UNCOVERED** |
+| 5 | 0 | 0 | `call:name+in-fallback` | bare-name-call | CALL-SOL-022, CALL-SOL-023 |
+| 4 | 0 | 0 | `call:base+in-inheritance` | bare-name-call | CALL-SOL-019 |
+| 4 | 0 | 0 | `call:member+in-constructor+receiver-type` | receiver-qualified-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:modifier+bare+in-constructor` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:computed+array-access+in-function` | bare-name-call | CALL-SOL-026 |
+| 3 | 0 | 0 | `call:member+in-constructor+receiver-chained` | chained-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:member+in-function+options+receiver-chained` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:member+in-function+options+receiver-index` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:type-named+in-constructor` | bare-name-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:type-named+outside-function` | bare-name-call | **UNCOVERED** |
+| 3 | 0 | 3 | `import:import+bare+list+named` | path-with-dirs | **UNCOVERED** |
+| 3 | 0 | 3 | `import:import+list+named+package` | path-with-dirs | **UNCOVERED** |
+| 2 | 0 | 0 | `call:member+in-constructor+multiline+receiver-name` | receiver-qualified-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:member+in-function+multiline+receiver-member` | receiver-qualified-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:member+in-modifier+receiver-chained` | chained-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:member+outside-function+receiver-name` | receiver-qualified-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:new+in-constructor` | constructor-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:type-named+in-modifier` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 2 | `import:import+list+multiline+named+parent` | relative-path | **UNCOVERED** |
+| 2 | 0 | 2 | `import:import+list+named+relative` | relative-path | **UNCOVERED** |
+| 1 | 0 | 0 | `call:member+in-function+multiline+options+receiver-chained` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:member+in-function+multiline+options+receiver-expression` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:member+in-function+multiline+receiver-cast` | chained-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:member+in-function+options+receiver-cast` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:new+in-function+multiline` | constructor-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:new+outside-function` | constructor-call | **UNCOVERED** |
+| 1 | 0 | 1 | `import:import+list+multiline+named+package` | path-with-dirs | **UNCOVERED** |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 0.
 
 ## powershell
 

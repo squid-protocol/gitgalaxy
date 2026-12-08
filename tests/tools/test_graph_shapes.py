@@ -853,7 +853,74 @@ def test_powershell_keys_cover_loads_and_every_call_head():
     ]
 
 
+def _solidity_keys(source):
+    return [s.key for s in sorted(miner.solidity_shapes(source), key=lambda s: (s.line, s.span or s.anchor))]
+
+
+def test_solidity_keys_cover_imports_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    imports = (
+        b'import "./A.sol";\nimport "../B.sol" as B;\nimport {C} from "@s/p/C.sol";\nimport {D, E as F} from "d/D.sol";\n'
+        b'import * as G from "./G.sol";\nimport {\n    H\n} from "../H.sol";\n'
+    )
+    assert _solidity_keys(imports) == [
+        "import:import+relative",
+        "import:import+alias+parent",
+        "import:import+named+package",
+        "import:import+alias+bare+list+named",
+        "import:import+relative+star",
+        "import:import+multiline+named+parent",
+    ]
+    calls = (
+        b"contract P is Q(1) {\n    uint v = init();\n    constructor() R(2) {}\n    modifier m() { check(); _; }\n"
+        b"    fallback() external { f(); }\n    function g() external m onlyRole(K) {\n"
+        b"        a();\n        this.b();\n        super.c();\n        lib.d();\n        Lib.e();\n        s.t.u();\n"
+        b"        x().y();\n        z[0].w();\n        address(this).h();\n        string.concat(p);\n"
+        b"        ok || super.i();\n        t.call{value: 1}(p);\n        new Foo{salt: k}();\n        IToken(o);\n"
+        b"        ops[0]();\n        run(\n            1);\n    }\n}\n"
+    )
+    body = "in-function"
+    assert _solidity_keys(calls) == [
+        "call:base+in-inheritance",
+        "call:name+outside-function",
+        "call:modifier+args+in-constructor",
+        "call:name+in-modifier",
+        "call:name+in-fallback",
+        "call:modifier+bare+in-function",
+        "call:modifier+args+in-function",
+        f"call:name+{body}",
+        f"call:member+{body}+receiver-this",
+        f"call:member+{body}+receiver-super",
+        f"call:member+{body}+receiver-name",
+        f"call:member+{body}+receiver-type",
+        f"call:member+{body}+receiver-member",
+        f"call:name+{body}",  # `x()`, then the call on its result
+        f"call:member+{body}+receiver-chained",
+        f"call:member+{body}+receiver-index",
+        f"call:member+{body}+receiver-cast",
+        f"call:member+{body}+receiver-type",
+        f"call:member+{body}+receiver-super",
+        f"call:member+{body}+options+receiver-name",
+        f"call:new+{body}+options",
+        f"call:type-named+{body}",
+        f"call:computed+array-access+{body}",
+        f"call:name+{body}+multiline",
+    ]
+
+
+def test_solidity_text_that_only_looks_like_a_call_or_import_has_no_shape():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b'// import "./a.sol"; f();\ncontract P {\n    string s = "f()";\n    function g() external returns (uint) {\n'
+        b"        emit Moved(1);\n        revert Denied(2);\n        uint256(1);\n        address(this);\n"
+        b"        payable(o);\n        type(P).max;\n        new uint[](3);\n        new bytes(3);\n"
+        b"        assembly { let r := add(mload(0), 2) }\n    }\n}\n"
+    )
+    assert miner.solidity_shapes(source) == []
+
+
 CALL_FIXTURES = {
+    "solidity": b"contract P {\n    function f() public {\n        g();\n        a.b();\n    }\n}\n",
     "objective-c": b"@implementation P\n- (void)f {\n    g();\n    [self a];\n}\n@end\n",
     "powershell": b"function f {\n    Get-Thing\n    $a.b()\n    [A]::c()\n    Run-It `\n        1\n}\n",
     "shell": b"f() {\n    g\n}\n",
@@ -1050,6 +1117,10 @@ HEAD_FIXTURES = {
         b"import a.B;\nimport static a.B.c;\nimport a.*;\nimport static a.B.*;\nimport a.b.C;\nimport a.b.*;\n"
         b"import static a.b.C.d;\nimport static a.b.*;\nclass P {}\n"
     ),
+    "solidity": (
+        b'import "./A.sol";\nimport "../B.sol" as B;\nimport {C} from "@s/p/C.sol";\nimport {D, E as F} from "d/D.sol";\n'
+        b'import * as G from "./G.sol";\nimport {\n    H\n} from "../H.sol";\nimport "I.sol"; import "J.sol";\ncontract P {}\n'
+    ),
     "go": (
         b'package p\nimport "a"\nimport b "b/c"\nimport . "d"\nimport _ "e"\nimport `f`\nimport "C"\n'
         b'import (\n\t"g"\n\th "i"\n)\nimport (\n)\n'
@@ -1233,6 +1304,10 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
             "perl",
             b"# use A;\nmy $s = 'require B;';\nmy %h = (use => 1, no => 2, do => 3);\n$o->require(1);\n"
             b"=pod\n\nuse C;\n\n=cut\n__END__\nuse D;\n",
+        ),
+        (
+            "solidity",
+            b'// import "./a.sol";\n/* import "./b.sol"; */\ncontract P {\n    string s = "import \'./c.sol\';";\n    uint importCount;\n}\n',
         ),
         ("go", b'package p\n// import "a"\nvar x = "import \\"b\\""\nvar y = `import "c"`\nvar importPath = 1\n'),
         (

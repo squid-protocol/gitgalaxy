@@ -6,6 +6,7 @@ The corpus and the JCL here are our own fixtures; the committed cases are checke
 from __future__ import annotations
 
 import json
+import re
 import sys
 import types
 from pathlib import Path
@@ -21,7 +22,7 @@ import progress_report
 import s2_job_proofs
 
 CASES = sorted((TOOLS.parent / "equivalence" / "jobs").glob("carddemo-job-*.json"))
-LOADS = {"acctfile", "discgrp", "tcatbalf", "trancatg", "trantype", "xreffile"}
+LOADS = {"acctfile", "cardfile", "custfile", "discgrp", "tcatbalf", "trancatg", "tranfile", "trantype", "xreffile"}
 
 JCL = """//LOAD    JOB 'X'
 //S1      EXEC PGM=IDCAMS
@@ -131,6 +132,61 @@ def test_a_jcl_the_harness_does_not_model_is_refused_by_name(old, new, why, tmp_
     assert old in JCL
     rc, report, seen = _run(tmp_path, monkeypatch, _job(), jcl=JCL.replace(old, new, 1))
     assert rc == 1 and not seen and why in report["steps"][0]["stopped"]
+
+
+def _sdsf(name="CLOSE", commands=("/F CICSA,'CEMT SET FIL(F1 ) CLO'",), exec_="PGM=SDSF", dds=None):
+    dds = (
+        ["//ISFOUT   DD SYSOUT=*", "//CMDOUT   DD SYSOUT=*", "//ISFIN    DD *", *commands, "/*"] if dds is None else dds
+    )
+    return "\n".join([f"//{name:<8}EXEC {exec_}", *dds]) + "\n"
+
+
+def _with_sdsf(step):
+    return JCL.replace("//S1      EXEC", step + "//S1      EXEC", 1)
+
+
+def test_sdsf_file_state_steps_run_on_neither_side_and_are_reported(tmp_path, monkeypatch):
+    verbs = "OP OPE OPEN CL CLO CLOS CLOSE CLOSED ENA ENAB ENABL ENABLE ENABLED DIS DISA DISAB DISABL DISABLE DISABLED"
+    commands = [f"/F CICSA,'CEMT SET FIL(F1 ) {v}'" for v in verbs.split()]
+    commands += [" /MODIFY CICSA,'CEMT SET FILE(F2) OPEN'", "", "/f cicsa,'cemt set fi(f3) clo'"]
+    first, middle, last = _sdsf("FIRST", commands), _sdsf("MIDDLE"), _sdsf("LAST", dds=[
+        "//STEPLIB  DD DISP=SHR,DSN=SYS1.ISF", "//ISFIN    DD DATA", "/F CICSA,'CEMT SET FIL(F1) OPE'", "/*"])  # fmt: skip
+    jcl = _with_sdsf(first).replace("//S3      EXEC", middle + "//S3      EXEC", 1) + last
+    rc, report, seen = _run(tmp_path, monkeypatch, _job(), jcl=jcl)
+    step = report["steps"][0]
+    assert rc == 0 and report["proven"] is True, step
+    assert step["jcl_steps"] == [0, 0, 0, 0] and len(seen[0][3]) == 3
+    assert len(step["sdsf_not_issued"]) == len([c for c in commands if c]) + 2
+    assert ej_job.jcl_idcams_steps(jcl) == ej_job.jcl_idcams_steps(JCL)
+
+
+_ISFIN = ["//ISFIN    DD *", "/F CICSA,'CEMT SET FIL(F1) CLO'", "/*"]
+
+
+@pytest.mark.parametrize(
+    ("step", "why"),
+    [
+        (_sdsf(commands=["/F CICSA,'CEMT SET PROG(P1) NEWCOPY'"]), "not a CEMT SET FILE"),
+        (_sdsf(commands=["/F CICSA,'CEMT SET FIL(F1) CLO'", "DA OJOB"]), "SDSF command `DA OJOB`"),
+        (_sdsf(commands=["/F CICSA,'CEMT SET FIL(*) CLO'"]), "not a CEMT SET FILE"),
+        (_sdsf(exec_="PGM=SDSF,PARM='++24,80'"), "with no other operand"),
+        (_sdsf(exec_="PGM=SDSF,COND=(0,NE)"), "with no other operand"),
+        (_sdsf(dds=["//OUT      DD DSN=APP.OUT,DISP=SHR", *_ISFIN]), "SDSF DD OUT"),
+        (_sdsf(dds=["//ISFOUT   DD DUMMY", *_ISFIN]), "SDSF DD ISFOUT"),
+        (_sdsf(dds=["//ISFIN    DD DSN=APP.CMDS,DISP=SHR"]), "SDSF DD ISFIN"),
+        (_sdsf(dds=["//ISFOUT   DD SYSOUT=*"]), "one in-stream ISFIN"),
+        (_sdsf(dds=[*_ISFIN, *_ISFIN]), "one in-stream ISFIN"),
+        (_sdsf(commands=[]), "one in-stream ISFIN"),
+    ],
+)
+def test_an_sdsf_step_the_harness_does_not_model_is_refused_by_name(step, why):
+    with pytest.raises(ej_job.Unsupported, match=re.escape(why)):
+        ej_job.jcl_idcams_steps(_with_sdsf(step))
+
+
+def test_a_job_of_sdsf_steps_alone_is_refused():
+    with pytest.raises(ej_job.Unsupported, match="needs an IDCAMS step"):
+        ej_job.jcl_idcams_steps(_sdsf())
 
 
 def test_a_partial_record_in_the_corpus_input_is_refused(tmp_path, monkeypatch):

@@ -124,7 +124,11 @@ library names included (unlike Kotlin's trailing lambda, #6266); a dotted type n
 (`package a.b {`, `extends a.B {`) is not a call. The receiver-less form (`synchronized {..}`, `intercept[E] {..}`,
 #10126) is read where an expression may start: not a declaration, parent, type ascription or refinement, and not after
 another operand. Infix `xs map {..}` (also `lock synchronized {..}`, `"a" in {..}`) is read when a non-keyword operand (a name, a
-closing `)` `]` `}` or a literal) and a space precede the name on its line; it carries no receiver. `xs.map:`, a `{` on the next line and a bare
+closing `)` `]` `}` or a literal) and a space precede the name on its line; it carries no receiver.
+A Scala 3 colon argument (#10126) is read when deeper-indented lines follow: `xs.foreach:` and `xs.map: x =>` call
+`foreach` / `map`; a receiver-less `locally:` only in this block form (`self: Base =>` is a self type). A `:` that ends a
+template head, a parent list or a name inside `(` / `[` is not a call, and neither is the one-line `xs.map: x => x`
+(a type ascription). Infix `xs map:`, a `{` on the next line and a bare
 call after a line ending in `,` are not read. A leading infix word on a continuation line is told apart by its deeper
 indent; one written at the same indent is read as a call.
 

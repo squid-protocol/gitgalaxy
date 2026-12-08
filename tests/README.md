@@ -1,89 +1,128 @@
 # GitGalaxy Test Suite
 
-This directory holds the test suite for the GitGalaxy engine — the source of truth behind
-every structural-signature, ReDoS-immunity, and accuracy claim in the main
-[`README.md`](../README.md).
+[GitGalaxy](../README.md) / **tests**
 
-An AST-free, regex/lexical parser has two distinct ways to fail silently: matching the wrong
-thing (false positives, false negatives) and matching pathologically slowly (ReDoS,
-catastrophic backtracking). This suite exists to catch both, for every rule the engine ships,
-rather than asserting the approach is immune to the tradeoffs that come with skipping an AST.
+This folder holds the tests for the GitGalaxy engine, the mainframe pipeline and the COBOL-to-Java proofs.
 
-It validates GitGalaxy's structural extraction rules, enforces ReDoS-immunity bounds across
-the production rule patterns, and checks deterministic output across every language that has
-real structural signatures (the registry also holds pure data formats with nothing to
-signature-match), plus the mainframe pipeline and the COBOL-to-Java proofs. The test count is
-whatever `python -m pytest tests/ --collect-only -q` prints; the language and pattern counts are
-read off `LANGUAGE_DEFINITIONS` in `gitgalaxy/standards/language_standards/`, not written here.
+A regex parser with no AST can fail silently in two ways. It can match the wrong thing, or it can match
+pathologically slowly (ReDoS, catastrophic backtracking). The suite checks both for every rule the engine ships.
 
----
+The test count is whatever `python -m pytest tests/ --collect-only -q` prints. The language and pattern counts are read
+off `LANGUAGE_DEFINITIONS` in `gitgalaxy/standards/language_standards/` and are not written here.
+
+## In this folder
+
+| Folder | What it holds |
+|---|---|
+| [`core_engine/`](core_engine/README.md) | The parsing pipeline, the scoring math, the license gate and the scan timeout |
+| [`extraction/`](extraction/README.md) | Function, class, argument and import extraction, with one pair of test files per language |
+| [`security_auditing/`](security_auditing/README.md) | The security, audit and dependency sensors |
+| [`tools_recorders/`](tools_recorders/README.md) | The output layer: recorders, code generators and the master-DB tables |
+| [`cobol_mainframe/`](cobol_mainframe/README.md) | The mainframe readers and the COBOL-to-Java pipeline; its answer keys are in [`answer_key/`](cobol_mainframe/answer_key/README.md) |
+| [`equivalence/`](equivalence) | The proof cases, one folder each; the CardDemo job-flow case has [its own page](equivalence/jcl/carddemo/README.md) |
+| [`graph_shapes/`](graph_shapes/README.md) | Numbered import and call shapes, each a small fixture with the edges it should produce |
+| [`doom_rosetta/`](doom_rosetta/README.md) | The manifest and pytest gate for the zero-drift check over pinned DOOM ports |
+| [`tools/`](tools) | The repository's own tooling (audit gates, baselines, comparison harnesses) |
+| [`tools/doom_speedrun/`](tools/doom_speedrun/README.md) | The harness that clones, scans and scores the DOOM ports |
+| [`tools/referees/`](tools/referees/README.md) | Independent open-source COBOL parsers scored against the engine and the answer keys |
+| `cics_crucible/` | The [CICS crucible](../docs/language_status/cics_crucible.md): small CICS applications built around known migration traps, held by a ratchet |
+| `cultural_gauntlet/`, `unicode_gauntlet/` | National characters, code pages and cultural conventions (decimal comma, calendars) through the engine and the generated Java |
+
+Root audit gates sit beside these folders. `ruff_audit.py`, `mypy_audit.py`, `signal_contract_audit.py` and
+`dead_key_audit.py` are baseline-gated and run by `tests/tools/audit_check.py`. `test_source_reads.py` checks that no
+tool decodes an estate's bytes lossily (#3813).
 
 ## Index
 
-### 1. `/core_engine` — Parsing and Processing Core
-Covers the engine's core parsing and scoring logic: the AST-free parsers, ReDoS timeouts,
-execution lifecycle, and the risk-scoring math.
+A sample of each suite. Each folder's README has the full list.
 
-* **`test_language_standards_strict.py`** — Registry-wide sanity checks (every regex in `LANGUAGE_DEFINITIONS` compiles), the ReDoS harness's own self-tests, and the one test explicitly written (issue #713) as a single parametrized cross-language test rather than duplicated once per language. The per-language structural-signature tests that used to live here now live in `/extraction/languages` (see below) — split out the same way `/extraction`'s own four gauntlet files were.
-* **`test_detector.py`** — Validates the core extractor. Proves nested functions and nested classes are extracted as their own correctly-scoped nodes rather than being dropped or truncating their enclosing scope, applies blast-radius risk multipliers based on dependency-graph position, and checks the ReDoS line-length limiter.
-* **`test_signal_processor.py`** — Validates the risk-exposure scoring math: no divide-by-zero crashes on zero-signal input, sigmoid overflow clamping at high densities, and logarithmic normalization for git-history-derived time signals.
-* **`test_licensing.py`** — Validates the PolyForm compliance gate, offline HMAC-SHA256 key verification, and CI/CD audit-tripwire behavior for enterprise environments.
-* **`test_chronometer_timeout.py`** — Validates the hard scan timeout: simulates a hanging Git stream and checks that a `SIGKILL` is sent, pipes are flushed, and file descriptors are closed so the process doesn't leak RAM.
+### 1. `core_engine/`
 
-### 2. `/extraction` — Structural Extraction Gauntlets
-Large, parameterized testing matrices that fire thousands of mutated code snippets across
-every supported language, organized into three tiers: **Valid** (does it match real, idiomatic
-code), **Invalid** (does it correctly reject the documented lookalike), and **Pathological**
-(does it survive adversarial or malformed input without hanging).
+| Test | What it checks |
+|---|---|
+| `test_language_standards_strict.py` | Every regex in `LANGUAGE_DEFINITIONS` compiles, the ReDoS harness's self-tests pass, and one parametrized cross-language test holds (#713). The per-language tests live in `extraction/languages/`. |
+| `test_detector.py` | Nested functions and nested classes become their own nodes without truncating the enclosing scope. The ReDoS line-length limiter holds. |
+| `test_signal_processor.py` | The scoring math survives zero-signal input without dividing by zero, clamps overflow at high densities, and normalizes git-history time signals. |
+| `test_licensing.py` | The license gate. A key is verified offline by RSA signature over a SHA-256 digest, then checked for expiry. No key, a valid key, a forged key and a malformed key each take their own route. |
+| `test_chronometer_timeout.py` | The hard scan timeout. A hanging Git stream gets a `SIGKILL`, its pipes are flushed and its file descriptors are closed. |
 
-* **`/extraction/languages`** — One `test_<lang>.py` per language for the four extraction gauntlets below plus a colocated, `_strict`-suffixed `test_<lang>_strict.py` per language — the direct, per-language proof behind every "structural signature" claim GitGalaxy makes (one set per language, sharing a `_strict_harness.py` ReDoS-testing helper module the same way the extraction files share `_extraction_harness.py`). The `_strict` suffix keeps the two sets of basenames from colliding under pytest's default import mode, since this repo has no `tests/__init__.py` anywhere. The `gitgalaxy/standards/language_standards/` package registers the languages and formats; those that define real structural signatures get the strict file (the rest — `json`, `xml`, `csv`, ... — are pure data formats with nothing to structurally signature-match). For every one of those languages, its `_strict`-suffixed test file enforces a strict per-signature template:
-  1. **Positive match** — the rule fires on a realistic snippet of its own documented, included construct.
-  2. **Negative match** — the rule does *not* fire on the documented excluded construct (the false-positive check most naive regex test suites skip entirely).
-  3. **Cross-rule ambiguity** — where two signatures share a token (e.g. C#'s `event ... += handler` firing both `events` and `listeners`), the test asserts the overlap is intentional and named, not an accidental collision.
-  4. **ReDoS immunity** — every rule with an unbounded-looking quantifier is scaled from 2,000 to 100,000+ characters of adversarial input and timed in an isolated, kill-switched subprocess (`assert_redos_immune`), so no rule can hang a real scan. To confirm this timeout doesn't just mask true $O(n^2)$ behavior, a global geometric sweep (`tests/extraction/tools/sweep_redos_scaling.py`) checks that scaling stays linear across all heuristics.
-  This template was initially applied under [epic #518](https://github.com/squid-protocol/gitgalaxy/issues/518), and subsequently deepened with more adversarial matrices (edge-case formatting, noise thresholds, strict boundary checks) under [epic #1071](https://github.com/squid-protocol/gitgalaxy/issues/1071). Both epics turned up and fixed dozens of real, previously-undetected regex bugs along the way — not just theoretical coverage. The full recurring-bug-class checklist this accumulated (16 numbered engine rules, from ReDoS shapes to schema completeness) lives in [`how_to_add_a_language.md`](../gitgalaxy/standards/how_to_add_a_language.md), the canonical spec every one of these tests is written against.
-* **`test_function_extraction.py`** — Proves the engine can pinpoint exact function names while stepping over long attribute chains, explicit return types, and C++ macro noise.
-* **`test_class_extraction.py`** — Proves the engine can isolate the precise name of an object-oriented entity while ignoring inheritance chains, generics, and visibility modifiers.
-* **`test_args_extraction.py`** — Proves the engine can parse large parameter blocks and multi-line lambda closures without a ReDoS spiral from nested parentheses.
-* **`test_dependency_extraction.py`** — Proves the engine can extract the exact file path from an import statement, ignoring aliases and destructuring syntax.
+### 2. `extraction/`
 
-### 3. `/security_auditing` — Threat Intelligence and AppSec
-Validates the vulnerability, compliance, and dependency-audit sensors. These tests check that
-the engine can flag real threat classes using structural pattern-matching, without relying on
-dynamic execution.
+Parametrized matrices in three tiers. **Valid** asks whether a rule matches real, idiomatic code. **Invalid** asks
+whether it rejects the documented lookalike. **Pathological** asks whether it survives malformed input without hanging.
 
-* **`test_dev_agent_firewall.py`** — Validates AI-agent guardrails: flags files whose combined size and complexity would blow an autonomous agent's context budget ($O(N^3)$ scaling), enforces human-in-the-loop gates on high-risk file modifications, and flags mutations to files with low test coverage.
-* **`test_vault_sentinel.py`** — Validates the multi-tiered secrets scanner: a denylist match and a deeper entropy-based scan can each independently halt a pipeline on leaking credentials.
-* **`test_binary_anomaly_detector.py`** — Validates the binary-inspection engine: magic-byte mismatches (e.g. an executable disguised as a `.jpg`) and high-entropy payloads consistent with encryption.
-* **`test_network_risk_sensor.py`** — Validates the dependency-graph math (PageRank, betweenness centrality) without relying on heavy external dependencies.
-* **`test_redos_poison.py`** — Spawns an isolated 8-core multiprocessing pool to run every production rule pattern against classic ReDoS payloads, checking pipeline stability under adversarial input at scale.
+`extraction/languages/` holds one `test_<lang>.py` per language for the four extraction gauntlets, plus one
+`test_<lang>_strict.py` per language that defines structural signatures. Pure data formats (`json`, `xml`, `csv`) get
+no strict file. The `_strict` suffix keeps the two sets of basenames apart, since this repo has no `tests/__init__.py`.
+Each strict file applies one template per signature.
 
-### 4. `/cobol_mainframe` — Legacy Modernization
-The mainframe extraction tools and the COBOL-to-Java pipeline: the generated project, the porting
-tickets and loop, and the equivalence proofs (426 test files as of 2026-11-03; see
-[`cobol_mainframe/readme.md`](cobol_mainframe/readme.md) for the full index, and
-[`equivalence/`](equivalence) for the proof cases). A sample:
+1. **Positive match.** The rule fires on a realistic snippet of its documented, included construct.
+2. **Negative match.** The rule does not fire on the documented excluded construct.
+3. **Cross-rule ambiguity.** Where two signatures share a token (C#'s `event ... += handler` fires both `events` and
+   `listeners`), the test asserts the overlap is intentional and named.
+4. **ReDoS immunity.** Every rule with an unbounded-looking quantifier is timed on 2,000 to 100,000+ characters of
+   adversarial input in a kill-switched subprocess (`assert_redos_immune`). A geometric sweep
+   (`tests/extraction/tools/sweep_redos_scaling.py`) checks that scaling stays linear.
 
-* **`test_cobol_etl_unpacker.py`** — Validates EBCDIC string translation and decoding of `COMP-3` packed-decimal hexadecimal boundaries.
-* **`test_cobol_dag_architect.py`** — Validates topological sorts and dead-branch pruning for mapping exact execution flow.
-* **`test_cobol_jcl_auditor.py` & `test_cobol_jcl_forge.py`** — Validates JCL intent parsing, resource-bloat reduction, and least-privilege JCL generation.
-* **`test_cobol_agent_task_forge.py`** — Validates the context merger for autonomous agents, checking that LLMs receive remediation tickets scoped to what's actually in the code, not speculative instructions.
-* **`test_equivalence*.py`, `test_porting_loop_tooling.py`, `test_mutation_tooling.py`** — The proof that a ported Java program matches its COBOL (records, SYSOUT, CICS screens, fault runs), the porting loop, and mutation testing of the proofs. The end-to-end proofs run with `EQUIVALENCE_E2E=1` (Docker GnuCOBOL + JDK 17).
+The template dates from [epic #518](https://github.com/squid-protocol/gitgalaxy/issues/518) and was deepened under
+[epic #1071](https://github.com/squid-protocol/gitgalaxy/issues/1071). Both epics found and fixed regex bugs that no
+earlier test had caught. The recurring bug classes are the 16 numbered engine rules in
+[`how_to_add_a_language.md`](../gitgalaxy/standards/how_to_add_a_language.md), the spec these tests are written against.
 
-### 4b. Other suites
-* **`/cics_crucible`** — The [CICS crucible](../docs/language_status/cics_crucible.md): small CICS applications built around known migration traps, per side (engine facts, compile, the COBOL under a stub CICS, the generated Java, the ported Java), held by a ratchet.
-* **`/cultural_gauntlet`, `/unicode_gauntlet`** — National characters, code pages and cultural conventions (decimal comma, calendars) through the engine and the generated Java.
-* **`/tools`** — The repository's own tooling (audit gates, baselines, comparison harnesses).
-* **Root audit gates** — `ruff_audit.py`, `mypy_audit.py`, `signal_contract_audit.py`, `dead_key_audit.py` (baseline-gated, run by `tests/tools/audit_check.py`), and `test_source_reads.py` (no lossy decode of an estate's bytes, #3813).
+| Test | What it checks |
+|---|---|
+| `test_function_extraction.py` | Function names, past long attribute chains, explicit return types and C++ macro noise |
+| `test_class_extraction.py` | Class names, past inheritance chains, generics and visibility modifiers |
+| `test_args_extraction.py` | Large parameter blocks and multi-line lambda closures, with no ReDoS from nested parentheses |
+| `test_dependency_extraction.py` | The file path in an import statement, past aliases and destructuring syntax |
 
-### 5. Golden Master Differential Testing (the Language Crucible)
-Everything above is a synthetic unit test — a snippet written by hand to probe one specific
-rule. This section is different: it's the check that the whole engine, wired together,
-produces the right answer on real, unmodified production source code, not just on the
-adversarial strings a test author thought to write.
+### 3. `security_auditing/`
 
-**[`language-crucible`](https://github.com/squid-protocol/language-crucible)** is a companion repository: ~120 real subdirectories of production code (as of 2026-11-04; the corpus's own README is the live count) pulled directly from significant open-source projects (Godot's C++, the Roslyn C# compiler, curl, Kubernetes, Apollo 11's AGC flight software, and dozens more), deliberately left disconnected and uncompilable — the same hostile, dependency-broken state real repos are in. See its own README for the full list of paradigms it's built to stress.
+The sensors read source text and file bytes. They never execute the target code.
 
-GitGalaxy pins that corpus to a tagged release (`v1.8.0` as of 2026-11-23 — the single source of truth is `tests/crucible_pins.toml`, which every crucible/tri-comparison/tree-sitter-accuracy workflow clones against (`python tests/tools/crucible_pins.py get language`; `check` / `sync` keep local checkouts on it); see [`docs/self_scan/BUMPING_THE_CRUCIBLE_PIN.md`](../docs/self_scan/BUMPING_THE_CRUCIBLE_PIN.md) for the full bump checklist, and language-crucible's own `RELEASING.md` for that repo's side of the process) and checks two fixtures into this repo — `tests/golden_master_audit/` and `tests/golden_master_zero_dep_audit/`, each a directory of per-section JSON parts — deterministic snapshots of a full scan over the entire corpus, one for each of the engine's two dependency modes (full-precision and zero-dependency). `tests/test_golden_crucible.py` (driven by the `crucible-audit` GitHub Actions job, which runs in both modes on every non-draft pull request that touches the engine or the fixtures) re-runs `galaxyscope` against a fresh clone of that same pinned corpus and diffs the output against the checked-in snapshot, field by field, down to individual structural-signature counts per file.
+| Test | What it checks |
+|---|---|
+| `test_dev_agent_firewall.py` | AI-agent guardrails: files too large and complex for an agent's context budget, human-in-the-loop gates on high-risk files, and mutations to files with low test coverage |
+| `test_vault_sentinel.py` | The secrets scanner's two stages, a file-name denylist match and a regex content scan. Either one fails the run. There is no entropy check. The lens is mocked here; `test_vault_sentinel_control.py` runs the real detector. |
+| `test_binary_anomaly_detector.py` | Binary inspection: magic-byte mismatches (an executable named `.jpg`) and high-entropy payloads |
+| `test_network_risk_sensor.py` | The dependency-graph math (PageRank, betweenness centrality), including import cycles |
+| `test_redos_poison.py` | Every production rule pattern against classic ReDoS payloads, in a pool of up to 8 worker processes |
 
-**A failing diff means GitGalaxy's output changed on real code.** That's either a regression (fix the engine) or a deliberate improvement (both fixtures get re-blessed with `python tests/tools/crucible_check.py --update --yes`, which regenerates each in its own CI-matched venv — never a blind `cp`, and never `update_golden_master.py` from your default shell, which updates only one fixture). Every bug fixed across [epic #518](https://github.com/squid-protocol/gitgalaxy/issues/518) was verified this way before merging: not just "the new regex passes its own unit test," but "the new regex's output on `godot/`, `roslyn/`, `curl/`, and the rest of the real corpus changed in exactly the way the fix predicts, and nowhere else." `tests/tools/crucible_check.py` is the one-command local equivalent of the CI job, for verifying this before a PR is even opened.
+### 4. `cobol_mainframe/`
+
+The mainframe extraction tools and the COBOL-to-Java pipeline: the generated project, the porting tickets and loop,
+and the equivalence proofs (550 test files as of 2026-12-06).
+
+| Test | What it checks |
+|---|---|
+| `test_cobol_etl_unpacker.py` | EBCDIC string translation and `COMP-3` packed-decimal decoding |
+| `test_cobol_dag_architect.py` | Topological sorts and dead-branch pruning of the execution flow |
+| `test_cobol_jcl_auditor.py`, `test_cobol_jcl_forge.py` | JCL parsing and least-privilege JCL generation |
+| `test_cobol_agent_task_forge.py` | The remediation tickets handed to an agent are scoped to what is in the code |
+| `test_equivalence*.py`, `test_porting_loop_tooling.py`, `test_mutation_tooling.py` | A ported Java program matches its COBOL (records, SYSOUT, CICS screens, fault runs); the porting loop; mutation testing of the proofs. End-to-end proofs run with `EQUIVALENCE_E2E=1` (Docker GnuCOBOL + JDK 17). |
+
+### 5. Golden master (the Language Crucible)
+
+The suites above are synthetic, one hand-written snippet per rule. This check runs the whole engine on real,
+unmodified source.
+
+**[`language-crucible`](https://github.com/squid-protocol/language-crucible)** is a companion repository of ~120 real subdirectories of production code (as of 2026-11-04; its README has the live count). The code comes from open-source projects such as Godot, Roslyn, curl, Kubernetes and the Apollo 11 AGC software. It is left disconnected and uncompilable.
+
+GitGalaxy pins that corpus to a tagged release. The pin lives in `tests/crucible_pins.toml`
+(`python tests/tools/crucible_pins.py get language`), and every crucible, tri-comparison and tree-sitter-accuracy
+workflow clones against it. Two fixtures are checked in, `tests/golden_master_audit/` and
+`tests/golden_master_zero_dep_audit/`, one per dependency mode (full-precision and zero-dependency). Each is a
+deterministic snapshot of a full scan of the corpus, stored as per-section JSON parts.
+
+`tests/test_golden_crucible.py` re-runs `galaxyscope` against a fresh clone of the pinned corpus and diffs the output
+against the snapshot, field by field, down to signature counts per file. The `crucible-audit` GitHub Actions job runs
+it in both modes on every non-draft pull request that touches the engine or the fixtures.
+
+**A failing diff means GitGalaxy's output changed on real code.** That is a regression (fix the engine) or a
+deliberate improvement (re-bless both fixtures with `python tests/tools/crucible_check.py --update --yes`). The command
+regenerates each fixture in its own CI-matched venv. Never copy a fixture by hand, and never run
+`update_golden_master.py` from your default shell, which updates only one fixture. `tests/tools/crucible_check.py` is
+also the local equivalent of the CI job.
+
+To bump the pin, follow [`docs/self_scan/BUMPING_THE_CRUCIBLE_PIN.md`](../docs/self_scan/BUMPING_THE_CRUCIBLE_PIN.md)
+and language-crucible's own `RELEASING.md`.

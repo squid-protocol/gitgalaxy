@@ -1039,6 +1039,7 @@ public final class DetDli {
         out[depth - 1].par = s[0].par;
         out[depth - 1].path = s[0].path; // #4893: D on the C SSA codes the C segment's own level
         out[depth - 1].first = s[0].first;
+        out[depth - 1].noRepl = s[0].noRepl; // #4893: N beside D on the C SSA (a get-hold) leaves the C segment out of the path REPL
         return out;
     }
 
@@ -1099,7 +1100,7 @@ public final class DetDli {
         if (s.length > 1 && s[0].cat != null) {
             for (Ssa x : s) {
                 // #4893: L, and on a get P, Q, U and V, on the C SSA itself are accepted (a unique key: expandCat drops L; P sets parentage at the C segment; Q changes nothing modelled; U / V are ignored on a qualified SSA, expandCat builds fresh SSAs), F too on a GU and an ISRT (it starts from the first twin, and the key is unique); on a lower SSA they stay refused
-                if (x.par && (x != s[0] || isrt) || x.first && (x != s[0] || !(gu || isrt)) || x.last && x != s[0] || x.path && (x != s[0] || isrt) || x.enq && (x != s[0] || isrt) || (x.up || x.vee) && (x != s[0] || isrt) || x.noRepl) {
+                if (x.par && (x != s[0] || isrt) || x.first && (x != s[0] || !(gu || isrt)) || x.last && x != s[0] || x.path && (x != s[0] || isrt) || x.enq && (x != s[0] || isrt) || (x.up || x.vee) && x != s[0] || x.noRepl && x != s[0]) {
                     throw refuse("the command code C beside another SSA with a command code");
                 }
             }
@@ -1124,7 +1125,7 @@ public final class DetDli {
             if (s[i].enq && fn.charAt(0) != 'G') {
                 throw refuse("the command code Q on a " + fn.trim()); // #5233: Q (enqueue) is modelled on the gets, where it changes nothing
             }
-            if ((s[i].up || s[i].vee) && fn.charAt(0) != 'G') {
+            if ((s[i].up || s[i].vee) && fn.charAt(0) != 'G' && !(isrt && s[i].cat != null)) { // #4893: U / V on an ISRT's C SSA (Table 57 allows them on ISRT): ignored, the C SSA is qualified
                 throw refuse("the command code " + (s[i].up ? "U" : "V") + " on a " + fn.trim());
             }
             if (s[i].par && !(gu || gn || isrt || fn.equals("GNP ") || fn.equals("GHNP"))) { // #4893: P on an ISRT is accepted, parentage stays open as after any ISRT
@@ -1136,12 +1137,23 @@ public final class DetDli {
             // #4893: a qualified L takes the last twin that satisfies the qualification, on a GU, GN or GNP below the root
             // #4893: on a GN / GNP it is the first one found going forward
             // #4893: before the last SSA, L is modelled on a GU / GHU only (below the root; at the root IBM disregards it)
-            if (s[i].last && s[i].cat == null && (!(gu || isrt || gn || gnp) || i != s.length - 1 && !((gu || gn || gnp) && !hasUV(s))
+            // #4893: on an ISRT's parent SSAs L is modelled too, qualified or not (the parent is the last twin that satisfies the path), but not beside D (a path insert)
+            if (s[i].last && s[i].cat == null && (!(gu || isrt || gn || gnp) || i != s.length - 1 && !((gu || gn || gnp) && !hasUV(s)) && !(isrt && !hasPath(s))
                     || gnp && SEGS.get(s[i].seg).parent < 0
-                    || s[i].fld >= 0 && isrt)) {
-                throw refuse("the command code L other than on an SSA of a GU, on the last SSA of a GN or ISRT (qualified only on a get) or of a GNP (below the root)");
+                    || s[i].fld >= 0 && isrt && i == s.length - 1)) {
+                throw refuse("the command code L other than on an SSA of a GU or an ISRT's parent, on the last SSA of a GN or ISRT (qualified only on a get) or of a GNP (below the root)");
             }
         }
+    }
+
+    /** Any SSA of the call carries D (a path call). */
+    private static boolean hasPath(Ssa[] s) {
+        for (Ssa x : s) {
+            if (x.path) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Any SSA of the call carries U or V (the current position qualifies it: #5233). */
@@ -1606,10 +1618,16 @@ public final class DetDli {
             if (SEGS.get(s[0].seg).parent >= 0) {
                 throw refuse("an ISRT whose SSAs leave out the root level");
             }
-            parent = firstSatisfying(dbFirst(p.db), null, s, k - 1);
+            // #4893: L on a parent SSA (checkCodes): that level takes the last twin that satisfies it, the walk of descendL (the root disregards L)
+            boolean midL = false;
+            for (int i = 0; i < k - 1; i++) {
+                midL |= s[i].last;
+            }
+            Node[] reached = new Node[1];
+            parent = midL ? descendL(Arrays.copyOf(s, k - 1), 0, ROOTS.get(p.db), reached) : firstSatisfying(dbFirst(p.db), null, s, k - 1);
             if (parent == null) {
                 status(p, "GE");
-                feedback(p, deepest(p.db, s, k - 2));
+                feedback(p, midL ? reached[0] : deepest(p.db, s, k - 2));
                 p.pos = POS_UNKNOWN;
                 p.par = PAR_UNKNOWN;
                 return;

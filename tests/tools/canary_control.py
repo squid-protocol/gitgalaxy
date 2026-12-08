@@ -48,7 +48,7 @@ CHECK_OF = {
     "ruff-audit (format)": "ruff-audit",
     "mypy-audit": "mypy-audit",
     "full-suite": "full-suite",
-    "doc-refs-audit": "doc-refs-audit",
+    "doc-refs-audit": "Small audits",  # #10440: doc-refs-audit runs as a step inside small-audits.yml's `Small audits` job
 }
 RED = frozenset({"failure", "timed_out", "startup_failure", "action_required"})
 HOLD = "ci-gate"  # the shepherd's hold fails a canary on purpose: never a false alarm

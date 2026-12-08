@@ -1,7 +1,9 @@
 ---
-description: "One doc per language describing what GitGalaxy's structural-signature engine actually covers —"
+description: "One doc per language: what GitGalaxy's structural-signature engine detects, what it does not, and how deep the test evidence is."
 ---
 # Language Status
+
+[GitGalaxy](../../README.md) / [docs](../README.md) / **language_status**
 
 One doc per language describing what GitGalaxy's structural-signature engine actually covers —
 what it detects, what it explicitly doesn't, how deep the test evidence is, which closed
@@ -13,7 +15,7 @@ language. Built entirely from primary sources (the `gitgalaxy/standards/language
 commands used to produce each one.
 
 **These are snapshots, not a live view.** The per-language docs record what was measured when they
-were written. `language_standards.py`, the test suite, and issue history all keep moving — re-run
+were written. The `language_standards` package, the test suite, and issue history all keep moving — re-run
 the skill's data-gathering commands rather than trusting a stale page if the answer matters. This
 page keeps no counts; current estate and proof numbers are on the generated
 [`progress.md`](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/progress.md).
@@ -49,7 +51,7 @@ separate infra bug along the way.
 **`jcl.md`'s §10 is the first "Rosetta cross-language consistency" capstone section** — the
 [keyword-rosetta](https://github.com/squid-protocol/keyword-rosetta) control-corpus counterpart
 of §9: not "is extraction accurate on real code?" but "does the engine measure identical planted
-intent the same in this language as in the other 45?" It records the language's measured-bias
+intent the same in this language as in the others?" It records the language's measured-bias
 standing (epic [#2560](https://github.com/squid-protocol/gitgalaxy/issues/2560)'s per-language
 tracking issue), with every deviation classified by cause — real engine bug, missing rule with
 genuine morphology, corpus authoring gap, ledgered intended morphology, or median inflation by
@@ -61,11 +63,11 @@ sweep; the section template is in the `language-status` skill.
 
 **CICS / mainframe estates: read [`cics_mainframe_facts.md`](cics_mainframe_facts.md)** (added
 2026-09-25). The per-language docs cover structural signals. That page covers the mainframe
-**fact channels**: call graph, transactions, CICS resource operations, units of work, DB2 / IMS / MQ
+**fact channels**: call graph, transactions, CICS resource operations, units of work, Db2 / IMS / MQ
 access and field lineage. For each it gives the verification tier (cross-verified, sample-verified
 or draft) per keyed corpus, the estate-completeness scores, and a plain list of what is unsupported
 or unproven. It also covers BMS and CSD, which have no signal doc of their own. `cobol.md`,
-`pli.md`, `hlasm.md` and `jcl.md` each have a §11 summarising their part (`db2_sql.md` §9,
+`pli.md`, `hlasm.md` and `jcl.md` each have a §11 summarizing their part (`db2_sql.md` §9,
 `java.md` §10).
 
 **CICS translation: [`cics_crucible.md`](cics_crucible.md)** (added 2026-09-29, #3989) is generated

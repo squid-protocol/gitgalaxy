@@ -1,5 +1,7 @@
 # CardDemo job-flow case (#7065, slice 3 of #4891)
 
+[GitGalaxy](../../../../README.md) / [tests](../../../README.md) / **equivalence/jcl/carddemo**
+
 Expected run / bypass answers for the CardDemo jobs that carry an EXEC `COND=`, in `scenarios.json`.
 
 ## Basis

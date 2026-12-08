@@ -37,6 +37,8 @@ MIN_RELIABLE_S = 0.05
 REDOS_LIMIT_S = 1.0
 # Fastest-of-N for "this must be fast" checks: noise only adds time (#8210).
 CPU_REPEATS = 3
+# A linearity ratio over its limit is measured again, up to this many times in all (see assert_scales_linearly).
+LINEARITY_ATTEMPTS = 3
 
 
 @contextmanager
@@ -93,22 +95,36 @@ def assert_scales_linearly(
     *,
     max_ratio: float | None = None,
     repeats: int = 5,
+    attempts: int = LINEARITY_ATTEMPTS,
     what: str = "work",
+    clock: Callable[[], float] | None = None,
 ) -> float:
     """Assert `work(large)` costs about `large/small` times `work(small)`, not its square.
 
     The default `max_ratio` is the geometric middle between linear (k) and quadratic (k*k), so a
     quadratic regression is caught at k >= 3 with room for noise on both sides. Pick `small` so that
     `work(small)` takes 50+ ms of CPU (several Windows clock ticks) (MIN_RELIABLE_S floors the denominator).
-    Returns the measured ratio."""
+
+    A measurement over the limit is taken again, up to `attempts` times in all, and the lowest ratio counts. The
+    minimum of `repeats` runs only finds a quiet moment as long as one run, and the large input runs several times
+    longer than the small one, so on a shared runner the large side can miss every quiet window while the small side
+    finds one (#9042: 9.4x, 8.2x and 8.1x against an 8x limit, on three runs of one test that measures 4.4x on an idle
+    box). Noise only adds time, so one measurement under the limit proves the code is not super-linear, and a real
+    quadratic regression reads ~k*k on every attempt and still fails. A passing check costs one measurement.
+    Returns the lowest measured ratio."""
     k = large / small
     limit = max_ratio if max_ratio is not None else k**1.5
-    t_small = max(best_cpu_seconds(lambda: work(small), repeats), MIN_RELIABLE_S)
-    t_large = best_cpu_seconds(lambda: work(large), repeats)
-    ratio = t_large / t_small
+    best = (float("inf"), 0.0, 0.0)  # ratio, t_large, t_small of the attempt with the lowest ratio
+    for _ in range(max(1, attempts)):
+        t_small = max(best_cpu_seconds(lambda: work(small), repeats, clock), MIN_RELIABLE_S)
+        t_large = best_cpu_seconds(lambda: work(large), repeats, clock)
+        best = min(best, (t_large / t_small, t_large, t_small))
+        if best[0] < limit:
+            break
+    ratio, t_large, t_small = best
     assert ratio < limit, (
-        f"{what}: {large} units cost {ratio:.1f}x {small} units (CPU {t_large:.4f}s vs {t_small:.4f}s); "
-        f"linear is ~{k:g}x, quadratic ~{k * k:g}x, limit {limit:g}x"
+        f"{what}: {large} units cost {ratio:.1f}x {small} units (CPU {t_large:.4f}s vs {t_small:.4f}s, the lowest of "
+        f"{attempts} measurements); linear is ~{k:g}x, quadratic ~{k * k:g}x, limit {limit:g}x"
     )
     return ratio
 

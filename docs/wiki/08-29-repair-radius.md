@@ -102,6 +102,7 @@ The size trend appears again (causes under 30 changed lines about 2.1 times, 100
 - **Modest effects.** 1.6 to 2.2 times a baseline for the radius, and weaker for big changes (1.2 to 1.3 at 500 lines or more), partly because a big change has a big neighbourhood.
 - **Selection by habit.** Projects that write `Fixes:` lines are the ones measured; DPDK's near-mandatory trailer gives a different mix of changes from the kernel's.
 - **Static calls.** Calls through function pointers are missing from the call graph, which understates the radius somewhat.
+- **Not static graph centrality.** This page measures empirical post-change repair proximity, not the engine's static graph-centrality metrics (`betweenness_score`, PageRank / `normalized_blast_radius`, file-level `producer_ratio`, `func_fan_in`), which are structural measures and not validated as fix-risk predictors (see issue [#8957](https://github.com/squid-protocol/gitgalaxy/issues/8957)).
 - **Closest earlier work.** Fixes following dependency links near their cause is not new: for example Wen et al., FSE 2019 (Java, the same file and statement level), and Park, Kim and Bae, EMSE 2017 (follow-up fixes and structural dependence). A literature check did not find the function-level call distance against a matched same-file baseline, the callers-versus-callees direction, the size dependence or the shared-name result, but it did not read every paper in full and found nothing is not the same as nothing exists.
 
 ## What it could mean for `gitgalaxy change`

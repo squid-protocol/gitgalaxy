@@ -1,13 +1,13 @@
 ---
 description: "When an application accidentally logs Personally Identifiable Information (PII) like Credit Cards, SSNs, or AWS API Keys, the Incident Response team..."
 ---
-# How to Hunt PII Leaks in Terabyte Log Dumps
+# How to Hunt PII Leaks in Large Log Dumps
 
 When an application accidentally logs Personally Identifiable Information (PII) like Credit Cards, SSNs, or AWS API Keys, the Incident Response team faces a massive logistical problem. 
 
 Standard search tools (like `grep` or Python scripts) choke on multi-gigabyte database dumps because they attempt to decode the entire file into RAM. Furthermore, if a security engineer finds the leak, they cannot safely share the log snippet with the development team without violating PCI-DSS compliance.
 
-GitGalaxy solves this using the **Terabyte Log Scanner**, a specialized tool that streams raw binary at extreme velocities, masks the data on the fly, and calculates temporal exfiltration spikes.
+GitGalaxy solves this using the **PII Leak Hunter** (in `gitgalaxy/tools/log_scanning/`), a streaming tool that scans raw binary lines in bounded memory, masks exposed data on the fly, and reports hourly exposure histograms.
 
 ## The PII Leak Hunter
 
@@ -17,7 +17,7 @@ Instead of loading logs into memory, the `pii_leak_hunter.py` script evaluates m
 Point the hunter at any massive, unindexed `.log`, `.sql`, or `.dump` file.
 
 ```bash
-python gitgalaxy/tools/terabyte_log_scanning/pii_leak_hunter.py /path/to/massive_production.log
+python gitgalaxy/tools/log_scanning/pii_leak_hunter.py /path/to/massive_production.log
 ```
 
 ### 2. Analyze the Exfiltration Spikes
@@ -36,7 +36,7 @@ As the scanner finds PII, it surgically masks the payload (e.g., converting a 16
 
 Because the evidence log is mathematically scrubbed of the actual sensitive data, DevSecOps can safely hand the file directly to the engineering team to fix the logging bug without triggering further compliance violations.
 
-> **Read the full technical specification:** [Terabyte Log Scanner](../04-07-terabyte-log-scanner.md)
+> **Read the full technical specification:** [Log Scanner](../04-07-log-scanner.md)
 
 ---
 

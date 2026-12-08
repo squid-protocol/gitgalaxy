@@ -1,5 +1,7 @@
 # Blog posts
 
+[GitGalaxy](../../../README.md) / [site](../../README.md) / **blog/posts**
+
 One Markdown file per post. The file name (without `.md`) becomes the URL: `my-post.md` is `https://gitgalaxy.io/blog/my-post/`.
 
 ```

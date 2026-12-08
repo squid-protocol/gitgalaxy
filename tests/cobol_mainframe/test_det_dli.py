@@ -1276,7 +1276,7 @@ def test_command_code_f_on_a_lower_ssa_after_c_of_a_gn_is_refused_by_name_on_bot
 # #4893: command code L on the last lower SSA after the C SSA of a GU / GHU (`EMP *C(key)` then `SKILL *L`), calls appended to
 # DLICMD (so after Q82). IBM IMS 15.4 Application Programming APIs, Table 57 marks L for GU / GHU; "L command code": L
 # "specifies that you want the last occurrence of a segment type" under its parent, and "C command code": the SSAs after the
-# C SSA keep their own codes. The call answers as the same path without the C. On a GN the L stays refused by name. Written
+# C SSA keep their own codes. The call answers as the same path without the C. Written
 # from that text before either runtime ran it.
 CLL_LOWER_STEPS = [
     ("GU", "C-CE1 S-SKM", "IOA", "SHOW1", "[  ] S2JAVA"),  # E001's last skill, not the first
@@ -1303,19 +1303,36 @@ def test_command_code_l_on_a_lower_ssa_after_c_answers_the_same_on_both_runtimes
     assert cobol_db == java_db
 
 
+# #4893: command code L on the last lower SSA after the C SSA of a GN / GHN (`EMP *C(key)` then `SKILL *L`), calls appended
+# to DLICMD (so after Q82), the first from the start of the database. IBM IMS 15.4 Application Programming APIs, Table 57
+# marks L for GN / GHN; "L command code": L "specifies that you want the last occurrence of a segment type" under its parent,
+# and "C command code": the SSAs after the C SSA keep their own codes. The call answers as the same path without the C: E001's
+# last skill, not the first (a qualified GN that finds nothing is refused by name, as without the C, so each call starts from the start). Written from that text before either runtime ran it.
+CLG_LOWER_STEPS = [
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GN", "S-PROJ", "IOA", "SHOW1", "[  ] P1ALPHA"),
+    ("GN", "S-PROJ", "IOA", "SHOW1", "[GB]"),  # position is now the start of the database
+    ("GN", "C-CE1 S-SKM", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),  # a GN searches forward from its position: start again
+    ("GN", "S-PROJ", "IOA", "SHOW1", "[  ] P1ALPHA"),
+    ("GN", "S-PROJ", "IOA", "SHOW1", "[GB]"),
+    ("GHN", "C-CE1 S-SKM", "IOA", "SHOW1", "[  ] S2JAVA"),
+]
+CLG_LOWER_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CLG_LOWER_STEPS, 83)]
+
+
 @E2E
-def test_command_code_l_on_a_lower_ssa_after_c_of_a_gn_is_refused_by_name_on_both_runtimes(tmp_path):
-    cpath = _cpath([("GN", "C-CE1 S-SKM", "IOA", "SHOW1", "[  ] S2JAVA")])
+def test_command_code_l_on_a_lower_ssa_after_c_of_a_gn_answers_the_same_on_both_runtimes(tmp_path):
+    cpath = _cpath(CLG_LOWER_STEPS)  # CPATH_ITEMS already holds C-CE1 and C-CX9
 
     def edit(s: str) -> str:
         return cpath(_swap("       LINKAGE SECTION.", CLL_LOWER_ITEM + "       LINKAGE SECTION.")(s))
 
-    why = "the command code C beside another SSA with a command code"
-    with pytest.raises(AssertionError, match=re.escape(why)):
-        _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
-    with pytest.raises(subprocess.CalledProcessError) as e:
-        _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
-    assert why in (e.value.stderr or b"").decode("utf-8")
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CLG_LOWER_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CLG_LOWER_EXPECTED
+    assert cobol_db == java_db
 
 
 # #4893: U or V on a lower SSA after C stays refused by name on both runtimes (only the C SSA itself takes them: it is
@@ -2036,8 +2053,8 @@ def test_command_code_c_with_l_before_a_lower_ssa_answers_the_same_on_both_runti
 
 
 @E2E
-def test_command_code_l_on_a_lower_ssa_beside_c_of_a_gn_is_refused_by_the_java_runtime_and_ggdli(tmp_path):
-    edit = _cl(steps=[], then=("CALL 'CBLTDLI' USING F-GN PCB1 IOA C-CE2 C-SKL",))
+def test_command_code_l_on_a_lower_ssa_beside_c_of_an_isrt_is_refused_by_the_java_runtime_and_ggdli(tmp_path):
+    edit = _cl(steps=[], then=("CALL 'CBLTDLI' USING F-ISRT PCB1 IOA C-CE2 C-SKL",))
     why = "the command code C beside another SSA with a command code"
     with pytest.raises(AssertionError, match=why):
         _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
@@ -2780,7 +2797,7 @@ def _swaps(*pairs: tuple[str, str]):
         # (C-DD before a C naming an EMP is now accepted, #4893: CPATH_D_STEPS) a D SSA that is not an ancestor of the C segment, or is qualified
         (_swap("IOA S-DEPT S-EMP C-SKL", "IOA C-ED C-CE2"), "the command code C other than"),
         (_swap("IOA S-DEPT S-EMP C-SKL", "IOA C-DDQ C-CE2"), "the command code C other than"),
-        (_swap("USING F-GU PCB1 IOA S-DEPT C-EL", "USING F-GN PCB1 IOA C-CE2 C-EL"), "the command code C beside another SSA with a command code"),
+        (_swap("USING F-GU PCB1 IOA S-DEPT C-EL", "USING F-ISRT PCB1 IOA C-CE2 C-EL"), "the command code C beside another SSA with a command code"),
         (_swap("F-ISRT PCB1 IOA C-DQ C-EF", "F-ISRT PCB1 IOA C-CE2"), "the command code C on an ISRT's object segment"),
         # L before the last SSA is modelled on a GU and a GN from the start (#4893), not on a GNP, and not beside U / V
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA S-DEPT C-EL", "CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-DL C-EL"),

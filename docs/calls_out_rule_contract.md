@@ -102,8 +102,12 @@ instance method is an instance-method call and draws no construction. Known miss
 variable named `new`, and an owner that is a module (a module and a class cannot be told apart).
 Classes of one name in different modules are told apart by their full module path (#10123): `Alpha::Widget.new`
 reaches `Alpha::Widget`, written nested or as `class Alpha::Widget`, when exactly one class has that path and no
-longer path ends in it. An unscoped or partly scoped name, a path declared in two files, two such classes in one
-file, and a message sent to the object built are not told apart.
+longer path ends in it. An unscoped or partly scoped name (`Widget.new`, `Inner::Widget.new`) is looked up from
+where the call is written (#10123): the innermost enclosing module or class that declares it wins (Ruby: the nesting
+as written; Crystal: every namespace of the path), and when that class cannot be pinned no other one is picked. A
+rooted `::Widget.new` is never rebound this way. A path declared in two files, two such classes in one file, a name
+found only through an ancestor or at top level, a call inside `class << self`, and a message sent to the object built
+are not told apart.
 A *pattern* is not a call, even though it is spelled like one (#3641, decided by Joe
 2026-09-25): rust `Data::Struct(x) =>` and `Ok(t) =>` in a `match`, and any destructuring
 pattern that only tests or binds, construct nothing. The same `Ok(t)` in an expression is a

@@ -3944,8 +3944,6 @@ class EquivalenceRunTest {{
         }}
     }}
 
-    /** #4173: the task's SQL fault plan, through the det runtime's DetSql (its statements' executions counted
-     *  afresh): false when a fault is planned and the port has no DetSql to take it (the task is then not run). */
     /** #4892: the task's queue manager (cobolrt.cics.DetMq, the stub's ggmq.c), from the scenario's mq.cfg. */
     static void mqAttach(CicsTask task, Path cfg) {{
         try {{
@@ -4009,16 +4007,23 @@ class EquivalenceRunTest {{
         }}
     }}
 
+    /** #4173: the task's SQL fault plan, to every SQL fault hook on the classpath (its statements' executions
+     *  counted afresh): the det runtime's DetSql and, #10482, the forge's repository.db2.Db2Faults a model port calls
+     *  (a model port LINKing a det port has both). False when a fault is planned and the port has neither (the task
+     *  is then not run). */
     static boolean sqlFaultPlan(List<String> plan, Path log) {{
-        try {{
-            Class.forName("{pkg}.cobolrt.sql.DetSql").getMethod("withFaults", List.class, Path.class)
-                    .invoke(null, plan, log);
-            return true;
-        }} catch (ClassNotFoundException e) {{
-            return plan.isEmpty();
-        }} catch (ReflectiveOperationException e) {{
-            throw new IllegalStateException(e);
+        boolean hooked = false;
+        for (String hook : List.of("{pkg}.cobolrt.sql.DetSql", "{pkg}.repository.db2.Db2Faults")) {{
+            try {{
+                Class.forName(hook).getMethod("withFaults", List.class, Path.class).invoke(null, plan, log);
+                hooked = true;
+            }} catch (ClassNotFoundException e) {{
+                // not this port's hook
+            }} catch (ReflectiveOperationException e) {{
+                throw new IllegalStateException(e);
+            }}
         }}
+        return hooked || plan.isEmpty();
     }}
 
     @Test
@@ -4187,7 +4192,7 @@ class EquivalenceRunTest {{
             }}
             if (!sqlFaultPlan(sqlFaults, out.resolve(sc.get("name").asText() + ".faults"))) {{
                 Files.writeString(out.resolve(sc.get("name").asText() + ".hole"),
-                        "this port has no SQL fault hook (cobolrt.sql.DetSql)");
+                        "this port has no SQL fault hook (cobolrt.sql.DetSql, repository.db2.Db2Faults)");
                 continue;  // not judged: recorded, never run unfaulted
             }}
             // one unit of work: a SYNCPOINT ROLLBACK, or an abend that ends the task, backs its changes out
@@ -4406,8 +4411,9 @@ class EquivalenceRunTest {{
 
 def sql_seam_programs(case: dict[str, Any], src: Path) -> set[str]:
     """#4173 x #4188: the task's programs whose Java can take an injected SQL fault -- those that reach Db2
-    through cobolrt's DetSql (det ports). A model port reaches Db2 its own way and has no seam, even when a
-    det-ported program it LINKs to puts DetSql on the classpath."""
+    through cobolrt's DetSql (det ports) or, #10482, call the forge's Db2Faults hook (model ports, the porting
+    rule). A model port that reaches Db2 its own way without the hook has no seam, even when a det-ported program
+    it LINKs to puts DetSql on the classpath."""
     import equivalence_java as ej
 
     out = set()
@@ -4415,7 +4421,7 @@ def sql_seam_programs(case: dict[str, Any], src: Path) -> set[str]:
         if not prog:
             continue
         hits = list(src.rglob(f"{ej._service_class(prog)}.java"))
-        if any(b"DetSql." in h.read_bytes() for h in hits):
+        if any(b"DetSql." in b or b"Db2Faults.at(" in b for b in (h.read_bytes() for h in hits)):
             out.add(prog.upper())
     return out
 
@@ -4434,7 +4440,7 @@ def sql_unjudged(plan: list[str], seams: set[str]) -> str:
     missing = sorted({line.split()[0] for line in plan if line.split() and line.split()[0] not in seams})
     if not missing:
         return ""
-    return f"no SQL fault hook in {', '.join(missing)} (its Java does not reach Db2 through cobolrt.sql.DetSql)"
+    return f"no SQL fault hook in {', '.join(missing)} (its Java neither reaches Db2 through cobolrt.sql.DetSql nor calls repository.db2.Db2Faults.at)"
 
 
 def run_java_cics(case: dict[str, Any], corpus: Path, work: Path, cobol_work: Path, files: list[dict[str, Any]],

@@ -77,6 +77,7 @@ _RUNTIME_HELPERS = (
     "entity/vsam/CobolRecords.java",
     "entity/vsam/CobolEdit.java",
     "repository/db2/Db2Dates.java",  # #3828
+    "repository/db2/Db2Faults.java",  # #10482: the harness's SQL fault hook (the porting rules)
     "util/CobolCompare.java",  # #3986
 )
 

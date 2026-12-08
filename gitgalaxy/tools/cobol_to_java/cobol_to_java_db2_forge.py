@@ -418,6 +418,104 @@ public final class Db2Dates {
 """
 
 
+def db2_faults_source(package: str, name: str = "Db2Faults") -> str:
+    """#10482: `Db2Faults`, the equivalence harness's SQL fault hook for a port written over the forge's project
+    (the det runtime's cobolrt.sql.DetSql has its own). Plain Java 17: no Spring, no cobolrt."""
+    return _DB2_FAULTS.replace("{pkg}", f"{package}.{REPOSITORY_SUBPACKAGE}").replace("{name}", name)
+
+
+_DB2_FAULTS = """package {pkg};
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * #10482: planned Db2 faults. The equivalence harness proves a port against the COBOL program with the same faults
+ * injected on both sides; this is the Java side's hook. A fault plan has one fault per line,
+ * `PROGRAM LINE NTH|* SQLCODE SQLSTATE [TOKEN [SQLERRD3]]`: the NTH execution (`*`: every one) of the EXEC SQL at
+ * LINE of PROGRAM does not run, and the program sees that SQLCODE and SQLSTATE (with TOKEN as SQLERRMC, `-` for
+ * none, and SQLERRD(3)) instead. The harness hands the plan over with withFaults, or, for a batch step, through the
+ * system properties gitgalaxy.sqlfaults.plan and gitgalaxy.sqlfaults.log.
+ *
+ * The rule for the service: call at(PROGRAM, LINE) before EVERY EXEC SQL statement of the program -- cursor
+ * OPEN / FETCH / CLOSE and COMMIT / ROLLBACK included -- with LINE the EXEC SQL's own line in its source member (a
+ * copybook's statement: the copybook's line). A non-null Fault means the statement does not run: set SQLCODE,
+ * SQLSTATE (SQLERRMC / SQLERRML and SQLERRD(3) where the program reads them) from it and change nothing else.
+ */
+public final class {name} {
+
+    /** A planned fault: what the program's SQLCA holds instead of the statement's result. */
+    public record Fault(int sqlcode, String sqlstate, String token, int sqlerrd3) {
+    }
+
+    private static final List<String[]> FAULTS = new ArrayList<>();
+    private static final Map<String, Integer> RUNS = new HashMap<>();
+    private static Path log;
+
+    private {name}() {
+    }
+
+    static {
+        String plan = System.getProperty("gitgalaxy.sqlfaults.plan", "");
+        String to = System.getProperty("gitgalaxy.sqlfaults.log", "");
+        if (!plan.isEmpty()) {
+            try {
+                withFaults(Files.readAllLines(Path.of(plan)), to.isEmpty() ? null : Path.of(to));
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
+    }
+
+    /** The fault plan from here on, each statement's executions counted afresh; each fault that fires is appended
+     *  to `faultLog` (null: not logged). */
+    public static synchronized void withFaults(List<String> plan, Path faultLog) {
+        FAULTS.clear();
+        RUNS.clear();
+        for (String line : plan) {
+            String[] f = line.trim().split("\\\\s+");
+            if (f.length >= 5 && f.length <= 7) {
+                FAULTS.add(f);
+            }
+        }
+        log = faultLog;
+    }
+
+    /** Counts this execution of the EXEC SQL at `line` of `program`: its planned fault, or null (the statement runs). */
+    public static synchronized Fault at(String program, int line) {
+        String key = program.toUpperCase(java.util.Locale.ROOT) + ":" + line;
+        int n = RUNS.merge(key, 1, Integer::sum);
+        String prog = key.substring(0, key.lastIndexOf(':')), at = String.valueOf(line);
+        for (String[] f : FAULTS) {
+            if (f[0].equals(prog) && f[1].equals(at) && ("*".equals(f[2]) || Integer.parseInt(f[2]) == n)) {
+                String token = f.length > 5 && !"-".equals(f[5]) ? f[5] : "";
+                if (token.length() > 70) {
+                    token = token.substring(0, 70);
+                }
+                if (log != null) {
+                    try {
+                        Files.writeString(log, "SQL " + prog + " " + at + " " + n + " " + f[3] + System.lineSeparator(),
+                                StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+                    } catch (IOException e) {
+                        throw new UncheckedIOException(e);
+                    }
+                }
+                return new Fault(Integer.parseInt(f[3]), f[4], token, f.length > 6 ? Integer.parseInt(f[6]) : 0);
+            }
+        }
+        return null;
+    }
+}
+"""
+
+
 def _text_block(sql: str) -> str:
     """A Java text block holding `sql` (Java 15+; the matrix targets 17 and 21)."""
     body = sql.replace("\\", "\\\\").replace('"""', '\\"""')
@@ -468,6 +566,7 @@ class Db2Forge:
                    "declared_in": None, "line": None, "statements": mine}  # fmt: skip
             self.tables.append(self._plan(raw))
         self.dates = self._claim("Db2Dates") if self.tables else ""  # #3828
+        self.faults = self._claim("Db2Faults") if self.tables else ""  # #10482: the harness's SQL fault hook
 
     def _claim(self, name: str) -> str:
         base, n = name, 1
@@ -597,6 +696,7 @@ class Db2Forge:
         repositories = {t.repository: self.repository_source(t) for t in self.tables}
         if self.tables:  # #3828: the character DATE / TIME conversions every repository's caller may need
             repositories[self.dates] = db2_dates_source(self.package, self.target.culture.db2_date_format)
+            repositories[self.faults] = db2_faults_source(self.package, self.faults)
         return {
             ("dto", "db2"): {t.row: self.row_source(t) for t in self.tables if t.row},
             ("repository", "db2"): repositories,
@@ -607,6 +707,6 @@ class Db2Forge:
         if not repos:
             return None
         return {
-            "imports": [f"import {self.package}.{REPOSITORY_SUBPACKAGE}.{r};" for r in repos],
+            "imports": [f"import {self.package}.{REPOSITORY_SUBPACKAGE}.{r};" for r in [*repos, self.faults]],
             "fields": [(r, r[0].lower() + r[1:]) for r in repos],
         }

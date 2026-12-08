@@ -1,0 +1,1234 @@
+# Fortran import and call shapes (#10127). Every source here is ours, free and fixed form.
+
+[[case]]
+id = "IMP-FTN-001"
+kind = "import"
+title = "use at program level"
+shape = "import:use+in-program"
+status = "supported"
+expect = ["app.f90 -> util_mod.f90"]
+[case.files]
+"app.f90" = '''
+program main
+  use util_mod
+  implicit none
+  print *, 1
+end program main
+'''
+"util_mod.f90" = '''
+module util_mod
+contains
+  subroutine log_it(n)
+    integer :: n
+    print *, n
+  end subroutine log_it
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+end module util_mod
+'''
+
+[[case]]
+id = "IMP-FTN-002"
+kind = "import"
+title = "use at module level"
+shape = "import:use"
+status = "supported"
+expect = ["app.f90 -> util_mod.f90"]
+[case.files]
+"app.f90" = '''
+module app_mod
+  use util_mod
+end module app_mod
+'''
+"util_mod.f90" = '''
+module util_mod
+contains
+  subroutine log_it(n)
+    integer :: n
+    print *, n
+  end subroutine log_it
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+end module util_mod
+'''
+
+[[case]]
+id = "IMP-FTN-003"
+kind = "import"
+title = "use inside a subroutine"
+shape = "import:use+in-subroutine"
+status = "supported"
+expect = ["app.f90 -> util_mod.f90"]
+[case.files]
+"app.f90" = '''
+subroutine run()
+  use util_mod
+end subroutine run
+'''
+"util_mod.f90" = '''
+module util_mod
+contains
+  subroutine log_it(n)
+    integer :: n
+    print *, n
+  end subroutine log_it
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+end module util_mod
+'''
+
+[[case]]
+id = "IMP-FTN-004"
+kind = "import"
+title = "use with an only list"
+shape = "import:use+only"
+status = "supported"
+expect = ["app.f90 -> util_mod.f90"]
+[case.files]
+"app.f90" = '''
+module app_mod
+  use util_mod, only: log_it
+end module app_mod
+'''
+"util_mod.f90" = '''
+module util_mod
+contains
+  subroutine log_it(n)
+    integer :: n
+    print *, n
+  end subroutine log_it
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+end module util_mod
+'''
+
+[[case]]
+id = "IMP-FTN-005"
+kind = "import"
+title = "use with an only list that renames"
+shape = "import:use+only+rename"
+status = "supported"
+expect = ["app.f90 -> util_mod.f90"]
+[case.files]
+"app.f90" = '''
+module app_mod
+  use util_mod, only: note => log_it
+end module app_mod
+'''
+"util_mod.f90" = '''
+module util_mod
+contains
+  subroutine log_it(n)
+    integer :: n
+    print *, n
+  end subroutine log_it
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+end module util_mod
+'''
+
+[[case]]
+id = "IMP-FTN-006"
+kind = "import"
+title = "use with a rename and no only"
+shape = "import:use+rename"
+status = "supported"
+expect = ["app.f90 -> util_mod.f90"]
+[case.files]
+"app.f90" = '''
+module app_mod
+  use util_mod, note => log_it
+end module app_mod
+'''
+"util_mod.f90" = '''
+module util_mod
+contains
+  subroutine log_it(n)
+    integer :: n
+    print *, n
+  end subroutine log_it
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+end module util_mod
+'''
+
+[[case]]
+id = "IMP-FTN-007"
+kind = "import"
+title = "use only an operator"
+shape = "import:use+only+operator"
+status = "supported"
+expect = ["app.f90 -> vec_mod.f90"]
+[case.files]
+"app.f90" = '''
+module app_mod
+  use vec_mod, only: operator(+)
+end module app_mod
+'''
+"vec_mod.f90" = '''
+module vec_mod
+  type vec
+    integer :: x
+  end type vec
+  interface operator(+)
+    module procedure add_vec
+  end interface
+contains
+  type(vec) function add_vec(a, b)
+    type(vec), intent(in) :: a, b
+    add_vec%x = a%x + b%x
+  end function add_vec
+end module vec_mod
+'''
+
+[[case]]
+id = "IMP-FTN-008"
+kind = "import"
+title = "use with a double colon"
+shape = "import:use+double-colon"
+status = "supported"
+expect = ["app.f90 -> util_mod.f90"]
+[case.files]
+"app.f90" = '''
+module app_mod
+  use :: util_mod
+end module app_mod
+'''
+"util_mod.f90" = '''
+module util_mod
+contains
+  subroutine log_it(n)
+    integer :: n
+    print *, n
+  end subroutine log_it
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+end module util_mod
+'''
+
+[[case]]
+id = "IMP-FTN-009"
+kind = "import"
+title = "use non_intrinsic"
+shape = "import:use+double-colon+non_intrinsic"
+status = "supported"
+expect = ["app.f90 -> util_mod.f90"]
+[case.files]
+"app.f90" = '''
+module app_mod
+  use, non_intrinsic :: util_mod
+end module app_mod
+'''
+"util_mod.f90" = '''
+module util_mod
+contains
+  subroutine log_it(n)
+    integer :: n
+    print *, n
+  end subroutine log_it
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+end module util_mod
+'''
+
+[[case]]
+id = "IMP-FTN-010"
+kind = "import"
+title = "an intrinsic module is no project file"
+shape = "import:use+double-colon+intrinsic"
+status = "supported"
+why = "The compiler supplies the module; a file that only shares its name is not it."
+expect = []
+[case.files]
+"app.f90" = '''
+module app_mod
+  use, intrinsic :: iso_c_binding
+end module app_mod
+'''
+"iso_c_binding.f90" = '''
+module my_binding
+  integer :: shared_value
+end module my_binding
+'''
+
+[[case]]
+id = "IMP-FTN-011"
+kind = "import"
+title = "USE in another letter case than the module"
+shape = "import:use"
+status = "supported"
+expect = ["app.f90 -> util_mod.f90"]
+[case.files]
+"app.f90" = '''
+module app_mod
+  USE Util_Mod
+end module app_mod
+'''
+"util_mod.f90" = '''
+module util_mod
+contains
+  subroutine log_it(n)
+    integer :: n
+    print *, n
+  end subroutine log_it
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+end module util_mod
+'''
+
+[[case]]
+id = "IMP-FTN-012"
+kind = "import"
+title = "use of a module whose file has another name"
+shape = "import:use"
+status = "supported"
+expect = ["app.f90 -> tools/helpers.f90"]
+[case.files]
+"app.f90" = '''
+module app_mod
+  use util_mod
+end module app_mod
+'''
+"tools/helpers.f90" = '''
+module util_mod
+contains
+  subroutine log_it(n)
+    integer :: n
+    print *, n
+  end subroutine log_it
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+end module util_mod
+'''
+
+[[case]]
+id = "IMP-FTN-013"
+kind = "import"
+title = "include a file"
+shape = "import:include+in-subroutine"
+status = "supported"
+expect = ["app.f90 -> params.inc"]
+[case.files]
+"app.f90" = '''
+subroutine run()
+  include 'params.inc'
+end subroutine run
+'''
+"params.inc" = '''
+  integer, parameter :: limit = 10
+'''
+
+[[case]]
+id = "IMP-FTN-014"
+kind = "import"
+title = "include by a relative path"
+shape = "import:include"
+status = "supported"
+expect = ["src/app.f90 -> inc/params.inc"]
+[case.files]
+"src/app.f90" = '''
+module app_mod
+  include "../inc/params.inc"
+end module app_mod
+'''
+"inc/params.inc" = '''
+  integer, parameter :: limit = 10
+'''
+
+[[case]]
+id = "IMP-FTN-015"
+kind = "import"
+title = "preprocessor include, quoted"
+shape = "import:#include"
+status = "gap"
+issue = 10127
+why = "`_dependency_capture` reads `include` but not the preprocessor's `#include`."
+expect = ["app.F90 -> params.h"]
+observed = []
+[case.files]
+"app.F90" = '''
+#include "params.h"
+module app_mod
+  integer :: shared_value
+end module app_mod
+'''
+"params.h" = '''
+#define LIMIT 10
+'''
+
+[[case]]
+id = "IMP-FTN-016"
+kind = "import"
+title = "preprocessor include in angle brackets"
+shape = "import:#include+system"
+status = "gap"
+issue = 10127
+why = "`_dependency_capture` reads `include` but not the preprocessor's `#include`."
+expect = ["app.F90 -> include/params.h"]
+observed = []
+[case.files]
+"app.F90" = '''
+#include <params.h>
+module app_mod
+  integer :: shared_value
+end module app_mod
+'''
+"include/params.h" = '''
+#define LIMIT 10
+'''
+
+[[case]]
+id = "IMP-FTN-017"
+kind = "import"
+title = "submodule of a parent module"
+shape = "import:submodule"
+status = "supported"
+expect = ["impl.f90 -> base_mod.f90"]
+[case.files]
+"impl.f90" = '''
+submodule (base_mod) base_impl
+end submodule base_impl
+'''
+"base_mod.f90" = '''
+module base_mod
+  integer :: shared_value
+end module base_mod
+'''
+
+[[case]]
+id = "IMP-FTN-018"
+kind = "import"
+title = "submodule of a submodule"
+shape = "import:submodule+nested-parent"
+status = "gap"
+issue = 10127
+why = "The capture takes the ancestor of `submodule (ancestor:parent)` and drops the parent submodule."
+expect = ["impl.f90 -> base_mod.f90", "leaf.f90 -> base_mod.f90", "leaf.f90 -> impl.f90"]
+observed = ["impl.f90 -> base_mod.f90", "leaf.f90 -> base_mod.f90"]
+[case.files]
+"leaf.f90" = '''
+submodule (base_mod:base_impl) leaf_impl
+end submodule leaf_impl
+'''
+"base_mod.f90" = '''
+module base_mod
+  integer :: shared_value
+end module base_mod
+'''
+"impl.f90" = '''
+submodule (base_mod) base_impl
+end submodule base_impl
+'''
+
+[[case]]
+id = "IMP-FTN-019"
+kind = "import"
+title = "use in a fixed form source"
+shape = "import:use+in-subroutine"
+status = "supported"
+expect = ["app.f -> util_mod.f90"]
+[case.files]
+"app.f" = '''
+      SUBROUTINE RUN
+      USE UTIL_MOD
+      END
+'''
+"util_mod.f90" = '''
+module util_mod
+contains
+  subroutine log_it(n)
+    integer :: n
+    print *, n
+  end subroutine log_it
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+end module util_mod
+'''
+
+[[case]]
+id = "IMP-FTN-020"
+kind = "import"
+title = "a string that holds a use statement"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.f90" = '''
+program main
+  implicit none
+  print *, 'use util_mod'
+end program main
+'''
+"util_mod.f90" = '''
+module util_mod
+contains
+  subroutine log_it(n)
+    integer :: n
+    print *, n
+  end subroutine log_it
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+end module util_mod
+'''
+
+[[case]]
+id = "IMP-FTN-021"
+kind = "import"
+title = "a commented out use"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.f90" = '''
+module app_mod
+  ! use util_mod
+end module app_mod
+'''
+"util_mod.f90" = '''
+module util_mod
+contains
+  subroutine log_it(n)
+    integer :: n
+    print *, n
+  end subroutine log_it
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+end module util_mod
+'''
+
+[[case]]
+id = "IMP-FTN-022"
+kind = "import"
+title = "a fixed form comment that holds a use"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.f" = '''
+      SUBROUTINE RUN
+C     USE UTIL_MOD
+      END
+'''
+"util_mod.f90" = '''
+module util_mod
+contains
+  subroutine log_it(n)
+    integer :: n
+    print *, n
+  end subroutine log_it
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+end module util_mod
+'''
+
+[[case]]
+id = "IMP-FTN-023"
+kind = "import"
+title = "a variable named like the module"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.f90" = '''
+program main
+  implicit none
+  integer :: util_mod
+  util_mod = 1
+end program main
+'''
+"util_mod.f90" = '''
+module util_mod
+contains
+  subroutine log_it(n)
+    integer :: n
+    print *, n
+  end subroutine log_it
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+end module util_mod
+'''
+
+[[case]]
+id = "CALL-FTN-001"
+kind = "call"
+title = "call from a program"
+shape = "call:subroutine+in-program"
+status = "supported"
+expect = ["app.f90:main -> lib.f90:helper"]
+[case.files]
+"app.f90" = '''
+program main
+  implicit none
+  call helper(1)
+end program main
+'''
+"lib.f90" = '''
+subroutine helper(n)
+  integer :: n
+  print *, n
+end subroutine helper
+'''
+
+[[case]]
+id = "CALL-FTN-002"
+kind = "call"
+title = "call from a subroutine"
+shape = "call:subroutine+in-subroutine"
+status = "supported"
+expect = ["app.f90:run -> lib.f90:helper"]
+[case.files]
+"app.f90" = '''
+subroutine run()
+  call helper(1)
+end subroutine run
+'''
+"lib.f90" = '''
+subroutine helper(n)
+  integer :: n
+  print *, n
+end subroutine helper
+'''
+
+[[case]]
+id = "CALL-FTN-003"
+kind = "call"
+title = "call from a function"
+shape = "call:subroutine+in-function"
+status = "supported"
+expect = ["app.f90:go -> lib.f90:helper"]
+[case.files]
+"app.f90" = '''
+integer function go()
+  call helper(1)
+  go = 0
+end function go
+'''
+"lib.f90" = '''
+subroutine helper(n)
+  integer :: n
+  print *, n
+end subroutine helper
+'''
+
+[[case]]
+id = "CALL-FTN-004"
+kind = "call"
+title = "call with no argument list"
+shape = "call:subroutine+in-subroutine+no-args"
+status = "supported"
+expect = ["app.f90:run -> lib.f90:tick"]
+[case.files]
+"app.f90" = '''
+subroutine run()
+  call tick
+end subroutine run
+'''
+"lib.f90" = '''
+subroutine tick
+  print *, 1
+end subroutine tick
+'''
+
+[[case]]
+id = "CALL-FTN-005"
+kind = "call"
+title = "call guarded by a one line if"
+shape = "call:subroutine+in-if+in-subroutine"
+status = "supported"
+expect = ["app.f90:run -> lib.f90:helper"]
+[case.files]
+"app.f90" = '''
+subroutine run()
+  integer :: n
+  n = 1
+  if (n > 0) call helper(n)
+end subroutine run
+'''
+"lib.f90" = '''
+subroutine helper(n)
+  integer :: n
+  print *, n
+end subroutine helper
+'''
+
+[[case]]
+id = "CALL-FTN-006"
+kind = "call"
+title = "call continued onto a second line"
+shape = "call:subroutine+in-subroutine+multiline"
+status = "supported"
+expect = ["app.f90:run -> lib.f90:helper"]
+[case.files]
+"app.f90" = '''
+subroutine run()
+  call helper( &
+      1)
+end subroutine run
+'''
+"lib.f90" = '''
+subroutine helper(n)
+  integer :: n
+  print *, n
+end subroutine helper
+'''
+
+[[case]]
+id = "CALL-FTN-007"
+kind = "call"
+title = "CALL in another letter case than the definition"
+shape = "call:subroutine+in-subroutine"
+status = "supported"
+expect = ["app.f90:run -> lib.f90:helper"]
+[case.files]
+"app.f90" = '''
+subroutine run()
+  CALL Helper(1)
+end subroutine run
+'''
+"lib.f90" = '''
+subroutine helper(n)
+  integer :: n
+  print *, n
+end subroutine helper
+'''
+
+[[case]]
+id = "CALL-FTN-008"
+kind = "call"
+title = "call from a module procedure body"
+shape = "call:subroutine+in-module-procedure"
+status = "gap"
+issue = 10127
+why = "A `module procedure` body is not read as a unit that calls."
+expect = ["impl.f90:go -> lib.f90:helper"]
+observed = []
+[case.files]
+"impl.f90" = '''
+submodule (base_mod) base_impl
+contains
+  module procedure go
+    call helper(1)
+  end procedure go
+end submodule base_impl
+'''
+"base_mod.f90" = '''
+module base_mod
+  interface
+    module subroutine go()
+    end subroutine go
+  end interface
+end module base_mod
+'''
+"lib.f90" = '''
+subroutine helper(n)
+  integer :: n
+  print *, n
+end subroutine helper
+'''
+
+[[case]]
+id = "CALL-FTN-009"
+kind = "call"
+title = "call of a module subroutine through use"
+shape = "call:subroutine+in-subroutine"
+status = "supported"
+expect = ["app.f90:run -> util_mod.f90:log_it"]
+[case.files]
+"app.f90" = '''
+subroutine run()
+  use util_mod
+  call log_it(1)
+end subroutine run
+'''
+"util_mod.f90" = '''
+module util_mod
+contains
+  subroutine log_it(n)
+    integer :: n
+    print *, n
+  end subroutine log_it
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+end module util_mod
+'''
+
+[[case]]
+id = "CALL-FTN-010"
+kind = "call"
+title = "call of a renamed import"
+shape = "call:subroutine+in-subroutine"
+status = "gap"
+issue = 10127
+why = "A `use` rename gives the procedure a local name that nothing resolves back."
+expect = ["app.f90:run -> util_mod.f90:log_it"]
+observed = []
+[case.files]
+"app.f90" = '''
+subroutine run()
+  use util_mod, only: note => log_it
+  call note(1)
+end subroutine run
+'''
+"util_mod.f90" = '''
+module util_mod
+contains
+  subroutine log_it(n)
+    integer :: n
+    print *, n
+  end subroutine log_it
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+end module util_mod
+'''
+
+[[case]]
+id = "CALL-FTN-011"
+kind = "call"
+title = "function reference in an assignment"
+shape = "call:function+in-subroutine"
+status = "supported"
+expect = ["app.f90:run -> lib.f90:square"]
+[case.files]
+"app.f90" = '''
+subroutine run()
+  integer :: v, square
+  v = square(3)
+end subroutine run
+'''
+"lib.f90" = '''
+integer function square(n)
+  integer :: n
+  square = n * n
+end function square
+'''
+
+[[case]]
+id = "CALL-FTN-012"
+kind = "call"
+title = "function reference in an output list"
+shape = "call:function+in-program"
+status = "supported"
+expect = ["app.f90:main -> lib.f90:square"]
+[case.files]
+"app.f90" = '''
+program main
+  implicit none
+  integer :: square
+  print *, square(3)
+end program main
+'''
+"lib.f90" = '''
+integer function square(n)
+  integer :: n
+  square = n * n
+end function square
+'''
+
+[[case]]
+id = "CALL-FTN-013"
+kind = "call"
+title = "function reference in an if condition"
+shape = "call:function+in-if+in-subroutine"
+status = "supported"
+expect = ["app.f90:run -> util_mod.f90:twice"]
+[case.files]
+"app.f90" = '''
+subroutine run()
+  use util_mod
+  if (twice(1) > 1) then
+    print *, 1
+  end if
+end subroutine run
+'''
+"util_mod.f90" = '''
+module util_mod
+contains
+  subroutine log_it(n)
+    integer :: n
+    print *, n
+  end subroutine log_it
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+end module util_mod
+'''
+
+[[case]]
+id = "CALL-FTN-014"
+kind = "call"
+title = "function reference as an argument of a call"
+shape = "call:function+in-subroutine"
+status = "supported"
+expect = ["app.f90:run -> lib.f90:helper", "app.f90:run -> lib.f90:square"]
+[case.files]
+"app.f90" = '''
+subroutine run()
+  integer :: square
+  call helper(square(2))
+end subroutine run
+'''
+"lib.f90" = '''
+subroutine helper(n)
+  integer :: n
+  print *, n
+end subroutine helper
+integer function square(n)
+  integer :: n
+  square = n * n
+end function square
+'''
+
+[[case]]
+id = "CALL-FTN-015"
+kind = "call"
+title = "function reference inside a function"
+shape = "call:function+in-function"
+status = "supported"
+expect = ["app.f90:go -> lib.f90:square"]
+[case.files]
+"app.f90" = '''
+integer function go(n)
+  integer :: n, square
+  go = square(n)
+end function go
+'''
+"lib.f90" = '''
+integer function square(n)
+  integer :: n
+  square = n * n
+end function square
+'''
+
+[[case]]
+id = "CALL-FTN-016"
+kind = "call"
+title = "type-bound subroutine call"
+shape = "call:type-bound+in-subroutine+no-args"
+status = "gap"
+issue = 10127
+why = "`call obj%method` names the type's binding; the engine records no call for it."
+expect = ["app.f90:run -> svc_mod.f90:start"]
+observed = []
+[case.files]
+"app.f90" = '''
+subroutine run()
+  use svc_mod
+  type(svc) :: s
+  call s%start()
+end subroutine run
+'''
+"svc_mod.f90" = '''
+module svc_mod
+  type svc
+  contains
+    procedure :: start
+    procedure :: status
+  end type svc
+contains
+  subroutine start(this)
+    class(svc) :: this
+  end subroutine start
+  integer function status(this, n)
+    class(svc) :: this
+    integer :: n
+    status = n
+  end function status
+end module svc_mod
+'''
+
+[[case]]
+id = "CALL-FTN-017"
+kind = "call"
+title = "type-bound call through a component"
+shape = "call:type-bound+chained+in-subroutine+no-args"
+status = "gap"
+issue = 10127
+why = "`call obj%method` names the type's binding; the engine records no call for it."
+expect = ["app.f90:run -> svc_mod.f90:start"]
+observed = []
+[case.files]
+"app.f90" = '''
+subroutine run()
+  use svc_mod
+  type holder
+    type(svc) :: inner
+  end type holder
+  type(holder) :: h
+  call h%inner%start()
+end subroutine run
+'''
+"svc_mod.f90" = '''
+module svc_mod
+  type svc
+  contains
+    procedure :: start
+    procedure :: status
+  end type svc
+contains
+  subroutine start(this)
+    class(svc) :: this
+  end subroutine start
+  integer function status(this, n)
+    class(svc) :: this
+    integer :: n
+    status = n
+  end function status
+end module svc_mod
+'''
+
+[[case]]
+id = "CALL-FTN-018"
+kind = "call"
+title = "type-bound call on an array element"
+shape = "call:type-bound+element-receiver+in-subroutine+no-args"
+status = "gap"
+issue = 10127
+why = "`call obj%method` names the type's binding; the engine records no call for it."
+expect = ["app.f90:run -> svc_mod.f90:start"]
+observed = []
+[case.files]
+"app.f90" = '''
+subroutine run()
+  use svc_mod
+  type(svc) :: pool(3)
+  call pool(1)%start()
+end subroutine run
+'''
+"svc_mod.f90" = '''
+module svc_mod
+  type svc
+  contains
+    procedure :: start
+    procedure :: status
+  end type svc
+contains
+  subroutine start(this)
+    class(svc) :: this
+  end subroutine start
+  integer function status(this, n)
+    class(svc) :: this
+    integer :: n
+    status = n
+  end function status
+end module svc_mod
+'''
+
+[[case]]
+id = "CALL-FTN-019"
+kind = "call"
+title = "type-bound function reference"
+shape = "call:member-reference+in-subroutine"
+status = "out-of-contract"
+why = "`a%b(i)` is a component element or a bound function; the text of the site cannot say which, and the engine reads it as a component."
+expect = ["app.f90:run -> svc_mod.f90:status"]
+observed = []
+[case.files]
+"app.f90" = '''
+subroutine run()
+  use svc_mod
+  type(svc) :: s
+  integer :: v
+  v = s%status(1)
+end subroutine run
+'''
+"svc_mod.f90" = '''
+module svc_mod
+  type svc
+  contains
+    procedure :: start
+    procedure :: status
+  end type svc
+contains
+  subroutine start(this)
+    class(svc) :: this
+  end subroutine start
+  integer function status(this, n)
+    class(svc) :: this
+    integer :: n
+    status = n
+  end function status
+end module svc_mod
+'''
+
+[[case]]
+id = "CALL-FTN-020"
+kind = "call"
+title = "call in a fixed form source with a column six continuation"
+shape = "call:subroutine+in-subroutine+multiline"
+status = "supported"
+expect = ["app.f:RUN -> lib.f90:helper"]
+[case.files]
+"app.f" = '''
+C     DRIVER
+      SUBROUTINE RUN
+      CALL HELPER(
+     $     1)
+      END
+'''
+"lib.f90" = '''
+subroutine helper(n)
+  integer :: n
+  print *, n
+end subroutine helper
+'''
+
+[[case]]
+id = "CALL-FTN-021"
+kind = "call"
+title = "a string that holds a call"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.f90" = '''
+subroutine run()
+  print *, 'call helper(1)'
+end subroutine run
+'''
+"lib.f90" = '''
+subroutine helper(n)
+  integer :: n
+  print *, n
+end subroutine helper
+'''
+
+[[case]]
+id = "CALL-FTN-022"
+kind = "call"
+title = "a commented out call"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.f90" = '''
+subroutine run()
+  ! call helper(1)
+  print *, 1
+end subroutine run
+'''
+"lib.f90" = '''
+subroutine helper(n)
+  integer :: n
+  print *, n
+end subroutine helper
+'''
+
+[[case]]
+id = "CALL-FTN-023"
+kind = "call"
+title = "an array element spelled like a function reference"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.f90" = '''
+subroutine run()
+  integer :: square(4), v
+  v = square(3)
+end subroutine run
+'''
+"lib.f90" = '''
+integer function square(n)
+  integer :: n
+  square = n * n
+end function square
+'''
+
+[[case]]
+id = "CALL-FTN-024"
+kind = "call"
+title = "a store into an array another unit shares a name with"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.f90" = '''
+subroutine run()
+  integer, dimension(4) :: square
+  square(3) = 1
+end subroutine run
+'''
+"lib.f90" = '''
+integer function square(n)
+  integer :: n
+  square = n * n
+end function square
+'''
+
+[[case]]
+id = "CALL-FTN-025"
+kind = "call"
+title = "an array component spelled like a function reference"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.f90" = '''
+subroutine run()
+  type holder
+    integer :: square(4)
+  end type holder
+  type(holder) :: h
+  integer :: v
+  v = h%square(3)
+end subroutine run
+'''
+"lib.f90" = '''
+integer function square(n)
+  integer :: n
+  square = n * n
+end function square
+'''
+
+[[case]]
+id = "CALL-FTN-026"
+kind = "call"
+title = "a structure constructor"
+shape = "call:constructor+in-subroutine"
+status = "supported"
+expect = ["app.f90:run -> app.f90:point"]
+[case.files]
+"app.f90" = '''
+subroutine run()
+  type point
+    integer :: n
+  end type point
+  type(point) :: v
+  v = point(3)
+end subroutine run
+'''

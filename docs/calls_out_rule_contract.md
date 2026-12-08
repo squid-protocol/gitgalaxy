@@ -149,6 +149,12 @@ reserved word (`return {`, `or ""`). An argument on the next line is not read. G
 `println "x"`) and trailing closures (`xs.each {`, `node {`) are not read (#10126): the first needs statement-position
 and declaration rules, and the tree-sitter-groovy reference cannot score the second.
 
+F# applies a function without parentheses (#10126). Beside `f(`, only the forms whose syntax alone proves an
+application are read: the right operand of `|>`, `||>` and `|||>` (`xs |> List.map g` calls `map`); the name that
+starts an expression before `<|`, `<||` or `<|||`; and a function with an argument after `do!`, `return!`, `yield!`,
+`match!`, `let! p =`, `use! p =` or `and! p =`. Plain application (`f a b`), the name in `a b <| c`, a bare
+`return! task`, `>>` / `<<` operands and custom operators such as `<|>` or `|>>` are not read.
+
 **C4 · A transfer is not a call.** An unconditional jump that does not return (`goto`, COBOL
 `GO TO`, assembly `jmp`, AGC `TC Q` used as a return) is not an invocation. The branch contract
 (#2822) says the same. **Where the jump's target is a callable unit, the transfer is kept
@@ -256,6 +262,7 @@ the engine extracts into a persisted per-file fact bumps that language's number,
 |---|---|---|
 | C-style | `CALLS_OUT_C_STYLE` `\b(name)\s*\(` | the C-family languages, from ada to zig |
 | Ruby | `CALLS_OUT_RUBY`: `obj.name`, `name(`, `name?`/`name!`, a statement-opening command (`puts x`), a bare name given a block (`run do`, `wrap {}`, #3641); never any other bare word (#3377) | ruby |
+| F# | `CALLS_OUT_FSHARP`: `name(`, the operand of a pipe, a function with an argument after a bang keyword (#10126) | fsharp |
 | CALL verb | `CALLS_OUT_CALL_VERB` | assembly, fortran, pli, rexx, db2_sql |
 | command position | `CALLS_OUT_COMMAND_POSITION` + a keyword `_calls_out_ignore` | tcl, powershell, livecode |
 | lisp | `CALLS_OUT_LISP_FAMILY` | scheme |

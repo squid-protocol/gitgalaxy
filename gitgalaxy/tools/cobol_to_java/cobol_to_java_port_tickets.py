@@ -418,6 +418,26 @@ def bidi_rules(data: dict[str, Any] | None) -> list[str]:
     ]
 
 
+def db2_fault_rules(imports: list[str], program: str) -> list[str]:
+    """#10482: the equivalence harness injects planned SQL faults on both sides; a port written over the forge's
+    project takes them through the generated Db2Faults hook. One rule, for a program whose service imports it."""
+    hook = next((c for c in imports if c.rsplit(".", 1)[-1].startswith("Db2Faults") and ".repository.db2." in c), "")
+    if not hook:
+        return []
+    name = hook.rsplit(".", 1)[-1]
+    return [
+        (
+            f"Before EVERY embedded SQL statement of this program -- each EXEC SQL, cursor OPEN / FETCH / CLOSE and "
+            f'COMMIT / ROLLBACK included -- call {name}.at("{program.upper()}", line) ({hook}), with line the EXEC '
+            "SQL's own line in its listing (a statement in a copybook: the copybook's line). A non-null Fault means the "
+            "statement does not run: set SQLCODE and SQLSTATE from it (and SQLERRMC / SQLERRML from token, SQLERRD(3) "
+            "from sqlerrd3, where the program reads them) and change nothing else -- no row read or written, no host "
+            "variable moved. The proof injects the same faults into the original program; a port that skips the call "
+            "cannot be proven on them (#10482)."
+        )
+    ]
+
+
 def option_rules(options: list[dict[str, Any]]) -> list[str]:
     """#3828: one rule per CBL / PROCESS option that changes what the program computes."""
     line_of = {str(o.get("option")): o.get("line") for o in options}
@@ -714,6 +734,7 @@ def build_ticket(key: str, skeleton: dict[str, Any], java_dir: Path, package: st
     rules += collating_sequence_rules(sequences)  # #4035
     rules += multibyte_rules(target.get("data"))  # #3985
     rules += bidi_rules(target.get("data"))  # #3987
+    rules += db2_fault_rules(_imports(java, package), key)  # #10482
     if (target.get("culture") or {}).get("rounding") == "half_even":  # #3819: a declared deviation
         rules.append(
             "This migration declares culture.rounding: half_even (a deviation from COBOL): a plain ROUNDED "

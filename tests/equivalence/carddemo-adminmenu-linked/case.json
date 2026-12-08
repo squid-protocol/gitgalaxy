@@ -1,0 +1,128 @@
+{
+ "kind": "cics",
+ "corpus": "aws-mainframe-modernization-carddemo",
+ "program": "COADM01C",
+ "program_source": "app/cbl/COADM01C.cbl",
+ "copy_dirs": [
+  "app/cpy",
+  "app/cpy-bms"
+ ],
+ "transid": "CA00",
+ "clock": "2022/07/18 10:30:15.00",
+ "csd": "app/csd/CARDDEMO.CSD",
+ "datasets": {},
+ "commarea": {
+  "segments": [
+   {
+    "copybook": "app/cpy/COCOM01Y.cpy",
+    "record": "CARDDEMO-COMMAREA"
+   }
+  ]
+ },
+ "screens": {
+  "COADM1A": {
+   "copybook": "app/cpy-bms/COADM01.CPY",
+   "input": "COADM1AI",
+   "output": "COADM1AO"
+  }
+ },
+ "scenarios": [
+  {
+   "name": "link-first-entry",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CC00",
+    "CDEMO-FROM-PROGRAM": "COSGN00C",
+    "CDEMO-USER-ID": "ADMIN001",
+    "CDEMO-USER-TYPE": "A",
+    "CDEMO-PGM-CONTEXT": 0
+   },
+   "why": "#9630: the `first-entry` input, entered by LINK (the case is `linked`): COADM01C runs as a LINKed program, so its DFHCOMMAREA is the caller's and the COMMAREA hand-back (caBack) runs"
+  },
+  {
+   "name": "link-bytes-full-area-with-tail",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CC00",
+    "CDEMO-FROM-PROGRAM": "COSGN00C",
+    "CDEMO-USER-ID": "ADMIN001",
+    "CDEMO-USER-TYPE": "A",
+    "CDEMO-PGM-CONTEXT": 0
+   },
+   "link_bytes": true,
+   "commarea_tail_hex": "4142434445464748494A",
+   "why": "#9630: COADM01C as a LINKed program handed its COMMAREA as raw bytes (`link_bytes`): the area is the 160 bytes of its layout and ten past them, so the port's raw-link entry (a byte[] longer than DFHCOMMAREA keeps the surplus in `beyond`) and caBack (which hands the tail back) run; carddemo-adminmenu is a terminal transaction and its typed model port has no byte[] entry"
+  },
+  {
+   "name": "link-bytes-option-1-with-tail",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CC00",
+    "CDEMO-FROM-PROGRAM": "COSGN00C",
+    "CDEMO-USER-ID": "ADMIN001",
+    "CDEMO-USER-TYPE": "A",
+    "CDEMO-PGM-CONTEXT": 1
+   },
+   "receive": {
+    "COADM1A": {
+     "OPTIONI": "1"
+    }
+   },
+   "link_bytes": true,
+   "commarea_tail_hex": "4142434445464748494A",
+   "why": "#9630: the same raw-byte LINK entry with option 1 keyed, so the XCTL path carries the longer area"
+  },
+  {
+   "name": "link-short-commarea-146",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CC00",
+    "CDEMO-FROM-PROGRAM": "COSGN00C",
+    "CDEMO-USER-ID": "ADMIN001",
+    "CDEMO-USER-TYPE": "A",
+    "CDEMO-PGM-CONTEXT": 1
+   },
+   "receive": {
+    "COADM1A": {
+     "OPTIONI": "1"
+    }
+   },
+   "commarea_length": 146,
+   "why": "#9630: the `link-short-commarea-146` input entered by LINK (the case is `linked`): the caller passes a COMMAREA shorter than the 160 bytes of the layout, so the port's exact-length restore of the typed area (caBack with restoreCommarea) runs on the way back"
+  },
+  {
+   "name": "link-short-commarea-159",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CC00",
+    "CDEMO-FROM-PROGRAM": "COSGN00C",
+    "CDEMO-USER-ID": "ADMIN001",
+    "CDEMO-USER-TYPE": "A",
+    "CDEMO-PGM-CONTEXT": 1
+   },
+   "receive": {
+    "COADM1A": {
+     "OPTIONI": "1"
+    }
+   },
+   "commarea_length": 159,
+   "why": "#9630: the `link-short-commarea-159` input entered by LINK (the case is `linked`): the caller passes a COMMAREA shorter than the 160 bytes of the layout, so the port's exact-length restore of the typed area (caBack with restoreCommarea) runs on the way back"
+  },
+  {
+   "name": "link-short-commarea-146-first-entry",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CC00",
+    "CDEMO-FROM-PROGRAM": "COSGN00C",
+    "CDEMO-USER-ID": "ADMIN001",
+    "CDEMO-USER-TYPE": "A",
+    "CDEMO-PGM-CONTEXT": 0
+   },
+   "commarea_length": 146,
+   "why": "#9630 (survivor attack): the first-entry input entered by LINK with a 146-byte COMMAREA, no map input keyed: the port's exact-length restore of the typed area on the way back (caBack with restoreCommarea, 0246d32aaf) runs; the keyed-option short scenarios above leave through XCTL first"
+  }
+ ],
+ "notes": "COADM01C as a LINKed program: the COMMAREA sibling of carddemo-adminmenu, which is a terminal transaction (CA00). No CardDemo program LINKs COADM01C by this entry, but any program may, with a COMMAREA, and the det port's raw LINK-entry code is reached only by such an entry (the same shape as carddemo-tranview-linked, carddemo-billpay-linked and carddemo-userlist-linked, #6166). Run it through the det port (`det_port.py run carddemo-adminmenu-linked --work DIR`), never plain `equivalence.py run`. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own.",
+ "linked": true,
+ "startcode": "D"
+}

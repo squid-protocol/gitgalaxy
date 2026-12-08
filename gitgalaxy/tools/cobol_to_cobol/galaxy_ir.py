@@ -792,6 +792,7 @@ class EngineJobFlow:
     disp_abnormal: str | None = None  # #4891: DISP's abnormal-end disposition, None when not coded
     gdgbias: str | None = None  # #4891: a JOB row's GDGBIAS=, as written
     restart: str | None = None  # #4891: a JOB row's RESTART= step, as written (no checkid)
+    typrun: str | None = None  # #10065: a JOB row's TYPRUN=, upper-cased
     rd: str | None = None  # #4891: an EXEC row's RD=, as written
     # #3710: a runner step (IKJEFT01 / DFSRRC00): the programs it runs and how (comma-joined,
     # in order: RUN PROGRAM / TSO CALL / TSO EXEC / DFSRRC00), and a SYSTSIN read from a member.
@@ -1009,6 +1010,19 @@ _DISP_STATUS = re.compile("NEW|OLD|SHR|MOD")
 _DISP_END = re.compile("KEEP|CATLG|DELETE|PASS|UNCATLG")
 _SYSOUT_CLASS = re.compile("[A-Z0-9*]")
 _RUNNER_PROGRAMS = _TSO_RUNNERS | _IMS_RUNNERS
+
+
+def _output_named(ref: str, step: str, named: set) -> bool:
+    """#10086: whether `OUTPUT=ref` names an OUTPUT statement (`*.NAME`: this step's, else the job's; `*.STEP.NAME`).
+    A reference of another shape (a symbol, a deeper qualification) is not judged here: True."""
+    parts = ref[2:].split(".") if ref.startswith("*.") else []
+    if len(parts) == 1:
+        return (step or None, parts[0]) in named or (None, parts[0]) in named
+    if len(parts) == 2:
+        return (parts[0], parts[1]) in named
+    return True
+
+
 _SYMBOL_NAME = re.compile(r"&([A-Z@#$][A-Z0-9@#$]*)", re.I)  # #4891: a JCL symbol's name
 _NEST_LEVELS = 15  # JCL Reference: procedures nest up to 15 levels
 _COND_ON_STEP = re.compile(r"[0-9][ \t]*,[ \t]*[A-Z]{2}[ \t]*,")  # a COND test that names a step
@@ -4933,12 +4947,15 @@ class GalaxyIR:
                 bound.setdefault(current, set()).add(r.dd_name)
         after: dict[tuple, bool] = {}  # (qualifier, ddname) -> the override names a dataset
         dummy: dict[tuple, bool] = {}  # ... or is a DUMMY
+        disp_only: set[tuple] = set()  # ... or codes only a DISP
         mine = False
         for r in rows:
             if (r.in_proc or "").upper() != scope:
                 continue
             if r.kind == "STEP":
                 mine = r is call
+            elif mine and r.dd_name and r.kind == "DD_DISP":  # #10086: merged into the DD it names (`overlaid`)
+                disp_only.add(((r.step_name or "").upper(), r.dd_name))
             elif mine and r.dd_name:
                 key = ((r.step_name or "").upper(), r.dd_name)
                 # DUMMY (and DSN=NULLFILE) replaces the DD in place as a dummy: `job_dds` carries it as one (JCL
@@ -4956,6 +4973,9 @@ class GalaxyIR:
                 return f"codes DD {dd} for step {qualifier}, which procedure {call.proc} has no step named"
             if not has_dsn and not dummy[(qualifier, dd)] and dd in bound.get(target or "", set()):
                 return f"overrides DD {target}.{dd}, which names a dataset, with a statement that names none"
+        for qualifier, dd in sorted(disp_only):
+            if qualifier not in names or dd not in bound.get(qualifier, set()):
+                return f"codes a DISP-only override of DD {qualifier}.{dd}, which procedure {call.proc} does not hold"
         return None
 
     def _nested_call(self, f: EngineFile, call: EngineJobFlow, rows: list) -> tuple[list, str | None, list]:
@@ -4983,6 +5003,7 @@ class GalaxyIR:
             if why := self._override_refusal(exec_row, scope_rows, proc_rows, inner):
                 return why
             over: list = []  # the DD statements coded after this EXEC, in-stream data included
+            aimed: list = []  # its qualified DD * / DATA statements: only their target step is checked
             mine = False
             for r in scope_rows:
                 if (r.in_proc or "").upper() != (exec_row.in_proc or "").upper():
@@ -4991,10 +5012,14 @@ class GalaxyIR:
                     mine = r is exec_row
                 elif mine and r.kind == "INSTREAM" and exec_row.in_proc:
                     return f"nests a call of {exec_row.proc} with in-stream data inside a procedure: not answered"
+                elif mine and r.kind == "DD_DISP":
+                    return f"nests procedures and codes a DISP-only override of DD {r.dd_name}: not answered"
                 elif mine and r.kind in (*_DD_KINDS, "INSTREAM"):
                     over.append(r)
+                elif mine and r.kind == "DD_STAR":  # #10065: no body kept
+                    aimed.append(r)
             direct = {(s.step_name or "").upper() for s in inner if not s.proc}
-            for r in over:
+            for r in (*over, *aimed):
                 to = (r.step_name or "").upper()
                 if to not in direct or to == (exec_row.step_name or "").upper():
                     return (f"nests procedures and codes DD {r.dd_name} for {to}, which is not shown to be a program "
@@ -5053,6 +5078,8 @@ class GalaxyIR:
             for job_key, job, rows in self._jobs_of(f):
                 if job.gdgbias:  # #4891: presence-keyed, carried on the job's own entry
                     job_key = {**job_key, "gdgbias": job.gdgbias}
+                if job.typrun:  # #10065: presence-keyed; the forge refuses the job by name
+                    job_key = {**job_key, "typrun": job.typrun}
                 if job.restart:  # #4891: presence-keyed; the forge refuses the job by name
                     job_key = {**job_key, "restart": job.restart}
                 steps = []
@@ -5277,10 +5304,19 @@ class GalaxyIR:
                     **({"recfm": r.recfm} if r.recfm else {})}  # fmt: skip
 
         def overlaid(rows_: list, new_rows: list) -> list:
-            """#8886: each override replaces the proc's DD of that name in place, else is added."""
+            """#8886: each override replaces the proc's DD of that name in place, else is added. #10086: a DISP-only
+            override (`DD_DISP`) replaces the whole DISP of the DD it names (JCL Reference: a parameter coded on an
+            override replaces the procedure's) and adds no row of its own."""
             for new in new_rows:
                 at = next((i for i, x in enumerate(rows_) if x["dd"] == new["dd"]), None)
-                if at is None:
+                if new.get("kind") == "DD_DISP":
+                    if at is not None:
+                        merged = {k: v for k, v in rows_[at].items() if k != "disp_abnormal"}
+                        merged.update(disp=new["disp"], disp_normal=new["disp_normal"])
+                        if new.get("disp_abnormal"):
+                            merged["disp_abnormal"] = new["disp_abnormal"]
+                        rows_[at] = merged
+                elif at is None:
                     rows_.append(new)
                 else:
                     rows_[at] = new
@@ -5295,14 +5331,15 @@ class GalaxyIR:
                     continue
                 if r.kind == "STEP":
                     current = id(r)
-                elif r.kind in _DD_KINDS and current is not None:  # #4891
+                elif r.kind in (*_DD_KINDS, "DD_DISP") and current is not None:  # #4891, #10086
                     out_.setdefault(current, []).append(r)
             return out_
 
-        out = []
+        out: list[dict] = []
         for f in sorted(self.files.values(), key=lambda x: x.file_path):
             job_file = f.file_path
             for job_key, job, rows in self._jobs_of(f):  # noqa: B007 -- row() reads job_key
+                first = len(out)
                 mine = by_step(rows, None)
                 for st in (r for r in rows if r.kind == "STEP" and not r.in_proc):
                     if st.proc:
@@ -5334,7 +5371,16 @@ class GalaxyIR:
                                 [row(f, job.name, st.step_name, ps.step_name, st.step_ordinal, r) for r in mine_ps],
                             )
                         continue
-                    out += [row(f, job.name, st.step_name, None, st.step_ordinal, r) for r in mine.get(id(st), [])]
+                    out += [row(f, job.name, st.step_name, None, st.step_ordinal, r)
+                            for r in mine.get(id(st), []) if r.kind != "DD_DISP"]  # fmt: skip
+                # #10086: OUTPUT=*.NAME (this step's OUTPUT statement, else the job's) / *.STEP.NAME must name one
+                named = {((r.step_name or "").upper() or None, (r.name or "").upper())
+                         for r in rows if r.kind == "OUTPUT" and r.name and not r.in_proc}  # fmt: skip
+                for d in out[first:]:
+                    if d.get("kind") == "SYSOUT" and d.get("proc_step") is None and d.get("output_refs"):
+                        none = [x for x in d["output_refs"] if not _output_named(x, (d["step"] or "").upper(), named)]
+                        if none:
+                            d["output_unresolved"] = none
         return out
 
     # #5154: the programs a JCL assembler step runs, and the procs that wrap it (their SYSIN is a job-level
@@ -7635,9 +7681,13 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
         # #3451: JCL job flow. A pre-#3451 database has none.
         if _has_table(cur, "job_flow_data"):
             normal_col = "disp_normal" if _has_column(cur, "job_flow_data", "disp_normal") else "NULL"  # #3622
-            end_cols = (  # #4891
-                "disp_abnormal, gdgbias" if _has_column(cur, "job_flow_data", "disp_abnormal") else "NULL, NULL"
-            ) + (", restart, rd" if _has_column(cur, "job_flow_data", "restart") else ", NULL, NULL")
+            end_cols = (
+                (  # #4891
+                    "disp_abnormal, gdgbias" if _has_column(cur, "job_flow_data", "disp_abnormal") else "NULL, NULL"
+                )
+                + (", restart, rd" if _has_column(cur, "job_flow_data", "restart") else ", NULL, NULL")
+                + (", typrun" if _has_column(cur, "job_flow_data", "typrun") else ", NULL")
+            )
             runner_cols = (  # #3710
                 "runs, runs_via, systsin_member" if _has_column(cur, "job_flow_data", "runs") else "NULL, NULL, NULL"
             )
@@ -7697,6 +7747,7 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
                             gdgbias=row[30],
                             restart=row[31],
                             rd=row[32],
+                            typrun=row[33],
                         )
                     )
         # #3455: file definitions. A pre-#3455 database has neither table.

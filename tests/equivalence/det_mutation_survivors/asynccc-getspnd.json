@@ -209,11 +209,10 @@
    "line": 140,
    "before": "calen = DetCics.eibCalen(task, task.linkArea().length);",
    "after": "/* calen = DetCics.eibCalen(task, task.linkArea().length); */",
-   "verdict": "case-gap",
-   "reason": "GetspndService.java line 140: the deleted assignment sits under `task.linkArea() != null`, which needs an entry with a COMMAREA; the case has commarea null and no named commarea fields, so an input that enters with one is missing; DELAY EXPIRED and INVREQ RESP2 22 faults survived",
+   "verdict": "equivalent",
+   "reason": "GetspndService.java line 140: the deleted link-area fallback only feeds calen into Cobol.store(EIBCALEN), which nothing in GETSPND reads (empty LINKAGE SECTION, no EIBCALEN test); the guard `task.linkArea() != null` and `.length` cannot throw, so a COMMAREA entry cannot show the change (eib-calen-unread, a fact of the port's text)",
    "tried": [
-    "delay-expired",
-    "delay-invreq-22"
+    "eib-calen-unread"
    ]
   },
   {
@@ -222,11 +221,10 @@
    "line": 149,
    "before": "caBack.run();",
    "after": "/* caBack.run(); */",
-   "verdict": "case-gap",
-   "reason": "GetspndService.java line 149: caBack.run() copies the COMMAREA back to the caller after the program ends; the case has commarea null and the harness cannot express an entry with an area (no named commarea fields), so an input that enters with one is missing; DELAY EXPIRED and INVREQ RESP2 22 faults survived",
+   "verdict": "equivalent",
+   "reason": "GetspndService.java line 149: caBack is declared `() -> { }` and only ever assigned that same no-op, because GETSPND has an empty LINKAGE SECTION and no COMMAREA to copy back, so no entry (LINK, XCTL or a byte COMMAREA) makes caBack.run() do anything; the deleted call is never seen (caback-noop, a fact of the port's text)",
    "tried": [
-    "delay-expired",
-    "delay-invreq-22"
+    "caback-noop"
    ]
   },
   {
@@ -272,55 +270,27 @@
    ]
   },
   {
-   "id": "28024f1bfb",
-   "op": "CON",
-   "line": 239,
-   "before": "if (planned1[0] == 0) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), CicsTask.delayRange(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");",
-   "after": "if (planned1[0] == 1) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), CicsTask.delayRange(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");",
-   "verdict": "harness-gap",
-   "reason": "GetspndService.java line 239: `planned1[0] == 1` instead of `== 0` stops the DELAY from running on a normal answer; a DELAY moves the task clock (X4), which a parent that LINKs or RUNs this program can read through child completion time, and the proof does not compare the clock. DELAY EXPIRED and INVREQ RESP2 22 faults did not separate it",
-   "tried": [
-    "delay-expired",
-    "delay-invreq-22"
-   ]
-  },
-  {
-   "id": "3c0b2da8f7",
-   "op": "CON",
-   "line": 239,
-   "before": "if (planned1[0] == 0) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), CicsTask.delayRange(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");",
-   "after": "if (planned1[0] == 0) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(3), null), CicsTask.delayRange(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");",
-   "verdict": "harness-gap",
-   "reason": "GetspndService.java line 239: the DELAY runs 3 seconds instead of 2: the length only moves the task clock (X4), which a parent LINKing or RUNning this program can read, and the proof does not compare it. DELAY EXPIRED and INVREQ RESP2 22 faults did not separate it",
-   "tried": [
-    "delay-expired",
-    "delay-invreq-22"
-   ]
-  },
-  {
    "id": "91adf345db",
    "op": "CON",
    "line": 239,
    "before": "if (planned1[0] == 0) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), CicsTask.delayRange(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");",
    "after": "if (planned1[0] == 0) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), CicsTask.delayRange(null, null, null, Long.valueOf(3), null), \"DELAY out of range\");",
-   "verdict": "case-gap",
-   "reason": "GetspndService.java line 239: the range argument of delayOrInvreq() is 3 instead of 2 seconds; the DELAY's literal 2 passes either range, and an input that tells them apart needs a DELAY the program does not issue, so no input of this case separates it; DELAY EXPIRED and INVREQ RESP2 22 faults survived",
+   "verdict": "equivalent",
+   "reason": "GetspndService.java line 239: the 4th argument of delayRange() is the DELAY's SECONDS literal, 3 instead of 2; with no other time unit given delayRange returns 0 (in range) for any SECONDS from 0 to 359999, so both literals take the same path through delayOrInvreq() and the delay length comes from delayMillis(), not from it; the literal is program text no input changes, so no input differs. A normal run and a DELAY EXPIRED fault, with the total DELAY time compared, both survived",
    "tried": [
-    "delay-expired",
-    "delay-invreq-22"
+    "delay-expired-total"
    ]
   },
   {
-   "id": "a01fd3d224",
+   "id": "47fae23bb1",
    "op": "CON",
-   "line": 239,
-   "before": "if (planned1[0] == 0) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), CicsTask.delayRange(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");",
-   "after": "if (planned1[1] == 0) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), CicsTask.delayRange(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");",
-   "verdict": "harness-gap",
-   "reason": "GetspndService.java line 239: `planned1[1] == 0` instead of `planned1[0] == 0`: differs when RESP2 is 0 with a nonzero RESP (EXPIRED) and the DELAY then runs; the run only moves the task clock (X4), which the proof does not compare. The DELAY EXPIRED fault reached it and survived",
+   "line": 242,
+   "before": "if (planned1[0] != 0) {",
+   "after": "if (planned1[1] != 0) {",
+   "verdict": "equivalent",
+   "reason": "GetspndService.java line 242: `planned1[1] != 0` instead of `planned1[0] != 0` gates only the condition() lookup. IBM gives DELAY's INVREQ a RESP2 (4, 5, 6 or 22; X72), so for INVREQ both tests agree; for EXPIRED (RESP2 0, no RESP2 stated) the mutant skips the lookup, but the program has no HANDLE CONDITION so condition() returns -1 and an unhandled EXPIRED is ignored (X72): both fall through to the RETURN. A DELAY EXPIRED fault with the total DELAY time compared survived",
    "tried": [
-    "delay-expired",
-    "delay-invreq-22"
+    "delay-expired-total"
    ]
   },
   {
@@ -329,11 +299,10 @@
    "line": 247,
    "before": "caBack.run();",
    "after": "/* caBack.run(); */",
-   "verdict": "case-gap",
-   "reason": "GetspndService.java line 247: caBack.run() copies the COMMAREA back to the caller after the program ends; the case has commarea null and the harness cannot express an entry with an area (no named commarea fields), so an input that enters with one is missing; DELAY EXPIRED and INVREQ RESP2 22 faults survived",
+   "verdict": "equivalent",
+   "reason": "GetspndService.java line 247 (the RETURN): caBack is declared `() -> { }` and only ever assigned that same no-op, because GETSPND has an empty LINKAGE SECTION and no COMMAREA to copy back, so no entry (LINK, XCTL or a byte COMMAREA) makes caBack.run() do anything; the deleted call is never seen (caback-noop, a fact of the port's text)",
    "tried": [
-    "delay-expired",
-    "delay-invreq-22"
+    "caback-noop"
    ]
   },
   {
@@ -371,15 +340,6 @@
    "tried": [
     "eib-resp-unread"
    ]
-  },
-  {
-   "id": "47fae23bb1",
-   "op": "CON",
-   "line": 274,
-   "before": "if (planned1[0] != 0) {",
-   "after": "if (planned1[1] != 0) {",
-   "verdict": "equivalent",
-   "reason": "planned1[1] is the RESP2 of the planned DELAY fault. Every DELAY fault this case plans is an INVREQ that carries a nonzero RESP2 (4; IBM sets RESP2 for these INVREQs), so planned[1] == 0 exactly when planned[0] == 0 on every input the case can plan, and the mutant behaves as the original (register X72, #5862)"
   }
  ]
 }

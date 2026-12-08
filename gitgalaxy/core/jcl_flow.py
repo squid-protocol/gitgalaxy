@@ -18,7 +18,7 @@
 # IF naming a calling stepname whose procedure steps are expanded (only A5, on unexpanded rows, reads one), and
 # `CALLSTEP.PROCSTEP` while that call is not expanded.
 # ASSUMED: TYPRUN=SCAN on the JOB statement is not read. IBM: SCAN checks the syntax and runs nothing; the answer here is
-# the flow of the job submitted without it.
+# the flow of the job submitted without it. The forged job refuses a TYPRUN= other than RUN by name (#10065).
 # Refused for the whole job before any step runs (`flow_refusal`, shared with the forged batch job, #10025):
 # (both items below hold for the steps `jcl_proc.expand_flow_rows` splices in, as for the job's own)
 # - IF or COND text that no step outcome could make answerable: the forms in the first list above other than those

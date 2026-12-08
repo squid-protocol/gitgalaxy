@@ -30,6 +30,8 @@ from .._shared_patterns import (
 # #10124: `require` / `import` is the loader only when it is not the tail of another name. A member
 # (`loader.require(`, `a?.require(`, `this.#import(`) or `$require(` is someone's own function. Kept: a
 # spread (`...require(`) and the host's loader (`module.`, `window.`, `global.`, `globalThis.`, `System.import`).
+# #9890: the body of a parameter list, parentheses nested two deep (`(a = f(g(1)), b) =>`).
+_PARAMS = r"((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)"
 _LOADER_CALL = (
     r"(?:require(?:(?<![$#.]require)|(?<=\.\.\.require)|(?<=(?<![\w$#.])module\.require)"
     r"|(?<=(?<![\w$#.])window\.require)|(?<=(?<![\w$#.])global\.require)|(?<=(?<![\w$#.])globalThis\.require))"
@@ -138,7 +140,7 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch (Control Flow / Branching)
-        # Decisions and logical jumps. EXCLUDES throw (bailout_hits).
+        # Decisions and logical jumps. EXCLUDES throw (Error Exits).
         # #9832: `do ... while` counts ONCE, at `do`: the closing `} while (...)` tail is recognised by the `}` before it (owner
         # ruling, as java). #9833: a property named like a keyword (`config.default`, `obj.case`) is not a branch.
         "branch": re.compile(
@@ -204,7 +206,7 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 3. structural_boundaries (Structural Keywords)
-        # Structural declaration boundaries. EXCLUDES: Access modifiers (encapsulation) and const (freeze_hits).
+        # Structural declaration boundaries. EXCLUDES: Access modifiers (encapsulation) and const (Immutability).
         "structural_boundaries": re.compile(
             r"\b(let|var|import|export|return|break|continue|class|extends|super|await|delete|yield)\b|=>"
         ),
@@ -314,7 +316,7 @@ DEFINITION: dict[str, Any] = {
             + _NOT_DECL_OPENED
             + r"|\bprocess\.(?:on|once)\([ \t]*['\"](?:uncaughtException(?:Monitor)?|unhandledRejection)['\"]"
         ),
-        # 7. safety_neg: safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
+        # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Escape hatches: `with`, `void`, the lint / type-checker suppressions, a swallowed error. Equality (`==`, `!=`)
         # is an operator the language checks nothing about, so it is not a site (owner ruling 2026-12-02, Q19).
         # #9851: an empty `catch` body (comments are already blanked, so a comment-only body is empty too) and a no-op
@@ -349,7 +351,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bnew\s+WebSocket\b|\bsendBeacon\s*\("
             r"|\bhttps?\.(?:get|request|createServer|Agent|globalAgent)\b"
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Exposure surface. Explicit exports + implicit architectural defaults.
         "api": re.compile(
             r"\b(export|module\.exports|exports\.)\b|@(Controller|Resolver|Get|Post|Put|Delete)\b"
@@ -357,7 +359,7 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:app|router|server|api|fastify)\.(?:get|post|put|patch|delete|all)[ \t]*\([ \t]*[`'\"/]"
         ),
         # 11. flux (State Mutation)
-        # Mutation of state. EXCLUDES const (freeze_hits).
+        # Mutation of state. EXCLUDES const (Immutability).
         "state_mutation": re.compile(
             # #2765 contract: one hit is a statement that writes a new value into state
             # that already exists. A declaration is not a write, even with an initializer,
@@ -659,7 +661,7 @@ DEFINITION: dict[str, Any] = {
             + _NOT_DECL_OPENED
             + r"|\b(?:fs|fsp|promises)\.rm\s*\("
         ),  # #2888 C1: bare tokens counted declarations and prose; C5: .delete( is state_mutation\'s (#2765)
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # JS private fields and keywords. `#` needed its own un-bounded
         # branch: \b#\b can only match when `#` is directly sandwiched
         # between two word characters with no separator (e.g. "x#y"),
@@ -742,6 +744,19 @@ DEFINITION: dict[str, Any] = {
         # `\s*\(`, so the rule is provably line-local); eligibility is re-proven at
         # cache build, a later edit that breaks it demotes the rule, never miscounts.
         "_line_gates": ("state_mutation",),
+        # #9890: an unnamed callable (`xs.map((a, b) => ..)`, `x => ..`, `on("e", function (e) {})`) is no unit, so its
+        # parameters are in no `functions[].args`; detector.py lists each as `anonymous_literals`. Three forms, one
+        # group each: an anonymous `function` / `function*`, a parenthesised arrow, a bare-name arrow. The lookbehinds
+        # drop `.function(` and start a bare name only at its first character (linear on a long identifier).
+        "_anonymous_literals": {
+            "pattern": re.compile(
+                r"(?<![" + ID_CONTINUE + r"$.])function(?![" + ID_CONTINUE + r"$])[ \t\n]*(?:\*[ \t\n]*)?"
+                r"\(" + _PARAMS + r"\)(?=[ \t\n]*\{)"
+                r"|\(" + _PARAMS + r"\)(?=[ \t]*=>)"
+                r"|(?<![" + ID_CONTINUE + r"$.])([" + ID_START + r"$][" + ID_CONTINUE + r"$]{0,100})(?=[ \t]*=>)"
+            ),
+            "reject_before": None,
+        },
         # #9835: the unit's own `name = function` / `name: function` header (see `closures`): the unit's text opens with an
         # anonymous function expression (the `closures` hit the unit does not count).
         "_unit_header_hits": {

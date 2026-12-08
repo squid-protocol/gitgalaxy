@@ -15,7 +15,13 @@
 #                 counts as that program: an estate program makes the job an
 #                 application job, an IBM utility (DSNTEP2, DSNTIAD) a utility job;
 #   utility       only data utilities (IDCAMS, IEBGENER, SORT, IEFBR14, ...) --
-#                 VSAM defines, loads, copies: listed, not generated;
+#                 VSAM defines, loads, copies. #10492: generated like an application
+#                 job when every step runs a modelled utility (MODELLED_UTILITIES) and
+#                 the estate has an application job; a step whose deck is refused is a
+#                 named TODO. Otherwise listed, not generated. #10493: a PGM=FTP step is
+#                 refused by name (a remote transfer is not modelled), so its job is listed; likewise a
+#                 DSNTIAUL / DSNTEP2 / DSNTEP4 / DSNTIAD step (DB2_SAMPLES) and an IMS database
+#                 utility step (IMS_UTILITIES: PGM=, or a DFSRRC00 PARM that names it);
 #   build         compilers, linkers, CSD updates, tooling -- listed, not generated.
 #
 # The listing is resources/batch/jcl-jobs.json. An application job becomes one
@@ -28,10 +34,13 @@
 #                         bypasses the step, as JCL does;
 #   JclSteps              the tasklets: a program step calls its service's `runBatch(dds, parm)`
 #                         and records RETURN-CODE; IEFBR14 creates / deletes datasets per
-#                         their DISP; IEBGENER copies SYSUT1 to SYSUT2 (appending
-#                         with DISP=MOD, else a DUMMY SYSUT1 leaves SYSUT2
-#                         empty); any other utility
-#                         (SORT, IDCAMS, ...) fails the job unless
+#                         their DISP; IEBGENER / ICEGENER copies SYSUT1 to SYSUT2 (appending
+#                         with DISP=MOD, else a DUMMY SYSUT1 leaves SYSUT2 empty, refusing
+#                         non-empty SYSIN editing decks); IDCAMS REPRO (`det/idcams.py`)
+#                         copies records and DFSORT (`SORT` / `DFSORT` / `ICEMAN`,
+#                         `det/dfsort.py`) lowers supported control statements to COBOL
+#                         (anything outside the modeled subset is refused by name); any other
+#                         unimplemented utility fails the job unless
 #                         gitgalaxy.batch.skip-unimplemented -- never a silent success;
 #   JclJobLauncher        runs a job by its JCL name (the REST endpoint, and the programs
 #                         that submit jobs through the internal reader: job_submissions);
@@ -60,13 +69,49 @@ _PLI_COMPILER = "IBM" + "ZPLI"
 BUILD_PROGRAMS = frozenset({
     "IGYCRCTL", "IGYCRCTL2", "HEWL", "IEWL", "IEWBLINK", "HEWLH096", "HEWLKED", "ASMA90", "IEV90",
     "DFHECP1$", "DFHEAP1$", "DFHEPP1$", "DFHEDP1$", _PLI_COMPILER, "IEL0AA", "IEL1AA", "DSNHPC", "DSNHPSM",
-    "DSNHLI", "DFHCSDUP", "DFHMAPS", "EYU9XDUT", "EYU9XECS", "IEBCOPY", "SDSF", "BPXBATCH", "ITPSTL",
+    "DSNHLI", "DFHCSDUP", "DFHMAPS", "EYU9XDUT", "EYU9XECS", "IEBCOPY", "BPXBATCH", "ITPSTL",
     "ITPENTER", "ITPLL", "IEBUPDTE", "AMBLIST", "IKJEFT1A",
 })  # fmt: skip
+# #10493: SDSF in batch issues the commands of its ISFIN. The one shape modelled is a MODIFY asking a CICS region to
+# open, close, enable or disable one file (register X79): CEMT's minimum abbreviations, as in `CEMT SET FIL(X) CLO`.
+SDSF = frozenset({"SDSF"})
+_SDSF_FILE_STATE = re.compile(
+    r"/(?:F|MODIFY) +[A-Z0-9$@#]{1,8}, *'CEMT +SET +FI(?:L|LE)?\( *[A-Z0-9$@#]{1,8} *\) *"
+    r"(?:OP(?:EN?)?|CL(?:O|OS|OSE|OSED)?|ENA(?:B|BL|BLE|BLED)?|DIS(?:A|AB|ABL|ABLE|ABLED)?)'",
+    re.I,
+)
+# #10493: z/OS's batch FTP client moves files to or from a remote server. Not modelled: no oracle runs the server, and the
+# subcommands (SYSIN / INPUT) carry the logon, so the refusal quotes nothing the step codes.
+FTP = frozenset({"FTP"})
+# #10493: Db2's supplied programs that DSN RUN starts on SYSIN (SQL statements, or DSNTIAUL's table names). Not
+# modelled: no oracle runs them, and the target database need not be Db2 (its SQL can give other bytes).
+DB2_SAMPLES = {
+    "DSNTIAUL": "unloads rows to the SYSRECnn datasets",
+    "DSNTEP2": "runs the SQL statements of SYSIN",
+    "DSNTEP4": "runs the SQL statements of SYSIN",
+    "DSNTIAD": "runs the SQL statements of SYSIN",
+}
+# #10493: IMS's database utilities (names and purposes: IBM IMS Database Utilities), run directly or as the program of a
+# DFSRRC00 utility region (PARM=(ULU,name,dbd)). Not modelled: no oracle runs them, and their data sets are in IMS's own
+# formats (the HD unload layout this repository reads is one file's observation, register I6).
+IMS_UTILITIES = {
+    "DFSURGU0": "unloads a database (HD reorganization unload)",
+    "DFSURGL0": "reloads a database (HD reorganization reload)",
+    "DFSURUL0": "unloads a database (HISAM reorganization unload)",
+    "DFSURRL0": "reloads a database (HISAM reorganization reload)",
+    "DFSURPR0": "prepares the reorganization of databases (prereorganization)",
+    "DFSURGS0": "scans a database for logical relationships",
+    "DFSURG10": "resolves segment prefixes (prefix resolution)",
+    "DFSURGP0": "updates segment prefixes (prefix update)",
+    "DFSUDMP0": "takes an image copy of a database",
+    "DFSURDB0": "recovers a database",
+}
 RUNNERS = frozenset({"IKJEFT01", "IKJEFT1A", "IKJEFT1B", "DFSRRC00", "DFSRRC0"})
 COPY = frozenset({"IEBGENER", "ICEGENER"})
 IDCAMS = frozenset({"IDCAMS"})  # #4268: a REPRO INFILE/OUTFILE step is a record copy
 SORTS = frozenset({"SORT", "DFSORT", "ICEMAN", "SYNCSORT", "ICETOOL"})
+# #10492: the utilities the forge models; a utility job whose every step runs one is generated
+MODELLED_UTILITIES = COPY | IDCAMS | SORTS | SDSF | {"IEFBR14"}
 DFSORT = frozenset({"SORT", "DFSORT", "ICEMAN"})  # #4268: the programs whose SYSIN is DFSORT control statements
 
 
@@ -101,6 +146,9 @@ class Step:
     temp_refs: dict[str, tuple[Step, str]] = field(
         default_factory=dict
     )  # #10086: `*.step.dd` -> the temporary's step, DD
+    instream: list[tuple[int, str, str]] = field(
+        default_factory=list
+    )  # #10086: (line, DD, body) of each in-stream deck the program step is handed
     symbol_refused: str | None = None  # #10065: a plain step's PGM, PARM, DSN or DISP still holds a `&symbol`
     not_ported: str = ""  # why the lowered program is not run (the det translation failed or holds holes)
     lowered_note: str = ""  # where its record length came from
@@ -111,6 +159,18 @@ class Step:
     idcams_deck: str | None = (
         None  # #8886: an IDCAMS deck the det model runs (cobolrt/job/Idcams.java), not a REPRO copy
     )
+    operator_commands: list[str] = field(default_factory=list)  # #10493: an SDSF step's modelled ISFIN commands
+
+    @property
+    def hole_kind(self) -> str:
+        """#10493: the S1 hole kind of a step that has one of its own, "" for the job's kind."""
+        if self.program in FTP:
+            return "ftp"
+        if self.program in DB2_SAMPLES and not self.key:  # an estate program of the same name is run
+            return "db2-sql"
+        if self.program in IMS_UTILITIES and not self.key:
+            return "ims-utility"
+        return "sdsf" if self.program in SDSF else ""
 
 
 @dataclass
@@ -124,6 +184,12 @@ class Job:
     cls: str = ""
     spring: str = ""  # the Spring Batch job name
     index: int | None = None  # #10008: which job of a file with several JOB cards (`job_index`), else None
+    modelled: bool = False  # #10492: a utility job whose every step runs a modelled utility
+
+    @property
+    def forged(self) -> bool:
+        """#10492: the forge generates this job: an application job, or a utility job of modelled utilities only."""
+        return self.kind == "application" or (self.kind == "utility" and self.modelled)
 
 
 def _unit(row: dict) -> tuple[str, int | None]:
@@ -318,11 +384,16 @@ class BatchForge:
                 self.estate_dds.setdefault(d["dsn"], []).append(d)
         self.sysin: dict[tuple[tuple, int, str | None, str], list[str]] = {}
         self.sysin_symbolic: set[tuple[tuple, int, str | None]] = set()  # #4890: a PROC deck holding &SYMBOLS
+        self.sysin_lines: dict[tuple[tuple, int, str | None], list[tuple[int, str, str]]] = {}  # #10086
+        self.card_datasets: set[str] = set()  # #10492: data sets an IEBGENER step fills with in-stream cards
         for d in (sections.get("job_sysin") or {}).get("facts", []):
             if d.get("symbolic"):
                 self.sysin_symbolic.add((_unit(d), d["ordinal"], d.get("proc_step")))
             self.sysin.setdefault((_unit(d), d["ordinal"], d.get("proc_step"), d.get("dd") or ""), []).append(
                 d.get("body") or ""
+            )
+            self.sysin_lines.setdefault((_unit(d), d["ordinal"], d.get("proc_step")), []).append(
+                (d.get("line") or 0, d.get("dd") or "", d.get("body") or "")
             )
         self.gdg_bases = {
             d["dsn"] for d in (sections.get("job_dds") or {}).get("facts", []) if d.get("dsn") and d.get("generation")
@@ -334,7 +405,9 @@ class BatchForge:
         # earlier job catalogued, e.g. the KSDS TRANBKP STEP10 DEFINEs); the deck is run before that step, no RC kept
         self.catalog_seeds: dict[str, str] = {str(k).upper(): v for k, v in (estate.get("catalog_seeds") or {}).items()}
         # #4891: the GDG catalog entries the estate's IDCAMS decks define, which the generated resolver rolls off by
-        decks = [body for bodies in self.sysin.values() for body in bodies] + list(self.members.values())
+        # #10492: an in-stream SYSUT1 is the data IEBGENER copies, never control statements
+        decks = [body for key, bodies in self.sysin.items() if key[3] != "SYSUT1" for body in bodies]
+        decks += list(self.members.values())
         self.gdg_defines = sorted({entry for deck in decks for entry in _gdg_defines(deck)})
         self.gdg_bases |= {entry[0] for entry in self.gdg_defines}
         # #4890: the RECORDSIZE(avg max) each IDCAMS DEFINE CLUSTER of the estate states, by cluster name
@@ -361,6 +434,11 @@ class BatchForge:
         }
         self.flows = (sections.get("job_dataset_flow") or {}).get("facts", [])
         self.jobs = [self._plan(j, dds) for j in (sections.get("job_steps") or {}).get("facts", [])]
+        # #10492: only beside an application job. A generated job brings the batch runtime (CobolFiles), which changes
+        # how every program of the estate is ported (det's has_batch, runBatch): a utility job alone must not.
+        if not any(j.kind == "application" for j in self.jobs):
+            for j in self.jobs:
+                j.modelled = False
         taken: set[str] = set()
         for j in self.jobs:
             base = java_class_base(j.job or j.file.rsplit("/", 1)[-1].split(".")[0]) + "JobConfig"
@@ -372,7 +450,7 @@ class BatchForge:
             j.cls = name
             for st in j.steps:
                 st.lowered_path = f"batch/sort/{name[: -len('JobConfig')]}-{self._const(st.name)}.cbl"
-                if st.lowered and j.kind == "application" and self.enabled:
+                if st.lowered and j.forged and self.enabled:
                     self._port_sort(name[: -len("JobConfig")], st)
         # A JCL job name is not unique across files (nor is it a Spring bean name): the Spring Batch
         # job carries it, suffixed with its file's stem when another generated job has it too.
@@ -387,7 +465,7 @@ class BatchForge:
 
     @property
     def applications(self) -> list[Job]:
-        return [j for j in self.jobs if j.kind == "application"] if self.enabled else []
+        return [j for j in self.jobs if j.forged] if self.enabled else []
 
     def _plan(self, j: dict, dds: dict) -> Job:
         steps: list[Step] = []
@@ -409,6 +487,8 @@ class BatchForge:
                           dds.get((unit, s["ordinal"], ps["step"] if inner is not None else None), []),
                           self.programs.get(prog or ""))  # fmt: skip
                 st.parm = _passed_parm(ps.get("parm"))
+                if st.key:  # #10086: an estate program is handed the in-stream decks the step codes
+                    st.instream = sorted(self.sysin_lines.get((unit, s["ordinal"], st.proc_step), []))
                 st.if_chain = self._if_chain(s, ps, inner is not None)
                 if prog in COPY:
                     st.refused = self._iebgener_refusal(unit, s["ordinal"], st)
@@ -416,6 +496,8 @@ class BatchForge:
                     st.refused = self._idcams_refusal(unit, s["ordinal"], st)
                 elif prog in SORTS:
                     st.refused = self._sort_refusal(unit, s["ordinal"], st)
+                elif prog in SDSF:
+                    st.refused = self._sdsf_refusal(unit, s["ordinal"], st)
                 if not st.refused and (unit, s["ordinal"], st.proc_step) in self.sysin_symbolic:
                     st.refused = "has an in-stream deck inside its PROC that holds symbols (not substituted here)"
                 self._through_runner(st, ps.get("runner_programs") or [], unit, s["ordinal"])
@@ -443,6 +525,9 @@ class BatchForge:
         if not why and bias != "JOB" and any(d.get("generation") for st in steps for d in st.dds):
             why = (f"the JOB statement codes GDGBIAS={bias}, and the generated job resolves a relative generation "
                    "number once per job (GDGBIAS=JOB) only")  # fmt: skip
+        if not why and (typrun := str(j.get("typrun") or "")) and typrun != "RUN":  # #10065
+            why = (f"the JOB statement codes TYPRUN={typrun}, and the generated job always runs its steps "
+                   "(SCAN checks the JCL and runs nothing; HOLD and JCLHOLD delay the job)")  # fmt: skip
         if not why and j.get("restart"):  # #4891: the generated job always starts at the first step
             why = (f"the JOB statement codes RESTART={j['restart']}, and the generated job runs from its first step "
                    "(a restart is answered by jcl_restart, not forged)")  # fmt: skip
@@ -474,13 +559,18 @@ class BatchForge:
             open_ = sorted({f"{st.program} ({st.unresolved})" for st in steps if st.program in RUNNERS
                             and not st.commands_only})  # fmt: skip
             kind, reason = "runner", f"runs {', '.join(open_)}"
-        elif progs and progs <= (BUILD_PROGRAMS | {p for p in progs if p.startswith("&")}):
+        elif progs - SDSF and progs <= (BUILD_PROGRAMS | SDSF | {p for p in progs if p.startswith("&")}):
             kind, reason = "build", f"builds / installs ({', '.join(sorted(progs))})"
         elif progs and not (progs & BUILD_PROGRAMS):
             kind, reason = "utility", f"data utilities only ({', '.join(sorted(progs))})"
         else:
             kind, reason = "build", f"tooling ({', '.join(sorted(progs)) or 'no program'})"
-        return Job(j["file"], j.get("job") or "", j.get("cond"), kind, reason, steps, index=j.get("job_index"))
+        # #10492: every step a utility the forge models (no runner, no TSO commands, no unknown program)
+        modelled = kind == "utility" and all(
+            st.program in MODELLED_UTILITIES and not st.runner and not st.commands_only for st in steps
+        )
+        return Job(j["file"], j.get("job") or "", j.get("cond"), kind, reason, steps, index=j.get("job_index"),
+                   modelled=modelled)  # fmt: skip
 
     def _call_refusal(self, call: dict, inner: list[dict], steps: list[Step]) -> str | None:
         """#4891: why the steps of one procedure call are not run. The facts apply no symbolic parameters, so a value
@@ -557,18 +647,74 @@ class BatchForge:
         here, edits or reformats records, so the step is refused by name rather than copied. A deck written inside a
         PROC definition is carried by `job_sysin` under the procedure step (#4890).
         A DUMMY / NULLFILE SYSUT1 reads end of data at once and SYSUT2 is opened and closed (IBM Support node
-        668887): it is left empty, or as it was with DISP=MOD, where the tasklet appends nothing (#10086)."""
+        668887): it is left empty, or as it was with DISP=MOD, where the tasklet appends nothing (#10086).
+        An in-stream SYSUT1 is `_card_copy_refusal`'s (#10492)."""
         if any(d.get("dd") == "SYSIN" and d.get("dsn") for d in st.dds):
             return "its SYSIN is a dataset of control statements (not read)"
-        have = {d.get("dd") for d in st.dds if d.get("dsn")}
-        sysut1 = [d.get("kind") for d in st.dds if d.get("dd") == "SYSUT1"]  # in-stream is not bound
-        if "SYSUT2" in have and "SYSUT1" not in have and sysut1 != ["DUMMY"]:
-            return "its SYSUT1 is not a dataset (absent, in-stream or system-named), so SYSUT2 would be left as it was"
         for body in self._deck(unit, ordinal, st, "SYSIN"):
             try:
                 dfsort.iebgener(body)
             except dfsort.Refused as e:
                 return str(e)
+        if decks := self._deck(unit, ordinal, st, "SYSUT1"):
+            return self._card_copy_refusal(unit, ordinal, st, decks)
+        have = {d.get("dd") for d in st.dds if d.get("dsn")}
+        sysut1 = [d.get("kind") for d in st.dds if d.get("dd") == "SYSUT1"]
+        if any(d.get("dd") == "SYSUT2" for d in st.dds) and "SYSUT1" not in have and sysut1 != ["DUMMY"]:
+            return "its SYSUT1 is not a dataset (absent, in-stream or system-named), so SYSUT2 would be left as it was"
+        return None
+
+    def _card_copy_refusal(self, unit: tuple, ordinal: int, st: Step, decks: list[str]) -> str | None:
+        """#10492: IEBGENER of an in-stream SYSUT1. A `DD *` / `DD DATA` data set is 80-byte card images (z/OS MVS JCL
+        Reference, DD * parameter) and IEBGENER with no control statement copies records as they are (z/OS DFSMSdfp
+        Utilities, IEBGENER), so a new or extended fixed SYSUT2 holds each card padded to 80 bytes, with no line
+        ending. Modelled for one deck into one cataloged-name data set; anything else is refused by name. Sets
+        `st.instream` and records SYSUT2 for the IDCAMS tasklet to read as fixed records (`self.card_datasets`)."""
+        if len(decks) != 1 or any(d.get("dd") == "SYSUT1" for d in st.dds):
+            return "its SYSUT1 concatenates in-stream data with another data set, which is not modelled"
+        cards = decks[0].split("\n")[:-1]
+        if any(len(c) > 80 or not (c.isascii() and c.isprintable()) for c in cards):
+            return "its in-stream SYSUT1 holds a card past column 80, or a tab or non-ASCII character"
+        if "A\n ".encode(self.target.data.record_charset) != b"A\n ":
+            return (
+                "its in-stream SYSUT1 would need translating to the records' non-ASCII charset, which is not modelled"
+            )
+        out = [d for d in st.dds if d.get("dd") == "SYSUT2"]
+        dsn = (out[0].get("dsn") or "") if len(out) == 1 else ""
+        if not dsn or out[0].get("kind") or out[0].get("generation") or "(" in dsn or dsn.startswith("&") or "*" in dsn:
+            return "copies in-stream data, and its SYSUT2 is not one plain named data set"
+        if (out[0].get("disp") or "NEW").upper() not in ("NEW", "MOD"):
+            return "copies in-stream data over an existing SYSUT2 (DISP is not NEW or MOD), whose DCB is not known"
+        if out[0].get("lrecl") not in (None, 80) or (out[0].get("recfm") or "FB").upper() not in ("F", "FB"):
+            return "copies 80-byte cards into a SYSUT2 that is not RECFM=F / FB with LRECL=80"
+        if self.cluster_sizes.get(dsn):
+            return "copies in-stream data into a VSAM cluster, which is not modelled"
+        line = next((n for n, dd, _ in self.sysin_lines.get((unit, ordinal, st.proc_step), []) if dd == "SYSUT1"), 0)
+        st.instream = [(line, "SYSUT1", "\n".join(c.ljust(80) for c in cards))]
+        if len(st.instream[0][2].encode()) > 20000:
+            return "its in-stream SYSUT1 is too long for a Java string constant"
+        self.card_datasets.add(dsn)
+        return None
+
+    def _sdsf_refusal(self, unit: tuple, ordinal: int, st: Step) -> str | None:
+        """#10493: an SDSF step is modelled only while every command of its one in-stream ISFIN asks a CICS region to
+        open, close, enable or disable a file: that changes who may use the file and none of its records, and the
+        migrated job has no region to ask (register X79, assumed). Every other command, panel or output dataset is
+        refused by name."""
+        if st.parm:
+            return f"codes PARM={st.parm}, which is not modelled"
+        for d in st.dds:
+            if d.get("dd") != "STEPLIB" and d.get("dsn"):
+                return f"binds the dataset {d['dsn']} to {d.get('dd')}, which is not modelled"
+        decks = self._deck(unit, ordinal, st, "ISFIN")
+        if len(decks) != 1:
+            return f"has {len(decks)} in-stream ISFIN decks, not one, so its commands are not known"
+        commands = [line.strip() for line in decks[0].split("\n") if line.strip()]
+        if other := next((c for c in commands if not _SDSF_FILE_STATE.fullmatch(c)), None):
+            return f"issues `{other}`, which is not a CEMT SET FILE open / close / enable / disable"
+        if not commands:
+            return "has an empty ISFIN"
+        st.operator_commands = commands
         return None
 
     def _idcams_refusal(self, unit: tuple, ordinal: int, st: Step) -> str | None:
@@ -946,7 +1092,10 @@ class BatchForge:
         return self.enabled and not self.applications and bool(self.unscheduled)
 
     def sources(self) -> dict[tuple[str, ...], dict[str, str]]:
-        if not self.applications and not self.file_runtime_only:
+        # #10483: every ticket's rules name the program runtime (DISPLAY, abend, clock), so a project with programs and
+        # no batch work (CICS-only, CALLed only) gets those three. No CobolFiles: det's has_batch stays False there.
+        program_only = not self.applications and not self.file_runtime_only
+        if program_only and not self.programs:
             return {}
         pkg = f"{self.package}.{SUBPACKAGE}"
         idcams_used = any(st.idcams_deck for j in self.applications for st in j.steps)
@@ -959,14 +1108,16 @@ class BatchForge:
                     for base, limit, empty, scratch in self.gdg_defines
                 ),
             )
+            .replace("/*{card_datasets}*/", ", ".join(_jstr(d) for d in sorted(self.card_datasets)))
             .replace("{pkg}", pkg)
             .replace("__BASE__", self.package)
             .replace("{zone}", self.target.culture.zone)
             .replace("{record_charset}", record_charset_java(self.target.data.record_charset))
             for name, text in _RUNTIME.items()
             if not (self.file_runtime_only and name in _SPRING_BATCH_RUNTIME)
+            and not (program_only and name not in _PROGRAM_RUNTIME)
         }
-        if self.file_runtime_only:
+        if self.file_runtime_only or program_only:
             return {("base_pkg", SUBPACKAGE): out}
         if self.target.features.rest_controllers:
             out["BatchJobController"] = _CONTROLLER.replace("{pkg}", pkg)
@@ -1018,7 +1169,7 @@ class BatchForge:
         if not self.enabled or not self.jobs:
             return {}
         rows = [{"job": j.job, "file": j.file, "kind": j.kind, "reason": j.reason,
-                 "generated": j.cls if j.kind == "application" else None, "spring_job": j.spring or None,
+                 "generated": j.cls if j.forged else None, "spring_job": j.spring or None,
                  "steps": [{"step": s.jcl, "program": s.program} for s in j.steps]} for j in self.jobs]  # fmt: skip
         out = {"batch/jcl-jobs.json": json.dumps(rows, indent=2) + "\n"}
         out.update({st.lowered_path: st.lowered for j in self.applications for st in j.steps if st.lowered})  # #4268
@@ -1104,13 +1255,38 @@ class BatchForge:
         return base[0].lower() + base[1:]
 
     @staticmethod
+    def _instream_dd(name: str, body: str) -> str:
+        """#10086: a deck as a `Dd.instream` literal; one past a Java string constant's limit is refused by name."""
+        if len(body.encode("utf-8")) > 20000:
+            return f"Dd.unbindable({_jstr(name)}, {_jstr('an in-stream deck too long for a Java string constant')})"
+        return f"Dd.instream({_jstr(name)}, {_jstr(body, True)})"
+
+    @staticmethod
     def _dds(st: Step) -> str:
         seen = 0
         out = []
+        decks = list(getattr(st, "instream", None) or [])  # #10086: (line, DD, body), line order
+        # an in-stream member of a concatenation has an UNCARRIED row at its line: bound in its place below
+        members = {
+            d.get("line"): m
+            for d in st.dds
+            if d.get("kind") == "UNCARRIED"
+            and (m := next((x for x in decks if x[1] == d.get("dd") and x[0] == d.get("line")), None))
+        }
+        decks = [x for x in decks if x not in members.values()]
+        # a deck whose DD name a dataset DD of the step also carries (a procedure's DD an override replaces) is not
+        # bound here: IBM matches by position and the facts do not say which won
+        named = {d.get("dd") for d in st.dds if d.get("kind") != "UNCARRIED"}
+        clash = {dd for _, dd, _ in decks if dd in named}
         for d in st.dds:
             if not d.get("dd"):
                 continue
             name = d["dd"]
+            if name in clash:
+                continue
+            if d.get("kind") == "UNCARRIED" and d.get("line") in members:
+                out.append(BatchForge._instream_dd(name, members[d["line"]][2]))
+                continue
             if (
                 st.concat and st.lowered and name == "SORTIN"
             ):  # the k-th dataset of the concatenation is the lowered input SORTIN<k>
@@ -1119,6 +1295,12 @@ class BatchForge:
             kind = d.get("kind")  # #4891: a DD that names no dataset
             if kind == "DUMMY":
                 out.append(f"Dd.dummy({_jstr(name)})")
+                continue
+            if kind == "SYSOUT" and d.get("output_unresolved"):  # #10086: a JCL error in IBM; refused by name
+                why = (
+                    f"a SYSOUT DD whose OUTPUT={','.join(d['output_unresolved'])} names no OUTPUT statement of the job"
+                )
+                out.append(f"Dd.unbindable({_jstr(name)}, {_jstr(why)})")
                 continue
             if kind == "SYSOUT":
                 refs = ",".join(d.get("output_refs") or []) or None
@@ -1138,6 +1320,13 @@ class BatchForge:
                 f"new Dd({_jstr(name)}, {_jstr(dsn)}, {_jstr(status)}, "
                 f"{_jstr(d.get('disp_normal'))}, {_jstr(d.get('generation'))}){abnormal}"
             )
+        for _line, name, body in decks:  # a DD the step codes in-stream alone, or the rest of such a concatenation
+            if name in clash:
+                continue
+            out.append(BatchForge._instream_dd(name, body))
+        for name in sorted(clash):
+            why = "an in-stream DD over a procedure's dataset DD of the same name: IBM matches those by position"
+            out.append(f"Dd.unbindable({_jstr(name)}, {_jstr(why)})")
         if st.key:  # the program is handed no part of a concatenation whose order is not known
             for name in BatchForge._overridden(st.dds):
                 why = "a concatenation written in more than one place (a call override): IBM matches those DDs by position"
@@ -1156,10 +1345,23 @@ class BatchForge:
             return f"TODO: {st.jcl} runs {p}, which {st.symbol_refused} -- not run: {todo}"
         if st.program is None and st.refused:
             return f"TODO: {st.jcl} {st.refused} -- not run: a utility step to port"
+        if p in IMS_UTILITIES and not st.key:  # before the runner's refusal: the DL/I region model refuses ULU / UDR
+            return (f"TODO: {st.jcl} runs {p}, an IMS utility that {IMS_UTILITIES[p]} (not modelled) "
+                    "-- not run: an IMS database utility step")  # fmt: skip
         if st.runner and st.refused:
             return f"TODO: {st.jcl} runs {p} through {st.runner}, which {st.refused} -- not run: a utility step to port"
         if st.concat_refused:
             return f"TODO: {st.jcl} runs {p}, which {st.concat_refused} -- not run: a utility step to port"
+        if p in FTP:
+            return (f"TODO: {st.jcl} runs FTP, which transfers files to or from a remote server (not modelled) "
+                    "-- not run: an FTP transfer step")  # fmt: skip
+        if p in DB2_SAMPLES and not st.key:
+            return (f"TODO: {st.jcl} runs {p}, a Db2 program that {DB2_SAMPLES[p]} (not modelled) "
+                    "-- not run: a Db2 SQL utility step")  # fmt: skip
+        if p in SDSF:
+            if st.refused:
+                return f"TODO: {st.jcl} runs SDSF, which {st.refused} -- not run: an SDSF operator command step"
+            return None
         if p in IDCAMS and st.refused:
             return f"TODO: {st.jcl} runs {p}, which {st.refused} -- not run as a record copy: a utility step to port"
         if p in IDCAMS and (st.copy_dds or st.idcams_deck):
@@ -1245,6 +1447,10 @@ class BatchForge:
             return f"steps.ended({head}, 16, {_jstr(f'{st.program}: {st.ice043a}')})"
         if st.sort_service:  # #4268: the lowered SORT / MERGE, det-translated, on the step's DDs
             return f"steps.program({head}, () -> {self._sort_var(st)}.runBatch({dds}, null))"
+        # #10493: no data effect, so RC 0 and a log of what was not done; a step refused after its deck was read is not
+        if st.program in SDSF and st.operator_commands and not st.refused:
+            why = f"SDSF: not issued, no CICS region here: {'; '.join(st.operator_commands)}"
+            return f"steps.ended({head}, 0, {_jstr(why)})"
         if st.program == "IEFBR14":
             return f"steps.iefbr14({head}, {consts})"
         if st.program in COPY and not st.refused:
@@ -1320,15 +1526,18 @@ class BatchForge:
 
     def audit_line(self) -> str:
         kinds = [j.kind for j in self.jobs]
+        made = sum(1 for j in self.applications if j.kind == "utility")
         steps = sum(len(j.steps) for j in self.applications)
         todo = sum(1 for j in self.applications for st in j.steps if self._step_todo(st))
-        return (f"  • Batch jobs (#3622)       : {len(self.jobs)} JCL jobs -- {kinds.count('application')} application "
-                f"(generated: {steps} steps, {todo} utility steps to port), {kinds.count('runner')} runner, "
-                f"{kinds.count('utility')} utility, {kinds.count('build')} build (resources/batch/jcl-jobs.json)\n")  # fmt: skip
+        return (f"  • Batch jobs (#3622)       : {len(self.jobs)} JCL jobs -- {len(self.applications)} generated "
+                f"({kinds.count('application')} application, {made} utility; {steps} steps, {todo} utility steps to "
+                f"port), {kinds.count('runner')} runner, {kinds.count('utility')} utility, {kinds.count('build')} build "
+                f"(resources/batch/jcl-jobs.json)\n")  # fmt: skip
 
 
 # Runtime classes that import Spring Batch: left out of a no-JCL estate's file runtime (#6065).
 _SPRING_BATCH_RUNTIME = {"JclSteps", "JclJobLauncher"}
+_PROGRAM_RUNTIME = ("Sysout", "CobolAbend", "MainframeClock")  # #10483: what a program with no files still uses
 
 _RUNTIME = {
     "Sysout": """package {pkg};
@@ -1739,6 +1948,11 @@ public record Dd(String name, String dsn, String status, String normalEnd, Strin
         return new Dd(name, null, null, null, null, "SYSOUT", sysoutClass, output, null, null);
     }
 
+    /** #10086: an in-stream DD (`DD *` / `DATA`): its records are the data set, one per line, carried in `output`. */
+    public static Dd instream(String name, String body) {
+        return new Dd(name, null, null, null, null, "INSTREAM", null, body, null, null);
+    }
+
     /** A concatenation the generated job cannot bind as IBM does: refused by name when the program opens it. */
     public static Dd unbindable(String name, String why) {
         return new Dd(name, null, null, null, null, "UNBINDABLE", null, why, null, null);
@@ -1855,7 +2069,7 @@ public class DatasetResolver {
     private Path concatenation(Dd dd) {
         StringBuilder list = new StringBuilder();
         for (Dd part : dd.parts()) {
-            if (part.kind() != null) {
+            if (part.kind() != null && !"INSTREAM".equals(part.kind())) {
                 throw new UnsupportedOperationException(dd.name() + " concatenates "
                         + ("UNBINDABLE".equals(part.kind()) ? part.output() : "a " + part.kind()
                                 + " DD: what IBM reads then is not modelled") + " (#4891)");
@@ -1879,6 +2093,11 @@ public class DatasetResolver {
     /** #4891: the datasets of a concatenated DD in the order coded, null for any other path (the reader of what
      *  `concatenation` writes). It is read only. */
     public static List<Path> parts(String dd, String mode, Path p) {
+        if (p != null && p.getFileName() != null && p.getFileName().toString().startsWith("SYSOUT." + dd + ".")
+                && (mode.equals("INPUT") || mode.equals("I-O"))) {
+            throw new UnsupportedOperationException("OPEN " + mode + " of " + dd + ", a SYSOUT DD: IBM refuses a read "
+                    + "of a spool, so what the job's own file holds is no claim (#10086)");
+        }
         Path list = p == null ? null : p.resolve(".concatenation");
         if (list == null || !Files.isRegularFile(list)) {
             return null;
@@ -1897,7 +2116,7 @@ public class DatasetResolver {
     public Path path(Dd dd) {
         if (dd == null) {
             throw new UnsupportedOperationException("the step binds no dataset to this DD name: it has no such DD, "
-                    + "or an in-stream one, which is not carried into the generated job (#4891)");
+                    + "or an in-stream one the facts carry no deck for (#4891, #10086)");
         }
         if ("CONCATENATION".equals(dd.kind())) {
             return concatenation(dd);
@@ -1907,6 +2126,9 @@ public class DatasetResolver {
         }
         if ("DUMMY".equals(dd.kind())) {
             return empty(dd);
+        }
+        if ("INSTREAM".equals(dd.kind())) {
+            return instream(dd);
         }
         if ("SYSOUT".equals(dd.kind())) {
             return spool(dd);
@@ -1944,8 +2166,8 @@ public class DatasetResolver {
 
     /** SYSOUT: the spool, a file of the job's own per step that allocates the DD name (`SYSOUT.<dd>.<n>` beside the
      *  DUMMY files, n counting the steps), so an earlier step's output is still there after a later step's DD of the
-     *  same name, as IBM's separate SYSOUT data sets are (#10086). Output only: IBM refuses an OPEN INPUT of a
-     *  SYSOUT DD, which is not modelled, so what a reader would see here is no claim. */
+     *  same name, as IBM's separate SYSOUT data sets are (#10086). Output only: `parts` refuses an OPEN INPUT / I-O
+     *  of it by name (IBM refuses that OPEN), so what a reader would see here is no claim. */
     private Path spool(Dd dd) {
         try {
             long id = job.get() == null ? 0L : job.get();
@@ -1956,6 +2178,18 @@ public class DatasetResolver {
                 Files.write(file, new byte[0]);
             }
             return file;
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /** In-stream data: a file of the job's own holding the records (a read-only data set; a write of it is IBM's
+     *  error, and what is written to this copy is no claim). Written afresh each time the DD is resolved. */
+    private Path instream(Dd dd) {
+        try {
+            Path dir = Files.createDirectories(temporaries(job.get() == null ? 0L : job.get()));
+            String body = dd.output().isEmpty() ? "" : dd.output() + "\\n";
+            return Files.writeString(dir.resolve("INSTREAM." + dd.name() + "." + Integer.toHexString(body.hashCode())), body);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -2711,8 +2945,10 @@ public class JclSteps {
         return guarded(jcl, jobCond, cond, ifCond, () -> {
             List<Path> in = dds.stream()
                     .filter(d -> d.name().equals(inDd)  // UNBINDABLE stays in: path() refuses it by name
-                            && (d.dsn() != null || "DUMMY".equals(d.kind()) || "UNBINDABLE".equals(d.kind())))
-                    .map(datasets::path).toList();
+                            && (d.dsn() != null || "DUMMY".equals(d.kind()) || "UNBINDABLE".equals(d.kind())
+                                    || "INSTREAM".equals(d.kind())))
+                    .map(d -> "INSTREAM".equals(d.kind()) ? cardImages(datasets.path(d)) : datasets.path(d))
+                    .toList();
             Dd target = dds.stream()
                     .filter(d -> d.name().equals(outDd) && (d.dsn() != null || "SYSOUT".equals(d.kind())))
                     .findFirst()
@@ -2763,7 +2999,20 @@ public class JclSteps {
         });
     }
 
+    /** #10492: in-stream cards (each padded to 80 by the generator) as the fixed records a copy of them writes. */
+    private static Path cardImages(Path lines) {
+        try {
+            String text = Files.readString(lines);
+            return Files.writeString(lines.resolveSibling(lines.getFileName() + ".F"), text.replace("\\n", ""));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
 //{IDCAMS_METHOD}
+    /** #10492: data sets IEBGENER fills from in-stream cards: fixed 80-byte records with no line ending. */
+    private static final java.util.Set<String> CARD_DATASETS = java.util.Set.of(/*{card_datasets}*/);
+
     /**
      * An IDCAMS step the det model runs (#8886): the commands of `deck` against the catalog the job's earlier IDCAMS
      * steps left (kept per job execution) and this step's DDs, then the step's return code is MAXCC. A DD naming a
@@ -2811,6 +3060,19 @@ public class JclSteps {
         }
     }
 
+    private static List<String> fixedCards(String jcl, Path p) throws IOException {
+        String all = Files.exists(p) ? Files.readString(p, StandardCharsets.ISO_8859_1) : "";
+        if (all.length() % 80 != 0) {
+            throw new UnsupportedOperationException(jcl + " IDCAMS: " + p.getFileName() + " holds " + all.length()
+                    + " bytes, not whole 80-byte records (#10492)");
+        }
+        List<String> out = new ArrayList<>();
+        for (int i = 0; i < all.length(); i += 80) {
+            out.add(all.substring(i, i + 80));
+        }
+        return out;
+    }
+
     /** `idcams`, the job's catalog first holding what `seed` (an IDCAMS deck, no return code kept) defines. */
     public Tasklet idcams(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds,
             String deck, String seed) {
@@ -2841,7 +3103,8 @@ public class JclSteps {
                         ddMap.put(dd.name(), new Idcams.Vsam(dd.dsn()));
                         continue;
                     }
-                    List<String> lines = Files.exists(p) ? Files.readAllLines(p, StandardCharsets.ISO_8859_1) : List.of();
+                    List<String> lines = CARD_DATASETS.contains(dd.dsn()) ? fixedCards(jcl, p)
+                            : Files.exists(p) ? Files.readAllLines(p, StandardCharsets.ISO_8859_1) : List.of();
                     int lrecl = lines.stream().mapToInt(String::length).max().orElse(80);
                     Idcams.Sequential seq = new Idcams.Sequential(Math.max(lrecl, 1), dd.status() == null ? "OLD" : dd.status());
                     for (String ln : lines) {
@@ -2870,7 +3133,15 @@ public class JclSteps {
                         out.add(new String(rec, StandardCharsets.ISO_8859_1));
                     }
                     Files.createDirectories(f.getValue().getParent() == null ? Path.of(".") : f.getValue().getParent());
-                    Files.write(f.getValue(), out, StandardCharsets.ISO_8859_1);
+                    if (dds.stream().anyMatch(d -> d.name().equals(f.getKey()) && CARD_DATASETS.contains(d.dsn()))) {
+                        if (out.stream().anyMatch(rec -> rec.length() != 80)) {
+                            throw new UnsupportedOperationException(jcl + " IDCAMS: " + f.getKey()
+                                    + " is a data set of 80-byte records (#10492)");
+                        }
+                        Files.writeString(f.getValue(), String.join("", out), StandardCharsets.ISO_8859_1);
+                    } else {
+                        Files.write(f.getValue(), out, StandardCharsets.ISO_8859_1);
+                    }
                 }
                 return r.rc;
             } catch (Idcams.Refused e) {

@@ -89,7 +89,7 @@ DEFINITION: dict[str, Any] = {
         # truncates/zeroes the count). See `_args_bare_body_groups` in
         # detector.py's `_calculate_block_metrics` for the full story.
         "_args_bare_body_groups": {1},
-        # 3. structural_boundaries (Structural Keywords). Structural boundaries. EXCLUDES access modifiers and const (freeze_hits).
+        # 3. structural_boundaries (Structural Keywords). Structural boundaries. EXCLUDES access modifiers and const (Immutability).
         "structural_boundaries": re.compile(
             r"(?<!@\")\b(var|return|break|continue|defer|errdefer|unreachable|resume|suspend|await|nosuspend|usingnamespace)\b(?!\")"
         ),
@@ -123,7 +123,7 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # 6. safety (Defensive Checks: assert/try/guards). Error handling, payload capturing (|val|), and debug assertions.
         "safety": re.compile(r"\b(try|catch|orelse|errdefer|std\.debug\.assert)\b|\|[ \t]*[a-zA-Z_]\w*[ \t]*\|"),
-        # 7. safety_neg: safety_bypasses (Unsafe Constructs: undefined, unreachable, raw pointer casts)
+        # 7. safety_bypasses (Unsafe Constructs: undefined, unreachable, raw pointer casts)
         # BUG FIX: the 6 `@`-prefixed builtins (Zig's cast/truncate
         # operations are all `@builtin` forms) start with a non-word
         # char, so the shared leading \b could only fire when a word
@@ -142,7 +142,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # 9. io: I/O & Network Boundaries. Standard library IO, Network, and Filesystem interactions.
         "io": re.compile(r"\b(std\.fs|std\.net|std\.io(?!\.getStdOut)|std\.ChildProcess|std\.posix|std\.os)\b"),
-        # 10. api: Public Surface Area. Exposed boundaries via 'pub' and 'export' (C ABI).
+        # 10. api (Public / Exported Surface). Exposed boundaries via 'pub' and 'export' (C ABI).
         "api": re.compile(r"\b(pub|export)\b"),
         # 11. flux: State Mutation. State mutation (var) and pointer dereference assignments (.* =).
         "state_mutation": re.compile(

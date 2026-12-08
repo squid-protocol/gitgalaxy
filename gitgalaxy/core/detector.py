@@ -30,6 +30,7 @@ from gitgalaxy.core import (
     literal_shields,
     overload_types,
     python_import_aliases,
+    ruby_endless,
     template_holes,
 )
 from gitgalaxy.core.call_resolver import (
@@ -38,6 +39,7 @@ from gitgalaxy.core.call_resolver import (
     C_STATIC_SHAPE,
     EXTENSION_SHAPE,
     INIT_LIST_QUALIFIER,
+    SINGLETON_NEW_SHAPE,
 )
 from gitgalaxy.core.cobol_source_format import FIXED, line_formats
 from gitgalaxy.core.cpp_ctor_forms import ctor_sites
@@ -185,6 +187,8 @@ class _ClassInfoWithBounds(ClassInfo, total=False):
     method_arities: dict[str, list[list[int | None]]]
     # C++ per-class member field types (propagated from headers to out-of-line `.cc` methods and `a.b.m()` chains)
     field_types: dict[str, str]
+    # #10123: Ruby / Crystal full module path of a nested class (`Alpha::Widget`)
+    qualified_name: str
 
 
 # #2908 Phase 2, D3: the header-anchor window for `is_documented`. A
@@ -1129,9 +1133,8 @@ def _blank_keeping_holes(text: str, hole_open: str) -> str:
     return "".join(out)
 
 
-# #9834: javascript's class-member scope filter (`_js_class_member_spans`): a class body opens at the first `{` after
-# `class`; a member head is `name(params) {` (the keyword is already consumed by the match).
-_JS_CLASS_OPEN_RE = re.compile(r"\bclass\b[^{};]*\{")
+# #9834: javascript's class-member scope filter (`_js_class_member_spans`): a class body opens where
+# `_ts_js_body_opens` says; a member head is `name(params) {` (the keyword is already consumed by the match).
 _JS_BRACE_RE = re.compile(r"[{}]")
 _JS_METHOD_HEAD_RE = re.compile(r"[ \t]*\([^()\n]*\)[ \t]*\{")
 
@@ -1404,7 +1407,12 @@ _QUALIFIER_MAX_SEGMENTS = 4
 _RUBYISH = frozenset({"ruby", "crystal"})
 # #10123: the head of a singleton method (`def self.build`, `def Maker.build`): `self` there is the class, so a
 # `new` the unit calls bare (or as `self.new`) constructs the owner, as `self.class.new` does in an instance method.
-_RUBY_SINGLETON_HEAD = re.compile(r"\s*def[ \t]+(?:self|[A-Z]\w*)[ \t]*\.")
+# The head may follow modifier words (`private def self.x`), or be a `define_singleton_method` block. Group 1 is the
+# receiver of a `def`.
+_RUBY_SINGLETON_HEAD = re.compile(
+    r"\s*(?:[a-z_]+[ \t]+){0,2}def[ \t]+(self|[A-Z]\w*)[ \t]*\." + r"|\s*(?:self\.)?define_singleton_method\b"
+)
+_RUBY_SINGLETON_CLASS = re.compile(r"<<\s*self")
 _QUALIFIER_MAX_IDENT = 64
 
 
@@ -1469,7 +1477,11 @@ def _is_super_call(text: str, end: int) -> bool:
 
 
 def _call_qualifier(
-    text: str, pos: int, separators: tuple[str, ...] = _QUALIFIER_SEPARATORS, root_scope: bool = False
+    text: str,
+    pos: int,
+    separators: tuple[str, ...] = _QUALIFIER_SEPARATORS,
+    root_scope: bool = False,
+    mark_root: bool = False,
 ) -> str:
     """The receiver chain written before the callee name that starts at `pos`.
 
@@ -1483,8 +1495,10 @@ def _call_qualifier(
 
     `root_scope` (Ruby, Crystal; #10123): a `::` with no name touching it on the left is the root scope
     (`::Foo.new`, `x = ::Api::Client.new`), not a join to whatever token precedes it: the walk ends there.
+    `mark_root` (a `new`) keeps it (`::Foo`): the caller's own scope must not rebind a rooted name.
     """
     segments: list[str] = []
+    root = ""
     i = pos
     for _ in range(_QUALIFIER_MAX_SEGMENTS):
         j = i
@@ -1495,6 +1509,7 @@ def _call_qualifier(
             break
         k = j - len(sep)
         if root_scope and sep == "::" and not (k > 0 and (text[k - 1].isalnum() or text[k - 1] in "_$")):
+            root = "::" if mark_root and segments else ""
             break
         if sep == "." and text.startswith("...", k - 2):
             # #3787: `...f()` / `...ns.f()` is a spread (rest of a call or an object), not a
@@ -1515,7 +1530,7 @@ def _call_qualifier(
             break
         segments.append(ident)
         i = start
-    return ".".join(reversed(segments))
+    return root + ".".join(reversed(segments))
 
 
 def _message_receiver(chain: str | None) -> str:
@@ -1710,21 +1725,29 @@ def _split_params(text: str, angle: bool = False) -> int:
 def _anonymous_literals(stream: str, spec: dict[str, Any], units: Sequence[Mapping[str, Any]]) -> list[dict[str, int]]:
     """#9890: the unnamed callables (`_anonymous_literals` registry key) in a literal-shielded `stream`, as
     `{start_idx, args}`. A callable no unit owns has no `functions[]` entry, so its declared parameters sit in no unit's
-    `args`; this is the extra surface that carries them. A match whose text before it, back to its unit's start, holds no
-    `(){}[],;` is that unit's own header (`name = (v) =>`): the unit's `args` already counts it."""
+    `args`; this is the extra surface that carries them. The parameter list is the match's last group. The first match
+    after a unit's start with no `(){}[],;` between them (a `[key] =` aside) is that unit's own header (`name = (v) =>`):
+    its `args` already counts it. A `calls_only` bucket is no unit and has no header."""
     pattern = spec["pattern"]
     reject = spec.get("reject_before")
     angle = bool(spec.get("angle"))
-    starts = sorted(int(u["start_idx"]) for u in units if isinstance(u.get("start_idx"), int))
+    starts = sorted(
+        int(u["start_idx"]) for u in units if isinstance(u.get("start_idx"), int) and not u.get("calls_only")
+    )
+    claimed: set[int] = set()
     out: list[dict[str, int]] = []
     for m in pattern.finditer(stream):
         pos = m.start()
         if reject is not None and reject.search(stream, max(0, pos - 200), pos):
             continue
         i = bisect.bisect_right(starts, pos) - 1
-        if i >= 0 and not re.search(r"[(){}\[\],;]", stream[starts[i] : pos]):
-            continue
-        out.append({"start_idx": pos, "args": _split_params(m.group(1) or "", angle)})
+        if i >= 0 and i not in claimed:
+            header = re.sub(r"\[[^\[\]\n]*\](?=[ \t]*=)", "", stream[starts[i] : pos])
+            if not re.search(r"[(){}\[\],;]", header):
+                claimed.add(i)
+                continue
+        params = m.group(m.lastindex) if m.lastindex else ""
+        out.append({"start_idx": pos, "args": _split_params(params, angle)})
     return out
 
 
@@ -1901,6 +1924,21 @@ def _ruby_column0_mixins(stream: str) -> list[tuple[int, str, str, list[str]]]:
                     found.append((at, outer.group("target") if outer else "", *_ruby_mixin_statement(m)))
         pos += len(line) + 1
     return found
+
+
+def _ruby_qualified_names(classes: list[_ClassInfoWithBounds], spans: dict[int, tuple[int, int]], stream: str) -> None:
+    """#10123: give each Ruby / Crystal class nested in a module or class its full path (`qualified_name`)."""
+    open_scopes: list[tuple[int, str]] = []  # (body end, full path)
+    for cls in sorted(classes, key=lambda c: spans[id(c)][0]):
+        start, end = spans[id(cls)]
+        while open_scopes and open_scopes[-1][0] <= start:
+            open_scopes.pop()
+        name = cls["name"]
+        if name.startswith("<<"):
+            continue
+        if open_scopes and stream[start - 2 : start] != "::":  # `class ::Foo` is top level wherever it is written
+            name = cls["qualified_name"] = f"{open_scopes[-1][1]}::{name}"
+        open_scopes.append((end, name))
 
 
 def _ruby_target_is(target: str, name: str, stream: str) -> bool:
@@ -3487,6 +3525,85 @@ def _python_receiver_types(text: str, receivers: set[str]) -> dict[str, str]:
     return {k: v or "" for k, v in found.items()}
 
 
+# Receiver types (Ruby, Crystal; #10123): `g = Foo.new` makes `g.hello` a message to Foo. Every quantifier is
+# bounded; the text is the literal-shielded unit. A name bound anywhere else in the unit (a parameter, a block
+# parameter, a destructuring, `for`, `rescue => g`, `g ||= x`, `g = other`) or to two classes has no single class.
+_RB_CONST_PATH = r"[A-Z]\w{0,63}(?:::[A-Z]\w{0,63}){0,6}"
+# A Crystal annotation (`g : Foo = Foo.new`) takes only a plain `=`, so it is its own branch: the two never
+# compete for the same whitespace.
+_RB_ASSIGN = re.compile(
+    r"(?<![\w@$.:&])([a-z_]\w{0,63})"
+    r"(?:[ \t]{0,40}:[ \t]{0,40}[A-Z({:][^=\n]{0,80}=|[ \t]{0,40}(\|\||&&|<<|>>|[-+*/%|&^])?=)"
+    r"(?![=~>])[ \t]{0,40}"
+)
+_RB_NEW = re.compile(r"(?:::)?(" + _RB_CONST_PATH + r")\.new\b")
+_RB_MULTI_ASSIGN = re.compile(
+    r"(?m)^[ \t]{0,200}\*?([a-z_]\w{0,63}(?:[ \t]{0,40},[ \t]{0,40}\*?[a-z_]\w{0,63}){1,20})[ \t]{0,40}=(?![=~>])"
+)
+_RB_BLOCK_PARAMS = re.compile(r"\|([^|\n]{1,100})\|")
+_RB_FOR = re.compile(r"\bfor[ \t]{1,8}([a-z_][^\n]{0,80}?)[ \t]{1,8}in\b")
+_RB_RESCUE_AS = re.compile(r"=>[ \t]{0,40}([a-z_]\w{0,63})")
+_RB_NAME = re.compile(r"[a-z_]\w{0,63}")
+_RB_DEF_HEADER = re.compile(r"[ \t]{0,200}def\b[^\n]{0,2000}")
+
+
+def _ruby_ctor_ends_expression(text: str, pos: int) -> bool:
+    """Whether the `Const.new` that ends at `pos` is the whole value: no chained message, index or `||` default."""
+    if pos < len(text) and text[pos] == "(":
+        depth = 0
+        for i in range(pos, min(len(text), pos + 600)):
+            if text[i] == "(":
+                depth += 1
+            elif text[i] == ")":
+                depth -= 1
+                if depth == 0:
+                    pos = i + 1
+                    break
+        else:
+            return False
+    tail = text[pos : pos + 40].lstrip(" \t")
+    return not (tail[:1] in (".", "[") or tail[:2] in ("&.", "||", "&&", "::") or re.match(r"(?:or|and)\b", tail))
+
+
+def _ruby_receiver_types(text: str, receivers: set[str]) -> dict[str, str]:
+    """Receiver name -> the constructor chain (`Foo`, `Api.Client`) of the one `name = Const.new` that binds it.
+
+    A name with two different answers, or also bound any other way, maps to "" rather than a guess (so the
+    resolver does not fall back to a module-level type for it). The resolver checks the chain names a repository
+    class (`call_resolver._constructed_class`)."""
+    found: dict[str, str | None] = {}
+
+    def note(name: str, chain: str | None) -> None:
+        if name not in receivers:
+            return
+        if name in found and found[name] != chain:
+            found[name] = None
+        else:
+            found.setdefault(name, chain)
+
+    header = _RB_DEF_HEADER.match(text)
+    if header:
+        for n in _RB_NAME.findall(header.group(0)[3:]):
+            note(n, None)
+    for m in _RB_BLOCK_PARAMS.finditer(text):
+        for n in _RB_NAME.findall(m.group(1)):
+            note(n, None)
+    for pat in (_RB_MULTI_ASSIGN, _RB_FOR):
+        for m in pat.finditer(text):
+            for n in _RB_NAME.findall(m.group(1)):
+                note(n, None)
+    for m in _RB_RESCUE_AS.finditer(text):
+        note(m.group(1), None)
+    for m in _RB_ASSIGN.finditer(text):
+        name = m.group(1)
+        ctor = None if m.group(2) else _RB_NEW.match(text, m.end())
+        if ctor and _ruby_ctor_ends_expression(text, ctor.end()):
+            note(name, ctor.group(1).replace("::", "."))
+        else:
+            note(name, None)
+    return {k: v or "" for k, v in found.items()}
+
+
 # Receiver types (Java): a declaration names its variable's class, so after
 # `Gson gson = ...` or in `void f(JsonReader in)`, `gson.toJson()` and `in.peek()`
 # resolve on that class. Covers parameters, locals, fields, `for (T x :`,
@@ -4107,7 +4224,12 @@ _CALLS_OUT_GLOBAL_IGNORE_NOT_KEYWORDS: dict[str, frozenset[str]] = {
     # `sizeof`: `require(..)` stays dropped, which keyword-rosetta's kotlin a.kt is locked against.
     "kotlin": frozenset({"sizeof"}),
     # #6454: `return` (Monad), `try`, `catch` and `finally` (Control.Exception) are ordinary functions in haskell
-    "haskell": frozenset({"return", "try", "catch", "finally"}),
+    # #10128: so is every other word of the global set that haskell does not reserve (`for`, `while`, `require`)
+    "haskell": frozenset(
+        {"return", "try", "catch", "finally", "except", "__except", "RpcExcept", "RpcFinally"}
+        | {"for", "while", "switch", "sizeof", "typeof", "alignof", "decltype", "using", "await"}
+        | {"require", "include", "def", "function", "require_once", "include_once"}
+    ),
     # #6266: `def`, `function`, `include`, `require` ... are keywords of python / js / php / ruby, not of C or C++:
     # `Definition::def()` (doomsday), `gloom::include()` and a `function(..)` helper are ordinary callees; `d->import(f)`
     # (doomsday's `Impl::import`) too: a C++20 `import` declaration is never followed by `(`.
@@ -4805,31 +4927,41 @@ def _depth_zero(body: str) -> str:
 # The javascript/typescript func_start rules exclude these names because a
 # statement has the same text; only the enclosing brace tells them apart, and no
 # statement sits directly in a class body. Anything unclear is not a method.
+# #10124: typescript also writes them as bodyless signatures (`if(a): void;`) in a
+# class, interface or type literal; the slicer shapes those `signature`.
 _TS_JS_KEYWORD_METHOD = re.compile(
     r"(?:^|(?<=[{};,]))[ \t]*"
     r"(?:@[A-Za-z_$][\w$.]*(?:\([^()\n]{0,200}\))?[ \t]+){0,5}"
-    r"(?:(?:static|async|get|set|public|private|protected|override)[ \t]+){0,5}(?:\*[ \t]*)?"
+    r"(?:(?:static|async|get|set|public|private|protected|override|abstract)[ \t]+){0,5}(?:\*[ \t]*)?"
     r"(if|for|while|switch|catch|return|throw|new|typeof|function|with|await|yield|void|class|interface|enum|type)"
-    r"(?=[ \t]*[(<])",
+    r"(?=[ \t]*(?:\?[ \t]*)?[(<])",
     re.MULTILINE,
 )
 _TS_JS_CLASS_WORD = re.compile(r"(?<![.\w$])class(?=[ \t\r\n]*[{<]|[ \t\r\n]+[A-Za-z_$])")
-_TS_JS_HEADER_BOUND = 500  # characters read back for a class header
+_TS_JS_HEADER_BOUND = 2000  # characters of a class or interface header read for its body `{`
 _TS_JS_PARAMS_BOUND = 4000  # characters of a parameter list
 _TS_JS_GENERICS = re.compile(r"[ \t]*<(?:[^<>(){};]|<[^<>(){};]{0,100}>){0,200}>")
 _TS_JS_RETURN_TYPE = re.compile(r"\s{0,100}(?::(?:[^{};=]|=>){0,200})?\{")
-# the text after a `}` that still belongs to the header it closed inside (`extends mix({a: 1}) {`)
 # #10124: what precedes a `{` that opens an object literal (an expression), not a block
 _TS_JS_LITERAL_OPENER = re.compile(r"(?:[=(,\[?]|\b(?:return|default|yield|await))[ \t\r\n]*$")
 _TS_JS_CASE_LABEL = re.compile(r"[ \t\r\n]*(?:case\b|default[ \t]*:)")
-_TS_JS_HEADER_RESUME = re.compile(r"[ \t\r\n]*(?:[)>,]|implements\b|extends\b)")
 _JS_METHOD_BODY = re.compile(r"\s{0,100}\{")
+_TS_INTERFACE_WORD = re.compile(r"(?<![.\w$])interface(?=[ \t\r\n]+[A-Za-z_$])")
+_TS_RETURN_COLON = re.compile(r"\s{0,100}:")
+_TS_CLOSED_THEN_SEMI = re.compile(r"\}\s{0,100};")
+_TS_SIGNATURE_BOUND = 1000  # characters of a signature's return type
+_TS_TYPE_OPENERS = tuple(":|&<")  # before a `{`: a type literal, beside the expression openers
+# before a candidate signature: it continues an expression (`c ?\n void(0) : y;`), so it is not a member
+_TS_EXPRESSION_BEFORE = frozenset("?:=&|+-*/%^!~<([.")
 
 
-def _ts_js_method_params(safe: str, pos: int, typed: bool) -> str | None:
-    """The parameter text when `safe[pos:]` is `<generics>(params) [: type] {`, else None."""
-    if typed and (generics := _TS_JS_GENERICS.match(safe, pos)):
-        pos = generics.end()
+def _ts_js_params_span(safe: str, pos: int, typed: bool) -> tuple[int, int] | None:
+    """Where the `(` and `)` of `[?]<generics>(params)` at `safe[pos:]` are, else None."""
+    if typed:
+        while pos < len(safe) and safe[pos] in " \t?":
+            pos += 1
+        if generics := _TS_JS_GENERICS.match(safe, pos):
+            pos = generics.end()
     while pos < len(safe) and safe[pos] in " \t":
         pos += 1
     if not safe.startswith("(", pos):
@@ -4841,92 +4973,149 @@ def _ts_js_method_params(safe: str, pos: int, typed: bool) -> str | None:
         elif safe[i] == ")":
             depth -= 1
             if not depth:
-                body = _TS_JS_RETURN_TYPE if typed else _JS_METHOD_BODY
-                return safe[pos + 1 : i] if body.match(safe, i + 1) else None
+                return pos, i
     return None
 
 
+def _ts_is_signature(safe: str, closer: int) -> bool:
+    """Whether the `)` at `closer` is followed by `: type;` with no body (#10124).
+
+    A function type written bare (`(): () => void;`) is refused: the slicer reads its `=>` as a body.
+    """
+    colon = _TS_RETURN_COLON.match(safe, closer + 1)
+    if not colon:
+        return False
+    depth = 0
+    last = ":"  # the last character that is not a space
+    for i in range(colon.end(), min(len(safe), colon.end() + _TS_SIGNATURE_BOUND)):
+        ch = safe[i]
+        if ch == "{" and not depth and last not in "&|:?=":
+            return False  # a body
+        if ch == ">" and safe[i - 1] == "=":
+            if not depth:
+                return False
+        elif ch in "{([<":
+            depth += 1
+        elif ch in "})]>":
+            if not depth:  # the enclosing literal closes: `{ if(a): void };`
+                return _TS_CLOSED_THEN_SEMI.match(safe, i) is not None
+            depth -= 1
+        elif ch == ";" and not depth:
+            return True
+        if ch not in " \t\r\n":
+            last = ch
+    return False
+
+
 def _ts_js_keyword_methods(safe: str, lang_id: str) -> list[tuple[re.Match[str], str]]:
-    """(match, parameter text) for each keyword-named method directly in a class body or an object literal.
+    """(match, parameter text) for each keyword-named method directly in a class body or an object literal,
+    and for each typescript signature of one in a class, interface or type literal.
 
     `safe` is the brace-safe stream. One pass over its braces, shared by all
     candidates, so the cost stays linear.
     """
+    typed = lang_id == "typescript"
     found: list[tuple[re.Match[str], str]] = []
     braces = re.finditer(r"[{};]", safe)
     brace = next(braces, None)
-    # per open block: [is a class body, where its header began, is an object literal, paren cursor, paren depth]
+    class_opens = _ts_js_body_opens(safe, _TS_JS_CLASS_WORD)
+    interface_opens = _ts_js_body_opens(safe, _TS_INTERFACE_WORD) if typed else set()
+    # per open block: [is a class body, is an object literal, paren cursor, paren depth, may hold signatures]
     open_blocks: list[list] = []
     statement_start = 0
-    resume_from: int | None = None  # header start of the block just closed, while a header may continue
     for match in _TS_JS_KEYWORD_METHOD.finditer(safe):
         while brace is not None and brace.start() < match.start(1):
             if brace.group() == "{":
-                header_start = statement_start
-                if resume_from is not None and _TS_JS_HEADER_RESUME.match(safe, statement_start, brace.start()):
-                    header_start = resume_from
-                header_start = max(header_start, brace.start() - _TS_JS_HEADER_BOUND)
-                is_class = _TS_JS_CLASS_WORD.search(safe, header_start, brace.start()) is not None
-                is_literal = False
+                is_class = brace.start() in class_opens
+                is_literal = holds_signatures = False
                 if not is_class:
                     head = safe[max(statement_start, brace.start() - 200) : brace.start()]
-                    if _TS_JS_LITERAL_OPENER.search(head) and not (
-                        head.rstrip().endswith(":") and _TS_JS_CASE_LABEL.match(head)
-                    ):
+                    case_label = head.rstrip().endswith(":") and _TS_JS_CASE_LABEL.match(head)
+                    if _TS_JS_LITERAL_OPENER.search(head) and not case_label:
                         is_literal = True
-                    elif head.rstrip().endswith(":") and open_blocks and open_blocks[-1][2]:
+                    elif head.rstrip().endswith(":") and open_blocks and open_blocks[-1][1]:
                         is_literal = True  # a property value inside a literal, not a label
-                open_blocks.append([is_class, header_start, is_literal, brace.end(), 0])
-                resume_from = None
+                    holds_signatures = typed and (
+                        is_literal
+                        or (head.rstrip().endswith(_TS_TYPE_OPENERS) and not case_label)
+                        or brace.start() in interface_opens
+                    )
+                open_blocks.append([is_class, is_literal, brace.end(), 0, holds_signatures])
             elif brace.group() == "}" and open_blocks:
-                resume_from = open_blocks.pop()[1]
-            else:
-                resume_from = None
+                open_blocks.pop()
             statement_start = brace.end()
             brace = next(braces, None)
         if not open_blocks:
             continue
         top = open_blocks[-1]
-        if top[0]:
-            pass
-        elif top[2]:
-            # an object literal's own member: only at parenthesis depth zero, straight after `{` or `,`
-            text = safe[top[3] : match.start()]
-            top[4] += text.count("(") + text.count("[") - text.count(")") - text.count("]")
-            top[3] = match.start()
-            at = match.start()
-            while at and safe[at - 1] in " \t\r\n":
-                at -= 1
-            if top[4] or not at or safe[at - 1] not in "{,":
-                continue
-        else:
+        is_class, is_literal, holds_signatures = top[0], top[1], top[4]
+        if not (is_class or is_literal or holds_signatures):
             continue
-        params = _ts_js_method_params(safe, match.end(1), lang_id == "typescript")
-        if params is not None:
-            found.append((match, params))
+        span = _ts_js_params_span(safe, match.end(1), typed)
+        if span is None:
+            continue
+        opener, closer = span
+        at = match.start()
+        while at and safe[at - 1] in " \t\r\n":
+            at -= 1
+        before = safe[at - 1] if at else ""
+        if typed and (is_class or holds_signatures) and _ts_is_signature(safe, closer):
+            # `new(...)` in an interface or type literal is a construct signature: it names no method
+            if before in _TS_EXPRESSION_BEFORE or (match.group(1) == "new" and not is_class):
+                continue
+        elif not (is_class or is_literal) or not (_TS_JS_RETURN_TYPE if typed else _JS_METHOD_BODY).match(
+            safe, closer + 1
+        ):
+            continue
+        elif is_literal:
+            # an object literal's own member: only at parenthesis depth zero, straight after `{` or `,`
+            text = safe[top[2] : match.start()]
+            top[3] += text.count("(") + text.count("[") - text.count(")") - text.count("]")
+            top[2] = match.start()
+            if top[3] or not before or before not in "{,":
+                continue
+        found.append((match, safe[opener + 1 : closer]))
     return found
 
 
 def _ts_js_class_body_open(safe: str, start: int, limit: int) -> int | None:
-    """Index of the `{` that opens a class body, skipping braces inside the header (#10124).
+    """Index of the `{` that opens a class or interface body, skipping braces inside the header (#10124).
 
     `class A extends mix({ a: 1 }) {` and `class A<T extends { x: T }> {` carry `{` inside `(...)`, `[...]` or
-    `<...>`; the body brace is the first one outside all three. None when the header never reaches one.
+    `<...>`; the body brace is the first one outside all three. A `)` or `]` also closes a `<` left open inside
+    it, which was a comparison (`extends (a < b ? X : Y) {`). None when the header never reaches one: a `;`, or a
+    `)`, `]` or `}` it did not open, ends it (the word `class` in JSX text must not reach a later block).
     """
-    depth = 0
+    openers: list[str] = []
     i = start
     while i < limit:
         ch = safe[i]
         if ch in "([<":
-            depth += 1
-        elif ch in ")]" or (ch == ">" and safe[i - 1] != "="):
-            depth = max(depth - 1, 0)
-        elif ch == "{" and not depth:
+            openers.append(ch)
+        elif ch in ")]":
+            while openers and openers[-1] == "<":
+                openers.pop()
+            if not openers:
+                return None
+            openers.pop()
+        elif ch == ">" and safe[i - 1] != "=":
+            if openers and openers[-1] == "<":
+                openers.pop()
+        elif ch == "{" and not openers:
             return i
-        elif ch == ";" and not depth:
+        elif ch in ";}" and not openers:
             return None
         i += 1
     return None
+
+
+def _ts_js_body_opens(safe: str, word: re.Pattern[str]) -> set[int]:
+    """Where each `word` (`class`, `interface`) header in `safe` opens its body; a bounded read per header."""
+    opens = (
+        _ts_js_class_body_open(safe, m.end(), min(len(safe), m.start() + _TS_JS_HEADER_BOUND))
+        for m in word.finditer(safe)
+    )
+    return {i for i in opens if i is not None}
 
 
 def _ts_js_merge_matches(matches: list[re.Match[str]], extra: list[tuple[re.Match[str], str]]) -> list[re.Match[str]]:
@@ -6701,15 +6890,40 @@ class StructuralExtractor:
                     func["parent_class_name"] = impl_owner
                 if main_mixins and func.get("calls_out_to") and (innermost_cls is None or func.get("calls_only")):
                     func.setdefault("calls_out_receiver_types", {})["@mixins"] = " ".join(main_mixins)
-                if (
-                    self.primary_lang_id in _RUBYISH
-                    and "new" in func.get("calls_out_to", ())
-                    and _RUBY_SINGLETON_HEAD.match(code_stream, int(func.get("start_idx", 0) or 0))
+                if self.primary_lang_id in _RUBYISH and (
+                    func["name"] == "new" or "new" in func.get("calls_out_to", ())
                 ):
-                    nq = func["calls_out_qualifiers"].get("new") or []
-                    func["calls_out_qualifiers"]["new"] = list(
-                        dict.fromkeys("self.class" if q in ("", "self") else q for q in nq)
-                    )
+                    # #10123: in a singleton method `self` is the class, so a bare `new` builds the owner and an
+                    # explicit `self.class.new` builds `Class`. A `class << self` body is the same: its owner is
+                    # the nearest enclosing class that is not itself a `<< self`.
+                    host: str | None = None
+                    if innermost_cls is not None and _RUBY_SINGLETON_CLASS.fullmatch(innermost_cls["name"]):
+                        outer = [
+                            c
+                            for c in classes
+                            if c is not innermost_cls
+                            and not _RUBY_SINGLETON_CLASS.fullmatch(c["name"])
+                            and c["_start_line"] <= func_line <= c["_end_line"]
+                        ]
+                        if outer:
+                            host = max(outer, key=lambda c: c["_start_line"])["name"].rsplit("::", 1)[-1]
+                    head = _RUBY_SINGLETON_HEAD.match(code_stream, int(func.get("start_idx", 0) or 0))
+                    if head and head.group(1) not in (None, "self"):
+                        host = head.group(1)  # `def Maker.x`: `self` is Maker, wherever it is written
+                    if host is not None or head:
+                        # a class-level `new` is marked with its class: only it stands in for `Class.new`
+                        if func["name"] == "new":
+                            of = host or (innermost_cls["name"].rsplit("::", 1)[-1] if innermost_cls else None)
+                            if of:
+                                func["def_shape"] = SINGLETON_NEW_SHAPE + of
+                        nq = func.get("calls_out_qualifiers", {}).get("new")
+                        if nq:
+                            own = host or "self.class"
+                            func["calls_out_qualifiers"]["new"] = list(
+                                dict.fromkeys(
+                                    own if q in ("", "self") else "Class" if q == "self.class" else q for q in nq
+                                )
+                            )
                 if innermost_cls is not None:
                     func["parent_class_name"] = innermost_cls["name"]
                     if self.primary_lang_id == "php":
@@ -6726,6 +6940,9 @@ class StructuralExtractor:
                                 func["calls_out_to"] = [c for c in func["calls_out_to"] if c != callee]
                                 func["calls_out_qualifiers"].pop(callee, None)
                                 func.get("calls_out_arities", {}).pop(callee, None)
+
+            if self.primary_lang_id in ("ruby", "crystal"):
+                _ruby_qualified_names(classes, class_body_spans, code_stream)
 
             for cls in classes:
                 class_methods = class_methods_by_id[id(cls)]
@@ -11742,7 +11959,8 @@ class StructuralExtractor:
             # #6572: Nim's `5'i32` literal suffix is an unpaired `'` just as Haskell's `x'` is.
             single_quote = r"'(?:\\.|[^'\\]){0,10}'"
         if lang_id == "haskell":
-            single_quote = r"'(?:\\.|[^'\\]){0,10}'"
+            # #10128: a prime ending a name opens no char literal (`f' c = c == ' '` blanked its own `=`)
+            single_quote = "(?<![" + ID_CONTINUE + r"'])'(?:\\[^\n][^'\n]{0,7}|[^'\\\n])'"
             comment_marker = r"--[^\n]*"
         if lang_id in ("fsharp", "ocaml"):
             # #9200: `'T` / `'a` is a type variable, not a char literal. The unbounded default paired the
@@ -11883,6 +12101,13 @@ class StructuralExtractor:
             line_start_idx = safe_code.rfind("\n", 0, start_idx) + 1
             first_line = safe_code[line_start_idx : match.end()]
             base_indent = len(first_line) - len(first_line.lstrip())
+            # #10128: `where f x = ..` / `let f x = ..` opens a layout block at the NAME's column, so a sibling
+            # binding there ends `f`. The line's own indent is the keyword's.
+            if lang_id == "haskell" and match.group(3) is not None:
+                base_indent = match.start(4) - line_start_idx
+                # an inline `x = let f n = ..`: `f`'s unit starts at its name, the prefix stays the enclosing unit's
+                if safe_code[line_start_idx : match.start(4)].strip() not in ("", "let", "where"):
+                    start_idx = match.start(4)
 
             # #1564 (follow-up): dropped the `base_indent == last_hs_group_indent`
             # requirement this skip used to carry. It assumed every clause of a
@@ -12020,6 +12245,8 @@ class StructuralExtractor:
                         # function, which is nearly all of them.
                         if (
                             lang_id == "haskell"
+                            # #10128: an equation's later clause sits at its column; `f n` left of `let f` is a call
+                            and (match.group(3) is None or current_indent == base_indent)
                             and stripped.startswith(name)
                             and not _HASKELL_NAME_CHAR.match(stripped, len(name))
                         ):
@@ -12630,6 +12857,9 @@ class StructuralExtractor:
                 return self._extract_semantic_name(" ".join(parts), lang_key)
             return self._extract_semantic_name(s_line, lang_key)
 
+        # #10128: a ruby endless `def x = expr` has no `end`: head line index -> last line of its body.
+        endless = ruby_endless.endless_methods(original_lines, safe_lines, net_changes) if lang_key == "ruby" else {}
+
         # #10123: line index -> (name, brace block?) of each ruby `define_method` body.
         define_heads: dict[int, tuple[str, bool]] = {}
         if lang_key == "ruby":
@@ -12653,6 +12883,9 @@ class StructuralExtractor:
                 depth += safe_lines[j].count("{") - safe_lines[j].count("}") if brace else 0
                 if depth <= 0:
                     break
+        for k, last in endless.items():
+            if net_changes[k] <= 0:
+                define_lines.update(range(k, last + 1))
 
         block_join_sep = "" if lang_key == "matlab" else "\n"
         matlab_func_top = re.compile(r"^[ \t]*function\b") if lang_key == "matlab" else None
@@ -12948,10 +13181,11 @@ class StructuralExtractor:
                         sum_fxn_impact += mag
                         continue
                 define_head = define_heads.get(i)
-                # A lua one-liner and a top-level `define_method` closed on its line open no scope, so the primary
-                # scan above gave them no node.
+                endless_end = endless.get(i)
+                # A lua one-liner, a top-level `define_method` closed on its line and an endless method open no scope,
+                # so the primary scan above gave them no node.
                 if depth_before_line[i] <= 0 and not (
-                    (lang_key == "lua" or define_head is not None) and net_changes[i] <= 0
+                    (lang_key == "lua" or define_head is not None or endless_end is not None) and net_changes[i] <= 0
                 ):
                     continue
                 opener_line = matlab_scope_lines[i] if matlab_scope_lines is not None else safe_lines[i]
@@ -12963,6 +13197,9 @@ class StructuralExtractor:
                 block_lines: list[str] = []
                 j = i
                 trace_limit = min(n, i + max_trace_lines)
+                if endless_end is not None:  # the body is already bounded: nothing to trace
+                    block_lines = original_lines[i : endless_end + 1]
+                    j = trace_limit = endless_end + 1
                 while j < trace_limit:
                     # #10123: a `define_method(:a) { ... }` body ends where its braces balance.
                     local_depth += safe_lines[j].count("{") - safe_lines[j].count("}") if brace_body else net_changes[j]
@@ -13902,8 +14139,9 @@ class StructuralExtractor:
         """Spans of a javascript source where the innermost open brace is a class body (a member position).
 
         `safe` is the literal-shielded stream, so a brace in a string, comment or regex never counts. A class body is the
-        first `{` after a `class` keyword; a method body, object literal, block or static block opens its own frame."""
-        opens = {m.end() - 1 for m in _JS_CLASS_OPEN_RE.finditer(safe)}
+        first `{` after a `class` keyword that is outside the header's brackets (`extends mix({a: 1}) {`, #10124); a
+        method body, object literal, block or static block opens its own frame."""
+        opens = _ts_js_body_opens(safe, _TS_JS_CLASS_WORD)
         if not opens:
             return []
         spans: list[tuple[int, int]] = []
@@ -14868,8 +15106,9 @@ class StructuralExtractor:
                 seen = kept.setdefault(callee, [])
                 if has_qualifiers:
                     name_start = _member_start(safe, m.start(1), self._call_lang())
+                    rubyish = self._call_lang() in _RUBYISH
                     qualifier = _call_qualifier(
-                        safe, name_start, _qualifier_separators(self._call_lang()), self._call_lang() in _RUBYISH
+                        safe, name_start, _qualifier_separators(self._call_lang()), rubyish, callee == "new"
                     )
                     qualifier = _mark_macro_qualifier(self.primary_lang_id, safe, m.end(1), qualifier)
                     # #8161: the rescan marks a scope path as the first scan does (`ns::f()`, Rust `Type::f()`)
@@ -15428,6 +15667,7 @@ class StructuralExtractor:
                             name_start,
                             _qualifier_separators(self._call_lang()),
                             self._call_lang() in _RUBYISH,
+                            callee == "new",
                         )
                     qualifier = _mark_macro_qualifier(
                         self.primary_lang_id, safe_block, callee_pos + len(callee), qualifier
@@ -15766,6 +16006,8 @@ class StructuralExtractor:
                     self.primary_lang_id,
                     kt_field_text=kt_scope_text,
                 )
+            elif receivers and self.primary_lang_id in _RUBYISH:
+                receiver_types = _ruby_receiver_types(receiver_text, receivers)
             elif receivers:
                 receiver_types = _python_receiver_types(receiver_text, receivers)
             if self.primary_lang_id == "cpp":

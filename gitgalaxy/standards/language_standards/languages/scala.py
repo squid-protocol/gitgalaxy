@@ -14,6 +14,7 @@ from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: comp
 from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTINUE, ID_START
 
 from .._shared_patterns import (
+    _SCALA_NOT_BARE,
     CALLS_OUT_SCALA,
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
@@ -36,18 +37,41 @@ _SCALA_PARENT_ARGS = re.compile(r"\([^()\n]{0,120}\)")
 _SCALA_TYPE_LEAD = re.compile(r"(?:\b(?:package|extends|with|derives)\b[^={}()]*|(?<=[\w)\]]):[ \t]*)\Z")
 
 
+def _scala_path_lead(text: str, end: int) -> str:
+    """What precedes, on its line, the dotted path that ends at `text[:end]`, parent arguments dropped."""
+    low = max(0, end - 200)
+    head = text[max(low, text.rfind("\n", low, end) + 1) : end]
+    cut = len(head)
+    while cut and (head[cut - 1].isalnum() or head[cut - 1] in "_$."):
+        cut -= 1
+    return _SCALA_PARENT_ARGS.sub("", head[:cut])
+
+
 def _blank_scala_type_braces(text: str) -> str:
     """`text` with the last segment of every dotted type name before a `{` blanked, at the same length."""
     out = list(text)
     for m in _SCALA_DOTTED_BRACE.finditer(text):
         start = m.start("pat")
-        low = max(0, start - 200)
-        head = text[max(low, text.rfind("\n", low, start) + 1) : start]
-        end = len(head)
-        while end and (head[end - 1].isalnum() or head[end - 1] in "_$."):
-            end -= 1
-        if _SCALA_TYPE_LEAD.search(_SCALA_PARENT_ARGS.sub("", head[:end])):
+        if _SCALA_TYPE_LEAD.search(_scala_path_lead(text, start)):
             out[start : m.end("pat")] = " " * (m.end("pat") - start)
+    return "".join(out)
+
+
+# #10126: `xs.` ending a line, with the member on a later one.
+_SCALA_TRAILING_DOT = re.compile(r"(?<!\.)\.(?P<gap>[ \t\r]*\n\s*)(?=[^\W\d])")
+
+
+def _join_scala_trailing_dots(text: str) -> str:
+    """`text` with each line-ending `.` moved down to touch its member, so the dotted rules read it.
+
+    The length and the line breaks are unchanged, and the qualifier reader skips the gap the dot leaves. A type or
+    parent path and `new a.` / `B` stay split: joined, `a` would read as the constructed type.
+    """
+    out = list(text)
+    for m in _SCALA_TRAILING_DOT.finditer(text):
+        lead = _scala_path_lead(text, m.start())
+        if not (_SCALA_TYPE_LEAD.search(lead) or _SCALA_AFTER_NEW.search(lead)):
+            out[m.start() : m.end()] = m.group("gap") + "."
     return "".join(out)
 
 
@@ -61,6 +85,12 @@ _SCALA_TEMPLATE_COLON = re.compile(r"\b(?:class|object|trait|enum|given|package)
 _SCALA_UNFINISHED = re.compile(r"(?:[,:.&|+\-*/<>!^%~?#@\[]|(?<![.\w])(?:extends|with|derives|new))\Z")
 _SCALA_TYPE_ALIAS = re.compile(r"\btype[ \t]+[^\W\d]")
 _SCALA_AFTER_NEW = re.compile(r"(?<![.\w])new\s*\Z")
+# #10126: an infix call `xs map {` / `lock synchronized {`: an operand ends the head and a space separates it from the name.
+_SCALA_OPERAND_END = re.compile(
+    r"(?:[)\]}\"'`]|(?<=\.)[\w$]+|(?<![.\w])(?!(?:"
+    + _SCALA_NOT_BARE
+    + r"|inline|opaque|open|transparent|end)\b)[\w$]+)\Z"
+)
 
 
 def _scala_expression_starts(text: str, start: int) -> bool:
@@ -71,8 +101,11 @@ def _scala_expression_starts(text: str, start: int) -> bool:
     if _SCALA_AFTER_NEW.search(head):
         return True  # `new Foo {`: the constructor call `calls_out` already reads
     if head:
-        opens = _SCALA_OPENS.search(head) or _SCALA_HEAD_CLOSED.match(head)
-        return bool(opens) and not _SCALA_TYPE_ALIAS.search(head)
+        if _SCALA_TYPE_ALIAS.search(head):
+            return False
+        if _SCALA_OPENS.search(head) or _SCALA_HEAD_CLOSED.match(head):
+            return True
+        return text[start - 1] in " \t" and bool(_SCALA_OPERAND_END.search(head[-80:]))
     end = newline + 1
     while end and text[end - 1].isspace():
         end -= 1
@@ -103,6 +136,110 @@ def _blank_scala_bare_non_calls(text: str) -> str:
     return "".join(out)
 
 
+# #10126: a Scala 3 colon argument, `xs.foreach:` / `xs.map: x =>` with the body on the deeper lines below. A line
+# ending in `:` also opens a template body or splits a type from its name, so each one is judged before it is a call.
+_SCALA_LAMBDA_PARAMS = r"(?:[^\W\d]\w*|\((?:[^()\n]|\([^()\n]{0,80}\)){0,200}\))"
+_SCALA_COLON_ARG = re.compile(
+    r"(?<![@$`'#\w])(?P<pat>[^\W\d]\w*)(?<!_)(?:\[(?:[^\[\]\n]|\[[^\[\]\n]{0,80}\]){1,160}\])?:"
+    r"(?=(?P<lam>[ \t]+(?:implicit[ \t]+)?" + _SCALA_LAMBDA_PARAMS + r"[ \t]*\??=>)?[ \t\r]*$)",
+    re.M,
+)
+_SCALA_BRACKET = re.compile(r"[()\[\]{}]")
+# A template or type head with no `=` after it: `object A extends p.B:`, `given p.Ord[Int]:`, `package a.b:`.
+# Searched only past the line's last bare `=`: a `.*` tail on the pattern would rescan the line from every keyword.
+_SCALA_TEMPLATE_HEAD = re.compile(r"(?<![.\w])(?:package|class|object|trait|enum|given|type|extends|with|derives)\b")
+_SCALA_BARE_EQUALS = re.compile(r"=(?!>)")
+_SCALA_LIST_OPEN = re.compile(r"(?:,|(?<![.\w])(?:extends|with|derives))\Z")
+_SCALA_LIST_ITEM = re.compile(r"[ \t]*(?:\)[ \t]*)?,")  # `, p.C:` / `), p.C:`
+_SCALA_NOT_COLON_NAMES = frozenset(_SCALA_NOT_BARE.split("|")) | {"self"}
+
+
+def _open_scala_colon_args(text: str) -> str:
+    """`text` with the `:` of each colon argument turned into `{`, so the block-argument rules read it.
+
+    A receiver-less name takes the block form only: `self: Base =>` (a self type) is spelled like a lambda head.
+    """
+    out = list(text)
+    opens: list[str] = []
+    seen = 0
+    for m in _SCALA_COLON_ARG.finditer(text):
+        start = m.start("pat")
+        for bracket in _SCALA_BRACKET.finditer(text, seen, start):
+            if bracket.group() in "([{":
+                opens.append(bracket.group())
+            elif opens:
+                opens.pop()
+        seen = start
+        if opens and opens[-1] != "{":
+            continue  # a parameter list or a parenthesized ascription
+        # At most one match per line (the `:` ends it), so reading the whole line stays linear.
+        line_start = text.rfind("\n", 0, start) + 1
+        head = text[line_start:start]
+        if text[start - 1 : start] != ".":
+            lead = head.rstrip()
+            if m.group("lam") or m.group("pat") in _SCALA_NOT_COLON_NAMES or (lead and not lead.endswith(("=", "=>"))):
+                continue
+        decl = _SCALA_PARENT_ARGS.sub("", head)
+        after = 0
+        for equals in _SCALA_BARE_EQUALS.finditer(decl):
+            after = equals.end()
+        if _SCALA_LIST_ITEM.match(head) or _SCALA_TEMPLATE_HEAD.search(decl, after):
+            continue
+        end = line_start
+        while end and text[end - 1].isspace():
+            end -= 1
+        if _SCALA_LIST_OPEN.search(text[max(0, end - 20) : end]):
+            continue  # the next parent of a list: `extends A,` / `p.B:`
+        eol = text.find("\n", m.end())
+        if eol < 0:
+            continue
+        below = eol + 1
+        while below < len(text) and text[below].isspace():
+            below += 1
+        line = text[line_start:eol]
+        if below < len(text) and below - text.rfind("\n", 0, below) - 1 > len(line) - len(line.lstrip()):
+            out[m.end() - 1] = "{"
+    return "".join(out)
+
+
+# #10126: `name` / `name[T]` with its `{` on the next line. The language takes ONE newline before an argument block
+# (SLS 1.2, "Newline Characters"); a blank line ends the statement. A declaration may be written the same way.
+_SCALA_NEXT_LINE_BRACE = re.compile(
+    r"(?<![@$`'#\w])(?P<pat>[^\W\d]\w*)(?:\[(?:[^\[\]\n]|\[[^\[\]\n]{0,80}\]){1,160}\])?"
+    r"(?P<gap>[ \t\r]*\n[ \t]*)\{"
+)
+_SCALA_DECL_HEAD = re.compile(r"(?<![.\w])(?:def|import|export)\b")
+_SCALA_LINE_OPEN = re.compile(r"(?:[,:]|(?<![.\w])(?:extends|with|derives))\Z")
+
+
+def _join_scala_next_line_braces(text: str) -> str:
+    """`text` with a next-line `{` pulled up to its name (swapped with the newline), unless a declaration owns it."""
+    out = list(text)
+    for m in _SCALA_NEXT_LINE_BRACE.finditer(text):
+        start = m.start("pat")
+        # At most one match per line (the name ends it), so reading the whole line stays linear.
+        line_start = text.rfind("\n", 0, start) + 1
+        decl = _SCALA_PARENT_ARGS.sub("", text[line_start:start])
+        after = 0
+        for equals in _SCALA_BARE_EQUALS.finditer(decl):
+            after = equals.end()
+        if (
+            m.group("pat") == "_"  # `f _`: eta expansion, not a name
+            or _SCALA_TEMPLATE_HEAD.search(decl, after)
+            or _SCALA_DECL_HEAD.search(decl, after)
+            or _SCALA_TYPE_ALIAS.search(decl)
+            or _SCALA_LIST_ITEM.match(decl)
+        ):
+            continue
+        end = line_start
+        while end and text[end - 1].isspace():
+            end -= 1
+        if _SCALA_LINE_OPEN.search(text[max(0, end - 20) : end]):
+            continue  # a parent or a return type carried over from the line above
+        out[m.start("gap") : m.end()] = "{" + m.group("gap")
+    return "".join(out)
+
+
 def _blank_scala_patterns(text: str) -> str:
     def _blank(m: "re.Match[str]") -> str:
         raw = m.group(0)
@@ -110,7 +247,8 @@ def _blank_scala_patterns(text: str) -> str:
         return raw[:lo] + " " * (hi - lo) + raw[hi:]
 
     text = _SCALA_CLASS_DECL.sub(_blank, _SCALA_CASE_PATTERN.sub(_blank, text))
-    return _blank_scala_bare_non_calls(_blank_scala_type_braces(text))
+    text = _open_scala_colon_args(_join_scala_trailing_dots(text))
+    return _blank_scala_bare_non_calls(_blank_scala_type_braces(_join_scala_next_line_braces(text)))
 
 
 DEFINITION: dict[str, Any] = {
@@ -273,7 +411,7 @@ DEFINITION: dict[str, Any] = {
         # 6. safety (Defensive Checks: assert/try/guards): monadic error handling (Option/Try) and assertions.
         # C1: constructors/types/sealed/| Null invisible. Try kept: guarded-region opener (immutability_locks dual pre-exists — doc-noted).
         "safety": re.compile(r"\b(require|assert|assume)\b|\bTry\s*[({]"),
-        # 7. safety_neg: safety_bypasses (Unsafe Constructs: null, Any, asInstanceOf, .get, @unchecked)
+        # 7. safety_bypasses (Unsafe Constructs: null, Any, asInstanceOf, .get, @unchecked)
         # BUG FIX: `@unchecked` is `@`-prefixed -- the shared leading
         # \b could only fire when a word char immediately preceded the
         # `@`, never true for how annotations are actually written.
@@ -295,7 +433,7 @@ DEFINITION: dict[str, Any] = {
             r"|Socket|ServerSocket|URL)\b"
             r"|\.(?:listFiles|openStream|openConnection)\b|\breadLine\s*\("
         ),
-        # 10. api: Public Surface Area. Implicit public visibility and Scala 3 @main entry points.
+        # 10. api (Public / Exported Surface). Implicit public visibility and Scala 3 @main entry points.
         "api": re.compile(
             r"\b(export)\b|@(?:main|GetMapping|PostMapping|Endpoint|Path)\b|^[ \t]*(?:override\s+|inline\s+|transparent[ \t]+)?def\s+[^_]["
             + ID_CONTINUE
@@ -559,7 +697,7 @@ DEFINITION: dict[str, Any] = {
         "cleanup": re.compile(
             r"\b(?<!def )(?:dispose|close|cleanup|cancel|free)\b[ \t]*\(|\.(?:dispose|close|cleanup|cancel|free)\b|\b(?:bracket|finally|onException)\b"
         ),  # #2888 C1/C3: `def close():` declares and a token in a log string is a name; call or receiver form only
-        # 47. encapsulation (Encapsulation / Access Modifiers)
+        # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|protected)\b|private\[[^\]]+\]"),
         # 48. listeners (Event Listeners / Observers) Waiting for state broadcasts.
         # BUG FIX: `on\(` ends on `(` (non-word), so the shared

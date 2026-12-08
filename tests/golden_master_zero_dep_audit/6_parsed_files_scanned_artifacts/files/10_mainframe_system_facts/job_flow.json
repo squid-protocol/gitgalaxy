@@ -2808,6 +2808,12 @@
           "Step Ordinal": 2
         },
         {
+          "DD": "SYSUT1",
+          "Kind": "INSTREAM",
+          "Line": 22,
+          "Step": "STEP20"
+        },
+        {
           "DD": "SYSUT2",
           "DISP": "SHR",
           "DSN": "&HLQ..DB2.JCL.INSTALL(EMPTY)",
@@ -3017,6 +3023,12 @@
           "Step Ordinal": 2
         },
         {
+          "DD": "SYSUT1",
+          "Kind": "INSTREAM",
+          "Line": 21,
+          "Step": "STEP20"
+        },
+        {
           "DD": "SYSUT2",
           "DISP": "SHR",
           "DSN": "&HLQ..CICSBSA.BUILDJCL(EMPTY)",
@@ -3139,6 +3151,12 @@
           "Step Ordinal": 2
         },
         {
+          "DD": "SYSUT1",
+          "Kind": "INSTREAM",
+          "Line": 21,
+          "Step": "STEP20"
+        },
+        {
           "DD": "SYSUT2",
           "DISP": "SHR",
           "DSN": "&HLQ..CICSBSA.BMS(EMPTY)",
@@ -3224,6 +3242,12 @@
           "Step Ordinal": 2
         },
         {
+          "DD": "SYSUT1",
+          "Kind": "INSTREAM",
+          "Line": 21,
+          "Step": "STEP20"
+        },
+        {
           "DD": "SYSUT2",
           "DISP": "SHR",
           "DSN": "&HLQ..CICSBSA.COBOL(EMPTY)",
@@ -3271,6 +3295,12 @@
           "Step Ordinal": 2
         },
         {
+          "DD": "SYSUT1",
+          "Kind": "INSTREAM",
+          "Line": 21,
+          "Step": "STEP20"
+        },
+        {
           "DD": "SYSUT2",
           "DISP": "SHR",
           "DSN": "&HLQ..CICSBSA.DSECT(EMPTY)",
@@ -3316,6 +3346,12 @@
           "Program": "ICEGENER",
           "Step": "STEP20",
           "Step Ordinal": 2
+        },
+        {
+          "DD": "SYSUT1",
+          "Kind": "INSTREAM",
+          "Line": 21,
+          "Step": "STEP20"
         },
         {
           "DD": "SYSUT2",

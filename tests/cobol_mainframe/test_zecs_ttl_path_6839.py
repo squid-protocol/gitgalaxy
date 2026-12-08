@@ -73,6 +73,11 @@ def test_704_false_is_stated_undefined_by_ibm_and_netted_but_named():
         ("cbsa-bnk1cac", 637, "false"),
         ("cbsa-bnk1cac", 717, "true"),
         ("health-hcimdb01", 221, "WHEN@222"),  # 2026-10-29: a subscript past the ODO count (#9631)
+        # 2026-10-29 bounds ruling: the medication list loads only through a subscript past the ODO count (#9631)
+        ("health-hcm1pl01", 112, "true"),
+        ("health-hcm1pl01", 125, "true"),
+        ("health-hcm1pl01", 138, "true"),
+        ("health-hcm1pl01", 151, "false"),
         ("zecs-zecs001", 704, "false"),
     }
     # taken out of the bar while uncovered; a proof that reaches it refutes it

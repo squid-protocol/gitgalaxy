@@ -419,7 +419,7 @@ DEFINITION: dict[str, Any] = {
             r"|@immutable|@mustCallSuper|\?\?|\?.",
             re.I,
         ),
-        # 7. safety_neg: safety_bypasses (Unsafe Constructs: sound null safety or static analysis)
+        # 7. safety_bypasses (Unsafe Constructs: sound null safety or static analysis)
         "safety_bypasses": re.compile(
             r"!\s*[;,\n)\.\]]|\bdynamic\b|//\s*ignore(?:_for_file)?:\s*[" + ID_CONTINUE + r"]+"
         ),
@@ -432,7 +432,7 @@ DEFINITION: dict[str, Any] = {
             # made prose `file` a hit.
             r"\b(File|Directory|HttpClient|HttpServer|ServerSocket|WebSocket|Uri\.parse|HtmlDocument|HttpRequest|HttpResponse|HTRequest|Nexus|ENQUIRE)\b",
         ),
-        # 10. api: Public Surface Area. Exposed visibility (Lack of _ prefix) and routing decorators.
+        # 10. api (Public / Exported Surface). Exposed visibility (Lack of _ prefix) and routing decorators.
         # BUG FIX #2730 (api contract), two halves:
         #  * `@pragma` is a compiler hint (`@pragma('vm:prefer-inline')`),
         #    not a visibility marker -- 34 of the crucible corpus's 174

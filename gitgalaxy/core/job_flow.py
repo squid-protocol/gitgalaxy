@@ -51,8 +51,9 @@
 #     those (`DD *` / `DD DATA`, PATH=, SUBSYS=, any other form naming no dataset) is also an UNCARRIED row
 #     (step_name, dd_name, in_proc, line), so no reader takes the rest for the whole concatenation.
 #     An in-stream control deck (`DD *` / `DD DATA` named SYSIN, SYMNAMES, SORTCNTL, DFSPARM, ICETOOL's TOOLIN and its USING(xxxx) xxxxCNTL, IKJEFT01's
-#     SYSTSIN, BPXBATCH's STDPARM / STDIN / STDENV, #4268) is an INSTREAM row: step_name, dd_name, in_proc, line,
-#     instream (the body as written); `line` is the DD statement's last physical line (the body starts on the next). Other in-stream DDs (SORTIN, SYSUT1 data) are not kept,
+#     SYSTSIN, BPXBATCH's STDPARM / STDIN / STDENV, SDSF's ISFIN, #4268, #10493) is an INSTREAM row: step_name, dd_name, in_proc, line,
+#     instream (the body as written); `line` is the DD statement's last physical line (the body starts on the next). An unqualified SYSUT1 of PGM=IEBGENER / ICEGENER with no operand but DLM= is an INSTREAM row too (#10492), `instream` one
+#     newline-ended line per card, so a trailing blank card is kept. Other in-stream DDs (SORTIN, other SYSUT1 data) are not kept,
 #     except that a qualified (call override) one leaves a DD_STAR row: step_name, dd_name, in_proc, line (#4891). SYSTSIN's commands
 #     are also read by the runs / systsin_member channel (RUN PROGRAM).
 #   - Its own statement reader, bounded per statement: a DD with a dotted
@@ -169,11 +170,14 @@ def _statements(code_stream: str) -> list[tuple[int, str, str, str]]:
 
 
 _INSTREAM_DD = re.compile(r"^//([^ \t]*)[ \t]+DD[ \t]+(\*|DATA)((?:,[^ \t]*)?)(?:[ \t]|$)", re.I)
+_ANY_DD = re.compile(r"^//([^ \t]*)[ \t]+DD(?:[ \t]|$)", re.I)
 _DLM = re.compile(r"DLM=(?:'(..)'|(..))", re.I)
 # The control-statement DDs a utility reads in-stream (DFSORT: SYSIN / SYMNAMES, SORTCNTL, DFSPARM; ICETOOL: TOOLIN;
-# IKJEFT01: SYSTSIN, the DSN / BIND subcommands; BPXBATCH: STDPARM, STDIN, STDENV, #4890).
+# IKJEFT01: SYSTSIN, the DSN / BIND subcommands; BPXBATCH: STDPARM, STDIN, STDENV, #4890; SDSF: ISFIN, #10493).
+_CARD_COPY = frozenset({"IEBGENER", "ICEGENER"})  # #10492: their in-stream SYSUT1 is the data they copy
+_PLAIN_INSTREAM = re.compile(r"(?:,DLM=(?:'..'|..))?", re.I)
 _CONTROL_DDS = frozenset(
-    {"SYSIN", "SYMNAMES", "SORTCNTL", "DFSPARM", "TOOLIN", "SYSTSIN", "STDPARM", "STDIN", "STDENV"}
+    {"SYSIN", "SYMNAMES", "SORTCNTL", "DFSPARM", "TOOLIN", "SYSTSIN", "STDPARM", "STDIN", "STDENV", "ISFIN"}
 )
 # ICETOOL `USING(xxxx)` reads its operator control statements from the DD `xxxxCNTL` (xxxx is 1-4 characters).
 _USING_CNTL_DD = re.compile(r"^[A-Z" + NATIONAL + r"0-9@#$]{1,4}CNTL$", re.I)
@@ -204,25 +208,36 @@ def _dd_continuation(lines: list[str], i: int, operands: str) -> tuple[str, int]
     return text, i
 
 
-def _instream_scan(code_stream: str, dds: frozenset[str] | None = _CONTROL_DDS) -> dict[int, tuple[str, int]]:
+def _instream_scan(
+    code_stream: str, dds: frozenset[str] | None = _CONTROL_DDS, card_images: bool = False
+) -> dict[int, tuple[str, int]]:
     """DD statement line -> (the in-stream body of a `DD *` / `DD DATA` named in `_CONTROL_DDS`, the line of the
     DD statement's last physical line) (#4268).
 
     `DD *` ends at `/*`, at the next `//` statement, or at its `DLM=xx` delimiter; `DD DATA` ends at `/*` (or its
     DLM) only, a `//` line being data. A DD whose operands continue on `//` lines (`//SYSIN DD *,` then
-    `// DLM=ZZ`) is read with the continuation joined; the body starts after its last line."""
+    `// DLM=ZZ`) is read with the continuation joined; the body starts after its last line.
+
+    `card_images` (#10492) is for data, not control statements: every card is one newline-ended line (only trailing
+    blanks go, a tab stays), and a DD with an operand other than DLM= (SYMBOLS=, LRECL=) is left out."""
     lines = code_stream.split("\n")
     out: dict[int, tuple[str, int]] = {}
     i = 0
+    above = ""  # the name an unnamed DD (a concatenation member) takes: the DD statement above it
     while i < len(lines):
         m = _INSTREAM_DD.match(lines[i][:72])
+        named = _ANY_DD.match(lines[i][:72])
         i += 1
-        if not m or (dds is not None and not is_control_dd(m.group(1))):
+        if named and named.group(1):
+            above = named.group(1)
+        if not m or (dds is not None and not is_control_dd(m.group(1) or above)):
             continue
         dd_line = i
         operands = m.group(3)  # the operand text from the comma after `*`
         if operands.endswith(","):
             operands, i = _dd_continuation(lines, i, operands)
+        if card_images and not _PLAIN_INSTREAM.fullmatch(operands):
+            continue
         dlm = _DLM.search(operands)
         end = (dlm.group(1) or dlm.group(2)) if dlm else "/*"
         last = i
@@ -230,9 +245,14 @@ def _instream_scan(code_stream: str, dds: frozenset[str] | None = _CONTROL_DDS) 
         while i < len(lines):
             if lines[i].startswith(end) or (m.group(2) == "*" and not dlm and lines[i].startswith("//")):
                 break
-            body.append(lines[i].rstrip())
+            body.append(lines[i].rstrip(" \r") if card_images else lines[i].rstrip())
             i += 1
-        out[dd_line] = ("\n".join(body).rstrip("\n"), last)
+        if card_images:
+            if i == len(lines) and body and not body[-1]:  # the member's final newline, not a card
+                body.pop()
+            out[dd_line] = ("".join(f"{card}\n" for card in body), last)
+        else:
+            out[dd_line] = ("\n".join(body).rstrip("\n"), last)
     return out
 
 
@@ -502,13 +522,14 @@ def jcl_assembler_instream(code_stream: str) -> str:
 
 def _mark_uncarried(rows: list[dict[str, Any]], concats: list[list[dict[str, Any]]]) -> list[dict[str, Any]]:
     """#4891: `rows` plus an UNCARRIED row, in line order, for each member of a concatenation that has no row naming
-    what it binds while another member has one. A DD_DISP row is a procedure override, not such a member."""
+    what it binds (#10086: a concatenation of such members alone is marked too, not only one mixed with a dataset).
+    A DD_DISP row is a procedure override, not such a member."""
     carried = {r["line"] for r in rows if r["kind"] in ("DD", "DUMMY", "SYSOUT", "TEMP")}
     overrides = {r["line"] for r in rows if r["kind"] == "DD_DISP"}
     marks = [
         m
         for group in concats
-        if len(group) > 1 and any(m["line"] in carried for m in group)
+        if len(group) > 1
         for m in group
         if m["dd_name"] and m["line"] not in carried and m["line"] not in overrides
     ]
@@ -545,6 +566,8 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
     ifs: list[str] = []
     if_meta: list[list[Any]] = []  # per open IF construct: [its line, the condition as written, in its ELSE clause]
     bodies = _instream_scan(code_stream)
+    cards = _instream_scan(code_stream, None, card_images=True)  # #10492
+    step_program = ""
     concats: list[list[dict[str, Any]]] = []  # one per named DD: the mark each of its statements would need
     for line, name, op, field in _statements(code_stream):
         if op == "JOB":
@@ -564,13 +587,16 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
                 )
             )
             in_proc, ordinal, step, defaults = None, 0, None, {}
+            step_program = ""
             # #10008: nothing of the job above reaches this one: no open IF, no DD to concatenate onto
             last_dd, last_dd_step, ifs, if_meta = None, None, [], []
         elif op == "PROC":
             in_proc, ordinal, step = (name or "PROC"), 0, None
+            step_program = ""
             defaults = _symbol_values(_split(field))
         elif op == "PEND":
             in_proc, ordinal, step, defaults = None, 0, None, {}
+            step_program = ""
         elif op == "IF":
             ifs.append(field)
             if_meta.append([line, field, False])
@@ -610,6 +636,7 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
             exec_ops = _split(field)
             keyed = {k: v for k, v in exec_ops if k}
             program = keyed.get("PGM")
+            step_program = (program or "").upper()
             proc = keyed.get("PROC") or (
                 next((v for k, v in exec_ops if k is None and v), None) if not program else None
             )
@@ -658,7 +685,10 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
             concats[-1].append(
                 dict(blank, kind="UNCARRIED", step_name=dd_step, dd_name=dd_name or None, in_proc=in_proc, line=line)
             )
-            if line in bodies:  # #4268: presence-keyed kind; no existing reader looks at it
+            deck = bodies.get(line)
+            if name.upper() == "SYSUT1" and step_program in _CARD_COPY:
+                deck = cards.get(line)
+            if deck is not None:  # #4268: presence-keyed kind; no existing reader looks at it
                 rows.append(
                     dict(
                         blank,
@@ -666,8 +696,8 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
                         step_name=dd_step,
                         dd_name=dd_name or None,
                         in_proc=in_proc,
-                        line=bodies[line][1],  # the DD's last physical line: the body starts on the next
-                        instream=bodies[line][0],
+                        line=deck[1],  # the DD's last physical line: the body starts on the next
+                        instream=deck[0],
                     )
                 )
                 continue

@@ -444,6 +444,13 @@ def test_a_symbol_may_give_a_later_qualifier_a_leading_digit_but_not_the_first(t
     assert job.steps[0].call_refused == "leaves the symbol &A unsubstituted in S1.Q1"
 
 
+@pytest.mark.parametrize("job_lines", [("//P2.E     DD *", " X", "/*"), ()])
+def test_a_qualified_in_stream_dd_adding_a_dd_to_a_direct_step_still_runs(tmp_path, job_lines):
+    after = ("//Q1.E     DD *", " X", "/*") if not job_lines else ()
+    _forge, job, _dds = _nested(tmp_path, _outer(*after), _INNER, *job_lines)
+    assert [(s.jcl, s.call_refused, s.refused) for s in job.steps] == [("S1.Q1", None, None), ("S1.P2", None, None)]
+
+
 NESTED_REFUSED = {
     "recursion": (_outer(), ["//INNER    PROC", "//Q1       EXEC OUTER"], (), "in itself or past 15 levels"),
     "no_such_procedure": (_outer(call="EXEC NOPE"), _INNER, (), "procedure NOPE, which is not expanded"),
@@ -460,6 +467,11 @@ NESTED_REFUSED = {
     "unqualified_override": (_outer(), _INNER, ("//D        DD DSN=A.B,DISP=SHR",), "codes DD D on a call of OUTER"),
     "instream_for_a_call_step": (_outer(), _INNER, ("//P1.SYSIN DD *", " X", "/*"), "codes DD SYSIN for P1"),
     "instream_for_a_deeper_step": (_outer(), _INNER, ("//Q1.SYSIN DD *", " X", "/*"), "codes DD SYSIN for Q1"),
+    # #10065: a qualified DD * / DATA keeps no body (a DD_STAR row); one aimed at a step the call does not run directly
+    "star_for_a_call_step": (_outer(), _INNER, ("//P1.E     DD *", " X", "/*"), "codes DD E for P1"),
+    "star_for_a_deeper_step": (_outer(), _INNER, ("//Q1.D     DD *", " X", "/*"), "codes DD D for Q1"),
+    "data_for_a_deeper_step": (_outer(), _INNER, ("//Q1.E     DD DATA", " X", "/*"), "codes DD E for Q1"),
+    "star_over_a_dataset_inside": (_outer("//Q1.D     DD *", " X", "/*"), _INNER, (), "overrides DD Q1.D"),
     "sysout_over_a_dataset_inside": (_outer("//Q1.D     DD SYSOUT=A"), _INNER, (), "overrides DD Q1.D"),
     "parm_on_the_job_call": (_outer(), _INNER, (), "which calls procedures"),
 }  # fmt: skip

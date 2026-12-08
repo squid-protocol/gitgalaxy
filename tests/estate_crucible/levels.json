@@ -16,6 +16,7 @@
         "translate": {"engine": "a50e79393", "programs": 3, "whole": 1, "holes": 1, "refused": 1, "detail": "BDLDRPT 8/8 statements; BDLDDB2 15/16, the hole is its EXEC SQL (stub-only run, no generated Db2 repository); BDLDCKP refused, LayoutError: DATA DIVISION does not parse near expanded line 11 (the I-O-CONTROL RERUN program)"},
         "source": "gitgalaxy#7702 (scan), gitgalaxy#7065 (translate)"
       },
+      "latest_translate": {"date": "2026-12-07", "engine": "f33d19a11", "key": "v0.11.0", "programs": 3, "whole": 3, "holes": 0, "refused": 0, "statements": 34, "translated": 34, "detail": "development data, not the first-time number. BDLDRPT, BDLDDB2 and BDLDCKP all translate whole. Not like for like with the first run: that was a stub-only run with no generated Db2 repository (BDLDDB2's EXEC SQL was its hole), this one builds the estate first; BDLDCKP (the I-O-CONTROL RERUN program) is no longer refused. Translate only (det_survey.py --no-compile): nothing run or proven"},
       "members_at_pin": {"cobol": 5, "jcl": 19},
       "constructs": [
         {"name": "COND= tests and IF/THEN/ELSE step flow", "horrors": ["H-0064"]},
@@ -54,6 +55,7 @@
         "translate": {"engine": "d4598ae21", "programs": 7, "whole": 3, "holes": 4, "refused": 0, "detail": "whole: AIXAESD 16/16, AIXAESU 13/13, AIXAKS2 30/30. Holes: AIXACIC 9/11 (CICS READ RBA, READ RRN not modelled), AIXAKSD 42/43 (the alternate-key START), AIXARRD 8/12 and AIXARRS 11/20 (ORGANIZATION RELATIVE file verbs, START KEY NOT, DELETE). Translate only, onto the generated h2 project: nothing run or proven"},
         "source": "gitgalaxy#7065"
       },
+      "latest_translate": {"date": "2026-12-07", "engine": "f33d19a11", "key": "v0.11.0", "programs": 16, "whole": 7, "holes": 9, "refused": 0, "statements": 318, "translated": 286, "detail": "development data, not the first-time number. whole: AIXAESD, AIXAESU, AIXAKS2, AIXAKS3, AIXAMOD, AIXAUXF, AIXAUXR. The 9 with holes are the CICS READ RBA / READ RRN, the alternate-key START and the RELATIVE-file verbs of the first run, plus the programs added since. Translate only (det_survey.py --no-compile): nothing run or proven"},
       "members_at_pin": {"cobol": 16, "jcl": 6},
       "constructs": [
         {"name": "KSDS alternate key WITH DUPLICATES, START / READ NEXT", "horrors": ["H-0076"]},
@@ -92,7 +94,8 @@
         "translate": {"engine": "d00f3016d", "programs": 8, "whole": 0, "holes": 8, "refused": 0, "detail": "no program whole; every one has its MQI calls as holes (batch MQ: MQCONN / MQCONNX / MQOPEN / MQGET / MQPUT / MQPUT1 / MQCMIT / MQINQ / MQSET / MQCLOSE / MQDISC outside CICS, register W5 / W6, not modelled): MQSACNX 13/17, MQSADYN 17/22, MQSAGET 25/32, MQSAINQ 13/18, MQSAPUT 24/31, MQSAREP 9/12, MQSASET 13/18, MQSATRG 20/25. Translate only, bare stub: nothing run or proven. The 14 COBOL members counted at that run were the 8 programs and 6 copybooks"},
         "source": "gitgalaxy#7065"
       },
-      "members_at_pin": {"cobol": 31, "jcl": 2},
+      "latest_translate": {"date": "2026-12-07", "engine": "f33d19a11", "key": "v0.11.0", "programs": 21, "whole": 0, "holes": 21, "refused": 0, "statements": 501, "translated": 384, "detail": "development data, not the first-time number. No program whole: every one still has its batch MQI calls as holes (MQCONN, MQOPEN and the rest outside CICS: a connection of its own, register W6, not modelled). Translate only (det_survey.py --no-compile): nothing run or proven"},
+      "members_at_pin": {"cobol": 38, "jcl": 2},
       "constructs": [
         {"name": "MQPUT1", "horrors": ["H-0086"]},
         {"name": "MQGET with a wait interval in a loop", "horrors": ["H-0087"]},

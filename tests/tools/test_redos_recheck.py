@@ -4,6 +4,7 @@ The analyser is faked, so these run without Node. The one real-recheck test skip
 CI the tool's own canary proves the installed analyser answers before any verdict is read.
 """
 
+import itertools
 import re
 import shutil
 import subprocess
@@ -92,6 +93,90 @@ class K:
     }
 
 
+NAMESPACE = {
+    "WORD": "[a-z]+",
+    "LIMIT": 8,
+    "PARTS": ("a+", "b+"),
+    "KEYS": {"bb", "c", "aa"},
+    "TABLE": {"k": "v"},
+    "OTHER": type("Other", (), {"ID": "i+"}),
+    "COMPILED": re.compile("held+"),
+    "name": "module-value",
+}
+
+
+def built(code):
+    run_time: list = []
+    found = rr.literal_patterns("import re\n" + code, "gitgalaxy/m.py", NAMESPACE, run_time)
+    return [v[0] for v in found.values()], run_time
+
+
+@pytest.mark.parametrize(
+    ("code", "source"),
+    [
+        ("def f(x): re.search(WORD, x)", "[a-z]+"),
+        ("def f(x): re.search(OTHER.ID, x)", "i+"),
+        ("def f(x): re.search(COMPILED.pattern, x)", "held+"),
+        ("def f(x): re.search('^' + WORD + '$', x)", "^[a-z]+$"),
+        ("def f(x): re.search(rf'({WORD}){{0,{LIMIT}}}', x)", "([a-z]+){0,8}"),
+        ("def f(x): re.search('|'.join(PARTS), x)", "a+|b+"),
+        ("def f(x): re.search('|'.join((WORD, 'z')), x)", "[a-z]+|z"),
+        ("def f(x): re.search('|'.join(sorted(KEYS)), x)", "aa|bb|c"),
+        ("def f(x): re.search('|'.join(sorted(KEYS, key=len, reverse=True)), x)", "aa|bb|c"),
+        ("def f(x): re.search('|'.join(TABLE), x)", "k"),
+        ("def f(x):\n    head = WORD + ':'\n    re.search(head + 'v', x)", "[a-z]+:v"),
+        ("def f(x):\n    head: str = 'h+'\n    def g(): re.search(head, x)", "h+"),
+        ("def f(x, name): re.search(r'\\b' + re.escape(name) + r'\\b', x)", r"\bNAME\b"),
+        ("def f(x, name): re.search(f'<{re.escape(name)}>', x)", "<NAME>"),
+        ("def f(x, ns): re.search('|'.join(re.escape(n) for n in ns), x)", "NAME"),
+        ("def f(x): re.search(re.escape('a.b'), x)", r"a\.b"),
+        ("class K:\n    ID = 'c+'\n    P = re.compile(ID)", "c+"),
+    ],
+)
+def test_a_pattern_built_from_constants_is_read(code, source):
+    assert built(code) == ([source], [])
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "def f(x, pattern): re.search(pattern, x)",
+        "def f(x, name): re.search(name, x)",  # a parameter shadows the module's value
+        "def f(x):\n    re.search('a' + name, x)\n    name = other()",
+        "def f(x):\n    p = 'a'\n    p += 'b'\n    re.search(p, x)",
+        "def f(x):\n    p = 'a'\n    p = 'b'\n    re.search(p, x)",
+        "def f(x):\n    ps = []\n    ps.append(x)\n    re.search('|'.join(ps), x)",
+        "def f(x):\n    global WORD\n    WORD = 'a'\n    re.search(WORD, x)",
+        "def f(x):\n    from other import WORD\n    re.search(WORD, x)",
+        "def f(x): [re.search(WORD, x) for WORD in x]",
+        "def f(x, cfg): re.search(cfg['end'], x)",
+        "def f(self, x): re.search(self.number, x)",
+        "def f(x): re.search(make(x), x)",
+        "def f(x, p): re.search(p or WORD, x)",
+        "def f(x, c): re.search('a' if c else 'b', x)",
+        "def f(x, n): re.search('{}+'.format(n), x)",
+        "def f(x, n): re.search('%s+' % n, x)",
+        "def f(x): re.search('|'.join(KEYS), x)",  # set order differs between processes
+        "def f(x, n): re.search('|'.join(f'{v}' for v in n), x)",
+        "class K:\n    WORD = 'a'\n    def f(self, x, WORD): re.search(WORD, x)",
+    ],
+)
+def test_a_run_time_pattern_is_named_never_guessed(code):
+    sources, run_time = built(code)
+    assert sources == []
+    assert len(run_time) == 1 and run_time[0].startswith("gitgalaxy/m.py::")
+
+
+def test_a_held_compiled_pattern_is_neither_read_twice_nor_named():
+    assert built("def f(x): re.sub(COMPILED, '', x)") == ([], [])
+
+
+def test_dependabot_watches_the_pinned_analyser():
+    config = (rr.REPO_ROOT / ".github" / "dependabot.yml").read_text(encoding="utf-8")
+    blocks = config.split("- package-ecosystem:")
+    assert any(b.lstrip().startswith('"npm"') and 'directory: "/ci/recheck"' in b for b in blocks)
+
+
 def test_changed_means_a_new_source_flags_pair():
     base = {
         "kept": ("k+", 0, False),
@@ -145,18 +230,89 @@ def test_changed_means_a_new_source_flags_pair():
 )
 def test_translation(source, flags, expected):
     js, _, approximated = rr.translate(source, flags)
-    assert (js, approximated) == (expected, False)
+    assert (js, approximated) == (expected, "")
 
 
 def test_flags_possessive_and_wide_characters():
     assert rr.translate("(?ims)a.", 0)[:2] == (r"a[\s\S]", "im")
     assert rr.translate("\U0001f600+", 0)[:2] == (r"\u{1f600}+", "u")
-    assert rr.translate("a++b", 0) == ("a+b", "", True)
-    assert rr.translate("(?>ab)", 0) == ("(?:ab)", "", True)
+    assert rr.translate("a++b", 0) == ("a+b", "", "possessive/atomic read as greedy")
+    assert rr.translate("(?>ab)", 0) == ("(?:ab)", "", "possessive/atomic read as greedy")
 
 
-@pytest.mark.parametrize("source", [r"(a)?(?(1)b|c)", r"(?i:a)b"])
-def test_untranslatable_is_named_never_counted_safe(source):
+@pytest.mark.parametrize(
+    ("source", "flags", "expected", "js_flags"),
+    [
+        (r"(?i:a1)b", 0, r"(?:[aA]1)b", ""),
+        (r"a(?-i:b)", re.I, r"[aA](?:b)", ""),
+        (r"(?i:[^a-c_x])", 0, r"(?:[^a-cA-C_xX])", ""),
+        (r"(?i:[X-b])", 0, r"(?:[X-bA-Bx-z])", ""),
+        ("(?i:\xe9)", 0, r"(?:[\xe9\xc9])", ""),
+        (r"(?i:q+)", 0, r"(?:[qQ]+)", ""),
+        (r"(?i:a(?-i:b(?i:c)))", 0, r"(?:[aA](?:b(?:[cC])))", ""),
+        (r"^a(?m:^b$)$", 0, r"^a(?:(?<![^\x0a])b(?![^\x0a]))$", ""),
+        (r"^a(?-m:^b$)\Z", re.M, r"(?<![^\x0a])a(?:^b$)$", ""),
+        (r".(?s:.).", 0, r"[^\x0a](?:[\s\S])[^\x0a]", ""),
+        (r".(?-s:.)", re.S, r"[\s\S](?:[^\x0a])", ""),
+        (r"(?a:\w)b", 0, r"(?:[\w])b", ""),
+        # A toggled flag is spelled out; the untouched ones stay ECMAScript flags.
+        (r"(?s:.)a$", re.I | re.M, r"(?:[\s\S])a$", "im"),
+    ],
+)
+def test_scoped_flags_translate_exactly(source, flags, expected, js_flags):
+    assert rr.translate(source, flags) == (expected, js_flags, "")
+
+
+@pytest.mark.parametrize(
+    ("source", "flags"),
+    [
+        (r"(?i:ab)c", 0),
+        (r"AB(?-i:cd)ef", re.I),
+        (r"(?i:[a-c]{2}[^x]y)", 0),
+        (r"(?i:[Y-b]+)z", 0),
+        (r"(?i:a(?-i:b(?i:c)))", 0),
+        (r"a(?m:$)", 0),
+        (r"(?m:^)b", 0),
+        (r"^a(?-m:$)", re.M),
+        (r"(?-m:^)a$", re.M),
+        (r"a(?s:.)b.", 0),
+        (r"a(?-s:.)b.", re.S),
+        (r"(x)(?i:y)\1", 0),
+        ("(?i:[\xe0-\xff]+)a", 0),
+    ],
+)
+def test_a_scoped_flag_translation_matches_what_the_pattern_matches(source, flags):
+    """Python reads these translations too, so the two can be compared without Node."""
+    js, js_flags, _ = rr.translate(source, flags)
+    translated = re.compile(js, (re.I if "i" in js_flags else 0) | (re.M if "m" in js_flags else 0))
+    atoms = ["a", "A", "b", "B", "c", "C", "x", "y", "Y", "z", "[", "_", "\n", "\xe9", "\xc9", "\u0178"]
+    texts = ["".join(p) for n in range(4) for p in itertools.product(atoms, repeat=n)]
+    texts += ["abC", "aBc", "ABcdEF", "abCDef", "abcz", "YaBz", "a\nb\n", "b\na\nc", "a\nbc", "xYx", "xyX"]
+
+    def spans(pattern):
+        # A final newline is left out: ECMAScript's `$` never matched before it, with or without these flags.
+        return [[m.span() for m in pattern.finditer(t)] for t in texts if not t.endswith("\n")]
+
+    assert spans(translated) == spans(re.compile(source, flags))
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        (r"(a)?(?(1)b|c)", r"(a)?(?:b|c)"),
+        (r"(a)?(?(1)b)d", r"(a)?(?:b|)d"),
+        (r"(?P<q>a)?(?(q)b|c)+", r"(a)?(?:(?:b|c))+"),
+        (r"(a)?(?(1)(?i:b)|c)", r"(a)?(?:(?:[bB])|c)"),
+    ],
+)
+def test_a_conditional_group_is_either_branch_and_only_advisory(source, expected):
+    assert rr.translate(source, 0) == (expected, "", "conditional group read as either branch")
+    results = rr.judge([entry(source)], fake({expected: EXPONENTIAL}))
+    assert results[0][0] == "warn" and "advisory: conditional group read as either branch" in results[0][2]
+
+
+def test_untranslatable_is_named_never_counted_safe():
+    source = r"(a)(?i:\1)"
     with pytest.raises(rr.Unsupported):
         rr.translate(source, 0)
     assert outcomes([entry(source)], fake()) == ["not-analysed"]
@@ -184,7 +340,7 @@ def test_fails_only_when_worse_than_what_it_replaced():
     same = entry("new3+", previous=[("old3+", 0)])
     worse = entry("new4+", previous=[("old3+", 0)])
     from_quadratic = entry("exp+", previous=[("old2+", 0)])
-    untranslatable_before = entry("new3+", previous=[("(?i:a)b", 0)])
+    untranslatable_before = entry("new3+", previous=[(r"(a)(?i:\1)", 0)])
     assert outcomes([same, worse, from_quadratic, untranslatable_before], runner) == ["warn", "fail", "fail", "fail"]
 
 
@@ -295,4 +451,28 @@ def test_an_unchanged_tree_still_runs_the_canary(repo, capsys, monkeypatch):
 )
 def test_the_real_analyser_agrees_with_the_policy():
     entries = [entry(r"^(a+)+$"), entry(r"^abc$"), entry(r"(?s)\A\s*x"), entry("\U0001f600+x"), entry(r"a*a*a*$")]
-    assert outcomes(entries, rr.run_recheck) == ["fail", "safe", "safe", "warn", "fail"]
+    entries += [entry(r"^(?i:(a+)+)$"), entry(r"(?m:^)(?i:abc)(?s:.)(?m:$)"), entry(r"^(x)?(?(1)y|z)$")]
+    assert outcomes(entries, rr.run_recheck) == ["fail", "safe", "safe", "warn", "fail", "fail", "safe", "safe"]
+
+
+def test_a_catastrophic_pattern_built_in_a_function_turns_the_run_red(repo, capsys, monkeypatch):
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    (repo / "gitgalaxy" / "scan.py").write_bytes(
+        b"import re\nfrom gitgalaxy.standards.language_standards import WORD\n"
+        b"def f(x, name):\n    return re.search('^(' + WORD + ')+' + re.escape(name), x)\n"
+    )
+    assert run_main(repo, fake({"^([a-z]+)+NAME": EXPONENTIAL})) == 1
+    assert "FAIL: gitgalaxy/scan.py::f#0: exponential" in capsys.readouterr().out
+
+
+def test_only_a_new_run_time_pattern_is_noted(repo, capsys, monkeypatch):
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    path = repo / "gitgalaxy" / "scan.py"
+    path.write_bytes(b"import re\ndef f(x, p):\n    return re.search(p, x)\n")
+    git(repo, "commit", "-q", "-a", "-m", "run time")
+    git(repo, "branch", "-f", "main")
+    path.write_bytes(path.read_bytes() + b"def g(x, q):\n    return re.match(q, x)\n")
+    assert run_main(repo, fake()) == 0
+    out = capsys.readouterr().out
+    assert "NOTE: gitgalaxy/scan.py::g: q: built at run time, not analysed" in out
+    assert "scan.py::f:" not in out

@@ -263,7 +263,8 @@ CALLS_OUT_C_STYLE = re.compile(rf"\b([{ID_START}][{ID_CONTINUE}]*)\s*\(")
 # `_calls_out_masked_blocks`, in two places. A block declarator, `void (^done)(int)`,
 # `BOOL (^)(id)`: `(^`, at most four words (nullability, the declared name), one array bound, then `)(`. The words
 # before the type go too (`typedef T (^`), or blanking `T` alone would leave `typedef (`, a new false call. A block
-# literal's return type, `^BOOL(id x) {`: the name touching `^`, a parameter list, then the body. A block passed to
+# literal's return type, `^BOOL(id x) {`: up to six type words, `*` and `<...>` after `^` (`^NSData * _Nonnull(id x) {`),
+# a parameter list, then the body. A block passed to
 # a call (`f(^{`, `f(^(int x){`, `f(^BOOL(id x){`) and an XOR with a call (`x ^ f(y)`) keep their names.
 # A function-pointer declarator is the same shape with `*` (`int (*cmp)(const void *)`, `(int (*)(int))cb`,
 # `typedef void (*cb_t)(int)`): its return type is no callee either. The `(*` needs a space before it, or
@@ -273,7 +274,9 @@ BLOCK_SYNTAX_TYPE_NAME = re.compile(
     rf"(?<![{ID_CONTINUE}])(?:[{ID_START}][{ID_CONTINUE}]{{0,80}}\s+){{0,4}}[{ID_START}][{ID_CONTINUE}]{{0,80}}"
     rf"(?=(?:\s*\(\s*\^|[ \t]+\(\s*\*)(?:\s*[{ID_START}][{ID_CONTINUE}]*(?![{ID_CONTINUE}])){{0,4}}"
     r"(?:\s*\[[^\[\]()\n]{0,40}\])?\s*\)\s*\()"
-    rf"|(?<=\^)[{ID_START}][{ID_CONTINUE}]*(?=\s*\((?:[^(){{}};]|\([^(){{}};]*\)){{0,200}}\)\s*\{{)"
+    rf"|(?<=\^)(?:\s*(?:\*|<(?:[^<>(){{}};]|<[^<>(){{}};]{{0,60}}>){{0,80}}>"
+    rf"|[{ID_START}][{ID_CONTINUE}]{{0,80}}(?![{ID_CONTINUE}]))){{1,6}}"
+    r"(?=\s*\((?:[^(){};]|\([^(){};]*\)){0,200}\)\s*\{)"
     # a GCC/Clang attribute specifier and an Apple Swift-bridging attribute macro: declaration metadata, not calls
     rf"|(?<![{ID_CONTINUE}])__attribute__(?:__)?\s*\(\((?:[^()]|\([^()]*\)){{0,200}}\)\)"
     rf"|(?<![{ID_CONTINUE}])NS_[A-Z0-9_]{{0,40}}SWIFT[A-Z0-9_]{{0,40}}\s*\((?:[^()]|\([^()]*\)){{0,200}}\)"
@@ -749,6 +752,33 @@ CALLS_OUT_PHP = re.compile(
     r")"
 )
 
+# #10126: F# applies a function without parentheses. Only the forms whose syntax alone proves an application are
+# read beside `name(`: the right operand of `|>` / `||>` / `|||>`; the head of an expression before `<|`; and a
+# function WITH an argument after `do!` / `return!` / `yield!` / `match!` / `let!` / `use!` / `and!`. Plain
+# juxtaposition (`f a b`) is not read: `a b` alone does not say which name is applied. Group 1 is the last segment of
+# the callee, so detector.py treats it like CALLS_OUT_C_STYLE. Every repetition is bounded.
+_FS_NAME = rf"(?!_(?![{ID_CONTINUE}']))[{ID_START}][{ID_CONTINUE}']{{0,127}}"
+_FS_QUAL = rf"(?:{_FS_NAME}\.){{0,8}}"
+_FS_END = rf"(?![{ID_CONTINUE}'.])"
+_FS_OP = r"!$%&*+\-./<=>?@^|~:"
+_FS_PIPE = rf"(?<![{_FS_OP}])\|{{1,3}}>(?![{_FS_OP}])[ \t]*(?:\r?\n[ \t]*)?"
+_FS_BANG = (
+    rf"(?<![{ID_CONTINUE}'])(?:(?:do|return|yield|match)![ \t]+"
+    r"|(?:let|use|and)![ \t]+[^=\n]{1,100}=[ \t]*(?:\r?\n[ \t]*)?)"
+)
+# Where an expression starts: the line, `=` (not `<=` / `>=`), `(`, `[`, `;`, `->`, `then`, `else`.
+_FS_HEAD = r"(?:^|(?<=(?<![<>!])=)|(?<=[(\[;])|(?<=->)|(?<=\bthen)|(?<=\belse))[ \t]*"
+# An argument, not the keyword that closes the expression. `{` is left out: `return! task { .. }` is a builder.
+_FS_ARGUMENT = rf"""(?!(?:with|then|else|in|do|when|and|or)(?![{ID_CONTINUE}']))[{ID_CONTINUE}"'(\[@$]"""
+CALLS_OUT_FSHARP = re.compile(
+    rf"(?=(?:{_FS_PIPE}|{_FS_BANG}|{_FS_HEAD})?{_FS_QUAL}({_FS_NAME}))"
+    rf"(?:{_FS_PIPE}{_FS_QUAL}{_FS_NAME}{_FS_END}"
+    rf"|{_FS_BANG}{_FS_QUAL}{_FS_NAME}{_FS_END}[ \t]+(?={_FS_ARGUMENT})"
+    rf"|{_FS_HEAD}{_FS_QUAL}{_FS_NAME}{_FS_END}[ \t]*<\|{{1,3}}(?![{_FS_OP}])"
+    rf"|\b[{ID_START}][{ID_CONTINUE}]*\s*\()",
+    re.M,
+)
+
 # The invocation patterns detector.py treats as the C-style family: group 1 is
 # the callee, the receiver chain before it is its qualifier (#3329), and a
 # capture on a nested `func_start` header is a declaration (#3360).
@@ -770,6 +800,7 @@ QUALIFIED_CALLS_OUT_PATTERNS = (
     CALLS_OUT_GO,
     CALLS_OUT_PYTHON,
     CALLS_OUT_LUA,
+    CALLS_OUT_FSHARP,
 )
 
 # Unsupported / AST-Required (Shell, Markup, Data, Config)

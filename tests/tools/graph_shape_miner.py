@@ -27,6 +27,7 @@ import re
 import sys
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Iterator
+from functools import cache
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -1120,6 +1121,10 @@ def _scm_positions(node: Any, head: str) -> list[Any]:
     return []
 
 
+# `#;(..)` is `sexp_comment` in tree-sitter-language-pack 1.21 and `comment` in 1.20: no code inside either name
+_SCM_UNREAD = ("sexp_comment", "comment", "quote", "quasiquote")
+
+
 def scheme_shapes(source: bytes) -> list[Shape]:
     import tree_sitter_language_pack  # lazy: only mining needs it
 
@@ -1132,8 +1137,8 @@ def scheme_shapes(source: bytes) -> list[Shape]:
     names: set[tuple[int, int]] = set()  # lists that are not calls
     opaque: list[tuple[int, int]] = []
     for node, ancestors in _walk(root):
-        if node.type in ("sexp_comment", "quote", "quasiquote") or node.type != "list":
-            if node.type in ("sexp_comment", "quote", "quasiquote"):
+        if node.type in _SCM_UNREAD or node.type != "list":
+            if node.type in _SCM_UNREAD:
                 opaque.append(_span(node))
             continue
         span = _span(node)
@@ -1266,6 +1271,79 @@ def c_shapes(source: bytes, grammar: str = "c") -> list[Shape]:
 
 def cpp_shapes(source: bytes) -> list[Shape]:
     return c_shapes(source, "cpp")
+
+
+# ------------------------------------------------------------------------------------------------ objective-c
+
+_OBJC_FUNCTIONS = frozenset({"function_definition", "method_definition"})
+_OBJC_RECEIVERS = {"field_expression": "member", "message_expression": "chained"}
+
+
+def _objc_import(node: Any) -> tuple[str, str]:
+    """(shape key, the token) of a `#import` / `#include` (local, system or macro-named) or an `@import Module;`."""
+    if node.type == "module_import":
+        names = [_text(c) for c in node.children_by_field_name("path") if c.type == "identifier"]
+        return _key("import", "module", {"submodule"} if len(names) > 1 else set()), ".".join(names)
+    key, token = _c_import(node)
+    if any(c.type == "#import" for c in node.children):
+        key = key.replace("import:include", "import:import")  # include once: the same forms, its own directive
+    return key, token
+
+
+def _objc_context(ancestors: list[Any]) -> set[str]:
+    found = set()
+    if any(a.type in _OBJC_FUNCTIONS for a in ancestors):
+        found.add("in-fn")
+    if any(a.type == "block_literal" for a in ancestors):
+        found.add("in-block")
+    return found
+
+
+def _objc_send(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the first selector keyword) of a message send, by what receives it."""
+    receiver = node.child_by_field_name("receiver")
+    features = _objc_context(ancestors)
+    if any(c.type == ":" for c in node.children):
+        features.add("keyword")  # `[a b:x c:y]`: the selector takes arguments
+    if node.start_point[0] != node.end_point[0]:
+        features.add("multiline")
+    name = _text(receiver)
+    if receiver.type != "identifier":
+        head = _OBJC_RECEIVERS.get(receiver.type, "other")  # a call, a literal, a cast, parentheses
+    elif name in ("self", "super"):
+        head = name
+    else:
+        head = "class" if name[:1].isupper() else "name"
+    return _key("call", f"send-{head}", features), _text(node.child_by_field_name("method"))
+
+
+def objc_shapes(source: bytes) -> list[Shape]:
+    """C calls and `#include`, plus `#import`, `@import` and message sends. `@selector(..)`, `@class X;` and a
+    dot-syntax property read are written like no call or import, so they get no shape."""
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "objc")
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type in ("preproc_include", "module_import"):
+            key, token = _objc_import(node)
+            found.append(Shape(key, import_shape(token), line, anchor=_span(node)))
+        elif node.type == "message_expression":
+            key, name = _objc_send(node, ancestors)
+            row = node.child_by_field_name("method").start_point[0]
+            found.append(Shape(key, shape_family(lines[row], name), line, _span(node)))
+        elif node.type == "call_expression":
+            if _text(node.child_by_field_name("function")) == "__has_include":
+                continue  # a preprocessor test, not a call
+            key, name = _c_call(node, ancestors)
+            head, *features = key.partition(":")[2].split("+")
+            key = _key("call", head, set(features) - {"in-fn"} | _objc_context(ancestors))
+            row = (node.child_by_field_name("arguments") or node).start_point[0]
+            found.append(Shape(key, shape_family(lines[row], name), line, _span(node)))
+    return found
 
 
 # ------------------------------------------------------------------------------------------------ csharp
@@ -1744,6 +1822,1661 @@ def lua_shapes(source: bytes) -> list[Shape]:
     return found
 
 
+# ------------------------------------------------------------------------------------------------ dart
+
+_DART_FUNCTIONS = {"function_body": "in-function", "function_expression_body": "in-closure"}
+_DART_MEMBERS = ("unconditional_assignable_selector", "conditional_assignable_selector")
+_DART_DIRECTIVES = frozenset({"import", "export", "part"})
+
+
+def _dart_import(node: Any) -> tuple[str, str] | None:
+    """(shape key, the uri token) of an import, export, part or part of directive that names a uri, or None."""
+    if node.type == "library_import":
+        word = "import"
+    elif node.type == "library_export":
+        word = "export"
+    elif node.type == "part_directive":
+        word = "part"
+    else:
+        word = "part-of"
+    uri = next((n for n, _ in _walk(node) if n.type == "uri"), None)
+    if uri is None:
+        return None
+    token = _text(uri).strip("'\"")
+    features = set()
+    if token.startswith("package:"):
+        features.add("package")
+    elif token.startswith("dart:"):
+        features.add("sdk")
+    spec = next((n for n in node.children if n.type == "import_specification"), node)
+    kinds = {c.type for c in spec.children}
+    if "configuration_uri" in {c.type for n, _ in _walk(spec) for c in n.children}:
+        features.add("conditional")
+    if any(c.type == "deferred" for c in spec.children):
+        features.add("deferred")
+    if word == "import" and "identifier" in kinds:
+        features.add("as")
+    if "combinator" in kinds or any(c.type == "combinator" for c in node.children):
+        features.add("combinator")
+    return _key("import", word, features), token
+
+
+def _dart_member(node: Any) -> tuple[str, bool]:
+    """(the member's name, whether it is `?.`) of an assignable selector, or ("", False) when it is none."""
+    if node.type == "selector" and node.named_children:
+        node = node.named_children[0]
+    if node.type not in _DART_MEMBERS:
+        return "", False
+    name = next((c for c in node.named_children if c.type == "identifier"), None)
+    return (_text(name) if name is not None else ""), node.type == "conditional_assignable_selector"
+
+
+def _dart_receiver(node: Any) -> str:
+    """The head of a member call, from what stands before the member."""
+    if node is None:
+        return "other"
+    if node.type == "selector":
+        inner = node.named_children[0] if node.named_children else None
+        if inner is not None and inner.type == "argument_part":
+            return "chained"
+        return "selector" if inner is not None and inner.type in _DART_MEMBERS else "other"
+    if node.type in ("this", "super"):
+        return node.type
+    return "selector" if node.type == "identifier" else "other"
+
+
+def _dart_context(ancestors: list[Any]) -> set[str]:
+    for ancestor in reversed(ancestors):
+        if ancestor.type in _DART_FUNCTIONS:
+            return {_DART_FUNCTIONS[ancestor.type]}
+    return set()
+
+
+def _dart_call(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the called name) of an `argument_part`: Dart has no call node, the arguments follow the callee."""
+    features = _dart_context(ancestors)
+    if any(c.type == "type_arguments" for c in node.named_children):
+        features.add("generic")
+    arguments = next((c for c in node.named_children if c.type == "arguments"), None)
+    if arguments is not None and arguments.start_point[0] != arguments.end_point[0]:
+        features.add("multiline")
+    parent = ancestors[-1]
+    name = ""
+    if parent.type == "cascade_section":
+        head = "cascade"
+        selector = next((c for c in parent.named_children if c.type == "cascade_selector"), None)
+        name = _text(selector) if selector is not None else ""
+    elif parent.type != "selector" or len(ancestors) < 2:
+        head = "other"
+    else:
+        siblings = ancestors[-2].children
+        at = next(i for i, c in enumerate(siblings) if c == parent)
+        before = siblings[at - 1] if at else None
+        member, null_aware = _dart_member(before) if before is not None else ("", False)
+        if before is not None and before.type == "identifier":
+            head, name = "name", _text(before)
+        elif member:
+            head, name = _dart_receiver(siblings[at - 2] if at > 1 else None), member
+            if null_aware:
+                features.add("null-aware")
+        else:
+            head = "other"
+    return _key("call", head, features), name
+
+
+def _dart_construct(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the class name) of `new G(..)` / `const G(..)`."""
+    features = _dart_context(ancestors)
+    head = "new" if node.type == "new_expression" else "const"
+    if any(c.type == "type_arguments" for c in node.named_children):
+        features.add("generic")
+    names = [c for c in node.named_children if c.type in ("type_identifier", "identifier")]
+    if len(names) > 1:
+        features.add("named")
+    arguments = next((c for c in node.named_children if c.type == "arguments"), None)
+    if arguments is not None and arguments.start_point[0] != arguments.end_point[0]:
+        features.add("multiline")
+    return _key("call", head, features), _text(names[-1] if names else node)
+
+
+def dart_shapes(source: bytes) -> list[Shape]:
+    import tree_sitter_language_pack  # lazy: only mining needs it
+
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root = tree_sitter_language_pack.get_parser("dart").parse(source).root_node
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type in ("library_import", "library_export", "part_directive", "part_of_directive"):
+            load = _dart_import(node)
+            if load is not None:
+                found.append(Shape(load[0], import_shape(load[1]), line, anchor=_span(node)))
+        elif node.type == "argument_part" and ancestors:
+            key, name = _dart_call(node, ancestors)
+            found.append(Shape(key, shape_family(lines[node.start_point[0]], name), line, _span(node)))
+        elif node.type in ("new_expression", "const_object_expression"):
+            key, name = _dart_construct(node, ancestors)
+            found.append(Shape(key, shape_family(lines[node.start_point[0]], name), line, _span(node)))
+    return found
+
+
+# ------------------------------------------------------------------------------------------------ zig
+
+_ZIG_LOADS = frozenset({"@import", "@cInclude"})
+_ZIG_LOAD_WRAPPERS = _ZIG_LOADS | {"@cImport"}  # the import contract owns these: no call shape
+_ZIG_SDK = frozenset({"std", "builtin", "root"})
+_ZIG_SUFFIX_OPS = {".*": "deref", ".?": "optional"}
+
+
+def _zig_context(ancestors: list[Any]) -> set[str]:
+    for depth in range(len(ancestors) - 1, -1, -1):
+        node = ancestors[depth]
+        if node.type == "TestDecl":
+            return {"in-test"}
+        in_body = depth + 1 < len(ancestors) and ancestors[depth + 1].type == "Block"
+        if node.type == "Decl" and in_body and any(c.type == "FnProto" for c in node.children):
+            return {"in-function"}
+    return set()
+
+
+def _zig_literal(arguments: Any) -> str | None:
+    """The one string literal an argument list holds, without its quotes, or None."""
+    if arguments is None or len(arguments.named_children) != 1:
+        return None
+    text = _text(arguments.named_children[0])
+    return text[1:-1] if len(text) > 1 and text.startswith('"') and text.endswith('"') else None
+
+
+def _zig_import(node: Any, ancestors: list[Any]) -> tuple[str, str, Any] | None:
+    """(shape key, the module token, the argument list) of `@import("x")` / `@cInclude("x.h")`, or None."""
+    siblings = ancestors[-1].children
+    at = next(i for i, c in enumerate(siblings) if c == node)
+    arguments = siblings[at + 1] if at + 1 < len(siblings) else None
+    token = _zig_literal(arguments)
+    if token is None or arguments is None:
+        return None
+    features = _zig_context(ancestors)
+    word = _text(node)[1:]
+    if word == "import":
+        if token in _ZIG_SDK:
+            features.add("sdk")
+        elif token.endswith(".zon"):
+            features.add("zon")
+        elif not token.endswith(".zig"):
+            features.add("module")
+        if at + 2 < len(siblings) and siblings[at + 2].type == "FieldOrFnCall":
+            features.add("member")
+        if any(c.type == "usingnamespace" for a in ancestors for c in a.children):
+            features.add("usingnamespace")
+    return _key("import", word.lower(), features), token, arguments
+
+
+def _zig_call(node: Any, ancestors: list[Any]) -> tuple[str, str, Any] | None:
+    """(shape key, the called name, the call's first node) of a `FnCallArguments`: Zig has no call node."""
+    parent = ancestors[-1]
+    features = _zig_context(ancestors)
+    if node.start_point[0] != node.end_point[0]:
+        features.add("multiline")
+    if parent.type == "FieldOrFnCall":
+        suffix, member = ancestors[-2], parent
+    else:
+        suffix, member = parent, node
+    siblings = suffix.children
+    at = next(i for i, c in enumerate(siblings) if c == member)
+    before = [c for c in siblings[:at] if c.type != "async"]
+    if len(before) < len(siblings[:at]):
+        features.add("async")
+    name = ""
+    if member is not node:
+        identifier = next((c for c in member.named_children if c.type == "IDENTIFIER"), None)
+        name = _text(identifier)
+        features |= {_ZIG_SUFFIX_OPS.get(_text(c), "index") for c in before if c.type == "SuffixOp"}
+        calls = [
+            i
+            for i, c in enumerate(before)
+            if c.type == "FnCallArguments" or any(g.type == "FnCallArguments" for g in c.children)
+        ]
+        if calls:
+            loaded = calls == [1] and _text(before[0]) == "@import"
+            head = "import-member" if loaded else "chained"
+        elif not before or before[0].type != "IDENTIFIER":
+            head = "dot-literal" if before and before[0].type == "." else "other"
+        elif len(before) == 1 and _text(before[0]) == "self":
+            head = "self"
+        else:
+            head = "selector"
+    elif before and before[-1].type == "BUILTINIDENTIFIER":
+        name = _text(before[-1])
+        if name in _ZIG_LOAD_WRAPPERS:
+            return None
+        head = "at-call" if name == "@call" else "builtin"
+        if head == "at-call" and len(node.named_children) > 1:
+            name = _text(node.named_children[1]).rsplit(".", 1)[-1]
+        name = name.lstrip("@")
+    elif before and before[-1].type == "IDENTIFIER":
+        name = _text(before[-1])
+        head = "dot-literal" if len(before) > 1 and before[-2].type == "." else "name"
+    else:
+        head = "other"
+    return _key("call", head, features), name, suffix
+
+
+def zig_shapes(source: bytes) -> list[Shape]:
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "zig")
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type == "BUILTINIDENTIFIER" and _text(node) in _ZIG_LOADS:
+            load = _zig_import(node, ancestors)
+            if load is not None:
+                anchor = (node.start_byte, load[2].end_byte)
+                found.append(Shape(load[0], import_shape(load[1]), line, anchor=anchor))
+        elif node.type == "FnCallArguments" and len(ancestors) > 1:
+            call = _zig_call(node, ancestors)
+            if call is not None:
+                span = (call[2].start_byte, node.end_byte)
+                found.append(Shape(call[0], shape_family(lines[node.start_point[0]], call[1]), line, span))
+    return found
+
+
+# ------------------------------------------------------------------------------------------------ perl
+
+_PERL_LOADS = frozenset({"use", "no", "require", "do"})
+_PERL_STRINGS = ("string_literal", "interpolated_string_literal")
+_PERL_SUBS = ("subroutine_declaration_statement", "method_declaration_statement")
+_PERL_SELF = frozenset({"$self", "$class", "$this"})
+
+
+def _perl_context(ancestors: list[Any]) -> set[str]:
+    types = {a.type for a in ancestors}
+    found = set()
+    if types.intersection(_PERL_SUBS):
+        found.add("in-sub")
+    if "anonymous_subroutine_expression" in types:
+        found.add("in-closure")
+    if types.intersection(("interpolated_string_literal", "heredoc_content")):
+        found.add("in-string")
+    if "phaser_statement" in types:
+        found.add("in-phaser")
+    if any(a.type == "eval_expression" and a.children[0].type == "eval" for a in ancestors):
+        found.add("in-eval")
+    return found
+
+
+def _perl_literal(node: Any) -> bool:
+    """A string that spells its own value: nothing in it is interpolated."""
+    return node.type in _PERL_STRINGS and not any(c.named_child_count for c in node.named_children)
+
+
+def _perl_import(node: Any, ancestors: list[Any]) -> tuple[str, str] | None:
+    """(key, raw token) of a `use`, `no`, `require` or `do FILE` that names what it loads, or None."""
+    head = node.children[0].type
+    args = node.named_children
+    features = _perl_context(ancestors)
+    if node.type == "use_statement":
+        name = next((c for c in args if c.type == "package"), None)
+        if name is None:
+            return None
+        token = _text(name)
+        if token in ("parent", "base"):
+            features.add(token)
+        elif token.islower():
+            features.add("pragma")
+        elif "::" in token:
+            features.add("qualified")
+        rest = [c for c in args if c != name]
+        listed = rest[0].named_children if rest and rest[0].type == "list_expression" else rest
+        if any(_text(c) == "-norequire" for c in listed):
+            features.add("norequire")
+        if any(c.type == "quoted_word_list" for c in listed):
+            features.add("qw")
+        if any(c.type in _PERL_STRINGS for c in listed):
+            features.add("string-arg")
+        if any(c.type == "number" for c in rest):
+            features.add("version")
+        if any(c.type == "stub_expression" for c in rest):
+            features.add("empty-list")
+        return _key("import", head, features), token
+    if not args:
+        return None
+    target = args[0]
+    if target.type in ("parenthesized_expression", "filename") and target.named_children:
+        features |= {"parens"} if target.type == "parenthesized_expression" else set()
+        target = target.named_children[0]
+    if target.type == "bareword" and head == "require":
+        if "::" in _text(target):
+            features.add("qualified")
+        return _key("import", "require", features | {"bareword"}), _text(target)
+    if _perl_literal(target):
+        token = _text(target)[1:-1]
+        return _key("import", "do-file" if head == "do" else "require", features | {"string"}), token
+    return None
+
+
+def _perl_call(node: Any, ancestors: list[Any]) -> tuple[str, str, Any] | None:
+    """(key, callee as written, the node holding it) for a call node, or None."""
+    parent = ancestors[-1]
+    features = _perl_context(ancestors)
+    if node.start_point[0] != node.end_point[0]:
+        features.add("multiline")
+    if node.type == "coderef_call_expression":
+        return _key("call", "coderef", features), "", node
+    if node.type == "bareword":
+        value = parent.type == "assignment_expression" and parent.named_children[-1] == node
+        if parent.type not in ("expression_statement", "return_expression") and not value:
+            return None
+        return _key("call", "bareword", features), _text(node), node
+    if node.type == "sort_expression":
+        name = next((c for c in node.named_children if c.type == "function"), None)
+        return None if name is None else (_key("call", "sort-sub", features), _text(name), name)
+    if node.type == "method_call_expression":
+        invocant = node.children[0]
+        method = next((c for c in node.named_children[1:] if c.type == "method"), None)
+        if method is None:
+            return None
+        name = _text(method)
+        if not any(c.type == "(" for c in node.children):
+            features.add("no-parens")
+        if method.named_child_count:
+            head, name = "dynamic-method", ""
+        elif name.startswith("SUPER::"):
+            head, name = "super", name.rsplit("::", 1)[1]
+        elif "::" in name:
+            head, name = "qualified-method", name.rsplit("::", 1)[1]
+        elif invocant.type in ("bareword", "func0op_call_expression"):
+            head = "class-method" if invocant.type == "bareword" else "package-method"
+        elif invocant.type == "scalar":
+            head = "self-method" if _text(invocant) in _PERL_SELF else "method"
+        elif invocant.type.endswith("call_expression"):
+            head = "chained-method"
+        else:
+            head = "expression-method"
+        return _key("call", head, features), name, method
+    function = node.named_children[0] if node.named_children else None
+    if function is None or function.type != "function":
+        return None
+    if parent.type == "func1op_call_expression" and parent.children[0].type in ("defined", "undef"):
+        return None  # `defined &f` asks about the sub: it does not run it
+    if parent.type == "ambiguous_function_call_expression" and _text(parent.named_children[0]) == "new":
+        if parent.named_children[1:2] == [node]:
+            return None  # `new Foo(1)`: the class name of the indirect object, no call of its own
+    name = _text(function)
+    if node.type == "ambiguous_function_call_expression":
+        features.add("no-parens")
+    if parent.type == "goto_expression":
+        features.add("goto")
+    if function.children and function.children[0].type == "&":
+        inner = function.named_children[0] if function.named_children else None
+        if inner is None or inner.type != "varname" or inner.named_child_count:
+            return _key("call", "amp-deref", features), "", function
+        return _key("call", "amp", features), _text(inner), function
+    first = node.named_children[1] if len(node.named_children) > 1 else None
+    if name == "new" and first is not None and first.type in ("bareword", "function_call_expression"):
+        return _key("call", "indirect-object", features - {"no-parens"}), name, function
+    if name.startswith("SUPER::"):
+        return _key("call", "super", features), name.rsplit("::", 1)[1], function
+    if "::" in name:
+        return _key("call", "qualified", features), name.rsplit("::", 1)[1], function
+    return _key("call", "name", features), name, function
+
+
+def perl_shapes(source: bytes) -> list[Shape]:
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "perl")
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        if not ancestors or not node.is_named:
+            continue
+        line = node.start_point[0] + 1
+        loads = node.type in ("use_statement", "require_expression")
+        if loads or (node.type == "eval_expression" and node.children[0].type == "do"):
+            load = _perl_import(node, ancestors)
+            if load is not None:
+                found.append(Shape(load[0], import_shape(load[1]), line, anchor=_span(node)))
+        elif node.type.endswith("call_expression") or node.type in ("bareword", "sort_expression"):
+            call = _perl_call(node, ancestors)
+            if call is not None:
+                row = call[2].start_point[0]
+                found.append(Shape(call[0], shape_family(lines[row], call[1]), row + 1, _span(node)))
+    return found
+
+
+# ------------------------------------------------------------------------------------------------ shell
+
+_SH_LOADS = frozenset({"source", "."})
+_SH_WRAPPERS = frozenset({"builtin", "command", "exec", "nice", "nohup", "sudo", "time"})
+_SH_WRAPPER_VALUES = {"nice": {"-n"}, "sudo": {"-g", "-u"}}  # flags whose next word is their value, not the command
+_SH_NOT_COMMANDS = frozenset(
+    {"{", "}", "@test", "if", "then", "else", "elif", "fi", "for", "while", "until", "do", "done", "case", "esac", "in"}
+)  # reserved words, and what the grammar reads as a command in a bats `@test` block
+_SH_EXPANSIONS = frozenset({"simple_expansion", "expansion", "command_substitution", "arithmetic_expansion"})
+_SH_STRINGS = frozenset({"string", "raw_string"})
+
+
+def _shell_context(node: Any, ancestors: list[Any]) -> set[str]:
+    """The nearest construct around a command that changes when or where it runs."""
+    chain = [*ancestors, node]
+    for depth in range(len(ancestors) - 1, -1, -1):
+        outer, inner = chain[depth], chain[depth + 1]
+        if outer.type == "command_substitution":
+            if any(a.type == "heredoc_body" for a in chain[:depth]):
+                return {"in-heredoc"}
+            if depth and chain[depth - 1].type == "string":
+                return {"in-string-substitution"}
+            return {"in-backtick" if outer.children[0].type == "`" else "in-substitution"}
+        if outer.type in ("if_statement", "elif_clause"):
+            then = next((c for c in outer.children if c.type == "then"), None)
+            return {"condition" if then is not None and inner.start_byte < then.start_byte else "in-if"}
+        if outer.type == "while_statement" and inner.type != "do_group":
+            return {"condition"}
+        found = {
+            "case_item": "in-case",
+            "function_definition": "in-function",
+            "heredoc_body": "in-heredoc",
+            "list": "in-list",
+            "pipeline": "in-pipeline",
+            "process_substitution": "in-process-substitution",
+            "subshell": "in-subshell",
+        }.get(outer.type)
+        if found:
+            return {found}
+    return set()
+
+
+def _shell_unquoted(node: Any) -> str:
+    text = _text(node)
+    return text[1:-1] if node.type in _SH_STRINGS else text
+
+
+def _shell_target(operand: Any) -> tuple[str, set[str]] | None:
+    """(path as written, features) of the file a `source` operand names, or None when it names none."""
+    text = _shell_unquoted(operand)
+    features = {"quoted"} if operand.type in _SH_STRINGS else set()
+    expansions = [n for n, _ in _walk(operand) if n.type in _SH_EXPANSIONS] if operand.type != "raw_string" else []
+    if expansions:
+        # only a literal `/name` after the last expansion names a file
+        tail = operand.text[max(n.end_byte for n in expansions) - operand.start_byte :].decode("utf-8", "replace")
+        tail = tail.rstrip("\"'")
+        if "/" not in tail or not tail.rsplit("/", 1)[1]:
+            return None
+        here = any(mark in text for mark in ("dirname", "BASH_SOURCE", "0%/*"))
+        features.add("script-dir" if here else "variable-prefix")
+        return text, features
+    if not text:
+        return None
+    if text.startswith("~"):
+        features.add("home")
+    elif text.startswith("/"):
+        features.add("absolute")
+    elif text.startswith(("./", "../")):
+        features |= _path_features(text)
+    else:
+        features.add("path" if "/" in text else "name")
+    if "*" in text:
+        features.add("glob")
+    return text, features
+
+
+def _shell_wrapped(wrapper: str, args: list[Any]) -> int | None:
+    """The index of the command a wrapper runs, or None (`command -v f` only asks about f)."""
+    skip = False
+    for index, arg in enumerate(args):
+        text = _text(arg)
+        if skip:
+            skip = False
+        elif text.startswith("-"):
+            if wrapper == "command" and text in ("-v", "-V"):
+                return None
+            skip = text in _SH_WRAPPER_VALUES.get(wrapper, ())
+        elif arg.type != "variable_assignment":
+            return index
+    return None
+
+
+def _shell_command(node: Any, ancestors: list[Any]) -> list[tuple[str, str, str]]:
+    """(kind, key, raw token or callee) for what one command loads or calls."""
+    from call_graph_accuracy import CONTRACT_NON_CALLS
+
+    command_name = next((c for c in node.children if c.type == "command_name"), None)
+    if command_name is None or not command_name.named_children:
+        return []
+    head = command_name.named_children[0]
+    args = [c for c in node.named_children if c.start_byte >= command_name.end_byte]
+    features = _shell_context(node, ancestors)
+    if any(c.type == "variable_assignment" for c in node.children[:1]):
+        features.add("assignment-prefix")
+    if node.start_point[0] != node.end_point[0]:
+        features.add("multiline")
+    if head.type != "word":
+        if head.type == "concatenation" and "/" in _text(head):
+            return [("call", _key("call", "path", features | {"variable"}), "")]
+        return [("call", _key("call", "dynamic", features), "")]
+    name = _text(head)
+    if name in _SH_WRAPPERS:
+        at = _shell_wrapped(name, args)
+        if at is None or args[at].type != "word":
+            return []
+        features.add(name)
+        name, args = _text(args[at]), args[at + 1 :]
+        if name not in _SH_LOADS:
+            if name in CONTRACT_NON_CALLS["shell"] or name in _SH_NOT_COMMANDS:
+                return []
+            return [("call", _key("call", "wrapped", features), name)]
+    if name in _SH_LOADS:
+        target = _shell_target(args[0]) if args else None
+        if target is None:
+            return []
+        load = "source" if name == "source" else "dot"
+        return [("import", _key("import", load, features | target[1]), target[0])]
+    if name in ("trap", "eval") and args:
+        if name == "trap" and (len(args) < 2 or _text(args[0]).startswith("-")):
+            return []
+        words = _shell_unquoted(args[0]).split()
+        if not words or "$" in words[0] or words[0] in CONTRACT_NON_CALLS["shell"]:
+            return []
+        form = "string" if args[0].type in _SH_STRINGS else "word"
+        return [("call", _key("call", f"{name}-{form}", features), words[0])]
+    if name in ("compgen", "complete"):
+        flag = next((i for i, a in enumerate(args[:-1]) if _text(a) == "-F"), None)
+        return [] if flag is None else [("call", _key("call", "function-argument", features), _text(args[flag + 1]))]
+    if name in CONTRACT_NON_CALLS["shell"] or name in _SH_NOT_COMMANDS:
+        return []
+    if "/" in name:
+        form = "path"
+    elif "::" in name:
+        form = "namespaced"
+    elif "." in name:
+        form = "dotted"
+    else:
+        form = "hyphenated" if "-" in name else "name"
+    return [("call", _key("call", form, features), name)]
+
+
+def shell_shapes(source: bytes) -> list[Shape]:
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "bash")
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in sorted(_walk(root), key=lambda row: row[0].start_byte):
+        if node.type != "command":
+            continue
+        name = next((c for c in node.children if c.type == "command_name"), node)
+        line = name.start_point[0]  # the command's name, not an assignment above it
+        for kind, key, token in _shell_command(node, ancestors):
+            if kind == "import":
+                found.append(Shape(key, import_shape(token), line + 1, anchor=_span(node)))
+            else:
+                family = shape_family(lines[line], token) if token else "dynamic-call"
+                found.append(Shape(key, family, line + 1, _span(node)))
+    return found
+
+
+# ------------------------------------------------------------------------------------------------ powershell
+
+_PS_LOADS = frozenset({"import-module", "ipmo", "using", ".", "#requires"})  # lower case: names are case-insensitive
+_PS_IMPORT_COMMANDS = frozenset({"import-module", "ipmo"})
+# parameters of Import-Module whose next word is their value, not the module
+_PS_VALUE_PARAMETERS = (
+    "-alias", "-argumentlist", "-cmdlet", "-function", "-maximumversion", "-minimumversion", "-prefix",
+    "-requiredversion", "-scope", "-variable", "-version",
+)  # fmt: skip
+_PS_REQUIRES = re.compile(r"#requires\b.*?\s-modules?\s+(.+)", re.I)
+_PS_SCRIPT_EXTS = (".ps1", ".psm1", ".psd1")
+_PS_VERB_NOUN = re.compile(r"[A-Za-z]+-[A-Za-z0-9_]+")
+# a bare `./x.ps1` or `$PSScriptRoot/x` word
+_PS_SLASH_PATH = re.compile(rb"(?:(?<![^\s=({|;&])\.{1,2}/|\$\{?PSScriptRoot\}?(?=/))[^\s;|(){}'\",]*", re.I)
+
+
+def _ps_source(source: bytes) -> bytes:
+    """The source with backslashes for `/` in bare path words, byte for byte as long: the grammar reads `./x.ps1` as the dot
+    operator on a broken operand and loses the lines after it; PowerShell takes either separator."""
+    return _PS_SLASH_PATH.sub(lambda m: m.group(0).replace(b"/", b"\\"), source)
+
+
+def _ps_value(node: Any) -> Any:
+    """The operand under the grammar's one-child expression wrappers."""
+    while node.named_child_count == 1 and (
+        node.type == "command_name_expr"
+        or (node.type.endswith("expression") and node.type[:6] not in ("script", "parent"))
+    ):
+        if node.type == "invokation_expression":
+            break
+        node = node.named_children[0]
+    return node
+
+
+def _ps_target(operand: Any) -> tuple[str, set[str]] | None:
+    """(path or module name as written, features) of what a load operand names, or None when it names none."""
+    node = _ps_value(operand)
+    features: set[str] = set()
+    if node.type == "parenthesized_expression":
+        inner = [n for n, _ in _walk(node) if n.type == "command_name"]
+        strings = sorted((n for n, _ in _walk(node) if n.type == "string_literal"), key=lambda n: n.start_byte)
+        if not inner or _text(inner[0]).lower() != "join-path" or not strings:
+            return None
+        node, features = strings[-1], {"join-path"}
+    elif node.type not in ("string_literal", "generic_token", "command_name", "path_command_name") and not (
+        node.type == "member_access" and re.match(r"\$[\w:{}]+[\\/]", _text(node))  # an unquoted `$dir\x.psm1`
+    ):
+        return None
+    text = _text(node).strip()
+    if node.type == "string_literal":
+        features.add("quoted")
+        text = text.strip("\"'")
+    path = text.replace("\\", "/")
+    lowered = path.lower()
+    if lowered.startswith(("$psscriptroot/", "${psscriptroot}/")):
+        features.add("script-dir")
+    elif "$" in path:
+        # only a literal `/name` after the last variable names a file
+        tail = path.rsplit("$", 1)[1]
+        if "/" not in tail or not tail.rsplit("/", 1)[1]:
+            return None
+        features.add("variable-prefix")
+    elif path.startswith(("./", "../")):
+        features |= _path_features(path)
+    elif "join-path" not in features:
+        features.add("path" if "/" in path else "file" if lowered.endswith(_PS_SCRIPT_EXTS) else "name")
+    return (path, features) if path else None
+
+
+def _ps_arguments(command: Any) -> list[Any]:
+    elements = next((c for c in command.named_children if c.type == "command_elements"), None)
+    return [] if elements is None else [c for c in elements.children if c.type != "command_argument_sep"]
+
+
+def _ps_module_operand(command: Any) -> tuple[Any, set[str]]:
+    """(the operand of an Import-Module that names the module or None, features of how it is given)."""
+    args = _ps_arguments(command)
+    skip = False
+    for index, arg in enumerate(args):
+        text = _text(arg).lower()
+        if arg.type == "command_parameter":
+            name = text.rstrip(":")
+            if name in ("-name", "-path", "-fullyqualifiedname") and index + 1 < len(args):
+                return args[index + 1], {"named-parameter"}
+            skip = name in _PS_VALUE_PARAMETERS
+        elif skip:
+            skip = False
+        else:
+            return arg, set()
+    return None, set()
+
+
+def _ps_context(node: Any, ancestors: list[Any]) -> set[str]:
+    """The nearest construct around a call that changes when or where it runs."""
+    chain = [*ancestors, node]
+    for depth in range(len(ancestors) - 1, -1, -1):
+        outer, inner = chain[depth], chain[depth + 1]
+        if outer.type == "sub_expression":
+            quoted = depth and chain[depth - 1].type.startswith("expandable")
+            return {"in-string" if quoted else "in-subexpression"}
+        if outer.type in ("if_statement", "elseif_clause", "while_statement") and inner.type == "pipeline":
+            return {"condition"}
+        if outer.type == "pipeline_chain" and any(
+            c.type == "|" and c.end_byte <= inner.start_byte for c in outer.children
+        ):
+            return {"piped"}
+        found = {
+            "assignment_expression": "assigned",
+            "class_method_definition": "in-method",
+            "foreach_statement": "in-loop",
+            "for_statement": "in-loop",
+            "while_statement": "in-loop",
+            "function_statement": "in-function",
+            "if_statement": "in-if",
+            "script_block_expression": "in-script-block",
+            "switch_statement": "in-switch",
+            "try_statement": "in-try",
+        }.get(outer.type)
+        if found:
+            return {found}
+    return set()
+
+
+def _ps_command(node: Any, ancestors: list[Any]) -> list[tuple[str, str, str]]:
+    """(kind, key, raw token or callee) for what one command loads or calls."""
+    from gitgalaxy.standards.language_standards.languages.powershell import DEFINITION
+
+    keywords = DEFINITION["rules"]["_calls_out_ignore"]
+    operator = next((c for c in node.children if c.type == "command_invokation_operator"), None)
+    name_node = next((c for c in node.children if c.type in ("command_name", "command_name_expr")), None)
+    if name_node is None:
+        return []
+    features = _ps_context(node, ancestors)
+    if node.start_point[0] != node.end_point[0]:
+        features.add("multiline")
+    if operator is not None:
+        value = _ps_value(name_node)
+        invoke = "dot" if _text(operator) == "." else "amp"
+        if value.type == "script_block_expression":
+            return [("call", _key("call", "script-block", features | {invoke}), "")]
+        target = _ps_target(value) if value.type != "parenthesized_expression" or invoke == "dot" else None
+        if invoke == "dot" and target is not None and target[0].lower().endswith(".ps1"):
+            return [("import", _key("import", "dot-source", features | target[1]), target[0])]
+        text = _text(value).strip("\"'")
+        features.add(invoke)
+        if value.type == "parenthesized_expression" or (text.startswith("$") and "\\" not in text and "/" not in text):
+            return [("call", _key("call", "dynamic", features), "")]
+        if "$" in text:
+            features.add("variable")
+        if value.type == "string_literal":
+            features.add("quoted")
+        script = "\\" in text or "/" in text or text.lower().endswith(".ps1")
+        return [("call", _key("call", "script-path" if script else "name", features), text)]
+    name = _text(name_node)
+    lowered = name.lower()
+    args = _ps_arguments(node)
+    if lowered in _PS_IMPORT_COMMANDS:
+        operand, how = _ps_module_operand(node)
+        target = None if operand is None else _ps_target(operand)
+        if target is None:
+            return []
+        if any(c.type == "," for c in operand.children) or node.parent.type == "ERROR":
+            how.add("list")
+        head = "ipmo" if lowered == "ipmo" else "import-module"
+        return [("import", _key("import", head, features | target[1] | how), target[0])]
+    if lowered == "using":
+        kind = _text(args[0]).lower() if args else ""
+        target = _ps_target(args[1]) if len(args) > 1 and kind in ("assembly", "module", "namespace") else None
+        if target is None:
+            return []
+        return [("import", _key("import", f"using-{kind}", features | target[1]), target[0])]
+    if lowered in keywords or not re.search(r"[A-Za-z]", name):
+        return []
+    if lowered == "new-object":
+        made = next((a for a in args if a.type != "command_parameter"), None)
+        return [("call", _key("call", "new-object", features), _text(made).strip("\"'"))]
+    if re.match(r"(?:global|script|local|private):", lowered):
+        features.add("scoped")
+        name = name.split(":", 1)[1]
+    if name.startswith((".", "/", "$")) or lowered.endswith(".ps1"):
+        form = "script-path"
+    elif "\\" in name:
+        form = "module-qualified"
+    elif _PS_VERB_NOUN.fullmatch(name):
+        form = "verb-noun"
+    elif "." in name:
+        form = "executable"
+    else:
+        form = "hyphenated" if "-" in name else "name"
+    return [("call", _key("call", form, features), name.rsplit("\\", 1)[-1] if form == "module-qualified" else name)]
+
+
+def _ps_invocation(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(key, callee) of a `.Method()` or `[Type]::Static()` invocation."""
+    receiver = node.named_children[0]
+    member = next((c for c in node.named_children[1:] if c.type == "member_name"), None)
+    features = _ps_context(node, ancestors)
+    if node.start_point[0] != node.end_point[0]:
+        features.add("multiline")
+    if member is None or not member.named_children or member.named_children[0].type != "simple_name":
+        return _key("call", "dynamic-method", features), ""
+    name = _text(member)
+    if any(c.type == "::" for c in node.children):
+        if receiver.type != "type_literal":
+            return _key("call", "dynamic-static", features), name
+        if name.lower() == "new":
+            return _key("call", "constructor", features), _text(receiver)[1:-1].rsplit(".", 1)[-1]
+        return _key("call", "static", features), name
+    written = _text(receiver).lower()
+    if written == "$this":
+        head = "this-method"
+    elif written in ("$_", "$psitem"):
+        head = "pipeline-item-method"
+    elif receiver.type == "variable":
+        head = "method"
+    elif receiver.type == "invokation_expression":
+        head = "chained-method"
+    elif receiver.type == "member_access":
+        head = "member-method"
+    elif written.startswith("([") and written.endswith("$this)"):
+        head = "base-method"
+    else:
+        head = "expression-method"
+    return _key("call", head, features), name
+
+
+def powershell_shapes(source: bytes) -> list[Shape]:
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    source = _ps_source(source)
+    root, _ = _parse(source, "powershell")
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in sorted(_walk(root), key=lambda row: row[0].start_byte):
+        line = node.start_point[0]
+        if node.type == "command":
+            for kind, key, token in _ps_command(node, ancestors):
+                if kind == "import":
+                    found.append(Shape(key, import_shape(token), line + 1, anchor=_span(node)))
+                else:
+                    family = shape_family(lines[line], token) if token else "dynamic-call"
+                    found.append(Shape(key, family, line + 1, _span(node)))
+        elif node.type == "comment":
+            needed = _PS_REQUIRES.match(_text(node))
+            if needed:
+                name = needed.group(1).split(",")[0].strip().strip("\"'")
+                features = {"list"} if "," in needed.group(1) else set()
+                if name.startswith("@{"):
+                    features.add("table")
+                found.append(
+                    Shape(_key("import", "requires", features), import_shape(name), line + 1, anchor=_span(node))
+                )
+        elif node.type == "invokation_expression" and node.named_children:
+            key, callee = _ps_invocation(node, ancestors)
+            row = next((c for c in node.named_children if c.type == "member_name"), node).start_point[0]
+            family = shape_family(lines[row], callee) if callee else "dynamic-call"
+            found.append(Shape(key, family, row + 1, _span(node)))
+        elif node.type == "ERROR" and ancestors and ancestors[-1].type == "class_method_definition":
+            # the grammar has no rule for a constructor's `: base(...)`
+            words = [_text(c).strip().lower() for c in node.children[:2]]
+            if words == [":", "base"]:
+                found.append(Shape("call:base-ctor", "other-call-shape", line + 1, _span(node)))
+    return found
+
+
+# ------------------------------------------------------------------------------------------------ solidity
+
+_SOLIDITY_BODIES = {
+    "function_definition": "in-function",
+    "constructor_definition": "in-constructor",
+    "modifier_definition": "in-modifier",
+    "fallback_receive_definition": "in-fallback",
+}
+
+
+def _solidity_inner(node):
+    """The node inside the grammar's `expression` wrapper."""
+    while node is not None and node.type == "expression" and node.named_child_count == 1:
+        node = node.named_child(0)
+    return node
+
+
+def _solidity_import(node) -> tuple[str, set]:
+    """(path text, features) of an `import_directive`."""
+    words = [c.type for c in node.children if not c.is_named]
+    path = next((_text(c)[1:-1] for c in node.named_children if c.type == "string"), "")
+    features = {"named"} if "{" in words else {"star"} if "*" in words else set()
+    if "as" in words and "*" not in words:
+        features.add("alias")
+    if "," in words:
+        features.add("list")
+    if path.startswith("../"):
+        features.add("parent")
+    elif path.startswith("./"):
+        features.add("relative")
+    elif path.startswith("@"):
+        features.add("package")
+    else:
+        features.add("bare")
+    if node.start_point[0] != node.end_point[0]:
+        features.add("multiline")
+    return path, features
+
+
+def _solidity_callee(node) -> tuple[str | None, str, set]:
+    """(head, called name, features) of a callee. A None head is no call: a built-in type is made, not called."""
+    features: set = set()
+    node = _solidity_inner(node)
+    if node is not None and node.type == "struct_expression":  # `f{value: v}(x)`
+        features.add("options")
+        node = _solidity_inner(node.named_child(0))
+    if node is None:
+        return None, "", features
+    if node.type == "identifier":
+        name = _text(node)
+        return ("type-named" if name[:1].isupper() else "name"), name, features
+    if node.type == "new_expression":
+        made = node.named_child(0)
+        user = made.named_child(0) if made is not None else None
+        if user is None or user.type != "user_defined_type":
+            return None, "", features
+        return "new", _text(user), features
+    if node.type == "member_expression":
+        receiver = _solidity_inner(node.named_child(0))
+        while receiver.type in ("binary_expression", "unary_expression", "ternary_expression"):
+            # the grammar binds `a || b.f()` as `(a || b).f()`: the receiver written is the last operand
+            receiver = _solidity_inner(receiver.named_children[-1])
+        text = _text(receiver)
+        if receiver.type == "primitive_type":
+            word = "type"
+        elif receiver.type == "identifier":
+            word = text if text in ("this", "super") else "type" if text[:1].isupper() else "name"
+        else:
+            kinds = {"member_expression": "member", "call_expression": "chained", "array_access": "index"}
+            kinds |= {"type_cast_expression": "cast", "payable_conversion_expression": "cast"}
+            word = kinds.get(receiver.type, "expression")
+        features.add(f"receiver-{word}")
+        return "member", _text(node.named_children[-1]), features
+    return "computed", "", features | {node.type.removesuffix("_expression").replace("_", "-")}
+
+
+def solidity_shapes(source: bytes) -> list[Shape]:
+    """`import` directives, calls, modifier uses and base constructor arguments. `emit E()` and `revert E()` raise a
+    declared event or error, a built-in type cast makes a value and Yul inside `assembly` calls opcodes: no shape."""
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "solidity")
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        multiline = node.start_point[0] != node.end_point[0]
+        if node.type == "import_directive":
+            path, features = _solidity_import(node)
+            found.append(Shape(_key("import", "import", features), import_shape(path), line, anchor=_span(node)))
+            continue
+        within = next((_SOLIDITY_BODIES[a.type] for a in reversed(ancestors) if a.type in _SOLIDITY_BODIES), None)
+        if node.type == "call_expression":
+            head, name, features = _solidity_callee(node.named_child(0))
+            if head is None:
+                continue
+            features.add(within or "outside-function")
+        elif node.type == "modifier_invocation":  # on a constructor, also how a base constructor is run
+            head = "modifier"
+            name = _text(node.named_child(0))
+            features = {within or "outside-function", "args" if any(c.type == "(" for c in node.children) else "bare"}
+        elif node.type == "inheritance_specifier" and any(c.type == "(" for c in node.children):
+            head, name, features = "base", _text(node.named_child(0)), {"in-inheritance"}
+        else:
+            continue
+        if multiline:
+            features.add("multiline")
+        found.append(Shape(_key("call", head, features), shape_family(lines[line - 1], name), line, _span(node)))
+    return found
+
+
+# ------------------------------------------------------------------------------------------------ tcl
+
+# The pack's Tcl grammar reads every braced word as a script (so data and `switch` patterns become commands) and
+# loses the command after a `;`. Tcl's own syntax is small, so the extractor splits commands and words itself and
+# walks a braced word only where a known command runs it. The grammar still drives the token check below.
+
+_TCL_LOADS = frozenset({"require", "source", "load"})
+_TCL_SYNTAX = frozenset(  # control flow, declarations and variable words: the language, not a call to count
+    "break catch class constructor continue destructor expr for foreach global if incr lmap method namespace "
+    "package proc return set switch try typemethod upvar variable while".split()
+)
+_TCL_ENSEMBLES = frozenset({"array", "binary", "chan", "clock", "dict", "encoding", "file", "image", "info", "interp",
+                            "namespace", "oo::class", "string"})  # fmt: skip
+_TCL_METHODS = frozenset({"classmethod", "constructor", "destructor", "method", "typemethod"})
+# a class body: `oo::class create`, and any namespaced `...::define` / `...::class` / snit type or widget
+_TCL_DEFINER = re.compile(r".*::(?:define|objdefine|class)|snit::(?:type|widget|widgetadaptor)")
+_TCL_SPACE = b" \t\r"
+_TCL_DEPTH = 100  # deeper nesting than any real file: stop rather than overflow the stack
+
+
+class _TclWord(NamedTuple):
+    kind: str  # bare | brace | quote
+    start: int
+    end: int
+    subs: tuple  # the `[...]` scripts run while this word is substituted
+    expand: bool
+
+
+def _tcl_gap(src: bytes, at: int, end: int) -> int:
+    """Past blanks and backslash-newlines."""
+    while at < end:
+        if src[at] in _TCL_SPACE:
+            at += 1
+        elif src.startswith((b"\\\n", b"\\\r\n"), at):
+            at = src.index(b"\n", at) + 1
+        else:
+            break
+    return at
+
+
+def _tcl_script(src: bytes, at: int, end: int, nested: bool = False, depth: int = 0) -> tuple[list, int]:
+    """([(words, whether a `;` came before it)], where it stopped). `nested` stops past the closing `]`."""
+    commands: list = []
+    semicolon = False
+    while at < end and depth < _TCL_DEPTH:
+        at = _tcl_gap(src, at, end)
+        if at >= end:
+            break
+        char = src[at : at + 1]
+        if char in (b"\n", b";"):
+            semicolon = char == b";"
+            at += 1
+        elif nested and char == b"]":
+            return commands, at + 1
+        elif char == b"#":
+            while at < end and src[at : at + 1] != b"\n":
+                at += 2 if src[at : at + 1] == b"\\" else 1
+        else:
+            words: list[_TclWord] = []
+            while at < end:
+                at = _tcl_gap(src, at, end)
+                if at >= end or src[at : at + 1] in (b"\n", b";") or (nested and src[at : at + 1] == b"]"):
+                    break
+                word = _tcl_word(src, at, end, nested, depth)
+                words.append(word)
+                at = max(word.end, at + 1)
+            if words:
+                commands.append((words, semicolon))
+            semicolon = False
+    return commands, at
+
+
+def _tcl_word(src: bytes, at: int, end: int, nested: bool, depth: int) -> _TclWord:
+    start = at
+    expand = src.startswith(b"{*}", at) and at + 3 < end and src[at + 3] not in b" \t\r\n;"
+    if expand:
+        at += 3
+    opener = src[at : at + 1]
+    subs: list = []
+    if opener == b"{":
+        level = 0
+        while at < end:
+            char = src[at : at + 1]
+            if char == b"\\":
+                at += 1
+            elif char == b"{":
+                level += 1
+            elif char == b"}":
+                level -= 1
+                if not level:
+                    return _TclWord("brace", start, at + 1, (), expand)
+            at += 1
+        return _TclWord("brace", start, end, (), expand)
+    quoted = opener == b'"'
+    at += quoted
+    while at < end:
+        char = src[at : at + 1]
+        if char == b"\\":
+            if not quoted and src[at + 1 : at + 2] in (b"\n", b"\r"):
+                break
+            at += 2
+            continue
+        if char == b"[":
+            commands, at = _tcl_script(src, at + 1, end, nested=True, depth=depth + 1)
+            subs.append(commands)
+            continue
+        if src.startswith(b"${", at):
+            close = src.find(b"}", at, end)
+            at = end if close < 0 else close + 1
+            continue
+        if quoted and char == b'"':
+            return _TclWord("quote", start, at + 1, tuple(subs), expand)
+        if not quoted and (char in (b" ", b"\t", b"\r", b"\n", b";") or (nested and char == b"]")):
+            break
+        at += 1
+    return _TclWord("quote" if quoted else "bare", start, min(at, end), tuple(subs), expand)
+
+
+def _tcl_value(src: bytes, word: _TclWord) -> str:
+    """The word as written, without its quotes or braces."""
+    text = src[word.start : word.end].decode("utf-8", "replace")
+    return text[1:-1] if word.kind in ("brace", "quote") else text
+
+
+def _tcl_list(src: bytes, word: _TclWord) -> list[_TclWord]:
+    """The elements of a braced list (a `switch` body, an `apply` lambda): newlines separate nothing."""
+    at, end = word.start + 1, word.end - 1
+    found: list[_TclWord] = []
+    while at < end:
+        at = _tcl_gap(src, at, end)
+        if src[at : at + 1] == b"\n":
+            at += 1
+        elif at < end:
+            element = _tcl_word(src, at, end, False, 0)
+            found.append(element)
+            at = max(element.end, at + 1)
+    return found
+
+
+def _tcl_name(src: bytes, words: list[_TclWord]) -> str:
+    first = words[0]
+    text = src[first.start : first.end].decode("utf-8", "replace")
+    return text.removeprefix("::") if first.kind == "bare" else ""
+
+
+def _tcl_bodies(src: bytes, name: str, words: list[_TclWord]) -> tuple[list, list]:
+    """([(braced script word, where it runs)], [braced expression words]) of one command."""
+    args = words[1:]
+    values = [_tcl_value(src, w) for w in args]
+    scripts: list[tuple[_TclWord, str]] = []
+    exprs: list[_TclWord] = []
+
+    def run(index: int, where: str = "") -> None:
+        if -len(args) <= index < len(args) and args[index].kind == "brace":
+            scripts.append((args[index], where))
+
+    if name == "proc" and len(args) == 3:
+        run(2, "in-proc")
+    elif name in _TCL_METHODS and args:
+        run(-1, "in-proc")
+    elif name in ("body", "itcl::body") and len(args) == 3:
+        run(2, "in-proc")
+    elif name == "if":
+        at = 0
+        while at < len(args):
+            exprs.append(args[at])
+            at += 1 + (values[at + 1 : at + 2] == ["then"])
+            run(at)
+            at += 1
+            if values[at : at + 1] == ["elseif"]:
+                at += 1
+                continue
+            at += values[at : at + 1] == ["else"]
+            run(at)
+            break
+    elif name == "expr":
+        exprs.extend(args)
+    elif name == "while" and len(args) == 2:
+        exprs.append(args[0])
+        run(1)
+    elif name == "for" and len(args) == 4:
+        exprs.append(args[1])
+        for index in (0, 2, 3):
+            run(index)
+    elif name in ("foreach", "lmap") and len(args) >= 3:
+        run(-1)
+    elif name == "dict" and values[:1] and values[0] in ("for", "map", "update", "with") and len(args) >= 3:
+        run(-1)
+    elif name == "switch":
+        at = 0
+        while at < len(args) and values[at].startswith("-"):
+            if values[at] == "--":
+                at += 1
+                break
+            at += 2 if values[at] in ("-matchvar", "-indexvar") else 1
+        arms = args[at + 1 :]
+        if len(arms) == 1 and arms[0].kind == "brace":
+            arms = _tcl_list(src, arms[0])
+        scripts.extend((arm, "in-switch") for arm in arms[1::2] if arm.kind == "brace")
+    elif name == "catch":
+        run(0, "in-catch")
+    elif name == "try":
+        run(0)
+        at = 1
+        while at < len(args):
+            if values[at] in ("on", "trap"):
+                run(at + 3)
+                at += 4
+            else:
+                run(at + 1)
+                at += 2
+    elif name in ("eval", "uplevel") and args:
+        if name == "eval" and len(args) == 1:
+            run(0, "in-eval")
+        elif name == "uplevel":
+            run(-1, "in-uplevel")
+    elif name == "after" and len(args) == 2:
+        run(1, "in-after")
+    elif (name == "bind" and len(args) == 3) or (name == "fileevent" and len(args) == 3):
+        run(2, "in-callback")
+    elif name in ("time", "timerate"):
+        run(0)
+    elif name == "namespace" and values[:1] == ["eval"] and len(args) == 3:
+        run(2)
+    elif _TCL_DEFINER.fullmatch(name) and len(args) >= 2:
+        if len(args) > 2 and values[1] in _TCL_METHODS:
+            run(-1, "in-proc")
+        else:
+            run(-1)
+    return scripts, exprs
+
+
+def _tcl_expr_subs(src: bytes, word: _TclWord) -> list:
+    """The `[...]` scripts of a braced expression."""
+    at, end = word.start + 1, word.end - 1
+    found = []
+    while at < end:
+        char = src[at : at + 1]
+        if char == b"\\":
+            at += 2
+        elif char == b"[":
+            commands, at = _tcl_script(src, at + 1, end, nested=True)
+            found.append(commands)
+        elif char == b"{":  # a braced operand is literal text
+            at = _tcl_word(src, at, end, False, 0).end
+        else:
+            at += 1
+    return found
+
+
+def _tcl_commands(src: bytes) -> Iterator[tuple[list[_TclWord], frozenset[str]]]:
+    """(words, where it sits) for every command the file runs, in no particular order."""
+    stack: list[tuple[list, frozenset[str], str]] = [(_tcl_script(src, 0, len(src))[0], frozenset(), "")]
+    while stack:
+        commands, inherited, opened = stack.pop()
+        for words, semicolon in commands:
+            where = set(inherited)
+            if semicolon:
+                where.add("after-semicolon")
+            elif opened and b"\n" not in src[int(opened) : words[0].start]:
+                where.add("one-line-body")
+            name = _tcl_name(src, words)
+            if name in ("private", "protected", "public") and len(words) > 1:  # Itcl: the rest is the command
+                words, name = words[1:], _tcl_name(src, words[1:])
+            yield words, frozenset(where)
+            kept = frozenset(inherited - {"in-substitution", "in-quotes"})
+            scripts, exprs = _tcl_bodies(src, name, words)
+            for body, context in scripts:
+                if len(stack) < 100_000:
+                    below = kept | ({context} if context else set())
+                    if context == "in-proc":
+                        below = frozenset({"in-proc"})
+                    stack.append((_tcl_script(src, body.start + 1, body.end - 1)[0], below, str(body.start)))
+            for word in words:
+                position = {"in-substitution", "in-quotes"} if word.kind == "quote" else {"in-substitution"}
+                stack.extend((sub, kept | position, "") for sub in word.subs)
+            for expr in exprs:
+                subs = _tcl_expr_subs(src, expr) if expr.kind == "brace" else []
+                stack.extend((sub, kept | {"in-substitution", "in-expr"}, "") for sub in subs)
+
+
+def _tcl_import(src: bytes, name: str, words: list[_TclWord]) -> tuple[str, set[str], str] | None:
+    """(head, features, the module or file as written) of a load, or None when no name is written."""
+    args = words[1:]
+    features: set[str] = set()
+    if name == "package":
+        if [_tcl_value(src, w) for w in args[:1]] != ["require"]:
+            return None
+        args = args[1:]
+        if args and _tcl_value(src, args[0]) == "-exact":
+            features.add("exact")
+            args = args[1:]
+        if not args or args[0].subs or "$" in _tcl_value(src, args[0]):
+            return None
+        if len(args) > 1:
+            features.add("version")
+        return "package-require", features, _tcl_value(src, args[0])
+    if name == "source" and len(args) > 2 and _tcl_value(src, args[0]) == "-encoding":
+        features.add("encoding")
+        args = args[2:]
+    if name == "load":
+        args = [a for a in args if _tcl_value(src, a) not in ("-global", "-lazy", "--")][:1]
+    if len(args) != 1:
+        return None
+    word = args[0]
+    target = _tcl_value(src, word)
+    if word.subs and target.startswith("["):
+        inner, _ = word.subs[0][0] if word.subs[0] else ([], False)
+        if [_tcl_value(src, w) for w in inner[:2]] == ["file", "join"]:
+            features.add("file-join")
+            target = _tcl_value(src, inner[-1])
+    elif word.subs or "$" in target:
+        features.add("interpolated")
+        target = target.rpartition("/")[2] if "/" in target else ""
+    else:
+        features.add("literal")
+    if not target or "$" in target or "[" in target:
+        return None
+    return name, features, target
+
+
+def _tcl_callee(src: bytes, words: list[_TclWord]) -> tuple[str, str, set[str]] | None:
+    """(head, called name, features) of a command, or None for the language's own syntax."""
+    first = words[0]
+    text = src[first.start : first.end].decode("utf-8", "replace")
+    second = _tcl_value(src, words[1]) if len(words) > 1 and words[1].kind == "bare" else ""
+    method = second if re.fullmatch(r"[A-Za-z_][\w:-]*", second) else ""
+    if first.expand:
+        return "expand", "", set()
+    if text.startswith("$") and first.kind == "bare":
+        return ("object-method", method, set()) if method else ("variable", "", set())
+    if text.startswith("["):
+        return "computed-receiver", method, set()
+    if first.kind != "bare" or first.subs or "$" in text:
+        return "computed-name", "", set()
+    name = text.removeprefix("::")
+    if name in _TCL_SYNTAX or name in ("source", "load"):
+        return None
+    if name == "my":
+        return "my", method, set()
+    if name == "next":
+        return "next", name, set()
+    if text.startswith(".") and len(text) > 1:
+        return "widget-path", method, set()
+    if second in ("create", "new") and name not in _TCL_ENSEMBLES:
+        return "instance", name, {second}
+    if "::" in name:
+        return "qualified", name.rpartition("::")[2], {"absolute"} if text.startswith("::") else set()
+    return ("absolute" if text.startswith("::") else "command"), name, set()
+
+
+def tcl_shapes(source: bytes) -> list[Shape]:
+    """`package require`, `source`, `load` and every command a script runs. Braced data, `switch` patterns, comments
+    and the language's own syntax words make no shape; a script handed to an unknown command is not walked."""
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[tuple[int, Shape]] = []
+    for words, where in _tcl_commands(source):
+        start, end = words[0].start, words[-1].end
+        row = source.count(b"\n", 0, start)
+        name = _tcl_name(source, words)
+        features = set(where)
+        if b"\n" in source[start:end] and any(source.startswith((b"\\\n", b"\\\r\n"), w.end + g)
+                                               for w in words[:-1] for g in (0, 1)):  # fmt: skip
+            features.add("multiline")
+        if name in ("package", "source", "load"):
+            load = _tcl_import(source, name, words)
+            if load is not None:
+                head, written, target = load
+                kept = {f for f in features if f.startswith("in-") and f != "in-substitution"}
+                shape = Shape(_key("import", head, written | kept), import_shape(target), row + 1, anchor=(start, end))
+                found.append((start, shape))
+            continue
+        callee = _tcl_callee(source, words)
+        if callee is None:
+            continue
+        head, called, extra = callee
+        family = shape_family(lines[row], called) if called else "dynamic-call"
+        found.append((start, Shape(_key("call", head, features | extra), family, row + 1, (start, end))))
+    return [shape for _, shape in sorted(found, key=lambda pair: pair[0])]
+
+
+def _tcl_runs(node: Any, ancestors: list[Any]) -> bool:
+    """Whether the grammar reads this word as a load word: a command's name, or `package`'s `require`."""
+    parent = ancestors[-1]
+    if _text(node) != "require":
+        return parent.type in ("command", "ERROR") and parent.children[0] == node
+    command = ancestors[-2] if parent.type == "word_list" else parent
+    return command.children[0] != node and _text(command.children[0]).removeprefix("::") == "package"
+
+
+def _tcl_reason(node: Any, ancestors: list[Any]) -> str:
+    """Why a Tcl load word the grammar reads as run names no file or module."""
+    written = ancestors[0].text.split(b"\n")[node.start_point[0]].strip()
+    if written.startswith(b"#"):
+        return "on a comment line the grammar misreads as code"
+    if _text(node) != "require" and written == node.text + b" {":
+        return "a braced block follows: a switch arm or a list key, no file is named"
+    for depth, outer in enumerate(ancestors):
+        if outer.type != "braced_word" or depth == 0:
+            continue
+        owner = next((a for a in reversed(ancestors[:depth]) if a.type == "command"), None)
+        name = _text(owner.children[0]).removeprefix("::") if owner is not None else ""
+        if owner is not None and name not in ("for", "switch", "after", "uplevel", "eval", "bind", "time", "dict",
+                                              "foreach", "lmap", "method", "constructor") and not _TCL_DEFINER.fullmatch(name):  # fmt: skip
+            return "inside a braced word of a command that may read it as data"
+    line = node.parent.text.split(b"\n")[0].decode("utf-8", "replace")
+    if any(a.type == "ERROR" and a.text.count(b"\n") > 1 for a in ancestors):
+        return "inside a region the grammar could not parse"
+    joined = re.search(r"\[file join [^;]*\s[\w.-]+\]+\s*$", line)  # a literal file name ends it: it is named
+    if not joined and ("$" in line or "[" in line):
+        return "the operand is an expression: no file or module is named"
+    return "no operand: nothing is named" if line.strip() == _text(node) else "UNSEEN"
+
+
+# ------------------------------------------------------------------------------------------------ fortran
+
+# A column-1 `c` / `*` line of a fixed form source. `c = 1`, `c(i) = 1` and `c%x = 1` are free form statements.
+_FTN_COMMENT = re.compile(rb"(?m)^(?:\*|[cC](?![A-Za-z0-9_])(?![ \t]*(?:=(?!=)|\(|%)))")
+_FTN_COLUMN_6 = re.compile(rb"(?m)^(     )(?:[$+*.#>&]|[1-9](?=[ \t]))")
+# The miner's own list, not the engine's `_calls_out_ignore`: an extractor that shares it cannot disagree with it.
+_FTN_INTRINSICS = frozenset(
+    "abs achar acos acosh adjustl adjustr aimag aint all allocated alog alog10 amax0 amax1 amin0 amin1 amod anint "
+    "any asin asinh associated atan atan2 atanh bit_size btest c_associated c_f_pointer c_funloc c_loc c_sizeof "
+    "cabs ceiling char cmplx command_argument_count conjg cos cosh count cpu_time cshift dabs dacos dasin datan "
+    "datan2 date_and_time dble dcmplx dconjg dcos dcosh dexp digits dim dimag dint dlog dlog10 dmax1 dmin1 dmod "
+    "dnint dot_product dprod dsign dsin dsinh dsqrt dtan dtanh eoshift epsilon erf erfc exp exponent findloc "
+    "float floor fraction gamma huge hypot iabs iachar iall iand iany ibclr ibits ibset ichar idim idint idnint "
+    "ieor ifix index int ior iparity is_contiguous ishft ishftc isign kind lbound leadz len len_trim lge lgt lle "
+    "llt log log10 log_gamma logical matmul max max0 max1 maxexponent maxloc maxval merge min min0 min1 "
+    "minexponent minloc minval mod modulo move_alloc mvbits nearest new_line nint norm2 not null num_images "
+    "pack parity popcnt precision present product radix random_number random_seed range rank real repeat reshape "
+    "rrspacing scale scan selected_char_kind selected_int_kind selected_real_kind set_exponent shape shifta "
+    "shiftl shiftr sign sin sinh size sngl spacing spread sqrt storage_size sum system_clock tan tanh this_image "
+    "tiny trailz transfer transpose trim ubound unpack verify loc sizeof".split()
+)
+_FTN_UNITS = {
+    "subroutine": "in-subroutine",
+    "function": "in-function",
+    "program": "in-program",
+    "module_procedure": "in-module-procedure",
+}
+
+
+def _ftn_source(source: bytes) -> bytes:
+    """Fixed form spelled for the grammar, byte offsets unchanged: column-1 comments and column-6 continuations."""
+    if not _FTN_COMMENT.search(source):
+        return source
+    return _FTN_COLUMN_6.sub(rb"\1&", _FTN_COMMENT.sub(b"!", source))
+
+
+def _ftn_context(ancestors: list[Any]) -> set[str]:
+    unit = next((_FTN_UNITS[a.type] for a in reversed(ancestors) if a.type in _FTN_UNITS), None)
+    features = {unit} if unit else set()
+    if any(a.type == "if_statement" for a in ancestors):
+        features.add("in-if")
+    return features
+
+
+def _ftn_arrays(root: Any) -> tuple[set[str], set[str], set[str]]:
+    """The names this file declares as an array variable, an array component and a derived type (lower case)."""
+    variables: set[str] = set()
+    components: set[str] = set()
+    types: set[str] = set()
+    for node, ancestors in _walk(root):
+        inside = components if any(a.type == "derived_type_definition" for a in ancestors) else variables
+        if node.type in ("sized_declarator", "sized_allocation") and node.named_children:
+            inside.add(_text(node.named_children[0]).lower())
+        elif node.type in ("variable_declaration", "variable_modification"):
+            qualifiers = " ".join(_text(c).lower() for c in node.named_children if c.type == "type_qualifier")
+            if "dimension" in qualifiers or "allocatable" in qualifiers:
+                inside.update(_text(c).lower() for c in node.named_children if c.type == "identifier")
+        elif node.type == "type_name" and ancestors and ancestors[-1].type == "derived_type_statement":
+            types.add(_text(node).lower())
+    return variables, components, types
+
+
+def _ftn_import(node: Any, ancestors: list[Any]) -> tuple[str, set[str], str] | None:
+    """(head word, features, the name or path loaded) for a load statement, else None."""
+    features = _ftn_context(ancestors)
+    if node.type == "use_statement":
+        module = next((c for c in node.named_children if c.type == "module_name"), None)
+        if module is None:
+            return None
+        words = {c.type for c in node.children}
+        features |= words & {"intrinsic", "non_intrinsic"}
+        if "::" in words:
+            features.add("double-colon")
+        inside = {n.type for n, ancestors_ in _walk(node) if ancestors_}  # a rename needs no `only` list
+        for kind, feature in (("only", "only"), ("use_alias", "rename"), ("operator", "operator")):
+            if kind in inside:
+                features.add(feature)
+        if "assignment" in inside:
+            features.add("operator")
+        return "use", features, _text(module)
+    if node.type in ("include_statement", "preproc_include"):
+        operand = node.named_children[0] if node.named_children else None
+        if operand is None:
+            return None
+        if operand.type == "system_lib_string":
+            features.add("system")
+        head = "include" if node.type == "include_statement" else "#include"
+        return head, features, _text(operand).strip("\"'<>")
+    if node.type == "submodule_statement":
+        parents = [c for c in node.named_children if c.type == "module_name"]
+        if not parents:
+            return None
+        if len(parents) > 1:
+            features.add("nested-parent")
+        return "submodule", features, _text(parents[0])
+    return None
+
+
+def _ftn_member(node: Any) -> tuple[str, set[str]]:
+    """(component name, features) of `a%b`."""
+    name = next((c for c in node.named_children if c.type == "type_member"), None)
+    base = node.named_children[0]
+    features = {"chained"} if base.type == "derived_type_member_expression" else set()
+    if base.type == "call_expression":
+        features.add("element-receiver")
+    return _text(name) if name is not None else "", features
+
+
+def _ftn_call(node: Any, ancestors: list[Any], arrays: tuple[set[str], set[str], set[str]]) -> tuple | None:
+    """(head word, features, callee) for a `call` statement or a function reference, else None.
+
+    `a(i)` and `f(x)` are spelled alike. A type this file declares, written so, is a constructor (a call to the
+    name written, contract C3). Not a call: an array this file declares, an array section or
+    substring, a store target, a `read` / `data` item, an element that is itself subscripted or a receiver,
+    and an intrinsic. An array another file declares cannot be told apart: `f(i)` counts as a function reference,
+    and `a%b(i)` gets its own head, `member-reference`, because the corpora write it mostly for elements.
+    """
+    if node.type not in ("subroutine_call", "call_expression") or not node.named_children:
+        return None
+    callee = node.named_children[0]
+    arguments = next((c for c in node.named_children[1:] if c.type == "argument_list"), None)
+    features = _ftn_context(ancestors)
+    statement = node.type == "subroutine_call"
+    variables, components, types = arrays
+    if not statement:
+        parent = ancestors[-1]
+        if parent.type in ("derived_type_member_expression", "call_expression", "assignment_statement"):
+            if parent.named_children[0] == node:
+                return None
+        if parent.type in ("input_item_list", "pointer_association_statement"):
+            return None
+        if any(a.type == "data_statement" for a in ancestors):
+            return None
+        if arguments is not None and any(c.type == "extent_specifier" for c in arguments.named_children):
+            return None
+    if callee.type == "identifier":
+        name = _text(callee)
+        if not statement and name.lower() in variables | _FTN_INTRINSICS:
+            return None
+        head = "subroutine" if statement else "constructor" if name.lower() in types else "function"
+    elif callee.type == "derived_type_member_expression":
+        name, more = _ftn_member(callee)
+        if not statement and name.lower() in components:
+            return None
+        features |= more
+        head = "type-bound" if statement else "member-reference"  # a bound function, or a component element
+    else:
+        return None
+    if statement and (arguments is None or not arguments.named_children):
+        features.add("no-args")
+    if node.start_point[0] != node.end_point[0]:
+        features.add("multiline")
+    return head, features, name
+
+
+def fortran_shapes(source: bytes) -> list[Shape]:
+    """The import and call shapes of one Fortran file, free or fixed form. `.inc` is not read: PHP and C use it too."""
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(_ftn_source(source), "fortran")
+    lines = source.decode("utf-8", "replace").split("\n")
+    arrays = _ftn_arrays(root)
+    shapes = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        load = _ftn_import(node, ancestors)
+        if load is not None:
+            head, features, target = load
+            shapes.append(Shape(_key("import", head, features), import_shape(target), line, anchor=_span(node)))
+            continue
+        call = _ftn_call(node, ancestors, arrays)
+        if call is not None:
+            head, features, name = call
+            shapes.append(Shape(_key("call", head, features), shape_family(lines[line - 1], name), line, _span(node)))
+    return shapes
+
+
+# ------------------------------------------------------------------------------------------------ apex
+
+_APEX_CALLS = ("method_invocation", "object_creation_expression", "explicit_constructor_invocation")
+
+
+def _apex_type_loader(node: Any) -> bool:
+    """`Type.forName` / `System.Type.forName` in any letter case: the language's one load form."""
+    receiver = node.child_by_field_name("object")
+    return _text(node.child_by_field_name("name")).lower() == "forname" and "".join(
+        _text(receiver).split()
+    ).lower() in ("type", "system.type")
+
+
+def _apex_import(node: Any) -> tuple[str, str] | None:
+    """(shape key, the class name) of a `Type.forName` whose arguments are string literals, else None."""
+    arguments = node.child_by_field_name("arguments")
+    given = [c for c in arguments.named_children if "comment" not in c.type] if arguments is not None else []
+    if not _apex_type_loader(node) or len(given) not in (1, 2) or any(c.type != "string_literal" for c in given):
+        return None
+    names = [_text(c)[1:-1] for c in given]
+    features = {"namespaced"} if len(names) == 2 else set()
+    if "." in names[-1]:
+        features.add("dotted")
+    return _key("import", "forname", features), names[-1]
+
+
+def _apex_call(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """Java's call shapes plus Apex's own contexts: triggers, property accessors, `System.runAs`, SOQL binds, `?.`."""
+    key, name = _java_call(node, ancestors)
+    head, *features = key.split("+")
+    found = set(features)
+    above = {a.type for a in ancestors}
+    if "accessor_declaration" in above:
+        found.discard("in-field-init")
+        found.add("in-accessor")
+    elif "trigger_declaration" in above and not found - {"multiline", "type-args"}:
+        found.add("in-trigger")
+    if "run_as_statement" in above:
+        found.add("in-run-as")
+    if "bound_apex_expression" in above:
+        found.add("soql-bind")
+    if any(c.type == "safe_navigation_operator" for c in node.children):
+        found.add("safe-nav")
+    return _key("call", head.partition(":")[2], found), name
+
+
+def apex_shapes(source: bytes) -> list[Shape]:
+    """Calls, `new`, constructor chaining and `Type.forName`. DML, SOQL, annotations and the `{...}` initialiser of a
+    platform collection or an array's `new T[n]` call nothing."""
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "apex")
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        if node.type not in _APEX_CALLS:
+            continue
+        line = node.start_point[0] + 1
+        if node.type == "method_invocation":
+            load = _apex_import(node)
+            if load is not None:
+                found.append(Shape(load[0], import_shape(load[1]), line, anchor=_span(node)))
+        key, name = _apex_call(node, ancestors)
+        row = (node.child_by_field_name("arguments") or node).start_point[0]
+        found.append(Shape(key, shape_family(lines[row], name), line, _span(node)))
+    return found
+
+
+def _apex_reason(node: Any, parent: Any) -> str:
+    """Why a `forName` word heads no import, or UNSEEN."""
+    if parent.type != "method_invocation" or parent.child_by_field_name("name") != node:
+        return "`forName` is named, not called"
+    if not _apex_type_loader(parent):
+        return "a `forName` of another receiver loads no class"
+    arguments = parent.child_by_field_name("arguments")
+    if any(c.type != "string_literal" for c in arguments.named_children if "comment" not in c.type):
+        return "an argument is not a string literal: no class is named"
+    return "UNSEEN"
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -1755,12 +3488,25 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "php": ((".php", ".phtml"), php_shapes),
     "c": ((".c", ".h"), c_shapes),
     "cpp": ((".cc", ".cpp", ".cxx", ".hpp", ".hh", ".hxx", ".inl", ".ipp", ".tcc"), cpp_shapes),
+    "objective-c": ((".m", ".mm", ".h"), objc_shapes),
     "csharp": ((".cs",), csharp_shapes),
     "kotlin": ((".kt", ".kts"), kotlin_shapes),
     "swift": ((".swift",), swift_shapes),
     "scala": ((".scala", ".sc"), scala_shapes),
     "lua": ((".lua",), lua_shapes),
+    "dart": ((".dart",), dart_shapes),
+    "zig": ((".zig",), zig_shapes),
+    "perl": ((".pl", ".pm", ".t", ".plx", ".cgi"), perl_shapes),
     "scheme": ((".scm", ".ss", ".sld", ".sls", ".sps", ".sch"), scheme_shapes),
+    "shell": ((".sh", ".bash", ".zsh", ".bats"), shell_shapes),
+    "solidity": ((".sol",), solidity_shapes),
+    "powershell": ((".ps1", ".psm1"), powershell_shapes),
+    "tcl": ((".tcl", ".itcl", ".tm"), tcl_shapes),
+    "fortran": (
+        (".f", ".F", ".f90", ".F90", ".f77", ".for", ".fpp", ".f95", ".f03", ".f08", ".f18", ".ftn"),
+        fortran_shapes,
+    ),
+    "apex": ((".cls", ".trigger"), apex_shapes),
 }
 
 
@@ -1777,8 +3523,18 @@ TAGS_QUERIES = {
     "rust": ("rust",),
     "php": ("php",),
     "lua": ("lua",),
+    "apex": ("apex",),
 }
 _TAGS_CALLS = ("reference.call", "reference.class")  # not reference.type / reference.implementation: no call
+
+
+@cache
+def _compiled_query(grammar: str, text: str) -> Any:
+    """Compiled once: it costs far more than matching one file, and a catalog holds hundreds of files."""
+    import tree_sitter
+    import tree_sitter_language_pack
+
+    return tree_sitter.Query(tree_sitter_language_pack.get_language(grammar), text)
 
 
 def tags_references(source: bytes, lang: str) -> list[Any]:
@@ -1788,9 +3544,8 @@ def tags_references(source: bytes, lang: str) -> list[Any]:
 
     root, grammar = _parse(source, lang)
     text = "\n".join(tree_sitter_language_pack.get_tags_query(name) for name in TAGS_QUERIES[lang])
-    query = tree_sitter.Query(tree_sitter_language_pack.get_language(grammar), text)
     found: dict[tuple[int, int], Any] = {}
-    for _, captures in tree_sitter.QueryCursor(query).matches(root):
+    for _, captures in tree_sitter.QueryCursor(_compiled_query(grammar, text)).matches(root):
         for capture in _TAGS_CALLS:
             for node in captures.get(capture, []):
                 parent = node.parent  # the JavaScript query captures a member call's arguments (or template)
@@ -1815,6 +3570,8 @@ def _skip_reason(node: Any, lang: str) -> str:
         name = _text(node.child_by_field_name("method"))
         if name in _RB_KEYWORDS:
             return f"`{name}` is not counted as a call"
+    if lang == "apex" and node.type == "local_variable_declaration":
+        return "a declared variable's type is not a call"
     return "UNSEEN"
 
 
@@ -1857,35 +3614,83 @@ _HEAD_WORDS = {
     "rust": frozenset({"use", "mod", "extern"}),
     "c": frozenset({"#include"}),
     "cpp": frozenset({"#include"}),
+    "objective-c": frozenset({"#import", "#include", "@import"}),
     "php": frozenset({"use", "include", "include_once", "require", "require_once"}),
     "csharp": frozenset({"using"}),
     "kotlin": frozenset({"import"}),
     "swift": frozenset({"import"}),
     "scala": frozenset({"import"}),
     "lua": _LUA_LOADS,
+    "dart": _DART_DIRECTIVES,
+    "zig": _ZIG_LOADS,
+    "perl": _PERL_LOADS,
+    "shell": _SH_LOADS,
+    "powershell": _PS_LOADS,
+    "solidity": frozenset({"import"}),
+    "tcl": _TCL_LOADS,
+    "fortran": frozenset({"use", "include", "#include", "submodule"}),
+    "apex": frozenset({"forname"}),  # an annotation is metadata, never a decorator: `@` is not a head word
     "scheme": frozenset({"import", "use-modules", "define-module", "require", *_SCM_LOADS}),
 }
 # words that are a name, not a keyword: they head an import only as the thing called
 _CALLED_WORDS = frozenset({"__import__", "import_module", "require"}) | _RB_LOADS | _RB_MIXINS | _LUA_LOADS
 
 
+_GRAMMARS = {"shell": "bash", "objective-c": "objc"}  # where the grammar's name is not the language's
+
+
 def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
     """(word, leaf, its ancestors) for each token that can head an import or a decorator, in source order."""
-    root, _ = _parse(source, lang)
+    if lang == "powershell":
+        source = _ps_source(source)
+    if lang == "fortran":
+        source = _ftn_source(source)
+    root, _ = _parse(source, _GRAMMARS.get(lang, lang))
     words = _HEAD_WORDS[lang]
     found = []
     for node, ancestors in _walk(root):
         if node.child_count or not ancestors:
             continue
+        if lang == "powershell":
+            word = _ps_head_word(node, ancestors)
+            if word in words:
+                found.append((word, node, ancestors))
+            continue
+        if lang == "shell":
+            if node.type == "word" and _text(node) in words and _shell_runs(node, ancestors):
+                found.append((_text(node), node, ancestors))
+            continue
+        if lang == "tcl":
+            if node.type == "simple_word" and _text(node) in words and _tcl_runs(node, ancestors):
+                found.append((_text(node), node, ancestors))
+            continue
+        if lang == "apex":  # case-blind, and only the loader's name
+            if node.type == "identifier" and _text(node).lower() in words:
+                found.append((_text(node).lower(), node, ancestors))
+            continue
+        if lang == "fortran":  # case-blind: a keyword leaf, or a name spelled like one
+            word = _text(node).lower() if node.type == "identifier" or not node.is_named else ""
+            if word in words:
+                found.append((word, node, ancestors))
+            continue
         if node.is_named and node.type not in ("identifier", "import", "symbol"):
             continue  # a comment, a string's content, a property name
         word = _text(node) if node.is_named else node.type
-        if word == "@" and lang not in ("ruby", "swift"):  # a Swift attribute heads no import: `import` confirms it
+        if lang == "zig":  # the `@` leaf of a builtin: the builtin's name is the head word, never a decorator
+            if word == "@" and _text(ancestors[-1]) in words:
+                found.append((_text(ancestors[-1]), node, ancestors))
+            continue
+        if word == "@" and lang not in (
+            "ruby",
+            "swift",
+            "perl",
+            "objective-c",
+        ):  # Swift: attribute, Perl: sigil, ObjC: `@class`
             found.append((word, node, ancestors))
             continue
         if word not in words:
             continue
-        if lang == "scheme" and any(a.type in ("quote", "quasiquote", "sexp_comment") for a in ancestors):
+        if lang == "scheme" and any(a.type in _SCM_UNREAD for a in ancestors):
             continue  # quoted data and `#;` datums are no code, like a comment
         parent = ancestors[-1].type
         if word == "from" and parent != "export_statement":
@@ -1894,6 +3699,70 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
             continue  # `import x = require(...)` is headed by `import`
         found.append((word, node, ancestors))
     return sorted(found, key=lambda row: row[1].start_byte)
+
+
+def _ps_head_word(node: Any, ancestors: list[Any]) -> str:
+    """The load word a PowerShell leaf spells: a command's name, the dot operator, or a `#Requires -Modules`."""
+    if node.type == "command_name" and ancestors[-1].type == "command":
+        return _text(node).lower()
+    if node.type == "." and ancestors[-1].type == "command_invokation_operator":
+        return "."
+    if node.type == "comment" and _PS_REQUIRES.match(_text(node)):
+        return "#requires"
+    return ""
+
+
+def _ps_reason(word: str, ancestors: list[Any]) -> str:
+    """Why a PowerShell load word names no file or module."""
+    if word == "#requires":
+        return "UNSEEN"  # the head word is matched only when it names a module
+    command = ancestors[-2] if word == "." else ancestors[-1]
+    if word == ".":
+        name = next((c for c in command.children if c.type in ("command_name", "command_name_expr")), None)
+        if name is None:
+            return "no operand: no file is named"
+        value = _ps_value(name)
+        if value.type == "script_block_expression":
+            return "a script block runs in the current scope: no file is loaded"
+        target = _ps_target(value)
+        if target is not None:
+            return "UNSEEN" if target[0].lower().endswith(".ps1") else "the operand is no script file"
+        return "the operand is an expression: no file is named"
+    args = _ps_arguments(command)
+    if word == "using":
+        if not args or _text(args[0]).lower() not in ("assembly", "module", "namespace"):
+            return "`using` is a name here, not a statement"
+        operand = args[1] if len(args) > 1 else None
+    else:
+        operand = _ps_module_operand(command)[0]
+    if operand is None:
+        return "no operand: no module is named"
+    return "the operand is an expression: no module is named" if _ps_target(operand) is None else "UNSEEN"
+
+
+def _ftn_reason(word: str, node: Any, ancestors: list[Any]) -> str:
+    """Why a Fortran load word names no module or file."""
+    parent = ancestors[-1].type
+    if parent == "end_submodule_statement":
+        return "`end submodule` closes a unit, loads nothing"
+    if any(a.type == "ERROR" for a in ancestors):
+        return "inside a region the grammar could not parse"
+    if node.type == "identifier" or parent == "identifier":
+        return f"`{word}` is a name here, not a statement"
+    return "UNSEEN"
+
+
+def _shell_runs(node: Any, ancestors: list[Any]) -> bool:
+    """Whether this word is run: the command's name, or what `command` / `builtin` runs."""
+    parent = ancestors[-1]
+    if parent.type == "command_name":
+        return True
+    if parent.type != "command":
+        return False
+    args = [c for c in parent.named_children if c.type != "variable_assignment"][1:]
+    wrapper = _text(parent.child_by_field_name("name"))
+    at = _shell_wrapped(wrapper, args) if wrapper in ("builtin", "command") else None
+    return at is not None and args[at] == node
 
 
 def _call_of(node: Any, ancestors: list[Any]) -> Any:
@@ -1920,11 +3789,61 @@ def _scheme_reason(word: str, node: Any, ancestors: list[Any]) -> str:
     return "UNSEEN"
 
 
+def _perl_reason(word: str, parent: Any) -> str:
+    """Why a Perl `use`, `no`, `require` or `do` loads nothing the source names."""
+    if parent.type == "use_version_statement":
+        return "a version requirement loads no module"
+    if parent.type == "do_expression":
+        return "`do` runs a block: no file is loaded"
+    target = parent.named_children[0] if parent.named_children else None
+    if word in ("require", "do") and target is not None:
+        if target.type == "filename" and target.named_children:
+            target = target.named_children[0]
+        if target.type in ("scalar", "func1op_call_expression", "binary_expression", "function_call_expression"):
+            return "the operand is an expression: no module is named"
+        if target.type == "interpolated_string_literal" and not _perl_literal(target):
+            return "the string interpolates: no module is named"
+        if target.type in ("number", "version"):
+            return "a version requirement loads no module"
+    return "UNSEEN"
+
+
 def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
     """Why an unpaired token heads no import or decorator, or UNSEEN."""
     parent = ancestors[-1]
+    if lang == "powershell":
+        return _ps_reason(word, ancestors)
+    if lang == "tcl":
+        return _tcl_reason(node, ancestors)
+    if lang == "fortran":
+        return _ftn_reason(word, node, ancestors)
+    if lang == "apex":
+        return _apex_reason(node, parent)
+    if lang == "shell":
+        command = ancestors[-2] if parent.type == "command_name" else parent
+        after = [c for c in command.named_children if c.start_byte >= node.end_byte]
+        if not after:
+            return "no operand: no file is named"
+        return "the operand is an expression: no file is named" if _shell_target(after[0]) is None else "UNSEEN"
+    if lang == "zig":
+        siblings = ancestors[-2].children
+        at = next(i for i, c in enumerate(siblings) if c == parent)
+        if _zig_literal(siblings[at + 1] if at + 1 < len(siblings) else None) is None:
+            return "the argument is not one string literal: no module is named"
+        return "UNSEEN"
+    if lang == "perl":
+        return _perl_reason(word, parent)
+    if word == "@" and lang == "dart":
+        return "an annotation is metadata: it loads no module and is no call"
     if word == "@":
         return "UNSEEN" if parent.type == "decorator" else "`@` as an operator"
+    if lang == "dart" and parent.type not in (
+        "library_import",
+        "library_export",
+        "part_directive",
+        "import_specification",
+    ):
+        return f"`{word}` is a name here, not a directive"
     if parent.type == "meta_property":
         return "`import.meta` loads no module"
     if parent.type == "import_alias":
@@ -1937,7 +3856,7 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return "an inline module loads no file"
     if lang == "rust" and word == "extern" and parent.type != "extern_crate_declaration":
         return "`extern` ABI or block loads no crate"
-    if lang in ("c", "cpp") and parent.type == "ERROR":
+    if lang in ("c", "cpp", "objective-c") and parent.type == "ERROR":
         return "the grammar did not parse the directive (a syntax error in the file)"
     if lang == "php" and parent.type == "ERROR":
         return "the grammar did not parse the statement (a syntax error in the file)"
@@ -1949,7 +3868,7 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return "a `using` statement or declaration disposes a resource, loads no file"
     if lang == "scheme":
         return _scheme_reason(word, node, ancestors)
-    if lang in ("php", "c", "cpp", "csharp") or word not in _CALLED_WORDS:
+    if lang in ("php", "c", "cpp", "csharp", "objective-c") or word not in _CALLED_WORDS:
         return "UNSEEN"  # a PHP include is a keyword, never a call
     call = _call_of(node, ancestors)
     if call is None:
@@ -1985,7 +3904,11 @@ def token_check(paths: Iterable[Path], lang: str) -> tuple[Counter[str], Counter
         for word, node, ancestors in head_tokens(source, lang):
             anchors = free["decorator" if word == "@" else "import"]
             # a name that is not called heads nothing: it must not take the anchor of the statement around it
-            heads = lang in ("php", "scheme") or word not in _CALLED_WORDS or _call_of(node, ancestors) is not None
+            heads = (
+                lang in ("php", "scheme", "perl", "tcl", "fortran")  # `include` is a Ruby mixin word too
+                or word not in _CALLED_WORDS
+                or _call_of(node, ancestors) is not None
+            )
             around = [a for a in anchors if heads and a[0][0] <= node.start_byte and node.end_byte <= a[0][1]]
             if around:
                 best = min(around, key=lambda a: a[0][1] - a[0][0])

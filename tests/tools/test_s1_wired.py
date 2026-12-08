@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -17,7 +18,11 @@ PROG = """       IDENTIFICATION DIVISION.
 """
 RUNS = "//RUNJOB   JOB (A),'X'\n//STEP1    EXEC PGM=HELLO\n"
 CONDJOB = "//CONDJOB  JOB (A),'X'\n//S1       EXEC PGM=HELLO\n//S2       EXEC PGM=HELLO,COND=(4,LT,S1)\n"
-UTIL = "//UTILJOB  JOB (A),'X'\n//DEL      EXEC PGM=IEFBR14\n//DEF      EXEC PGM=IDCAMS\n//SYSIN DD *\n  LISTCAT\n/*\n"
+# ADRDSSU has no forge model, so this utility job is not generated (#10492 generates one of modelled utilities only)
+UTIL = (
+    "//UTILJOB  JOB (A),'X'\n//DEL      EXEC PGM=IEFBR14\n//DEF      EXEC PGM=IDCAMS\n//SYSIN DD *\n  LISTCAT\n/*\n"
+    "//DSS      EXEC PGM=ADRDSSU\n"
+)
 TWO = "//ONE JOB (A)\n//A EXEC PGM=HELLO\n//TWO JOB (A)\n//B EXEC PGM=HELLO\n"
 PROC = "//MYPROC PROC\n//P1 EXEC PGM=HELLO\n//  PEND\n"
 
@@ -108,3 +113,94 @@ def test_an_unreproduced_answer_is_a_mismatch_and_typrun_is_not_acted_on():
     assert s1._flow_of("m.jcl", "J", rows, {}, "why")[0] == "unacted"  # TYPRUN comes before a refusal
     plain = job_flow.jcl_job_flow("//J JOB (A)\n//A EXEC PGM=X\n")
     assert s1._flow_of("m.jcl", "J", plain, {}, "IF nested too deep")[0] == "refused"
+
+
+def test_fixture_payload_and_load_roundtrip(estate, tmp_path):
+    _, res = estate
+    payload = s1.fixture_payload([res])
+    assert payload["format"] == s1.FORMAT
+    row = payload["estates"]["synthetic"]
+    assert row["counts"] == res.counts()
+    assert row["census_jobs"] == ["CONDJOB", "ONE", "RUNJOB", "TWO", "UTILJOB"]
+    assert row["wired_jobs"] == ["CONDJOB", "ONE", "RUNJOB", "TWO"]
+    out = tmp_path / "s1.json"
+    out.write_text(json.dumps(payload), encoding="utf-8")
+    assert s1.load(out) == payload["estates"]
+    assert s1.load(tmp_path / "missing.json") == {}
+
+
+def test_census_and_estate_size_skip_hidden_dot_directories(tmp_path):
+    """Hidden dirs like `.expanded/` are skipped by Aperture and must not be double-counted in the JCL census."""
+    import estate_size
+
+    root = tmp_path / ".corpora" / "est"  # hidden parent above root stays allowed
+    (root / "jcl" / ".expanded").mkdir(parents=True)
+    (root / "jcl" / "RUN.jcl").write_text(RUNS, encoding="utf-8")
+    (root / "jcl" / ".expanded" / "RUN.JCL").write_text(RUNS, encoding="utf-8")
+    assert s1.census_jobs(root) == [("jcl/RUN.jcl", "RUNJOB")]
+    measured = estate_size.measure_estate(root, [], "est")
+    assert measured["jcl_members"] == 1 and measured["jcl_jobs"] == 1
+
+
+# CardDemo TRANREPT's shape (#10495): a PROC step runs IDCAMS with its SYSIN in a control library member, then a program
+REPROC = (
+    "//REPROC PROC CNTLLIB=\n//PRC001 EXEC PGM=IDCAMS\n//FILEIN DD DSN=A.IN,DISP=SHR\n"
+    "//FILEOUT DD DSN=A.OUT,DISP=SHR\n//SYSIN DD DSN=&CNTLLIB(REPROCT),DISP=SHR\n//  PEND\n"
+)
+CALLER = "//REPT     JOB (A),'X'\n//         JCLLIB ORDER=('A.PROC')\n//STEP05R  EXEC PROC=REPROC,CNTLLIB=A.CNTL\n//STEP10R  EXEC PGM=HELLO\n"
+REPRO = "  REPRO INFILE(FILEIN) OUTFILE(FILEOUT)\n"
+CARDDEMO = "aws-mainframe-modernization-carddemo"
+
+
+@pytest.fixture(scope="module")
+def library(tmp_path_factory):
+    from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import load_galaxy_ir, scan_to_db
+
+    root = tmp_path_factory.mktemp("library") / "est"
+    for rel, text in {
+        "cbl/HELLO.cbl": PROG,
+        "jcl/REPT.jcl": CALLER,
+        "proc/REPROC.proc": REPROC,
+        "app/ctl/REPROCT.ctl": REPRO,
+        "ctl/BAD.ctl": "  EXPORT A.IN\n",
+    }.items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text(text, encoding="utf-8")
+    return root, load_galaxy_ir(scan_to_db(root, root.parent / "scan"))
+
+
+def _rept(library, estate="synthetic", members=None):
+    root, ir = library
+    (job,) = s1.measure_ir(estate, root, ir, members).jobs
+    return job
+
+
+@pytest.mark.parametrize("key", ["A.CNTL(REPROCT)", "REPROCT"])
+def test_a_supplied_control_member_is_not_a_hole(library, key):
+    job = _rept(library, members={key: "app/ctl/REPROCT.ctl"})
+    assert job.no_hole is True and not job.holes and not job.not_measured
+
+
+@pytest.mark.parametrize(
+    "members",
+    [
+        {},
+        {"OTHER.CNTL(REPROCT)": "app/ctl/REPROCT.ctl"},  # a LIB(MEMBER) key matches only its library
+        {"REPROCT": "ctl/BAD.ctl"},  # supplied, but a command the forge does not model
+    ],
+)
+def test_a_control_member_not_supplied_or_not_modelled_stays_a_hole(library, members):
+    job = _rept(library, members=members)
+    assert job.no_hole is False and job.holes and not job.not_measured
+
+
+def test_a_named_member_file_the_corpus_lacks_is_not_measured(library):
+    job = _rept(library, members={"REPROCT": "ctl/ABSENT.ctl"})
+    assert job.no_hole is None and "FileNotFoundError" in job.not_measured
+
+
+def test_with_no_override_the_estates_own_table_row_is_supplied(library, monkeypatch):
+    assert s1.CONTROL_MEMBERS[CARDDEMO] == {"AWS.M2.CARDDEMO.CNTL(REPROCT)": "app/ctl/REPROCT.ctl"}
+    assert _rept(library).no_hole is False  # an estate with no row supplies nothing
+    monkeypatch.setitem(s1.CONTROL_MEMBERS, "synthetic", {"A.CNTL(REPROCT)": "app/ctl/REPROCT.ctl"})
+    assert _rept(library).no_hole is True

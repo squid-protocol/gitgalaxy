@@ -14,9 +14,9 @@
   "chosen": 148,
   "coverage": "proven on 34 scenarios, covering 8/8 paragraphs and 20/26 branches",
   "counts": {
-   "killed": 76,
+   "killed": 78,
    "timeout": 1,
-   "survived": 68,
+   "survived": 66,
    "stillborn": 3,
    "error": 0,
    "pending": 0
@@ -24,6 +24,7 @@
   "killed": [
    "00e24357fc",
    "00fa2521e3",
+   "0246d32aaf",
    "0281877bea",
    "035f445cd5",
    "036bb8e1ab",
@@ -77,6 +78,7 @@
    "8857b6ae8c",
    "895d6e4c80",
    "8a0269e55b",
+   "97e69ffa92",
    "9b16ac761a",
    "a04f904069",
    "a12754e48d",
@@ -265,14 +267,6 @@
     "line": 323,
     "before": "private final Field f266_OPTN008H = Field.alphanumeric(s_COADM1AI, 496, 1, false);",
     "after": "private final Field f266_OPTN008H = Field.alphanumeric(s_COADM1AI, 497, 1, false);"
-   },
-   {
-    "id": "97e69ffa92",
-    "op": "CON",
-    "file": "service/Coadm01cService.java",
-    "line": 327,
-    "before": "private final Field f274_OPTN009O = Field.alphanumeric(s_COADM1AI, 545, 40, false);",
-    "after": "private final Field f274_OPTN009O = Field.alphanumeric(s_COADM1AI, 545, 41, false);"
    },
    {
     "id": "f8ea12a8ee",
@@ -627,14 +621,6 @@
     "after": "DetCics.typed(f104_OPTN001I, f99_OPTN001L, typed8.get(\"XPTN001\"), CS);"
    },
    {
-    "id": "0246d32aaf",
-    "op": "DEL",
-    "file": "service/Coadm01cService.java",
-    "line": 658,
-    "before": "caBack = () -> { DetCics.restoreCommarea(s_DFHCOMMAREA, whole); typed.run(); };",
-    "after": "/* caBack = () -> { DetCics.restoreCommarea(s_DFHCOMMAREA, whole); typed.run(); }; */"
-   },
-   {
     "id": "0a1e1d1a1e",
     "op": "DEL",
     "file": "service/Coadm01cService.java",
@@ -653,17 +639,17 @@
   ],
   "inputs": {
    "port": "120b4a288c74e2b1f85792dc19a0d8a08da7ea2edcae91720f7e8abd382525a8",
-   "generator": "a3b014c4bf464f9b9a747fa7de6c6f6071b89f53d60ee4d0f454d13573bdee52",
+   "generator": "9713fd3fc4272e346f55946b1fa20dea2bee55a3ea9be506187e0d074b146773",
    "case": "e5d10d996687e9f43875cac4e648a4d92e877f9ca924d84af7d16cd1400fc12f",
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
    "harness": "a4061fde6ece2d9fd0036f52b405bbba30b10d3a8258565c0935610ad3188bfc",
-   "oracle": "d5df8b9938d33ca12402844a8300c2284eba00f0861216e20a4a3aa321a7d97f",
-   "runtime": "68f28c450fb7b94ebaca4e9421ba38d885cdcfeec5963e75bb083eee69a7bde7",
-   "survivors": "bfb3216c06802a363431cf56c3f6a69903f97c14b7903b1f61e548827e8dfa25"
+   "oracle": "5daaf629f1477f33df62561fab1b5a1a6e46efc25e77072093d5389f3b3e0a09",
+   "runtime": "78995522d9640a8006a5cc64d462793fa0fc18dd5c2e29a76e798e90442dcaed",
+   "survivors": "ede319f4234ce843cbcfe2f366d77c2b96d19874ecba31a791bdb4e57bf41915"
   },
   "components": {
    "generator": {
-    "generator:core": "3e9152414b18e522691e66b431b5584e65539d9fac6b23c8e9897bcbfeb41c90",
+    "generator:core": "b83cdd7e36bab4ce00bfd3c1e4117900d74a428fb51f0010656afd75fff67155",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/cics": "582fbb02177f308cebb8ec9f43e0bbfb4dca339f5aca0e7657acc3aced19a3d9",
     "generator:det/cics_common": "a55f2a400f77af7e41d97b0762e788cb6a13210846920e8b2b0a0bba0dd19fd7",
@@ -703,6 +689,16 @@
    "survivors_rerun": 0,
    "fresh": 3,
    "stale": []
+  },
+  "siblings": {
+   "carddemo-adminmenu-linked": {
+    "case": "d6de4bdf77e010b9377cd09325cb0c4667c33277abc521b02de4375c980bb379",
+    "ran": 67,
+    "killed": [
+     "0246d32aaf"
+    ],
+    "date": "2026-12-08"
+   }
   }
  }
 }

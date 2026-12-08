@@ -56,6 +56,8 @@ sys.path.insert(0, str(REPO))
 import capability_ledger  # noqa: E402
 import estate_size  # noqa: E402
 import ladder_exclusions  # noqa: E402
+import s1_wired  # noqa: E402
+import s2_job_proofs  # noqa: E402
 
 FORMAT = "gitgalaxy-progress/1"
 STATUS_DOCS = REPO / "docs" / "language_status"
@@ -95,9 +97,10 @@ SOURCES = {
     "issues": "GitHub issues by scope:* label (progress_issues_cache.json)",
     "fresh": "docs/language_status/estate_journey/journey.json, tests/cobol_mainframe/trials.json, "
     "docs/language_status/estate4_candidates.json (count only)",
-    "system": "S0: the estate's JCL jobs (estate_size.py jcl_jobs); job cases: tests/equivalence/jobs/*.json (#4268); "
-    "S2 counts a job only from a recorded chain proof, and no CI job records one yet (the det sweep proves step "
-    "cases); S1, S3, S4 are not measured (#8888)",
+    "system": "S0: the estate's JCL jobs (estate_size.py jcl_jobs); S1: s1_wired.py (tests/fixtures/s1_wired.json, "
+    "no_hole and flow_matches); S2: s2_job_proofs.py (tests/fixtures/s2_job_proofs.json, per JCL job: its steps and "
+    "every step before them equal in a job case of tests/equivalence/jobs/*.json and unequal in none, intersected "
+    "with the JCL census); S3 and S4 are not measured yet (#8888)",
 }
 
 
@@ -118,7 +121,7 @@ def pct_text(n: int, d: int) -> str:
 
 
 S_LEVELS = ("S0", "S1", "S2", "S3", "S4")  # the system ladder (#8888), per job; beside L0-L5, never nested in it
-S_MEASURED = ("S0", "S2")  # S1 (wired), S3 (wired from the JCL), S4 (a cycle) have no measure yet: "not measured"
+S_MEASURED = ("S0", "S1", "S2")  # S3 (wired from the JCL) and S4 (a cycle) have no measure yet: "not measured"
 
 
 def job_cases(jobs_dir: Path = JOB_CASES, cases_dir: Path = CASES_DIR) -> dict[str, list[str]]:
@@ -131,22 +134,54 @@ def job_cases(jobs_dir: Path = JOB_CASES, cases_dir: Path = CASES_DIR) -> dict[s
         if job.get("kind") != "job" or not steps:
             continue
         case = cases_dir / steps[0]["case"] / "case.json"
-        if case.is_file():
-            out.setdefault(_load(case)["corpus"], []).append(str(job.get("job") or f.stem))
+        corpus = (_load(case) if case.is_file() else job).get("corpus")  # utility steps only: the job's own (#10497)
+        if corpus:
+            out.setdefault(corpus, []).append(str(job.get("job") or f.stem))
     return {k: sorted(set(v)) for k, v in out.items()}
 
 
-def system_ladder(jobs: int | None, written: list[str], proven: list[str] | None = None) -> dict[str, Any]:
-    """An estate's S ladder (#8888): its JCL jobs at S0, those with a recorded chain proof at S2. `proven` stays empty
-    until a CI job records a job case's proof; a written job case alone moves nothing. `jobs` None: not measured."""
-    proven = sorted(set(proven or []))
+def system_ladder(
+    jobs: int | None,
+    written: list[str],
+    proven: list[str] | None = None,
+    wired: list[str] | int | None = None,
+    s1_counts: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """An estate's S ladder (#8888): each JCL job at its highest measured level (S2 > S1 > S0).
+
+    `proven` holds real census JCL jobs whose steps a job case proved (`s2_job_proofs.py`, per job since #10496); a
+    written job case alone moves nothing. `wired` holds S1-wired job names (or count) from `s1_wired.py`, or None when not measured.
+    `jobs` None: not measured."""
+    proven_list = sorted(set(proven or []))
+    proven_set = set(proven_list)
     n = jobs if jobs is not None else None
-    s2 = min(len(proven), n) if n is not None else 0
-    levels = {lv: None for lv in S_LEVELS}
+    s2 = min(len(proven_list), n) if n is not None else 0
+    levels: dict[str, int | None] = {lv: None for lv in S_LEVELS}
+    measured = ["S0", "S2"]
+    wired_list: list[str] = []
     if n is not None:
-        levels.update({"S0": n - s2, "S2": s2})
-    return {"jobs": n, "levels": levels, "measured": list(S_MEASURED), "job_cases": sorted(written),
-            "chain_proven": proven}  # fmt: skip
+        if wired is not None:
+            measured = list(S_MEASURED)
+            if isinstance(wired, int):
+                s1_only = max(0, min(wired, n) - s2)
+            else:
+                wired_list = sorted(set(wired))
+                s1_only = min(len(set(wired_list) - proven_set), n - s2)
+            levels.update({"S0": n - s2 - s1_only, "S1": s1_only, "S2": s2})
+        else:
+            levels.update({"S0": n - s2, "S2": s2})
+    out: dict[str, Any] = {
+        "jobs": n,
+        "levels": levels,
+        "measured": measured,
+        "job_cases": sorted(written),
+        "chain_proven": proven_list,
+    }
+    if wired is not None:
+        out["wired_jobs"] = wired_list
+    if s1_counts is not None:
+        out["s1_counts"] = s1_counts
+    return out
 
 
 def ladder(programs: list[dict[str, Any]]) -> dict[str, Any]:
@@ -372,6 +407,7 @@ def estate_levels(plan: dict[str, Any], baseline: dict[str, Any]) -> list[dict[s
                 "pass": sum(1 for h in hs if horrors[h] == "PASS"),
                 "next": [c["name"] for c in cons if c not in built],
                 "first_run": lv.get("first_run"),
+                "latest_translate": lv.get("latest_translate"),
                 "programs": (lv.get("members_at_pin") or {}).get("cobol", 0),
                 "jobs": (lv.get("members_at_pin") or {}).get("jcl", 0),
             }
@@ -721,6 +757,8 @@ def build(
     sizes: dict[str, dict[str, Any]] | None = None,
     fresh: dict[str, Any] | None = None,
     jobs: dict[str, list[str]] | None = None,
+    s1: dict[str, dict[str, Any]] | None = None,
+    s2: dict[str, list[str]] | None = None,
 ) -> dict[str, Any]:
     per, pairs, undated = {}, {}, {}
     for name in sorted(reports):
@@ -742,7 +780,14 @@ def build(
         if name in per:
             per[name]["size"] = size
     for name, e in per.items():  # #8888: the S ladder beside each estate's L ladder; no size recorded -> not measured
-        e["system"] = system_ladder((e.get("size") or {}).get("jcl_jobs"), (jobs or {}).get(name, []))
+        s1_row = (s1 or {}).get(name)
+        e["system"] = system_ladder(
+            (e.get("size") or {}).get("jcl_jobs"),
+            (jobs or {}).get(name, []),
+            proven=(s2 or {}).get(name),
+            wired=s1_row.get("wired_jobs") if s1_row is not None else None,
+            s1_counts=s1_row.get("counts") if s1_row is not None else None,
+        )
     if sizes:
         keys = ("program_lines", "copybooks", "copybook_lines", "jcl_members", "jcl_jobs", "jcl_cond_jobs",
                 "jcl_checked_jobs")  # fmt: skip
@@ -835,6 +880,8 @@ def gather() -> dict[str, Any]:
             len(_load(CANDIDATES).get("candidates", [])) if CANDIDATES.is_file() else 0,
         ),
         job_cases(),
+        s1_wired.load(),
+        s2_job_proofs.load(),
     )
 
 
@@ -845,6 +892,38 @@ def _frac(c: dict[str, Any] | None, start: bool = False) -> str:
     if not c:
         return "not measured"
     return f"{c['first']} / {c['first_total']}" if start else f"{c['now']} / {c['total']}"
+
+
+def _system_ladder_lines(estates: dict[str, dict[str, Any]], source: str) -> list[str]:
+    """System ladder (S0-S4, #8888) table beside the per-program L0-L5 ladder."""
+    rows = [(n, e["system"]) for n, e in estates.items() if e.get("system")]
+    if not rows:
+        return []
+    out = [
+        "## System ladder (S0-S4)",
+        "",
+        f"Rated per JCL job (a second axis beside L0-L5). Source: {source}.",
+        "",
+        "| Estate | Jobs | S0 | S1 (wired) | S1 detail (no hole / flow) | S2 (chain) | S3 | S4 |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for name, sy in rows:
+        if sy.get("jobs") is None:
+            out.append(
+                f"| `{name}` | not measured | - | not measured | - | not measured | not measured | not measured |"
+            )
+            continue
+        lv = sy["levels"]
+        s1 = "not measured" if lv.get("S1") is None else str(lv["S1"])
+        s2 = "not measured" if lv.get("S2") is None else str(lv["S2"])
+        sc = sy.get("s1_counts") or {}
+        if sc:
+            detail = f"{sc['no_hole']}/{sc['tested']} no hole, {sc['flow_matches']}/{sc['tested']} flow"
+        else:
+            detail = "not measured"
+        out.append(f"| `{name}` | {sy['jobs']} | {lv['S0']} | {s1} | {detail} | {s2} | not measured | not measured |")
+    out.append("")
+    return out
 
 
 def _fresh_lines(fr: dict[str, Any], source: str) -> list[str]:
@@ -973,6 +1052,7 @@ def render(rep: dict[str, Any]) -> str:
         "surviving translator mutant accounted for (`definition_of_done.md`).",
         "",
         *_test_estate_lines(lad["test_estates"]),
+        *_system_ladder_lines(lad["estates"], rep["sources"].get("system", "")),
         *_fresh_lines(rep.get("fresh") or {}, rep["sources"].get("fresh", "")),
         "## L5: what it rests on",
         "",

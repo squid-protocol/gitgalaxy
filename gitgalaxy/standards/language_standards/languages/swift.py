@@ -101,7 +101,7 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch (Control Flow / Branching)
         # Decisions and logical jumps. Includes modern typed throws (throws(Error)).
-        # EXCLUDES throw/rethrows (bailout_hits).
+        # EXCLUDES throw/rethrows (Error Exits).
         # #2859 (branch contract C3, #2822): a switch `default:` is a decision, but
         # the dotted singleton accessor (`FileManager.default`, `.default`) is not --
         # it is io/events' hit. The `(?<!\.)` guard keeps the switch case and drops
@@ -158,7 +158,7 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 3. structural_boundaries (Structural Keywords)
-        # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and let (freeze_hits).
+        # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and let (Immutability).
         "structural_boundaries": re.compile(
             r"\b(func|init|subscript|var|struct|class|enum|protocol|extension|actor|macro|import|typealias|associatedtype|mutating|nonmutating|isolated|nonisolated|return|yield|await|inout|try|throws|defer|do)\b|(?<!\blet )(?<!\bvar )(?<!\bfunc )(?<!\bclass )(?<!\bstruct )\b(some|any|consume|borrow|discard)\b|~Copyable"
         ),
@@ -219,7 +219,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:guard\s+let|if\s+let|guard\s+var|if\s+var|catch|is|Sendable|Result|assert|precondition|Mutex)\b"
             r"|try\?|as\?|@MainActor|\?\?"
         ),
-        # 7. safety_neg: safety_bypasses (Unsafe Constructs: unowned, unsafe casts, linter disables)
+        # 7. safety_bypasses (Unsafe Constructs: unowned, unsafe casts, linter disables)
         # Unsafe pointers and linter bypasses. EXCLUDES forced unwraps (moved to friction).
         "safety_bypasses": re.compile(
             r"\bunowned(?:\(unsafe\))?\b|\bnonisolated\(unsafe\)|\bunsafeDowncast\b|//\s*swiftlint:disable"
@@ -235,7 +235,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:URLSession|FileManager|FileHandle|UserDefaults|CoreData|SwiftData|NWConnection)\b"
             r"|\b(?:Data|String)\(contentsOf(?:File)?:|write\(to:"
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Exposed surface area. Explicit visibility and Objective-C bridges.
         # BUG FIX: 7 of the 10 alternatives are `@`-prefixed attributes,
         # which start with a non-word char -- the shared leading \b
@@ -272,7 +272,7 @@ DEFINITION: dict[str, Any] = {
             r"|@usableFromInline|@objc|@objcMembers|@_exported|@IBAction|@IBOutlet|@Published"
         ),
         # 11. flux (State Mutation)
-        # Mutation of state. EXCLUDES let (freeze_hits).
+        # Mutation of state. EXCLUDES let (Immutability).
         "state_mutation": re.compile(
             # #2765 contract: one hit is a statement that writes a new value into state
             # that already exists. A declaration is not a write, even with an initializer,
@@ -517,7 +517,7 @@ DEFINITION: dict[str, Any] = {
         "immutability_locks": None,  # #2772 C1: `let` is swift's ordinary binding declaration (the rust/swift inversion this contract exists to fix); swift has no added data-lock form. Stated absence.
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(r"\b(deinit|close|free|dispose|shutdown|removeAll)\b\s*\("),
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|fileprivate|internal)\b"),
         # 48. listeners (Event Listeners / Observers)
         "listeners": re.compile(r"\.onAppear\(|\.onChange\(|\.sink\(|addObserver|subscribe"),

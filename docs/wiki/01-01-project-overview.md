@@ -31,7 +31,7 @@ The engine hunts for the universal structural markers of logic across the 79 lan
 **Hyper-Scale Velocity**
 By bypassing the compiler bottleneck and focusing on lexical alignment, blAST achieves processing velocities that traditional scanners cannot match:
 * **Small and fast:** Apollo 11's guidance computer source (262 tracked files, 131,923 lines processed) in 1.28 s of engine time, single run of 2026-11-08 at engine `3bb225071` ([the teardown](museum-of-code/teardown-of-apollo-11.md)).
-* **Large Scale:** Kubernetes, 2.46M analyzed lines, took about 65 s in a single run (2026-09-19, v2.9.1); a handful of 20M+ LOC outliers take minutes. See [Every size, in seconds](../../README.md#every-size-in-seconds).
+* **Large Scale:** Kubernetes, 2.51M analyzed lines, took about 106 s in a single run (2026-11-06, v2.12.0); a handful of 20M+ LOC outliers take minutes. See [Every size, in seconds](../../README.md#every-size-in-seconds).
 * The OpenCV figure an earlier version of this page quoted (3.2M lines in 11.11 s) is from an older engine and is not re-measured here.
 
 ### 1.3 The Hub and Spoke Architecture
@@ -76,7 +76,7 @@ gitgalaxy/
     ├── compliance/                 # SBOM generators
     ├── network_auditing/           # API boundary mappers (Shadow API hunting)
     ├── supply_chain_security/      # Quarantines, vault sentinels, and binary X-Rays
-    └── terabyte_log_scanning/      # High-velocity PII leak and mainframe SMF telemetry hunters
+    └── log_scanning/               # Streaming PII leak and mainframe SMF log scanners
 
 ```
 

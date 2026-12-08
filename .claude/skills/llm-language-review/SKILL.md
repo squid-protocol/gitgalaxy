@@ -49,7 +49,8 @@ Mechanics (commands, files, ledger, tiers): `.claude/skills/mainframe-ground-tru
 8. **Fix what is real**, in the same PR: the key reader *and* the engine if both had it, a test that pins the shape,
    `ground_truth_ledger.py update`, `field_testing.py report --write`, and a golden bless if a fixture moves
    (`golden-master-guidelines.md`). Log the defect (field-testing protocol). Redraft the key with the tool's own command.
-9. **Sign and report.** `sign` records the batch, the reviewer string, the counts and the 95% upper bound. Quote the
+9. **Sign and report.** `sign --by <reviewer> --model <model id>` records the batch, the reviewer string, the counts,
+   the 95% upper bound and the review's `made_by`, model id, brief hash and sample rule. Quote the
    result only as the generated report words it (below).
 
 ## The standard reviewer prompt
@@ -62,10 +63,11 @@ Send exactly this, with the batch directory filled in. It is deliberately short:
 > never look for or read any answer key, ground-truth ledger, analysis tool or test, and only read source files under the
 > repository root named in the brief. Only list facts whose statement STARTS inside the window you were given.
 > Treat commented-out text as no code. Read the code; do not answer from a grep or a script you wrote unless the brief
-> says the section is mechanical. Reply with just "done" and a count per batch.
+> says the section is mechanical. Put "made_by" (read, grep or script, whichever is true) in the JSON, as the brief
+> asks. Reply with just "done" and a count per batch.
 
-Ask the reviewer to say *how* it produced the answers (read / grep / script). Several said so unprompted today; make it
-a field so it is recorded (see "Tooling gaps").
+Every brief asks for `made_by`, and `grade` and `sign` refuse an `answers.json` without it. Never fill it in for a
+reviewer: ask it.
 
 ## Ruling a disagreement: the decision table
 
@@ -74,13 +76,13 @@ Read the cited line and its neighbours first. Then:
 | what you find | verdict | action |
 |---|---|---|
 | The reviewer left a plain statement out, or mis-copied a name | `key_correct` | none; counts toward reviewer error |
-| The reviewer answered outside its window (a statement that starts between two windows) | `key_correct` | none |
+| The reviewer answered outside its window (a statement that starts between two windows) | none: `grade` lists it apart | none; a row with the wrong line number still leaves the key's row as a disagreement |
 | The "code" the reviewer read is inside a comment (`/* ... */` that does not nest) | `key_correct` | none |
 | The reviewer read a comment as a parameter (`DYNAMNBR=20 ,COND=(4,LT)`: a blank ends the JCL operand field) | `key_correct` | none |
 | The source is silent and the contract is silent (user function call, DSN member, children without a CSD) | `key_correct` *and* a contract note | write the rule into the contract and the brief; if it changes meaning, file an issue (#9230) |
 | The key is wrong (`USAGE NATIONAL` not read) | `key_fixed` | fix the reader, redraft, test; `sign` re-checks the current key |
 | **Key and engine both wrong, so they agreed** | `key_fixed` | fix both; this is the finding the method exists for |
-| Hundreds of disagreements, one pattern, one file set | **stop** | it is a plan bug, not a result (windows inside `.expanded/` copies: 128 and 44 false rows) |
+| Hundreds of disagreements, one pattern, one file set | **stop** | it is a plan bug, not a result (windows inside `.expanded/` copies: 128 and 44 false rows); `grade` warns when a batch's disagreement rate is far out |
 
 Never mark a real defect `deliberate` to make the ledger green. If a disagreement is a *design* question (do header
 comments belong to the unit above or below), say so in the cause text and leave it open.
@@ -98,7 +100,8 @@ reviewer".
 - A reviewer that grepped or scripted gives weaker evidence for *presence*; an "all clear" from grep is acceptable for
   "this construct does not occur", not for "these N rows are right". Say which batches were read and which were scripted.
 - Engine-versus-key agreement is not evidence of correctness. Only the blind reading is.
-- Record, for the sheet's `llm-read` method: model id, the brief's hash, and the sample rule and seed.
+- `sign` records, for the sheet's `llm-read` method: model id, the brief's hash, and the sample rule and seed. Records
+  signed before that carry none: the sheet counts them as "not recorded".
 
 ## Traps found so far
 
@@ -153,8 +156,4 @@ words above, and which batches were scripted.
 
 ## Tooling gaps (not done yet)
 
-- Make "how I produced this" a required field of `answers.json`; record it at `sign`.
-- Record the model id and brief hash at `sign` (today `--by` is free text).
-- Flag out-of-window answers automatically instead of listing them as disagreements.
-- Report a per-batch reviewer-error rate, so a plan bug stands out.
 - Extend the key / census tooling beyond COBOL-family sources.

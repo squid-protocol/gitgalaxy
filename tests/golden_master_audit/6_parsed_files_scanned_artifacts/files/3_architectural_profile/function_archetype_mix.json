@@ -7128,8 +7128,9 @@
         "Compute Cores": 6,
         "Defensive Guards": 3,
         "Generic / Templated Code": 4,
-        "Parameter Forwarders": 9,
-        "State Mutators": 5
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 8,
+        "State Mutators": 4
       },
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": {
         "Callbacks & Closures": 3,
@@ -7148,7 +7149,7 @@
       },
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": {
         "Callbacks & Closures": 11,
-        "Compute Cores": 15,
+        "Compute Cores": 16,
         "Defensive Guards": 1,
         "Generic / Templated Code": 2,
         "Interface Declarations": 1,
@@ -7177,7 +7178,7 @@
         "Generic / Templated Code": 12,
         "Interface Declarations": 3,
         "Parameter Forwarders": 4,
-        "State Mutators": 26
+        "State Mutators": 24
       },
       "haskell/xmonad_core/src_XMonad_Main.hs": {
         "Compute Cores": 2,
@@ -7185,17 +7186,17 @@
         "I/O & Config Routines": 1,
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 5,
-        "State Mutators": 4,
+        "State Mutators": 3,
         "Type Conversions": 1
       },
       "haskell/xmonad_core/src_XMonad_Operations.hs": {
         "Callbacks & Closures": 25,
-        "Compute Cores": 5,
-        "Defensive Guards": 3,
+        "Compute Cores": 6,
+        "Defensive Guards": 2,
         "Generic / Templated Code": 4,
         "Interface Declarations": 3,
         "Parameter Forwarders": 8,
-        "State Mutators": 11,
+        "State Mutators": 9,
         "Type Conversions": 10
       },
       "haskell/xmonad_core/tests_Instances.hs": {
@@ -11116,14 +11117,16 @@
       "powershell/core/package-validation.tests.ps1": {},
       "powershell/core/packaging.psd1": {},
       "powershell/core/packaging.psm1": {
-        "Callbacks & Closures": 1,
-        "Compute Cores": 8,
-        "Defensive Guards": 1,
-        "Generic / Templated Code": 1,
-        "I/O & Config Routines": 9,
-        "Many-Argument Workhorses": 37,
-        "State Mutators": 6,
-        "Type Conversions": 12
+        "Annotated & Test Methods": 2,
+        "Callbacks & Closures": 2,
+        "Compute Cores": 9,
+        "Defensive Guards": 3,
+        "Generic / Templated Code": 2,
+        "I/O & Config Routines": 6,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 36,
+        "State Mutators": 1,
+        "Type Conversions": 13
       },
       "powershell/core/packaging.tests.ps1": {},
       "powershell/core/powershell-native__Install-PowerShellRemoting.ps1": {
@@ -13098,9 +13101,9 @@
     "ruby/homebrew_ruby": {
       "ruby/homebrew_ruby/LICENSE.txt": {},
       "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": {
-        "Defensive Guards": 5,
-        "Interface Declarations": 2,
-        "Stateful Encapsulated Methods": 2
+        "Defensive Guards": 4,
+        "Interface Declarations": 4,
+        "Parameter Forwarders": 1
       },
       "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": {},
       "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": {

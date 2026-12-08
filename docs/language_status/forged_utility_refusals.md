@@ -12,7 +12,7 @@ Command: `python tests/tools/forged_utility_refusals.py <corpora> --work <scratc
 
 | estate | utility steps | run | refused |
 |---|---:|---:|---:|
-| CardDemo | 87 | 75 | 12 |
+| CardDemo | 87 | 77 | 10 |
 | CBSA | 93 | 2 | 91 |
 | GenApp | 42 | 11 | 31 |
 | zECS | 32 | 25 | 7 |
@@ -25,20 +25,20 @@ Command: `python tests/tools/forged_utility_refusals.py <corpora> --work <scratc
 |---|---|---:|---|
 | CardDemo | IDCAMS | 65 | runs (lowered or modelled) |
 | CardDemo | IDCAMS | 1 | uses the IDCAMS LISTCAT command (a catalog or VSAM effect the oracle has no model of), which the IDCAMS model refuses (the IDCAMS LISTCAT command (a catalog or VSAM effect the oracle has no model of)) |
-| CardDemo | IEBGENER | 6 | runs (lowered or modelled) |
-| CardDemo | IEBGENER | 5 | its SYSUT1 is not a dataset (absent, in-stream or system-named), so SYSUT2 would be left as it was |
+| CardDemo | IEBGENER | 8 | runs (lowered or modelled) |
 | CardDemo | IEBGENER | 5 | leaves the symbol &X unsubstituted in STEP |
+| CardDemo | IEBGENER | 3 | copies in-stream data, and its SYSUT2 is not one plain named data set |
 | CardDemo | SORT | 4 | runs (lowered or modelled) |
 | CardDemo | SORT | 1 | uses OUTREC a ZD field (a format conversion), which the DFSORT model refuses |
 | CBSA | IDCAMS | 2 | runs (lowered or modelled) |
 | CBSA | IEBGENER | 90 | uses INCLUDE MEMBER=DEFAULT, whose statements are not applied to the forged job |
-| CBSA | IEBGENER | 1 | its SYSUT1 is not a dataset (absent, in-stream or system-named), so SYSUT2 would be left as it was |
+| CBSA | IEBGENER | 1 | copies in-stream data, and its SYSUT2 is not one plain named data set |
 | GenApp | IDCAMS | 10 | runs (lowered or modelled) |
 | GenApp | IEBGENER | 31 | leaves the symbol &X unsubstituted in STEP |
 | GenApp | IEBGENER | 1 | runs (lowered or modelled) |
 | zECS | IDCAMS | 3 | its SYSIN is a dataset of control statements (not read) |
 | zECS | IEBGENER | 25 | runs (lowered or modelled) |
-| zECS | IEBGENER | 4 | its SYSUT1 is not a dataset (absent, in-stream or system-named), so SYSUT2 would be left as it was |
+| zECS | IEBGENER | 4 | copies in-stream data, and its SYSUT2 is not one plain named data set |
 | example-health-apis | IEBGENER | 29 | runs (lowered or modelled) |
 
 ## Refusal reasons, all estates (rank for the frontier lines)
@@ -47,7 +47,7 @@ Command: `python tests/tools/forged_utility_refusals.py <corpora> --work <scratc
 |---:|---|
 | 90 | uses INCLUDE MEMBER=DEFAULT, whose statements are not applied to the forged job |
 | 36 | leaves the symbol &X unsubstituted in STEP |
-| 10 | its SYSUT1 is not a dataset (absent, in-stream or system-named), so SYSUT2 would be left as it was |
+| 8 | copies in-stream data, and its SYSUT2 is not one plain named data set |
 | 3 | its SYSIN is a dataset of control statements (not read) |
 | 1 | uses OUTREC a ZD field (a format conversion), which the DFSORT model refuses |
 | 1 | uses the IDCAMS LISTCAT command (a catalog or VSAM effect the oracle has no model of), which the IDCAMS model refuses (the IDCAMS LISTCAT command (a catalog or VSAM effect the oracle has no model of)) |

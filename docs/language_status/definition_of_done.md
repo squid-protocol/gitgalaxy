@@ -17,7 +17,9 @@ run in the oracle; every other utility step or command is refused by name, in th
 **Out of scope or parked** (state of 2026-10-09; recheck before quoting):
 
 - Other languages (PL/I, HLASM, REXX, JCL, BMS, Easytrieve): epic #4515 (open). One assembler routine is translated and proven (register A1), as a case, not a capability.
-- IDMS DML (refused by name, support is #4532); IMS / DL/I (`EXEC DLI`, `ENTRY 'DLITCBL'`) and MQ ([det_port_design.md](det_port_design.md): "out of scope for this translator").
+- IDMS DML (refused by name, support is #4532).
+- IMS / DL/I is partly in scope (#4893): batch `CALL 'CBLTDLI'` under `ENTRY 'DLITCBL'` and `EXEC DLI` (SCHD PSB, TERM, GU, GN, GNP, ISRT, REPL, DLET) translate and are proven against a *stated* database on a modelled runtime, not a live IMS system ([det_port_design.md](det_port_design.md) "IMS DL/I"). Still refused by name: IMS TM (MPP / BMP programs, the I/O PCB, MFS), command codes and boolean SSAs, `AIBTDLI` / `CEETDLI`, HDAM order, secondary indexes, logical relationships, load mode, and a GSAM PCB that reads.
+- MQ from a CICS program (`MQOPEN` / `MQGET` / `MQPUT` / `MQPUT1` / `MQCLOSE`, #4892) translates on a modelled runtime; anything else is a named hole.
 - `EXEC CICS WEB` family (#4767) and `DOCUMENT` (#4769): open, not modelled.
 - National / DBCS data (`USAGE NATIONAL`, `PIC N`, DBCS literals): #4272, open. Refused by name.
 - `COMP-1` / `COMP-2` are modelled as IBM hexadecimal floating point (register C6) but what the oracle cannot decide is refused; `INTDATE(LILIAN)` is refused and `ARITH(EXTEND)` stops by name past a 30-digit intermediate (C5).
@@ -59,9 +61,15 @@ are at L2, so neither ladder implies the other. An estate's S level is the share
 | S3 chain proven from the JCL | S2, with the wiring read from the JCL by the generated job |
 | S4 cycle proven | an operating cycle (the nightly batch and the online transactions over the same data) proven as one run |
 
-The oracle is the same as for L2+ (GnuCOBOL plus the stubs and models, Db2 for Linux), not z/OS. S2 counts a job only
-from a chain proof CI records; a written job case alone counts nothing, and a level with no measure yet reads "not
-measured", never 0 (the progress page and slide, `progress_report.system_ladder`).
+The oracle is the same as for L2+ (GnuCOBOL plus the stubs and models, Db2 for Linux), not z/OS. S1 is recorded by
+`tests/tools/s1_wired.py` (`tests/fixtures/s1_wired.json`, reporting `no_hole` and `flow_matches` apart) and S2 is
+recorded by `tests/tools/s2_job_proofs.py` (`tests/fixtures/s2_job_proofs.json`, intersecting the jobs job cases prove with
+each estate's JCL census). S2 is per job (#10496): a case proves a job when every step of that job, and every step
+before it, ran equal (a step IBM itself bypasses counts as IBM's outcome); a later job's refusal in the same case does
+not take it away, and a job with an unequal step in any case is not proven. A written job case alone counts nothing, and a level with no measure yet (S3, S4) reads
+"not measured", never 0 (the progress page and slide, `progress_report.system_ladder`).
+
+**Decided (owner, 2026-12-08, #10496):** count S2 chain proof per JCL job, even if a later job in the same run fails.
 
 **Decided (#8888):** the default promise adds **S2** for every batch job in scope, next to the program promise above.
 
@@ -99,7 +107,7 @@ A feature that is modelled and proven but ASSUMED is "supported, uncalibrated", 
 2. **Assumed options.** An estate is not "done" with options marked `assumed: IBM default`: the customer confirms each assumed option in writing (intake checklist: #4709).
 3. **Declared differences.** Owner approval of the difference class is enough; each one is listed in that customer's evidence report.
 4. **Register entries.** DIFFERS entries an estate reaches need explicit customer acceptance; ASSUMED entries are disclosed. Until "reached" is measured, the upper-bound list (entries the commands name) is acceptable.
-5. **Refusals.** Programs on a standing refusal family (for example IDMS, DL/I, national text) are excluded from an estate's scope by default and listed; any other refusal needs the customer's agreement.
+5. **Refusals.** Programs on a standing refusal family (for example IDMS, DL/I outside the slice above, national text) are excluded from an estate's scope by default and listed; any other refusal needs the customer's agreement.
 6. **Stale levels.** An estate counts as done only at current levels (no `*`), matching the release gate.
 7. **Burned vs blind.** The report labels burned estates (developed against) and blind estates; a blind-estate result is the stronger claim.
 8. **Scope.** Data, JCL streams, interfaces, performance, security and cutover (#4514) stay outside this charter.

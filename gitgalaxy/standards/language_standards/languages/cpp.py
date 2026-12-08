@@ -172,7 +172,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # 1. branch (Control Flow / Branching)
         # Control flow jumps. Includes modern coroutine jumps (co_yield, co_await).
-        # EXCLUDES exceptions (bailout_hits).
+        # EXCLUDES exceptions (Error Exits).
         "branch": re.compile(r"\b(if|else|switch|case|default|for|while|do|break|continue|co_yield|co_await)\b|\?"),
         "short_circuit": re.compile(r"&&|\|\|"),
         # 2. args (Calls & Signatures With Arguments)
@@ -226,7 +226,7 @@ DEFINITION: dict[str, Any] = {
             + r"]*_t)\b[^)]*\))|\[[^\]]*\]\s*(\([^)]*\))"
         ),
         # 3. structural_boundaries (Structural Keywords)
-        # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and const (freeze_hits).
+        # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and const (Immutability).
         "structural_boundaries": re.compile(
             r"\b(namespace|using|class|struct|enum|union|template|typename|concept|requires|auto|return|void|inline|virtual|explicit|friend|module|export|import|typedef|goto)\b"
         ),
@@ -529,7 +529,7 @@ DEFINITION: dict[str, Any] = {
         "safety": re.compile(
             r"\b(try|catch|finally|std::unique_ptr|std::shared_ptr|std::weak_ptr|override|final|noexcept|static_assert|assert|std::optional|std::expected|std::span|std::variant|std::lock_guard|std::atomic)\b"
         ),
-        # 7. safety_neg: safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
+        # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Swallowing errors or bypassing types. EXCLUDES standard casting (Phase 5).
         # BUG FIX (Rule 9): `void\s*\*` ends in `*` (non-word) but shared
         # a trailing `\b` with word-ending `std::any` -- the boundary

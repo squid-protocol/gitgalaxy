@@ -136,7 +136,7 @@ DEFINITION: dict[str, Any] = {
         # 6. safety (Defensive Checks: assert/try/guards): protected calls, assertions, and type checks.
         # C2: error( raises; type/getmetatable/rawequal/ipairs/pairs/next are introspection/iteration. C3: <close|toclose> cleanup's (verified owner); <const> immutability's.
         "safety": re.compile(r"\b(pcall|xpcall|assert)\b"),
-        # 7. safety_neg: safety_bypasses (Unsafe Constructs: environment manipulation and raw access)
+        # 7. safety_bypasses (Unsafe Constructs: environment manipulation and raw access)
         # BUG FIX (#2675): dropped `_G`/`_ENV` (a bare reference to the global
         # table -- `globals` owns it via `\b(_G|_ENV|_VERSION|arg)\b`) and
         # `collectgarbage` (GC control, not a bypass -- `cleanup` owns it).
@@ -154,7 +154,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(io\.open|io\.read|io\.lines|io\.input|io\.output|io\.popen|io\.tmpfile|os\.getenv)\b"
             r"|(?<!io\.stdout)(?<!io\.stderr):(?:read|write|lines|seek)\s*[(\"'{]"
         ),
-        # 10. api: Public Surface Area. Functions NOT marked local or explicit module returns.
+        # 10. api (Public / Exported Surface). Functions NOT marked local or explicit module returns.
         # BUG FIX #2657: The 'return M' module-export idiom is anchored to column 0 (^return)
         # to avoid false positives on indented function-body returns, which spiked risk_api_exposure.
         # BUG FIX #2730 (api contract): `[^_]` accepted ANY non-underscore

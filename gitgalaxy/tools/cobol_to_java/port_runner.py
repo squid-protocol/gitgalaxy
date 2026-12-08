@@ -51,7 +51,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from gitgalaxy.core.source_text import decode_bytes, read_source
@@ -77,6 +77,7 @@ _RUNTIME_HELPERS = (
     "entity/vsam/CobolRecords.java",
     "entity/vsam/CobolEdit.java",
     "repository/db2/Db2Dates.java",  # #3828
+    "repository/db2/Db2Faults.java",  # #10482: the harness's SQL fault hook (the porting rules)
     "util/CobolCompare.java",  # #3986
 )
 
@@ -114,8 +115,8 @@ def build_prompt(project: Path, ticket: dict[str, Any]) -> tuple[str, str]:
         "```",
     ]
     files = [g["file"] for g in ticket["generated"]["imports"]]
-    root = Path(tg["file"]).parent.parent  # the package root: the runtime helpers every port may need
-    runtime = [str(root / r) for r in _RUNTIME_HELPERS]
+    root = PurePosixPath(tg["file"]).parent.parent  # the package root: the runtime helpers every port may need
+    runtime = [(root / r).as_posix() for r in _RUNTIME_HELPERS]
     files += [f for f in runtime if (project / f).is_file() and f not in files]
     for f in files:
         parts += ["", f"## Generated class it may use: {f}", "```java", _read(project / f), "```"]
@@ -293,7 +294,7 @@ def _store(project: Path, ticket: dict[str, Any], java: str, attempt: int,
     if overlay.exists():
         shutil.rmtree(overlay)
     dest = overlay / "service" / f"{ticket['target']['service']}.java"
-    for rel, text in {**(extra or {}), str(dest.relative_to(overlay)): java}.items():
+    for rel, text in {**(extra or {}), dest.relative_to(overlay).as_posix(): java}.items():
         (overlay / rel).parent.mkdir(parents=True, exist_ok=True)
         (overlay / rel).write_text(text, encoding="utf-8")
     (base / "attempts").mkdir(parents=True, exist_ok=True)
@@ -384,7 +385,7 @@ def cmd_run(opts: argparse.Namespace) -> int:
         )
         dest = _store(project, ticket, port_java, attempt, runtime, stats.get("paragraph_methods"))
         log_event(project, {"event": "proposed", "ticket": opts.ticket, "attempt": attempt, "backend": "det",
-                            "model": _translator_version(), "started": started, "port": str(dest.relative_to(project)),
+                            "model": _translator_version(), "started": started, "port": dest.relative_to(project).as_posix(),
                             "notes": "", "translation": stats})  # fmt: skip
         holes = f", {stats['holes']} statement(s) left as holes" if stats["holes"] else ""
         print(f"{opts.ticket}: deterministic port {dest.relative_to(project)} (attempt {attempt}): "
@@ -446,7 +447,7 @@ def cmd_run(opts: argparse.Namespace) -> int:
         return 1
     dest = _store(project, ticket, java, attempt)
     log_event(project, {"event": "proposed", "ticket": opts.ticket, "attempt": attempt, "backend": opts.backend,
-                        "model": model, "started": started, "port": str(dest.relative_to(project)), "notes": notes,
+                        "model": model, "started": started, "port": dest.relative_to(project).as_posix(), "notes": notes,
                         "ticket_sha256": ticket_hash(project, opts.ticket), "prompt_tokens": prompt_tokens,
                         "feedback_from": fed_from})  # fmt: skip
     print(f"{opts.ticket}: proposed port {dest.relative_to(project)} (attempt {attempt}); prove it, then review it")
@@ -459,7 +460,7 @@ def cmd_submit(opts: argparse.Namespace) -> int:
     attempt = _attempt(project, opts.ticket)
     dest = _store(project, ticket, opts.file.read_text(encoding="utf-8"), attempt)
     log_event(project, {"event": "proposed", "ticket": opts.ticket, "attempt": attempt, "backend": "manual",
-                        "model": f"person:{opts.by}", "port": str(dest.relative_to(project)), "notes": opts.note or ""})  # fmt: skip
+                        "model": f"person:{opts.by}", "port": dest.relative_to(project).as_posix(), "notes": opts.note or ""})  # fmt: skip
     print(f"{opts.ticket}: port by {opts.by} recorded as {dest.relative_to(project)} (attempt {attempt})")
     return 0
 
@@ -635,12 +636,12 @@ def cmd_refine(opts: argparse.Namespace) -> int:
     record = R.refine(service, ask_model, prove, work, only=opts.only.split(",") if opts.only else None,
                       skip=opts.skip.split(",") if opts.skip else None, largest=opts.largest, retries=opts.retries,
                       on_step=on_step, fidelity_check=fcheck)  # fmt: skip
-    extra = {str(p.relative_to(port)): p.read_text(encoding="utf-8") for p in sorted(port.rglob("*.java"))
+    extra = {p.relative_to(port).as_posix(): p.read_text(encoding="utf-8") for p in sorted(port.rglob("*.java"))
              if p != service}  # fmt: skip
     dest = _store(project, ticket, service.read_text(encoding="utf-8"), attempt, extra)
     kept = sum(1 for s in record["steps"] if s.get("verdict") == "kept")
     log_event(project, {"event": "proposed", "ticket": opts.ticket, "attempt": attempt, "backend": opts.backend,
-                        "model": model, "started": started, "port": str(dest.relative_to(project)), "notes": "",
+                        "model": model, "started": started, "port": dest.relative_to(project).as_posix(), "notes": "",
                         "refined_from": base, "refinement": {"kept": kept, "steps": len(record["steps"]),
                         "before": record["before"], "after": record["after"], "seconds": record["seconds"]}})  # fmt: skip
     print(f"{opts.ticket}: {kept}/{len(record['steps'])} methods refactored and proven; Cobol.* calls "

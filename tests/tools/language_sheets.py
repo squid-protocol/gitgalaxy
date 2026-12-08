@@ -852,6 +852,46 @@ def sample_review(keys_dir: Path = ANSWER_KEY_DIR) -> dict[str, dict]:
     return out
 
 
+# Which section_census suites re-read which language's facts; every other suite, and cross_verification, is COBOL.
+REVIEW_SUITES = {
+    "bms": "bms",
+    "csd": "csd",
+    "db2cols": "db2_sql",
+    "dsns": "jcl",
+    "runners": "jcl",
+    "plicalls": "pli",
+    "plilayouts": "pli",
+    "plimoves": "pli",
+    "pliresources": "pli",
+    "pliuow": "pli",
+}
+
+
+def review_provenance(keys_dir: Path = ANSWER_KEY_DIR) -> dict[str, dict]:
+    """{language: {batches, made_by, models}} for the signed blind reviews (#9240). A language with no signed batch
+    that records how it was made is left out; its earlier batches count as `not recorded` once one does."""
+    out: dict[str, dict] = {}
+    for path in sorted(keys_dir.glob("*.json")) if keys_dir.exists() else []:
+        key = json.loads(path.read_text(encoding="utf-8"))
+        records = [("cobol", r) for r in key.get("cross_verification", [])]
+        records += [(REVIEW_SUITES.get(r.get("suite"), "cobol"), r) for r in key.get("section_census", [])]
+        for lang, rec in records:
+            a = out.setdefault(lang, {"batches": 0, "made_by": {}, "models": set()})
+            review = rec.get("review") or {}
+            how = review.get("made_by", "not recorded")
+            a["batches"] += 1
+            a["made_by"][how] = a["made_by"].get(how, 0) + 1
+            if review.get("model"):
+                a["models"].add(review["model"])
+    return {lang: dict(a, models=sorted(a["models"])) for lang, a in out.items() if a["models"]}
+
+
+def _review_text(r: dict) -> str:
+    order = ("read", "grep", "script", "not recorded")
+    mix = ", ".join(f"{r['made_by'][how]} {how}" for how in order if how in r["made_by"])
+    return f"{r['batches']} signed batches: {mix}; model ids: {', '.join(r['models'])}"
+
+
 def answer_key_stats(ledger: Path = GROUND_TRUTH, keys_dir: Path = ANSWER_KEY_DIR) -> dict[str, Stat]:
     """{language: Stat} from the ground-truth ledger: the engine against hand-built answer keys (a separately written
     reader plus blind LLM review), summed over the keyed corpora. Each field carries the tier of the weakest review
@@ -861,6 +901,7 @@ def answer_key_stats(ledger: Path = GROUND_TRUTH, keys_dir: Path = ANSWER_KEY_DI
         return {}
     owner = {fld: lang for lang, flds in ANSWER_KEY_FIELDS.items() for fld in flds}
     samples = sample_review(keys_dir)
+    reviews = review_provenance(keys_dir)
     acc: dict[str, dict[str, dict]] = {}
     corpora_by_lang: dict[str, set[str]] = {}
     for corpus, rec in data.get("corpora", {}).items():
@@ -915,6 +956,8 @@ def answer_key_stats(ledger: Path = GROUND_TRUTH, keys_dir: Path = ANSWER_KEY_DI
                 "sample": samples.get(lang),
             },
         )
+        if lang in reviews:
+            out[lang].extra["reviews"] = reviews[lang]
     return out
 
 
@@ -1085,6 +1128,8 @@ def render_sheet(lang: str, stats: dict[str, dict[str, Stat]], note: dict) -> st
         lines.append(
             f"| **all** | **{sm['asked']:,}** | **{sm['key_errors']}** | **{100 * sm['upper_bound_95']:.2f}%** |"
         )
+    if ak is not None and ak.extra.get("reviews"):
+        lines += ["", "### How the blind reviews were made", "", _review_text(ak.extra["reviews"]) + "."]
     notes = note.get("stat_notes", {})
     if notes:
         lines += ["", "## Notes", ""]
@@ -1310,6 +1355,8 @@ def _answer_key_rows(s: Stat) -> list[tuple[str, str]]:
     if len(e["fields"]) > 5:
         rows.append(("", f"+{len(e['fields']) - 5} more fields"))
     rows += e.get("readers", [])
+    if e.get("reviews"):
+        rows.append(("Reviews", _review_text(e["reviews"])))
     sm = e.get("sample")
     if sm:
         rows.append(

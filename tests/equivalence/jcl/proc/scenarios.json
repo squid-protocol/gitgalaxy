@@ -1209,8 +1209,8 @@
       "why": "the manual does not say which nested step the unqualified form reaches"
     },
     {
-      "construct": "nested procedure calls evaluated in IF flow (expand_flow_rows)",
-      "why": "the manual defines stepname.procstepname for a step with PGM, not a path through nested levels"
+      "construct": "how a step of a procedure called from a procedure is named in IF flow (expand_flow_rows flattens it to CALLSTEP.PROCSTEP under the outermost call; the nested expansion itself runs)",
+      "why": "the manual defines stepname.procstepname for a step with PGM, not a path through nested levels, so the flattened name is an assumption, not an IBM rule"
     },
     {
       "construct": "an in-stream procedure coded after the EXEC that calls it",

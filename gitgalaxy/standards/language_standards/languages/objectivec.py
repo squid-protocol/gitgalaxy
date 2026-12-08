@@ -30,6 +30,10 @@ from .._shared_patterns import (
 # forHTTPHeaderField:k`, `intoBuffer:&b[i] maxLength:n`: the base follows a `:`, a receiver `[arr[0] foo:1]`
 # does not), and the ownership / storage words before `__typeof` (`__weak __typeof(self) w = self;`: blanking
 # `__typeof` alone leaves `__weak (`, a new false call).
+# And the `in` of a for-in loop before a parenthesised collection (`for (id v in (NSArray *)x)`): it follows the loop
+# variable, so `for (i = in(x);` stays a call. The whole `for (... in` is blanked; the collection is still read.
+# The variable's declaration may hold parentheses nested two deep (`__typeof(a) v`, a block type `void (^b)(void)`),
+# and holds no `=`, which a C-style loop's initializer does.
 _NON_CALL_WORDS = re.compile(
     BLOCK_SYNTAX_TYPE_NAME.pattern + r"|:\s*(?:@?\[(?:[^\[\]]|\[[^\[\]]{0,120}\]){0,200}\]"
     r"|(?:[&*]\s*)?["
@@ -46,6 +50,8 @@ _NON_CALL_WORDS = re.compile(
     r"\((?:[^()]|\([^()]*\)){0,200}\)"
     r"|(?<![" + ID_CONTINUE + r"])(?:(?:__weak|__strong|__unsafe_unretained|__autoreleasing|__block|__unused"
     r"|const|volatile|static|register)\s+){0,4}__typeof(?:__)?(?=\s*\()"
+    r"|(?<![" + ID_CONTINUE + r"])for\s*\((?:[^;(){}\[\]=]|\((?:[^;(){}=]|\([^;(){}=]{0,80}\)){0,100}\)){0,200}?"
+    r"(?<=[" + ID_CONTINUE + r"*>)])\s{1,80}in(?=\s*\()"
 )
 
 _DICT_RECEIVER_RE = re.compile(r"\[[ \t\r\n]*@\{")
@@ -158,7 +164,7 @@ DEFINITION: dict[str, Any] = {
             r"|(?:\[\s*(?:\([^()\[\]]{0,80}\)\s*)?"
             r"([" + ID_START + r"][" + ID_CONTINUE + r"]*"
             r"(?:\s*(?:\.|->)\s*[" + ID_START + r"][" + ID_CONTINUE + r"]*){0,8})"
-            r"\s+|\]\s+|\)\s+(?=[" + ID_START + r"][" + ID_CONTINUE + r"]*\s*\])"
+            r"\s+|\]\s*|\)\s+(?=[" + ID_START + r"][" + ID_CONTINUE + r"]*\s*\])"
             # #10128: a property of a send's result as receiver, `[[w foo:s].receiptID isEqual:d]`
             r"|\]\s*\.\s*["
             + ID_START
@@ -183,7 +189,7 @@ DEFINITION: dict[str, Any] = {
         ),
         "_calls_out_rewrite": _rewrite_objc_literal_receivers,  # #10128: `[@{...} sel]`
         "_calls_out_masked_blocks": _NON_CALL_WORDS,  # #10128: block types, later selector keywords, annotations
-        "_calls_out_ignore": frozenset({"self", "throw"}),  # #3645: `throw` is a keyword here
+        "_calls_out_ignore": frozenset({"throw"}),  # #3645: `throw` is a keyword here; #10128: `[X self]` is a send
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch: Decisions that split flow. Includes Obj-C specific @try/@catch blocks.
         # BUG FIX: @try/@catch/@finally were inside the shared \b(...)\b
@@ -453,7 +459,7 @@ DEFINITION: dict[str, Any] = {
         # shape as branch's fix above.
         # C4: bare nil is every null literal. C1: NSError is a type name. ARC qualifiers stay: zeroing weak refs are a runtime crash-prevention mechanism (C5 note).
         "safety": re.compile(r"@(try|catch|finally)\b|\b(__weak|__strong|__auto_type|NSAssert|NSParameterAssert)\b"),
-        # 7. safety_neg: safety_bypasses (Unsafe Constructs: __unsafe_unretained, id, void*, dynamic selectors)
+        # 7. safety_bypasses (Unsafe Constructs: __unsafe_unretained, id, void*, dynamic selectors)
         # BUG FIX: `void\s*\*` (trailing \b after a literal `*`) and
         # `performSelector:` (trailing \b after a literal `:`) only
         # matched when immediately followed by another non-word char
@@ -472,7 +478,7 @@ DEFINITION: dict[str, Any] = {
         "io": re.compile(
             r"\b(NSFileHandle|NSFileManager|NSURLSession|NSURLConnection|NSData|NXNetPath|NXSocket|NXStream|NXFile|HTLoad|HyperText|HTGet|socket|connect|send|recv)\b"
         ),
-        # 10. api: Public Surface Area. Exposed interface/C-level exports and Interface Builder hooks.
+        # 10. api (Public / Exported Surface). Exposed interface/C-level exports and Interface Builder hooks.
         # BUG FIX #2730 (api contract): Objective-C's primary way of making a
         # method visible outside its file is declaring it in an `@interface`
         # -- a `-`/`+` method line terminated by `;` rather than a `{` body.

@@ -39,6 +39,13 @@ _JAVA_CAST_TYPE = (
 # stays as the second alternative. Not a newline, `;`, `{`, `}` or `=` inside the brackets: a comparison is never a type.
 _JAVA_RETURN_TYPE = r"(?:(?:[\w\[\]?.]|<(?:[^<>()\n;{}=]|<(?:[^<>()\n;{}=]|<[^<>()\n;{}=]*>)*>)*>)+|[\w<>\[\]?.,]+)"
 
+# #9890: a switch label still open at the lookback's end (`case A, `, `case Point`, `case X x when x.ok`): the arrow after
+# it is the arm's, not a lambda's. Parentheses must balance, so a lambda inside a `when` guard's call is still read.
+_JAVA_OPEN_CASE_LABEL = (
+    r"\bcase\b(?:[^;{}:()\-]|::|-(?!>)"
+    r"|\((?:[^;{}()]|\([^;{}()]*\))*\))*\Z"
+)
+
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -160,7 +167,7 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch (Control Flow / Branching)
         # Includes modern switch expressions (yield) and pattern guards (when).
-        # EXCLUDES: Exceptions (throw) - moved to bailout_hits. A `catch` (and `try`/`finally`) is a
+        # EXCLUDES: Exceptions (throw) - moved to Error Exits. A `catch` (and `try`/`finally`) is a
         # handler, not a decision (branch_rule_contract.md corollary 1; #8867): it stays out.
         # The short-circuit `&&` / `||` open a runtime choice and count, as in every sibling C-style rule (#8867).
         # A ternary is one decision, counted at its `?`. A `:` is never one: the
@@ -248,7 +255,7 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 3. structural_boundaries (Structural Keywords)
-        # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and final (freeze_hits).
+        # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and final (Immutability).
         "structural_boundaries": re.compile(
             r"\b(void|return|break|continue|import|package|class|interface|enum|record|extends|implements|var|sealed|non-sealed|permits|new|throws|module|requires|exports|opens|provides|uses)\b"
         ),
@@ -340,7 +347,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bObjects\.(?:requireNonNullElse(?:Get)?|check(?:Index|FromToIndex|FromIndexSize))[ \t]*\("
             r"|\b(?:Preconditions\.check\w+|Validate\.\w+|Assert\.(?:notNull|isTrue|isNull|hasText|hasLength|notEmpty|state|noNullElements))[ \t]*\("
         ),
-        # 7. safety_neg: safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
+        # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         "safety_bypasses": re.compile(
             r"\b(null)\b|return\s+null|\([A-Z]\w+\)\s*(?!->)[a-zA-Z_$]|catch\s*\(\s*(?:Exception|Throwable)\b|@SuppressWarnings|@SneakyThrows|\.get\(\)"
         ),
@@ -420,7 +427,7 @@ DEFINITION: dict[str, Any] = {
             r"|@(RestController|Controller|Service|Component|Bean|Produces|Consumes|RequestMapping|GetMapping|PostMapping|PutMapping|DeleteMapping|PatchMapping|Endpoint|WebFilter)\b"
         ),
         # 11. flux (State Mutation)
-        # Mutation of state. EXCLUDES final (freeze_hits).
+        # Mutation of state. EXCLUDES final (Immutability).
         # BUG FIX (ReDoS): confirmed genuine O(n^2) scaling (0.045s/
         # 0.18s/0.71s/2.85s/11.2s for n=5k/10k/20k/40k/80k, ~4x per
         # doubling) against a long run of plain word characters with
@@ -844,5 +851,18 @@ DEFINITION: dict[str, Any] = {
         # primitive; java.util.prefs writes the app's own preference tree
         # (state_mutation's territory, not shared infrastructure).
         "system_config_mutation": None,
+        # #9890: a lambda is no unit, so its parameters are in no `functions[].args`; detector.py lists each as
+        # `anonymous_literals`. Two forms, one group each: a parenthesised list (nested two deep for annotation
+        # arguments and record patterns) and a bare name. `default ->` and `case ... ->` are switch arms; a list holds no
+        # `->` of its own (a `when` guard's `any(e -> ..) ->`), and a blanked `case 'c' ->` leaves `case` before the arrow.
+        "_anonymous_literals": {
+            "pattern": re.compile(
+                r"\(((?:[^()\-]|-(?!>)|\((?:[^()]|\([^()]*\))*\))*)\)(?=[ \t\r\n]*->)"
+                r"|(?<![" + ID_CONTINUE + r"$.])(?!(?:case|default)(?![" + ID_CONTINUE + r"$]))"
+                r"([" + ID_START + r"$][" + ID_CONTINUE + r"$]{0,100})(?=[ \t\r\n]*->)"
+            ),
+            "reject_before": re.compile(_JAVA_OPEN_CASE_LABEL),
+            "angle": True,
+        },
     },
 }

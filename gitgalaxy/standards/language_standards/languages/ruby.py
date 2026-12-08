@@ -116,6 +116,7 @@ DEFINITION: dict[str, Any] = {
     "local_import_prefixes": ("./", "../"),
     # #10123: a captured constant (`include Util::Helpers`) names util/helpers.rb, when that file declares it.
     "imports_name_modules_by_constant": True,
+    "calls_out_receiver_types": True,  # #10123: `g = Foo.new; g.hello`
     # #10123: a `require` / `include` inside literal text is no import. Read from the raw source: the comment
     # strip can cut a `#` inside a literal and leave it unclosed
     "imports_skip_literal_text": "ruby",
@@ -137,7 +138,7 @@ DEFINITION: dict[str, Any] = {
             }
         ),
         # 1. branch (Control Flow / Branching)
-        # Decisions and logical jumps. EXCLUDES raise/throw (bailout_hits).
+        # Decisions and logical jumps. EXCLUDES raise/throw (Error Exits).
         "branch": re.compile(r"\b(if|unless|elsif|else|case|when|in|for|while|until)\b|(?<![" + ID_CONTINUE + r"])\?"),
         "short_circuit": re.compile(r"&&|\|\|"),
         # 2. args (Calls & Signatures With Arguments)
@@ -163,7 +164,7 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 3. structural_boundaries (Structural Keywords)
-        # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and const (freeze_hits).
+        # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and const (Immutability).
         "structural_boundaries": re.compile(
             r"\b(class|module|def|yield|return|super|alias|undef|require|require_relative|include|extend|prepend|attr_reader|attr_writer|attr_accessor|Data\.define|begin|retry)\b"
         ),
@@ -210,7 +211,7 @@ DEFINITION: dict[str, Any] = {
         "safety": re.compile(
             r"\&\.|\b(rescue|ensure|fetch|frozen_string_literal|freeze|catch|throw|safe_load|T\.must|T\.let|T\.cast|T\.bind)\b"
         ),
-        # 7. safety_neg: safety_bypasses (Unsafe Constructs: eval/send dynamic dispatch and Sorbet escape hatches)
+        # 7. safety_bypasses (Unsafe Constructs: eval/send dynamic dispatch and Sorbet escape hatches)
         # Dynamic logic bypasses and Sorbet escape hatches.
         "safety_bypasses": re.compile(
             r"\b(eval|class_eval|instance_eval|module_eval|send|__send__|public_send|binding|instance_variable_set|unsafe_load|T\.unsafe|T\.untyped)\b"
@@ -264,7 +265,7 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 11. flux (State Mutation)
-        # Mutation of state. EXCLUDES const (freeze_hits).
+        # Mutation of state. EXCLUDES const (Immutability).
         # BUG FIX: the 6 bang-method alternatives (`merge!`, `update!`,
         # `gsub!`, `map!`, `select!`, `reject!`) all end on `!`
         # (non-word), so the shared trailing \b could never fire --
@@ -280,7 +281,7 @@ DEFINITION: dict[str, Any] = {
             # now counts too. Anchored like lua/js (statement start + lvalue with
             # `.attr`/`[idx]` tails) with `[ \t]+=` requiring a space before `=`; the
             # lvalue is lowercase-initial so a `CONST = 1` constant assignment stays
-            # excluded (that is freeze_hits, not flux), and `(?![=~>])` drops `==`,
+            # excluded (that is Immutability, not flux), and `(?![=~>])` drops `==`,
             # `=~` and the `=>` hash rocket. Needs re.M for the `^` anchor.
             r"(?:^|;)[ \t]*[a-z_]["
             + ID_CONTINUE

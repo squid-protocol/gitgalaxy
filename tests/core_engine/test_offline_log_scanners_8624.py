@@ -26,7 +26,7 @@ _DRIVER = (
     "mod = sys.argv.pop(1)\n"
     "sys.argv[0] = mod\n"
     "try:\n"
-    "    runpy.run_module('gitgalaxy.tools.terabyte_log_scanning.' + mod, run_name='__main__')\n"
+    "    runpy.run_module('gitgalaxy.tools.log_scanning.' + mod, run_name='__main__')\n"
     "    print('RC 0')\n"
     "except SystemExit as e:\n"
     "    print('RC', e.code or 0)\n"
@@ -59,11 +59,11 @@ def planted(tmp_path_factory):
     log.write_text("2026-11-18 10:00:00 PGM1 ran\n2026-11-18 10:01:00 card 4111111111111111\n")
     return {
         "pii_leak_hunter": [log, "--out", d / "o1"],
-        "terabyte_log_scanner": [log, "-k", "PGM1", "--out", d / "o2"],
+        "log_scanner": [log, "-k", "PGM1", "--out", d / "o2"],
     }
 
 
-MODS = ["pii_leak_hunter", "terabyte_log_scanner"]
+MODS = ["pii_leak_hunter", "log_scanner"]
 
 
 @pytest.mark.parametrize("mod", MODS)

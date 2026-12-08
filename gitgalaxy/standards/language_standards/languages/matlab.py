@@ -105,7 +105,7 @@ DEFINITION: dict[str, Any] = {
             }
         ),
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
-        # branch: MATLAB control flow. EXCLUDES 'error' and 'rethrow' (bailout_hits).
+        # branch: MATLAB control flow. EXCLUDES 'error' and 'rethrow' (Error Exits).
         "branch": re.compile(r"\b(?:if|elseif|else|switch|case|otherwise|for|while)\b|~="),
         "short_circuit": re.compile(r"&&|\|\|"),
         # args: Captures standard function inputs and return signatures `function [out1, out2] = myFun(in1, in2)`.
@@ -153,7 +153,7 @@ DEFINITION: dict[str, Any] = {
         "safety": re.compile(
             r"\b(?:try|catch|narginchk|nargoutchk|validateattributes|validatestring|mustBe[A-Za-z_]\w*|assert|isa|isempty|isnumeric|ischar|isstruct|isfield|iscell|islogical|arguments)\b"
         ),
-        # safety_neg: safety_bypasses (Unsafe Constructs: dynamic eval, caller-workspace writes, warnings off)
+        # safety_bypasses (Unsafe Constructs: dynamic eval, caller-workspace writes, warnings off)
         "safety_bypasses": re.compile(r'\b(?:eval|evalin|assignin|evalc)\b|\bwarning[ \t]*\([ \t]*[\'"]off[\'"]'),
         # danger: Destructive workspace actions and OS bypasses.
         # CRITICAL GUARDRAIL: Raw terminal prints (`disp`) strictly routed to print_hits.
@@ -365,7 +365,7 @@ DEFINITION: dict[str, Any] = {
             r"(?:^|[,;])[ \t]*(?:clear|clearvars|close|fclose|delete)\b(?![ \t]*=(?!=))|\b(?:delete|close|fclose|onCleanup)[ \t]*\(",
             re.M,
         ),  # #2888 C3: command form at statement position or call form; a bare token mid-expression is a name
-        # 47. encapsulation (Encapsulation / Access Modifiers)
+        # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"Access[ \t]*=[ \t]*(?:private|protected)"),
         # 48. listeners (Event Listeners / Observers)
         "listeners": re.compile(r"\b(?:addlistener|event\.listener|event\.proplistener)\b"),

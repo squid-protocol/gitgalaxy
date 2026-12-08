@@ -7,6 +7,9 @@ catalog (every cluster, alternate index and path), the sequential datasets, the 
 alternate-key order, and the text of a refusal. The line format is the driver's (`Idcams.main`), the same one
 `tests/cobol_mainframe/test_idcams_java_8881.py` pins over its scenarios.
 
+`then` is the later steps of the same job (#10497), [(sysin, dds)]: each is its own run on the catalog the run before it
+left, the model's carried here and the Java's by its driver, and every run's lines are compared.
+
 `compare` returns None when there is no JDK: the caller reports the step as model only, never as proven.
 """
 
@@ -15,6 +18,7 @@ from __future__ import annotations
 import subprocess
 import sys
 import tempfile
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -42,15 +46,29 @@ def _describe(e: Any) -> str:
     if isinstance(e, M.Aix):
         return (f"AIX {e.name} {e.relate} {e.key_len} {e.key_off} {e.avg} {e.max} {_jbool(e.unique)} "
                 f"{_jbool(e.upgrade)} {_jbool(e.built)}")  # fmt: skip
+    if isinstance(e, M.Gdg):
+        return f"GDG {e.name} {e.limit} {_jbool(e.scratch)} {_jbool(e.empty)}"
     return f"PATH {e.name} {e.aix} {_jbool(e.update)}"
 
 
-def model_lines(sysin: str, catalog: dict[str, Any], dds: dict[str, Any]) -> list[str]:
+Steps = Sequence[tuple[str, dict[str, Any]]]  # (sysin, dds) of each later step
+
+
+def model_lines(sysin: str, catalog: dict[str, Any], dds: dict[str, Any], then: Steps = ()) -> list[str]:
     """The model's side, in the driver's line format."""
+    out: list[str] = []
+    for deck, allocated in [(sysin, dds), *then]:
+        lines, catalog = _model_step(deck, catalog, allocated)
+        out += lines
+    return out
+
+
+def _model_step(sysin: str, catalog: dict[str, Any], dds: dict[str, Any]) -> tuple[list[str], dict[str, Any]]:
+    """One run's lines and the catalog it leaves (a refused run leaves the one it started with, as the driver does)."""
     try:
         r = M.run(sysin, catalog, dds)
     except Refused as e:
-        return [f"REFUSED {e}"]
+        return [f"REFUSED {e}"], catalog
     out = [f"RC {r.rc} {r.lastcc} {r.maxcc}", *(f"LOG {line}" for line in r.log)]
     out += ["CAT " + _describe(e) for e in r.catalog.values()]
     out += [f"DS {k} {hexes(v.records)}" for k, v in r.datasets.items()]
@@ -61,23 +79,32 @@ def model_lines(sysin: str, catalog: dict[str, Any], dds: dict[str, Any]) -> lis
             except Refused as x:
                 v = f"REFUSED {x}"
             out.append(f"PATH {e.name} {v}")
-    return out
+    return out, r.catalog
 
 
-def _spec(catalog: dict[str, Any], dds: dict[str, Any], deck: Path) -> str:
+def _dd_lines(dds: dict[str, Any]) -> list[str]:
+    return [f"VSAM {name} {d.name}" if isinstance(d, M.Vsam) else f"SEQ {name} {d.lrecl} {d.disp} {hexes(d.records)}"
+            for name, d in dds.items()]  # fmt: skip
+
+
+def _spec(
+    catalog: dict[str, Any], dds: dict[str, Any], deck: Path, then: Sequence[tuple[Path, dict[str, Any]]] = ()
+) -> str:
     lines = ["RESET"]
     for c in catalog.values():
         if not isinstance(c, M.Cluster):
             raise Refused(f"the catalog entry {c.name} is not a cluster: a step starts with clusters only")
         lines.append(f"CLUSTER {c.name} {int(c.indexed)} {c.key_len} {c.key_off} {c.avg} {c.max} {hexes(c.records)}")
-    for name, d in dds.items():
-        lines.append(f"VSAM {name} {d.name}" if isinstance(d, M.Vsam)
-                     else f"SEQ {name} {d.lrecl} {d.disp} {hexes(d.records)}")  # fmt: skip
-    lines.append(f"STEP {deck}")
+    seen: set[str] = set()
+    for path, allocated in [(deck, dds), *then]:  # the driver keeps its catalog from one STEP to the next
+        # and its DDs: a DD of an earlier step that this one lacks is made DUMMY, which holds nothing and lists nothing
+        lines += [f"DUMMY {name}" for name in sorted(seen - set(allocated))]
+        lines += [*_dd_lines(allocated), f"STEP {path}"]
+        seen |= set(allocated)
     return "\n".join(lines) + "\n"
 
 
-def java_lines(sysin: str, catalog: dict[str, Any], dds: dict[str, Any]) -> list[str] | None:
+def java_lines(sysin: str, catalog: dict[str, Any], dds: dict[str, Any], then: Steps = ()) -> list[str] | None:
     """The Java runtime's side for the same step, or None with no JDK."""
     bin_dir = jdk_bin()
     if bin_dir is None:
@@ -94,7 +121,11 @@ def java_lines(sysin: str, catalog: dict[str, Any], dds: dict[str, Any]) -> list
         deck = work / "deck.txt"
         deck.write_text(sysin, encoding="utf-8")
         spec = work / "spec.txt"
-        spec.write_text(_spec(catalog, dds, deck), encoding="utf-8")
+        later = []
+        for i, (text, allocated) in enumerate(then, 2):
+            (work / f"deck{i}.txt").write_text(text, encoding="utf-8")
+            later.append((work / f"deck{i}.txt", allocated))
+        spec.write_text(_spec(catalog, dds, deck, later), encoding="utf-8")
         got = subprocess.run(  # noqa: S603
             [str(bin_dir / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", str(work / "classes"),
              "p.cobolrt.job.Idcams", str(spec)],
@@ -103,10 +134,10 @@ def java_lines(sysin: str, catalog: dict[str, Any], dds: dict[str, Any]) -> list
     return got.split("--\n")[1].splitlines()
 
 
-def compare(sysin: str, catalog: dict[str, Any], dds: dict[str, Any]) -> dict[str, Any] | None:
+def compare(sysin: str, catalog: dict[str, Any], dds: dict[str, Any], then: Steps = ()) -> dict[str, Any] | None:
     """`{"equal": bool, "lines": n, "differs": [first differing pair]}`, or None when the Java side cannot run (no JDK)."""
-    want = model_lines(sysin, catalog, dds)
-    got = java_lines(sysin, catalog, dds)
+    want = model_lines(sysin, catalog, dds, then)
+    got = java_lines(sysin, catalog, dds, then)
     if got is None:
         return None
     diff = [(w, g) for w, g in zip(want, got, strict=False) if w != g]

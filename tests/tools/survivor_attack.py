@@ -146,6 +146,8 @@ def port_fact(text: str, mutant: dict[str, Any]) -> dict[str, str] | None:
         return_area_cut,
         eib_resp_unread,
         eib_calen_unread,
+        caback_noop,
+        caback_after_end,
         refusal_text,
         exception_ctor,
     ):
@@ -508,7 +510,7 @@ def _no_label_flow(text: str, spans: dict[str, list[tuple[int, int]]]) -> dict[s
         if re.search(r"\bint to = ", ln) and "condition(" not in ln:
             return None
         if (
-            _word("to", ln)
+            _word("to", _LITERAL.sub('""', ln))  # a `to` inside a string literal is text, not a read
             and not ln.lstrip().startswith(("*", "/*", "//"))
             and not (_GUARD.match(ln) or re.search(r"\bint to = ", ln))
         ):
@@ -1164,7 +1166,8 @@ def eib_calen_unread(
     is guarded by `linkArea() != null`, so no edit in the class can throw or change a branch outside `calen`."""
     before, after = mutant.get("before") or "", mutant.get("after") or ""
     kinds = [m for m in (_CALEN_CHAIN.match(before), _CALEN_INIT.match(before), _CALEN_IF.match(before)) if m]
-    if not kinds:
+    link = _CALEN_LINK.match(before) and after.strip().startswith("/*")  # the guarded link-area fallback, deleted
+    if not kinds and not link:
         return None
     state = _eib_unread(text)
     if state is None:
@@ -1175,6 +1178,8 @@ def eib_calen_unread(
     for ln in text.splitlines():
         if _word("calen", ln) and not any(p.match(ln) for p in _CALEN_USES):
             return None
+    if link:
+        return {"result": "eib-calen-unread", "fact": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted link-area fallback (guarded by linkArea() != null, which only reads the length) is never seen"}  # fmt: skip
     first = kinds[0]
     if after.strip().startswith("/*") and _CALEN_CHAIN.match(before):
         return {"result": "eib-calen-unread", "fact": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen"}  # fmt: skip
@@ -1184,6 +1189,72 @@ def eib_calen_unread(
     if re.sub(r"\d+", "N", before) != re.sub(r"\d+", "N", after):
         return None
     return {"result": "eib-calen-unread", "fact": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen"}  # fmt: skip
+
+
+# ---- caBack never assigned past its no-op (#9630) ----
+_CABACK_DECL = re.compile(r"^\s*private Runnable caBack = \(\) -> \{ \};\s*$")
+_CABACK_ASSIGN = re.compile(r"\bcaBack\s*=(?!=)")
+_CABACK_NOOP = re.compile(r"^\s*caBack = \(\) -> \{ \};\s*$")
+_CABACK_RUN = re.compile(r"^\s*caBack\.run\(\);\s*$")
+
+
+def caback_noop(text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]) -> dict[str, str] | None:
+    """`caBack.run();` deleted in a port whose `caBack` (the copy-the-COMMAREA-back hook of a program with a COMMAREA)
+    is declared `() -> { }` and only ever assigned that same no-op (a program with no LINKAGE COMMAREA): the call does
+    nothing, so deleting it shows nothing. Any other assignment of `caBack`, in any form, and the fact is withheld."""
+    if not _CABACK_RUN.match(mutant.get("before") or "") or not (mutant.get("after") or "").strip().startswith("/*"):
+        return None
+    lines = text.splitlines()
+    if sum(1 for ln in lines if _CABACK_DECL.match(ln)) != 1:
+        return None
+    for ln in lines:
+        if _CABACK_ASSIGN.search(ln) and not _CABACK_DECL.match(ln) and not _CABACK_NOOP.match(ln):
+            return None
+    return {"result": "caback-noop", "fact": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen"}  # fmt: skip
+
+
+_GOBACK_THROW = re.compile(r"\bthrow new Goback\(\)")
+_RETURN_THROW = re.compile(r"^\s*if \(true\) throw new Goback\(\);\s*$")
+_XCTL_THROW = re.compile(r'^\s*if \("NORMAL"\.equals\((xr\d+)\)\) throw new Goback\(\);\s*$')
+
+
+def caback_after_end(
+    text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
+) -> dict[str, str] | None:
+    """The `caBack.run();` deleted from the runTask tail `if (!task.ended()) { caBack.run(); task.returnTransid(null, null); }`
+    (a GOBACK is a RETURN): it runs only when a Goback left the task un-ended. Every `throw new Goback()` of the port
+    follows a plain `task.returnTransid(..)` (ends the task) or a `task.xctl(..)` that answered NORMAL (ends it), or is
+    the PERFORM loop's fall-off tail, which `_no_label_flow` shows is never entered; and the port has no `abended()`
+    throw. So the tail's guard is always false and the deleted call is never seen. Anything else and the fact is withheld."""
+    if not _CABACK_RUN.match(mutant.get("before") or "") or not (mutant.get("after") or "").strip().startswith("/*"):
+        return None
+    lines = text.splitlines()
+    at = int(mutant["line"])
+    if (
+        at < 2
+        or at >= len(lines)
+        or lines[at - 2].strip() != "if (!task.ended()) {"
+        or not lines[at].strip().startswith("task.returnTransid(null, null);")
+    ):
+        return None
+    if any("throw abended()" in ln for ln in lines) or _no_label_flow(text, spans) is None:
+        return None
+    perform = spans.get("perform")
+    if not perform or len(perform) != 1:
+        return None
+    for k, ln in enumerate(lines, 1):
+        if not _GOBACK_THROW.search(ln):
+            continue
+        if perform[0][0] <= k <= perform[0][1]:
+            continue  # the PERFORM loop's own tail
+        prev = next((lines[j].strip() for j in range(k - 2, -1, -1) if lines[j].strip()), "")
+        if _RETURN_THROW.match(ln) and re.match(r"task\.returnTransid\(.*\);$", prev):
+            continue
+        m = _XCTL_THROW.match(ln)
+        if m and re.match(rf"String {m.group(1)} = task\.xctl\(.*\);$", prev):
+            continue
+        return None
+    return {"result": "caback-after-end", "fact": "the tail's caBack.run() runs only when the task has not ended, and every Goback follows a RETURN or a successful XCTL (each ends the task) or the never-entered PERFORM tail: the guard is always false, the deleted call is never seen"}  # fmt: skip
 
 
 # ---- the likeliest wrong verdicts -------------------------------------------------------------------------------

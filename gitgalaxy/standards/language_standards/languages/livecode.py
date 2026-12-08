@@ -212,7 +212,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(try|catch|finally|lock\s+screen|lock\s+messages|lock\s+errordialogs|assert|strict\s+compilation|is\s+a|is\s+strictly)\b",
             re.I,
         ),
-        # 7. safety_neg: safety_bypasses (Unsafe Constructs: disabled messages, screen locks, raw do)
+        # 7. safety_bypasses (Unsafe Constructs: disabled messages, screen locks, raw do)
         # BUG FIX (#593, Rule 9/10-class trailing-boundary bug): the "do"
         # alternative's own negative lookahead exists specifically to
         # target "do" followed by a NON-identifier (a raw string/
@@ -253,7 +253,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(open\s+(?:file|socket|process)|read\s+from|write\s+to|post\s+[^\n]{1,300}?\s+to\s+url|get\s+url|put\s+url|load\s+url)\b",
             re.I,
         ),
-        # 10. api: Public Surface Area. Exposed surface area (Any non-private handler).
+        # 10. api (Public / Exported Surface). Exposed surface area (Any non-private handler).
         "api": re.compile(
             r"^[ \t]*(?:public[ \t]+)?(?!(?:private)[ \t]+)(?:on|command|function|getprop|setprop)[ \t]+[a-zA-Z0-9_-]+",
             re.I | re.M,

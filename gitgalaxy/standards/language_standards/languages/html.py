@@ -147,7 +147,7 @@ DEFINITION: dict[str, Any] = {
             r"|integrity=(?:\"[^\"]*\"|'[^']*')|<meta\s+http-equiv=(?:\"Content-Security-Policy\"|'Content-Security-Policy')",
             re.I,
         ),
-        # 7. safety_neg: safety_bypasses (Unsafe Constructs: unguarded target=_blank, javascript: links, inline eval)
+        # 7. safety_bypasses (Unsafe Constructs: unguarded target=_blank, javascript: links, inline eval)
         # Actively bypasses standard browser safety (e.g. target="_blank" without noopener).
         "safety_bypasses": re.compile(
             r"target=(?:\"_blank\"|'_blank')(?!\s+rel=(?:\"noopener\"|'noopener'))|href=(?:\"javascript:[^\"]*\"|'javascript:[^']*')|on[a-z]+=(?:\"[^\"]*(?:eval\(|document\.write\()|'[^']*(?:eval\(|document\.write\()')",
@@ -187,7 +187,7 @@ DEFINITION: dict[str, Any] = {
             r"|<iframe(?![^>]*\bsrcdoc=)(?=[ \t\n\r\f/>])",
             re.I,
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Exposed identifiers and metadata consumption surface.
         "api": re.compile(
             r"\b(?:id|name|role|exportparts|part|itemprop|itemscope|itemtype)=(?:\"[^\"]*\"|'[^']*')|<slot(?=[ \t\n\r\f/>])|<meta\s+(?:property=(?:\"og:|'og:)|name=(?:\"twitter:|'twitter:))",
@@ -378,7 +378,7 @@ DEFINITION: dict[str, Any] = {
             r'\b(?:removeEventListener|clearInterval|clearTimeout|remove|innerHTML\s*=\s*[\'"][\'"])\s*\(',
             re.I,
         ),
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # Declarative and Shadow DOM boundaries.
         # #2766: contract-level absence. template/shadowroot/slot are DOM rendering
         # isolation, not name-visibility markers; html has no name-visibility

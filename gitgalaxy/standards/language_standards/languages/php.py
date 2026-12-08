@@ -102,7 +102,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch (Control Flow / Branching)
-        # Control flow. Includes modern match expression. EXCLUDES throw (bailout_hits).
+        # Control flow. Includes modern match expression. EXCLUDES throw (Error Exits).
         # BUG FIX (#2541): the bare ternary `\?` alternation matched the `?`
         # inside PHP's own tag syntax -- `<?php`, `<?=` (short echo), and `?>`
         # -- so every PHP file recorded branch >= 1 from its open tag alone.
@@ -130,7 +130,7 @@ DEFINITION: dict[str, Any] = {
             re.M | re.I,
         ),
         # 3. structural_boundaries (Structural Keywords)
-        # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and const/readonly (freeze_hits).
+        # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and const/readonly (Immutability).
         "structural_boundaries": re.compile(
             r"(?<!\$)(?<!->)(?<!::)\b(namespace|use|class|interface|trait|enum|function|return|yield|declare|require|require_once|include|include_once|as|implements|extends|clone|new|goto)\b"
         ),
@@ -150,7 +150,7 @@ DEFINITION: dict[str, Any] = {
         "safety": re.compile(
             r"\b(try|catch|finally|declare\s*\(\s*strict_types[ \t]*=\s*1\s*\)|readonly|Throwable|Exception|assert|isset|empty|is_null|instanceof)\b|\?\?|\?->|#\[Override\]"
         ),
-        # 7. safety_neg: safety_bypasses (Unsafe Constructs: error suppression, eval, loose equality)
+        # 7. safety_bypasses (Unsafe Constructs: error suppression, eval, loose equality)
         # Error suppression, dangerous eval, and loose equality.
         # (?<![=!]) on the == branch: without it, `===`/`!==` (strict
         # equality/inequality, explicitly SAFE per this language's own
@@ -188,7 +188,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bnew[ \t]+\\?(?:PDO|mysqli)\b"
             r"|(?<![>:$\w])\\?PDO::\w+[ \t]*\("
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Exposed surface. Explicit public markers + attribute routes.
         # BUG FIX #2730 (api contract): a bare `\bpublic\b` counted the
         # access modifier ANYWHERE in the code stream -- inside a string
@@ -488,7 +488,7 @@ DEFINITION: dict[str, Any] = {
         "immutability_locks": re.compile(r"\b(const|readonly|final)\b"),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(r"\b(unset|fclose|mysql_close|mysqli_close|PDO::null|dispose|cleanup)\b\s*\("),
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # #2766: `internal` removed -- not a php keyword (matched prose/identifiers).
         "encapsulation": re.compile(r"\b(private|protected)\b"),
         # 48. listeners (Event Listeners / Observers)

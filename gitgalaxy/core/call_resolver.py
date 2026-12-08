@@ -73,6 +73,9 @@ C_STATIC_SHAPE = "static"
 C_MACRO_NAMED_SHAPE = "macro"
 # #8161 (PR 5): the `def_shape` of a Kotlin extension function (`fun T.f()`: free, yet reached through a receiver) and a C# extension method
 EXTENSION_SHAPE = "extension"
+# #10123: the `def_shape` prefix of a Ruby/Crystal class-level `new` (`def self.new`, one in `class << self`),
+# followed by the class it belongs to. An instance method `new` carries none: it does not construct the class.
+SINGLETON_NEW_SHAPE = "singleton:"
 
 # #5699: languages where a bare `f(` inside a method `f` is never the method (it needs `self.f` /
 # `this.f` / `$this->f`), so it may reach a free `f`. The detector keeps such a call for a unit
@@ -1197,6 +1200,15 @@ def _index(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], _Bucket]
                         path, dir_, parts, stem, name, int(cls.get("start_line", 0) or 0), None, "class", pkg=pkg
                     )
                 )
+                if lang in ("ruby", "crystal"):
+                    # #10123: under its leaf with its full module path (`_path_class` reads it), and a nested
+                    # class under that path too, so a call naming the path lands on this row
+                    full = str(cls.get("qualified_name") or name)
+                    d = _Definition(path, dir_, parts, stem, full, 0, None, "class", pkg=pkg)
+                    index.setdefault((group, "::" + _leaf(full)[0]), _Bucket()).add(d)
+                    if full != name:
+                        d = _Definition(path, dir_, parts, stem, name, 0, None, "class", pkg=pkg)
+                        index.setdefault((group, full), _Bucket()).add(d)
     return index
 
 
@@ -1654,7 +1666,7 @@ def _constructed_class(
     Every segment must be a constant naming a repository class or module (`Net::HTTP.new` is not a repo
     `HTTP`), and a scoped name's namespaces must be declared in the leaf's file. A class with its own
     `new` keeps the call. A repeated segment (`Cask::Cask`), same-named classes in one file, or a scoped
-    leaf declared in several files cannot be told apart.
+    leaf declared in several files cannot be told apart. Only a class-level `new` is the class's own (#10123).
 
     #10123: `self.class` (also what the detector records for a bare `new` in a `def self.x`) is the unit's own class,
     `owner`: it is read as that class's name, so a module (no class there) or an unowned unit draws nothing.
@@ -1678,9 +1690,95 @@ def _constructed_class(
     if any(paths.isdisjoint(d.path for d in index[(group, _key(s, lang))].defs) for s in segments[:-1]):
         return None
     news = index.get((group, _key("new", lang)))
-    if news is not None and news.by_owner.get(_key(leaf, lang)):
+    own_new = SINGLETON_NEW_SHAPE + leaf
+    if news is not None and any(d.shape == own_new for d in news.defs):
         return None
     return leaf
+
+
+def _path_class(index: dict[tuple[str, str], "_Bucket"], group: str, chain: str, lang: str) -> str | None:
+    """#10123: the full module path `A::B.new` names, for the same-named classes the leaf cannot tell apart.
+
+    The chain must be exactly one class's own path, with no longer path ending in it (Ruby would try the caller's
+    namespace first). A file with two classes of the leaf is refused (methods are owned by leaf), as is a class
+    with a `new` of its own.
+    """
+    segments = chain.split(".")
+    if len(segments) < 2 or not all(s[:1].isupper() for s in segments):
+        return None
+    path, leaf = "::".join(segments), segments[-1]
+    bucket = index.get((group, "::" + leaf))
+    defs = bucket.defs if bucket else []
+    found = [d for d in defs if d.name == path or d.name.endswith("::" + path)]
+    if len(found) != 1 or found[0].name != path or not _one_file_class(index, group, found[0], defs, lang):
+        return None
+    return path
+
+
+def _one_file_class(
+    index: dict[tuple[str, str], "_Bucket"], group: str, cls: _Definition, defs: list[_Definition], lang: str
+) -> bool:
+    """#10123: True when `cls` is the only class of its leaf (`defs`) in its file and has no `new` of its own."""
+    if sum(d.path == cls.path for d in defs) != 1:
+        return False
+    news = index.get((group, _key("new", lang)))
+    elsewhere = {d.path for d in defs} - {cls.path}
+    own_new = SINGLETON_NEW_SHAPE + _leaf(cls.name)[0]
+    return news is None or not any(d.shape == own_new and d.path not in elsewhere for d in news.defs)
+
+
+def _lexical_scopes(classes: list[dict[str, Any]], owner: str | None, lang: str) -> list[str]:
+    """#10123: the module paths constant lookup searches from a unit owned by `owner`, innermost first.
+
+    Ruby searches the nesting as written (`class A::B` does not open `A`); Crystal searches every namespace of the
+    path. None when the file has two different classes of the owner's name.
+    """
+    written: dict[str, str] = {}  # full path -> the name as written
+    mine: set[str] = set()
+    for cls in classes:
+        name = str(cls.get("name") or "")
+        full = str(cls.get("qualified_name") or name)
+        written[full] = name
+        if name == owner:
+            mine.add(full)
+    if len(mine) != 1:
+        return []
+    full = mine.pop()
+    if lang == "crystal":
+        parts = full.split("::")
+        return ["::".join(parts[:n]) for n in range(len(parts), 0, -1)]
+    scopes: list[str] = []
+    while full in written and len(scopes) < 16:
+        scopes.append(full)
+        full = full[: -len(written[full]) - 2] if full != written[full] else ""
+    return scopes
+
+
+def _lexical_class(
+    index: dict[tuple[str, str], "_Bucket"], group: str, chain: str, lang: str, scopes: list[str]
+) -> str | None:
+    """#10123: the class `chain.new` names from inside `scopes`, when two or more module paths end in its leaf.
+
+    The innermost scope that declares the name wins. Returns its full path, `""` when that class cannot be pinned
+    (reopened, two of the leaf in its file, its own `new`, no such member), so no other same-named class is picked,
+    and None when no scope declares the name (the other rules decide).
+    """
+    segments = chain.split(".")
+    if not scopes or not all(s[:1].isupper() for s in segments):
+        return None
+    bucket = index.get((group, "::" + segments[-1]))
+    defs = bucket.defs if bucket else []
+    if len({d.name for d in defs}) < 2:
+        return None
+    head = index.get((group, "::" + segments[0]))
+    for scope in scopes:
+        path = "::".join([scope, *segments])
+        found = [d for d in defs if d.name == path]
+        if found:
+            return path if len(found) == 1 and _one_file_class(index, group, found[0], defs, lang) else ""
+        if len(segments) > 1 and head and any(d.name == f"{scope}::{segments[0]}" for d in head.defs):
+            return ""
+    return None
 
 
 def _expand_new_calls(
@@ -1690,18 +1788,31 @@ def _expand_new_calls(
     group: str,
     lang: str,
     owner: str | None = None,
+    classes_here: list[dict[str, Any]] | None = None,
 ) -> tuple[list[str], dict[str, list[str]]]:
     """#3641: one call per class a unit constructs with `Const.new`, in place of the `new` it covers.
 
     Returns new lists (the unit's recorded calls are left as extracted). `new` stays for any receiver
     that is not a known repository class (a variable, a library class, a bare `new`).
+
+    #10123: the caller's own scope (`classes_here`, its file's classes) is searched first. A rooted `::Foo` skips
+    that search, and its `::` is dropped here: no later rule reads it.
     """
     chains = quals.get("new") or []
-    built = {q: _constructed_class(index, group, q, lang, owner) for q in chains if q}
+    if not chains:
+        return calls, quals
+    scopes = _lexical_scopes(classes_here or [], owner, lang)
+    built: dict[str, str | None] = {}
+    for q in filter(None, chains):
+        chain = q.removeprefix("::")
+        hit = _lexical_class(index, group, chain, lang, scopes) if chain == q else None
+        if hit is None:
+            hit = _constructed_class(index, group, chain, lang, owner) or _path_class(index, group, chain, lang)
+        built[q] = hit
     classes = list(dict.fromkeys(c for c in built.values() if c))
     if "new" not in calls or not classes:
-        return calls, quals
-    rest = [q for q in chains if not built.get(q)]
+        return calls, {**quals, "new": list(dict.fromkeys(q.removeprefix("::") for q in chains))}
+    rest = list(dict.fromkeys(q.removeprefix("::") for q in chains if not built.get(q)))
     out = [c for c in calls if c != "new" or rest]
     out += [c for c in classes if c not in out]
     new_quals = {**quals, "new": rest}
@@ -3188,7 +3299,7 @@ def resolve_calls(
             qualifier_map = func.get("calls_out_qualifiers") or {}
             if lang in _NEW_MESSAGE_LANGS:
                 calls, qualifier_map = _expand_new_calls(
-                    calls, qualifier_map, index, group, lang, func.get("parent_class_name")
+                    calls, qualifier_map, index, group, lang, func.get("parent_class_name"), f.get("classes")
                 )
             callees = [(c, "call") for c in calls]
             callees += [(t, "transfer") for t in func.get("transfers_to") or []]
@@ -3223,6 +3334,15 @@ def resolve_calls(
             # knows. A name the function binds itself with no known class ("")
             # hides the module's type for it rather than inheriting it.
             receiver_types = {**module_types, **(func.get("calls_out_receiver_types") or {})}
+            if lang in _NEW_MESSAGE_LANGS:
+                # #10123: the detector records the constructor chain a local is bound to; it is that class only
+                # where `Const.new` is (the same guards: core names, a library namespace, an own `new`)
+                receiver_types = {
+                    q: c
+                    if q.startswith("@") or not c
+                    else _constructed_class(index, group, str(c), lang, func.get("parent_class_name")) or ""
+                    for q, c in receiver_types.items()
+                }
             local_heads = frozenset(
                 k[len("@local:") :] for k in func.get("calls_out_receiver_types") or {} if k.startswith("@local:")
             )
@@ -3827,7 +3947,8 @@ def resolve_calls(
                         "src_name": caller_name,
                         "src_line": caller_line,
                         "src_synthetic": bool(func.get("is_synthetic_slice")),
-                        "callee": callee,
+                        # #10123: a path-qualified construction is recorded under the class's own name
+                        "callee": _leaf(callee)[0] if lang in _NEW_MESSAGE_LANGS and "::" in callee else callee,
                         "kind": kind,
                         "qualifier": used,
                         "step": step,

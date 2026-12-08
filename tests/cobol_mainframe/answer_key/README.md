@@ -1,6 +1,8 @@
 # COBOL modernization answer key (#3210)
 
-Hand-verified, per-program truth for real mainframe source. It is the fixed point that the refraction ("forge") tools in `gitgalaxy/tools/cobol_to_cobol/` and the engine's master DB are both measured against.
+[GitGalaxy](../../../README.md) / [tests](../../README.md) / [cobol_mainframe](../README.md) / **answer_key**
+
+This folder holds per-program truth for real mainframe source, checked against the source by LLM reviewers; no person has signed a key (see **Verification tiers**). It is the fixed point that the refraction ("forge") tools in `gitgalaxy/tools/cobol_to_cobol/` and the engine's master DB are both measured against.
 
 Neither parser is the oracle for the other. Before this key existed, every question of "which one is right" meant reading source by hand (see `docs/refraction_engine_differential.md`).
 
@@ -198,7 +200,7 @@ every (program, value) pair where a side disagrees with the key:
 ```
 
 Each cause has a `kind` (`defect` or `deliberate`) and an owning issue. The ledger also holds
-the scoreboard, where each field is labelled with its truth tier (see **Verification tiers**) or
+the scoreboard, where each field is labeled with its truth tier (see **Verification tiers**) or
 `draft` (its key section's sign-off flag). `.github/workflows/mainframe-ground-truth.yml` runs `tests/tools/ground_truth_ledger.py
 check` on every PR. It fails when:
 - a mismatch is new;
@@ -238,7 +240,7 @@ Every `validated` program now names a `verification.tier` (`cobol_answer_key.TIE
 
 | tier | meaning |
 |---|---|
-| `llm_verified` | One model checked the draft against the source: every dead verdict, and every value where the draft, forge and engine disagreed. All three keys are at this tier today. |
+| `llm_verified` | One model checked the draft against the source: every dead verdict, and every value where the draft, forge and engine disagreed. The three keys of 2026-09-23 were at this tier; every key has since moved to `cross_verified` (see **First blind cross-verification**). |
 | `cross_verified` | A second, different model classified the same claims **blind**, mixed with live controls and without the key's answers, and every disagreement was settled against the source. `cross_by` names the model. |
 | `human_signed` | A person spot-checked a seeded random sample (`cobol_answer_key.py sample --key K`) and signed. `signed_by` names them. |
 
@@ -307,13 +309,13 @@ The review is done by LLMs, not people. What makes it evidence is **independence
 3. **Blind review.**
    - `cross_verify.py brief --corpus <name> --out <dir>` writes `brief.md`. It holds the dead units shuffled among an equal share of seeded live controls, every PROGRAM-ID, and copybooks, calls and files for a program sample. Programs with notes are always included. The key's answers go only to `truth.json`, written outside the reviewer directory (`--truth-out`, default the sibling `<out>.truth`), which the reviewer must not see.
    - Give **only** `brief.md` to a reviewer model with a fresh context. A different model family is stronger evidence: Gemini through `agy -p "$(cat brief.md)" … --dangerously-skip-permissions`, which the user has to launch. A fresh Claude subagent that is told to read only the brief and the corpus also works.
-   - Save the reviewer's JSON reply as `<dir>/answers.json`.
+   - Save the reviewer's JSON reply as `<dir>/answers.json`. It must carry `"made_by"`: `read`, `grep` or `script`, as the brief asks; `grade` and `sign` refuse a reply without it.
 4. **Grade and settle.** `cross_verify.py grade --corpus <name> --dir <dir>` lists every disagreement. Settle each one against the source:
    - If the **key** is wrong, fix it (and the reader, with a test) and rule it `key_fixed`.
    - If the **reviewer** is wrong, rule it `key_correct` with the source evidence.
 
    Rulings go in `<dir>/rulings.json`.
-5. **Sign.** `cross_verify.py sign --corpus <name> --dir <dir> --by "<reviewer model>"` re-grades the same questions against the current key. It refuses while anything is unruled, or while a `key_fixed` item still disagrees. It then sets every program to `cross_verified` with `cross_by` and appends the evidence (sample, agreement, rulings) to the key's `cross_verification` list.
+5. **Sign.** `cross_verify.py sign --corpus <name> --dir <dir> --by "<reviewer model>" --model <model id>` re-grades the same questions against the current key. It refuses while anything is unruled, or while a `key_fixed` item still disagrees. It then sets every program to `cross_verified` with `cross_by` and appends the evidence (sample, agreement, rulings) to the key's `cross_verification` list. The record's `review` holds the model id, the sha256 of the `brief.md` given, `made_by` and the sample rule; `cross_verify_sections.py sign` records the same in `section_census`. Records signed before #9240 have no `review`.
 6. **Re-measure.** Run `ground_truth_ledger.py update`: any key fix moves the ledger. Triage the new entries, and explain the key changes in the PR.
 
 A second reviewer from another family can be run the same way later. Each run appends to `cross_verification`. `human_signed` stays available if a person ever does step 4.

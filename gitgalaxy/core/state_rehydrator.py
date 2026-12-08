@@ -560,8 +560,7 @@ class StateRehydrator:
                 # deliberately NOT restored for calls or transactions: resolution
                 # is repo-wide and redone every scan, because a file added or
                 # deleted this commit can change what an unchanged file resolves to.
-                # #3383: the registered per-file fact channels (dataset, record, sql_table, csd_resource,
-                # screen_field, cics_resource) -- declared in gitgalaxy/core/fact_channels.py.
+                # #3383: the registered fact channels -- declared in gitgalaxy/core/fact_channels/.
                 channel_rows = {
                     channel.name: _restore_child_table(
                         cursor,

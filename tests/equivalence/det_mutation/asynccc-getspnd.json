@@ -5,18 +5,18 @@
  "case": "asynccc-getspnd",
  "entry": {
   "program": "GETSPND",
-  "commit": "695915c57c027a6b6766ccea426541cc9b446527",
-  "date": "2026-11-30",
+  "commit": "29df7ab84a77507dbb29d8e7f0af2b60f27897e8+uncommitted",
+  "date": "2026-12-07",
   "mode": "fast",
   "seed": 0,
   "mutants": 159,
   "out_of_scope": 6,
   "chosen": 159,
-  "coverage": "proven on 2 scenarios, covering 1/1 paragraphs and 0/0 branches",
+  "coverage": "proven on 3 scenarios, covering 1/1 paragraphs and 0/0 branches",
   "counts": {
-   "killed": 126,
+   "killed": 129,
    "timeout": 0,
-   "survived": 30,
+   "survived": 27,
    "stillborn": 3,
    "error": 0,
    "pending": 0
@@ -48,6 +48,7 @@
    "22e2a8a101",
    "23c633a3f5",
    "26145d0f6f",
+   "28024f1bfb",
    "2a8c4a6754",
    "2bd21ee58a",
    "3047646083",
@@ -56,6 +57,7 @@
    "31ad70d9f2",
    "37f7046aca",
    "3971bdd88d",
+   "3c0b2da8f7",
    "3c74b5c9a6",
    "3d000128a6",
    "3fb5fe3f2b",
@@ -104,6 +106,7 @@
    "9cbb48bf84",
    "9f43801822",
    "9fa449d6a9",
+   "a01fd3d224",
    "a09d436df9",
    "a11573825c",
    "a1987a91b7",
@@ -212,36 +215,12 @@
     "after": "if (planned1[0] == 0) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), CicsTask.delayRange(null, null, null, Long.valueOf(2), null), \"XELAY out of range\");"
    },
    {
-    "id": "28024f1bfb",
-    "op": "CON",
-    "file": "service/GetspndService.java",
-    "line": 239,
-    "before": "if (planned1[0] == 0) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), CicsTask.delayRange(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");",
-    "after": "if (planned1[0] == 1) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), CicsTask.delayRange(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");"
-   },
-   {
-    "id": "3c0b2da8f7",
-    "op": "CON",
-    "file": "service/GetspndService.java",
-    "line": 239,
-    "before": "if (planned1[0] == 0) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), CicsTask.delayRange(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");",
-    "after": "if (planned1[0] == 0) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(3), null), CicsTask.delayRange(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");"
-   },
-   {
     "id": "91adf345db",
     "op": "CON",
     "file": "service/GetspndService.java",
     "line": 239,
     "before": "if (planned1[0] == 0) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), CicsTask.delayRange(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");",
     "after": "if (planned1[0] == 0) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), CicsTask.delayRange(null, null, null, Long.valueOf(3), null), \"DELAY out of range\");"
-   },
-   {
-    "id": "a01fd3d224",
-    "op": "CON",
-    "file": "service/GetspndService.java",
-    "line": 239,
-    "before": "if (planned1[0] == 0) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), CicsTask.delayRange(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");",
-    "after": "if (planned1[1] == 0) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), CicsTask.delayRange(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");"
    },
    {
     "id": "024b02ebc5",
@@ -398,17 +377,17 @@
   ],
   "inputs": {
    "port": "d3ae296c8e977e0e23b95ff101af304c3967776af3a858a0d29865cc4af4db4a",
-   "generator": "a3b014c4bf464f9b9a747fa7de6c6f6071b89f53d60ee4d0f454d13573bdee52",
-   "case": "7a84c91f77b215a26b86f322582794543ff9b3fb8f9ee1bc19b9618ad04a6eaf",
+   "generator": "74d212af8e84c603007826e569f766cc38384123502d13f642974c2bebb97ea4",
+   "case": "d6b395a6349edff05cb617cdfbaec80efc906108be33c43c7afbb9985db481a6",
    "corpus": "a98b9cfe46b5f45db9305f0a997047218e09c7c36422ec0849f6af7af5dd5353",
    "harness": "a4061fde6ece2d9fd0036f52b405bbba30b10d3a8258565c0935610ad3188bfc",
-   "oracle": "d5df8b9938d33ca12402844a8300c2284eba00f0861216e20a4a3aa321a7d97f",
-   "runtime": "41a1274fb6cf545bb561bb8baf1adf16d59cfdcc740ace8ee27cc1626775d7e5",
-   "survivors": "5b3320e5a431773ef5ee335250f3c354d9625cebc06026f70bf87d40cf869d08"
+   "oracle": "de0564770062bd256e0c462c8a22bb9643b3db01aa9b5663c866777cad36503f",
+   "runtime": "57ade0f75baf23533566b06f93245f2862eb91e831b9f9dfcbbfc6ed1795831b",
+   "survivors": "eef1bb90925eb6f8f624bddd0f4a6f8eba6822405210b60fe867d7151e1f6780"
   },
   "components": {
    "generator": {
-    "generator:core": "3e9152414b18e522691e66b431b5584e65539d9fac6b23c8e9897bcbfeb41c90",
+    "generator:core": "b83cdd7e36bab4ce00bfd3c1e4117900d74a428fb51f0010656afd75fff67155",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/cics": "582fbb02177f308cebb8ec9f43e0bbfb4dca339f5aca0e7657acc3aced19a3d9",
     "generator:det/cics_common": "a55f2a400f77af7e41d97b0762e788cb6a13210846920e8b2b0a0bba0dd19fd7",
@@ -448,7 +427,7 @@
    "survivors_rerun": 30,
    "fresh": 0,
    "stale": [
-    "survivors"
+    "case"
    ]
   }
  }

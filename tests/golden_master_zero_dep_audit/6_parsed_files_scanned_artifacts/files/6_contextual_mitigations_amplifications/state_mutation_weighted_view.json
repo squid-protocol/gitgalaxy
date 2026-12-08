@@ -1321,7 +1321,7 @@
       "powershell/core/ciModule.Tests.ps1": 39,
       "powershell/core/install-powershell.ps1": 230,
       "powershell/core/package-validation.tests.ps1": 25,
-      "powershell/core/packaging.psm1": 1375,
+      "powershell/core/packaging.psm1": 1621,
       "powershell/core/powershell-native__Install-PowerShellRemoting.ps1": 52,
       "powershell/core/process-pester-results.ps1": 68,
       "powershell/core/pwsh.profile.resource.ps1": 70,

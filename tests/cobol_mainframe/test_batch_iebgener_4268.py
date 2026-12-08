@@ -4,6 +4,8 @@ name through `steps.utility`, never copied as if it were a plain copy.
 #10086: a DUMMY / NULLFILE SYSUT1 is a copy too (it leaves SYSUT2 empty, IBM Support node 668887; with DISP=MOD
 the tasklet appends nothing, run in test_jcl_forged_dataflow_4891.py)."""
 
+import json
+
 import pytest
 
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_batch_forge import BatchForge
@@ -72,6 +74,23 @@ _OUT = {"dd": "SYSUT2", "dsn": "APP.OUT", "disp": "OLD"}
 def test_a_dummy_sysut1_is_a_copy_that_empties_sysut2(program, sysut2):
     line = _gen_tasklet(_forge(program, [], [_DUMMY_IN, sysut2]))
     assert 'steps.copy("GEN"' in line and 'steps.utility("GEN"' not in line
+
+
+_DATA_IN = {"dd": "SYSUT1", "dsn": "APP.IN", "disp": "SHR"}
+
+
+@pytest.mark.parametrize("program", ["IEBGENER", "ICEGENER"])
+@pytest.mark.parametrize("refs", [None, ["*.OUTSTEP.OUTDD"]])
+def test_a_dataset_copied_to_a_sysout_sysut2_is_a_copy_onto_a_spool(program, refs):
+    """#10086: IEBGENER to SYSOUT is a plain copy; the DD is the job's spool (`Dd.spool`), not a refused utility."""
+    sysut2 = {"dd": "SYSUT2", "kind": "SYSOUT", "sysout": "A", **({"output_refs": refs} if refs else {})}
+    forge = _forge(program, [], [_DATA_IN, sysut2])
+    line = _gen_tasklet(forge)
+    assert 'steps.copy("GEN"' in line and 'steps.utility("GEN"' not in line
+    (src,) = forge.sources().values()
+    cfg = next(t for k, t in src.items() if k.endswith("JobConfig"))
+    want = f'Dd.spool("SYSUT2", "A", {json.dumps(",".join(refs)) if refs else "null"})'
+    assert want in cfg
 
 
 @pytest.mark.parametrize("dsn", ["APP.OUT", "&&T"])

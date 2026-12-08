@@ -210,7 +210,7 @@ def _member(kind: str, ddname: str, n: int) -> list[str]:
 
 def test_an_instream_or_path_member_of_a_concatenation_is_carried_as_refused(tmp_path):
     """In first, middle and last position, and beside a single dataset; a concatenation of in-stream decks alone, which
-    binds no dataset, is left as it was."""
+    binds no dataset, is marked on every member too (#10086)."""
     shapes = {
         f"{kind[0].upper()}{at}{of}": [kind if i == at else "dataset" for i in range(of)]
         for kind in ("instream", "path")
@@ -229,7 +229,7 @@ def test_an_instream_or_path_member_of_a_concatenation_is_carried_as_refused(tmp
     for step, kinds in shapes.items():
         got = [d.get("kind") for d in facts if d["step"] == step]
         assert got == [None if k == "dataset" else "UNCARRIED" for k in kinds], step
-    assert not [d for d in facts if d["step"] == "DECKS"]
+    assert [d.get("kind") for d in facts if d["step"] == "DECKS"] == ["UNCARRIED", "UNCARRIED"]
 
     skeletons = {"RPT": {"program": {"program_ids": ["RPT"], "file": "cbl/RPT.cbl"},
                          "sections": {"dataset_lineage": {"facts": [{"dd_name": "IN", "modes": ["INPUT"]}]}}}}  # fmt: skip
@@ -505,6 +505,13 @@ public class ProbeJobConfig {
                 resolver.allocate(nul);
                 System.out.println("RESPOOL\\t" + Files.size(resolver.path(nul.get(3))));
                 System.out.println("EARLIER\\t" + Files.size(spool));
+                for (String mode : List.of("INPUT", "I-O", "OUTPUT", "EXTEND")) {
+                    try {
+                        System.out.println("SPOOLOPEN\\t" + mode + "\\t" + (DatasetResolver.parts("OUT", mode, spool) == null));
+                    } catch (UnsupportedOperationException e) {
+                        System.out.println("SPOOLOPEN\\t" + mode + "\\trefused");
+                    }
+                }
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
             }
@@ -772,6 +779,9 @@ def test_a_dummy_reads_empty_and_a_sysout_spools_what_is_written(ran):
     assert ["SPOOL", "7"] in rows  # the spool keeps it (#10086) ...
     assert ["RESPOOL", "0"] in rows  # the next step's DD of that name is a new, empty spool ...
     assert ["EARLIER", "7"] in rows  # ... and the earlier step's spool still holds what it wrote (#10086)
+    # an OPEN INPUT / I-O of a SYSOUT DD is refused by name (IBM refuses it); OUTPUT / EXTEND are not
+    assert [r[2] for r in rows if r[0] == "SPOOLOPEN" and r[1] in ("INPUT", "I-O")] == ["refused", "refused"]
+    assert [r[2] for r in rows if r[0] == "SPOOLOPEN" and r[1] in ("OUTPUT", "EXTEND")] == ["true", "true"]
 
 
 def test_a_temporary_outside_its_life_is_refused_by_name(ran):

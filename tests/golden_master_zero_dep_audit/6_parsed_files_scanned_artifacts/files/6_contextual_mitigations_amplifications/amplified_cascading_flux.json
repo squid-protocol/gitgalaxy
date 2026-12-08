@@ -1321,7 +1321,7 @@
       "powershell/core/ciModule.Tests.ps1": "1 instances",
       "powershell/core/install-powershell.ps1": "71 instances",
       "powershell/core/package-validation.tests.ps1": "6 instances",
-      "powershell/core/packaging.psm1": "361 instances",
+      "powershell/core/packaging.psm1": "422 instances",
       "powershell/core/powershell-native__Install-PowerShellRemoting.ps1": "16 instances",
       "powershell/core/process-pester-results.ps1": "17 instances",
       "powershell/core/pwsh.profile.resource.ps1": "21 instances",

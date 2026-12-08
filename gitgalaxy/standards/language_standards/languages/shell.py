@@ -383,7 +383,7 @@ DEFINITION: dict[str, Any] = {
         "safety": re.compile(
             r"\b(set\s+-(?:[a-zA-Z]*e[a-zA-Z]*|u|o\s+(?:pipefail|errexit|nounset))|trap\s+[^\n]{0,300}(?:ERR|EXIT|INT|TERM))\b|\bcommand\s+-v\b|\$\{[a-zA-Z0-9_]+:[-=?](?:[^{}]|\{[^{}]*\})*\}"
         ),
-        # 7. safety_neg: safety_bypasses (Unsafe Constructs: unquoted variables, eval, network-to-shell piping)
+        # 7. safety_bypasses (Unsafe Constructs: unquoted variables, eval, network-to-shell piping)
         # Unquoted variables, dynamic evaluation, and blind network-to-shell piping.
         "safety_bypasses": re.compile(
             r'\b(eval)\b(?!\s*\()|(?<!")\$(?![\(?])\w+(?!")|\|\|\s*true\b|>\s*/dev/null(?:\s*2>&1)?|\bcurl\s+[^|\n]{1,200}\|[ \t]*(?:bash|sh|zsh)\b'
@@ -407,7 +407,7 @@ DEFINITION: dict[str, Any] = {
             + _ENDW,
             re.M,
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Exported variables and identifiers modifying the global environment.
         # BUG FIX #2730 (api contract): the way a shell script makes a
         # FUNCTION visible to its children is `export -f name`; the old
@@ -645,7 +645,7 @@ DEFINITION: dict[str, Any] = {
         "cleanup": re.compile(
             r"\brm[ \t]+-[a-zA-Z]*f[a-zA-Z]*[ \t]+(?!/(?:[^A-Za-z]|$))\S|\btrap[ \t]+[^\n]{0,300}\bEXIT\b|\bunset\b"
         ),  # #2888 C2: exit terminates (panics_and_aborts owns it); rm flags-with-f on a non-root target destroys external state (#2843; rm -rf / stays high_risk\'s)
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # Physical Reality: local variables represent internal state scope.
         # #2766: contract-level absence. `local`/`typeset`/`declare` scope variables
         # inside functions -- scope is not API visibility; shell has no per-name

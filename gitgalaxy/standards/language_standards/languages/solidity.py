@@ -172,14 +172,14 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # 6. safety (Defensive Checks: assert/try/guards). State reversion, assertions, and defensive modifier usage.
         "safety": re.compile(r"\b(require|assert|revert|modifier|nonReentrant|onlyOwner)\b"),
-        # 7. safety_neg: safety_bypasses (Unsafe Constructs: unchecked, assembly, delegatecall)
+        # 7. safety_bypasses (Unsafe Constructs: unchecked, assembly, delegatecall)
         "safety_bypasses": re.compile(r"\b(unchecked|assembly|delegatecall)\b"),
         # 8. danger: High-Risk Execution. Contract destruction and absolute value termination.
         # #2878 contract C1c: delegatecall runs foreign code in this contract's storage.
         "high_risk_execution": re.compile(r"\b(selfdestruct|suicide|delegatecall)\b"),
         # 9. io: I/O & Network Boundaries. EVM blockchains are closed systems. (Cross-contract calls are mapped as API/Generics).
         "io": None,
-        # 10. api: Public Surface Area. Exposed boundaries to external wallets or contracts.
+        # 10. api (Public / Exported Surface). Exposed boundaries to external wallets or contracts.
         "api": re.compile(r"\b(external|public)\b"),
         # 11. flux: State Mutation. State mutation. Captures array mutators, payable states, and explicit assignment.
         "state_mutation": re.compile(

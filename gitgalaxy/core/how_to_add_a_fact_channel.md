@@ -130,7 +130,7 @@ dialect that predates the channel is not a missing-key error. It then propagates
   (`idx_<name>_file_id`, `idx_<name>_snapshot`).** `record_keeper` creates every registry table in one loop over `CHANNELS` (registry order, so a new
   channel adds no line there). The FK cascade is load-bearing: the idempotent per-snapshot wipe deletes
   `file_data` rows and your children go with them — no explicit DELETE needed.
-- **Insert: add one `FactChannel` entry to `CHANNELS` in `gitgalaxy/core/fact_channels.py` (#3383).**
+- **Insert: add one channel module under `gitgalaxy/core/fact_channels/<name>.py` and one entry in `CHANNELS` in `gitgalaxy/core/fact_channels/__init__.py` (#3383).**
   It names the `table`, the `payload_key`, the `columns` *after* the standard
   `(repo_name, commit_hash, file_id)`, and a `to_row(item)` mapping each payload dict to those
   columns; `record_keeper` loops over the registry and calls `_insert_per_file_child`. (This is for **per-file** facts. The call graph is
@@ -144,16 +144,17 @@ dialect that predates the channel is not a missing-key error. It then propagates
 The master DB is the machine-readable store; two human/LLM-facing reports also carry the fact,
 each rendering **nothing** for a file that has none (so a non-mainframe scan is unchanged):
 
-- **Full audit report (`audit_recorder.py`)** — the VERBOSE forensic JSON. Add one `AuditSection`
-  to `AUDIT_SECTIONS` (payload key, report label, columns as `(label, key)` pairs, `_when(...)` for
-  keys a row carries only when set; `_mainframe_facts_block` iterates the table, #3383) with the FULL
-  detail (every item/edge, mirroring the DB table); it is attached only when non-empty. **This is the golden-master
-  source (`data_galaxy_audit.json`)** — see invariant #2: adding it here DOES move the golden
-  master for any mainframe file in the crucible corpus, so re-bless (`crucible_check.py --update`).
-- **LLM brief (`llm_recorder.py`)** — the TOKEN-OPTIMIZED markdown. Add one `FactLine(key, render)` to
-  `FACT_LINES` (`render(file) -> list[str]`, `[]` unless the file carries the fact; SUMMARISE, e.g. record
-  *roots* with a field count, not the whole tree; `volume=False` for a key that renders but must not make a
-  file a carrier) and, for a repo-wide count bullet, a `FactSummary` in `FACT_SUMMARIES` (#3383). Not golden-mastered.
+- **Full audit report (`audit_recorder.py`)** — the VERBOSE forensic JSON. Declare `audit_section=AuditSection(...)`
+  on the channel's `FactChannel` in `gitgalaxy/core/fact_channels/<name>.py` (payload key, report label, columns as
+  `(label, key)` pairs, `_when(...)` for keys a row carries only when set; `audit_recorder.AUDIT_SECTIONS` is derived
+  from `CHANNELS`, #3383) with the FULL detail (every item/edge, mirroring the DB table); it is attached only when
+  non-empty. **This is the golden-master source (`data_galaxy_audit.json`)** — see invariant #2: adding it here DOES
+  move the golden master for any mainframe file in the crucible corpus, so re-bless (`crucible_check.py --update`).
+- **LLM brief (`llm_recorder.py`)** — the TOKEN-OPTIMIZED markdown. Declare `llm_line=FactLine(key, render)` (and, for
+  a repo-wide count bullet, `llm_summary=FactSummary(key, render)`) on the same `FactChannel` (`llm_recorder.FACT_LINES`
+  and `FACT_SUMMARIES` are derived from `CHANNELS`, #3383; `render(file) -> list[str]`, `[]` unless the file carries the
+  fact; SUMMARISE, e.g. record *roots* with a field count, not the whole tree; `volume=False` for a key that renders but
+  must not make a file a carrier). Not golden-mastered.
 
 ### 5. Restore on delta scans (`state_rehydrator.py`) — NOT optional
 
@@ -175,13 +176,14 @@ SCOPE comment and loader, and `gitgalaxy/recorders/README.md` (the DB schema doc
 registered table) -- a new `FactChannel` without its row and its README paragraph fails there.
 
 It also checks the report and comparison tables against the registry: every per-file `payload_key` needs an
-`AuditSection` in `AUDIT_SECTIONS` and a `FactLine` in `FACT_LINES` (or a listed reason in the test's
-`_NO_AUDIT_SECTION` / `_NO_LLM_LINE`), and a channel the differential compares sets `differential="<SetChannel
-language>"` on its own registry entry (every `SET_CHANNELS` language must be claimed by exactly one channel).
-So the full list of a new channel's edits is: its extractor and tests, its registry entry (which carries the
-schema, insert, restore, `ir_field` and `differential`), one row each in
-`AUDIT_SECTIONS` / `FACT_LINES`, one `SetChannel` / `DraftSection` when compared, and the recipe-table and README
-rows. Those last rows are separate tables the tests check, not generated from the registry (#3383 remaining).
+`audit_section` and `llm_line` on its `FactChannel` (or a listed reason in the test's `_NO_AUDIT_SECTION` /
+`_NO_LLM_LINE`), and a channel the differential compares sets `differential="<SetChannel language>"` on its own
+registry entry (every `SET_CHANNELS` language must be claimed by exactly one channel). So a new channel adds its own
+module under `gitgalaxy/core/fact_channels/<name>.py` (schema, insert, restore, `ir_field`, `differential`,
+`audit_section`, `llm_line`, `llm_summary`) plus one line in `gitgalaxy/core/fact_channels/__init__.py` (`CHANNELS`),
+with no edits to `record_keeper.py`, `state_rehydrator.py`, `audit_recorder.py`, or `llm_recorder.py`. When compared
+by the test tools, it also adds one `SetChannel` / `DraftSection`, plus the recipe-table and README rows (all checked
+by `tests/core_engine/test_fact_channels.py`).
 
 ### 6. Expose it in the IR reader (`tools/cobol_to_cobol/galaxy_ir.py`)
 

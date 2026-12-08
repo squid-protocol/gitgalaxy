@@ -14,9 +14,9 @@
   "chosen": 141,
   "coverage": "proven on 35 scenarios, covering 16/16 paragraphs and 46/48 branches",
   "counts": {
-   "killed": 91,
+   "killed": 92,
    "timeout": 0,
-   "survived": 47,
+   "survived": 46,
    "stillborn": 3,
    "error": 0,
    "pending": 0
@@ -33,6 +33,7 @@
    "0e905d5649",
    "0eb353dff5",
    "0ee09bb108",
+   "0f11e39d14",
    "110b35cdd4",
    "11a2336017",
    "16d5dc5f2f",
@@ -487,30 +488,22 @@
     "line": 1180,
     "before": "Cobol.store(f389_EIBRESP, BigDecimal.valueOf(resp11), false, CS);",
     "after": "/* Cobol.store(f389_EIBRESP, BigDecimal.valueOf(resp11), false, CS); */"
-   },
-   {
-    "id": "0f11e39d14",
-    "op": "DEL",
-    "file": "service/Cobil00cService.java",
-    "line": 640,
-    "before": "DetCics.loadCommarea(s_DFHCOMMAREA, raw);",
-    "after": "/* DetCics.loadCommarea(s_DFHCOMMAREA, raw); */"
    }
   ],
   "inputs": {
    "port": "82c21847cc696e4aa0bd407459869dbc207270f13f068e3ae9b795fcedaa1315",
-   "generator": "a3b014c4bf464f9b9a747fa7de6c6f6071b89f53d60ee4d0f454d13573bdee52",
+   "generator": "9713fd3fc4272e346f55946b1fa20dea2bee55a3ea9be506187e0d074b146773",
    "case": "0d28687d109643406d7f3dcd239457cf3b621e5924c14ab063bffb8a18e51cf6",
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
    "harness": "a4061fde6ece2d9fd0036f52b405bbba30b10d3a8258565c0935610ad3188bfc",
-   "oracle": "d5df8b9938d33ca12402844a8300c2284eba00f0861216e20a4a3aa321a7d97f",
-   "runtime": "68f28c450fb7b94ebaca4e9421ba38d885cdcfeec5963e75bb083eee69a7bde7",
+   "oracle": "5daaf629f1477f33df62561fab1b5a1a6e46efc25e77072093d5389f3b3e0a09",
+   "runtime": "78995522d9640a8006a5cc64d462793fa0fc18dd5c2e29a76e798e90442dcaed",
    "survivors": "104e56733d73c0bc8c2b7082a82d46474f3f1022f6315085070953551f6affe2"
   },
   "components": {
    "generator": {
     "generator:cobolrt/standalone/Sysout.java": "b8bf3643251672baa720fe786dabd33f92d81d6fd8e67271a57cdb2c8b8c8461",
-    "generator:core": "3e9152414b18e522691e66b431b5584e65539d9fac6b23c8e9897bcbfeb41c90",
+    "generator:core": "b83cdd7e36bab4ce00bfd3c1e4117900d74a428fb51f0010656afd75fff67155",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/cics": "582fbb02177f308cebb8ec9f43e0bbfb4dca339f5aca0e7657acc3aced19a3d9",
     "generator:det/cics_common": "a55f2a400f77af7e41d97b0762e788cb6a13210846920e8b2b0a0bba0dd19fd7",
@@ -550,6 +543,16 @@
    "survivors_rerun": 0,
    "fresh": 1,
    "stale": []
+  },
+  "siblings": {
+   "carddemo-billpay-linked": {
+    "case": "a574d4f71e57ba730cef9ee7e1947c1ab4ae55401be09b48603ba00839dd6db5",
+    "ran": 47,
+    "killed": [
+     "0f11e39d14"
+    ],
+    "date": "2026-12-08"
+   }
   }
  }
 }

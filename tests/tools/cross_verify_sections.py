@@ -141,7 +141,19 @@ from collections.abc import Callable
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mainframe_corpus as mc  # noqa: E402
-from cross_verify import FIXED_FORMAT_RULES, load_key, parse_answers, truth_path, write_truth  # noqa: E402
+from cross_verify import (  # noqa: E402
+    FIXED_FORMAT_RULES,
+    answer_method,
+    load_key,
+    mark_run,
+    method_mix,
+    model_id,
+    parse_answers,
+    rates_md,
+    review_record,
+    truth_path,
+    write_batch,
+)
 from key_text import read_key_text  # noqa: E402 -- #3869: independent of the engine's decoder
 
 REPO_ROOT = mc.REPO_ROOT
@@ -2756,7 +2768,7 @@ def layouts_plan(key: dict[str, Any], repo: Path, seed: int) -> dict[str, dict[s
                 chosen.append(rel)
         recall = sorted(cands)
         rng.shuffle(recall)
-        plan[task] = {"mode": "sample", "budget": LAYOUT_SAMPLE_ROWS,
+        plan[task] = {"mode": "sample", "seed": seed, "budget": LAYOUT_SAMPLE_ROWS,
                       "files": sorted(chosen + recall[:LAYOUT_RECALL])}  # fmt: skip
     return plan
 
@@ -3323,6 +3335,8 @@ def grade(truth: dict[str, Any], answers: dict[str, Any], repo: Path) -> dict[st
         else reviewer_facts(answers, repo)
     )
     out: dict[str, Any] = {"tasks": {}, "disagreements": []}
+    # #9240: the line-window suites (lineage, plimoves) ask only about statements that start inside a window.
+    bounds = {_wid(w): (w["from"], w["to"]) for w in truth.get("windows", [])}
     for task, per_file in truth["facts"].items():
         if task in CORPUS_WIDE and not truth.get("wide"):
             continue
@@ -3330,6 +3344,14 @@ def grade(truth: dict[str, Any], answers: dict[str, Any], repo: Path) -> dict[st
         agree = asked = 0
         for p in sorted(paths):
             want, have = set(per_file.get(p, [])), got[task].get(p, set())
+            if p in bounds:
+                # A reviewer-only row on a line outside the window was never asked. A key row is never set
+                # aside, nor is a row with no line (L0).
+                lo, hi = bounds[p]
+                outside = {i for i in have - want if _line_of(i) and not lo <= _line_of(i) <= hi}
+                have = have - outside
+                for item in sorted(outside):
+                    out.setdefault("out_of_window", []).append({"id": f"{task}:{p}::{item}", "task": task})
             for item in sorted(want | have):
                 asked += 1
                 if item in want and item in have:
@@ -3347,6 +3369,47 @@ def grade(truth: dict[str, Any], answers: dict[str, Any], repo: Path) -> dict[st
     return out
 
 
+# suite -> the `sample_census` section holding the plan its batches are cut from.
+SAMPLE_PLANS = {
+    "lineage": "data_moves",
+    "plicalls": "pli_calls",
+    "plimoves": "pli_moves",
+    "pliresources": "pli_resources",
+    "pliuow": "pli_uow",
+    "records": "records",
+    "bms": "bms",
+    "dsns": "dsns",
+    "layouts": "layouts",
+    "plilayouts": "pli_layouts",
+    "runners": "runners",
+}
+
+
+def _plan_params(plan: dict[str, Any]) -> dict[str, Any]:
+    """A stored plan without what it drew (the file and window lists stay in the plan itself)."""
+    return {
+        k: _plan_params(v) if isinstance(v, dict) else v
+        for k, v in plan.items()
+        if k not in ("files", "windows", "included")
+    }
+
+
+def sample_rule(key: dict[str, Any], truth: dict[str, Any]) -> dict[str, Any]:
+    """How this batch's questions were drawn: the suite's stored plan, else every file."""
+    suite = truth.get("suite", "channels")
+    rule: dict[str, Any] = {"suite": suite, "batch": truth["batch"], "of": truth.get("of")}
+    stored = key.get("sample_census", {}).get(SAMPLE_PLANS.get(suite, ""), {})
+    if stored.get("plan"):
+        rule["plan"] = _plan_params(stored["plan"])
+        if stored.get("extensions"):
+            rule["extensions"] = stored["extensions"]
+    elif suite in SAMPLE_PLANS:
+        rule["plan"] = "not stored in the key"
+    else:
+        rule["census"] = "every file"
+    return rule
+
+
 def sign(
     key: dict[str, Any],
     truth: dict[str, Any],
@@ -3354,6 +3417,7 @@ def sign(
     rulings: dict[str, Any],
     by: str,
     at: str | None = None,
+    review: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     unruled = [d["id"] for d in g["disagreements"] if d["id"] not in rulings]
     if unruled:
@@ -3427,6 +3491,7 @@ def sign(
             "suite": truth.get("suite", "channels"),
             "tasks": g["tasks"],
             "rulings": {i: rulings[i] for i in sorted(rulings)},
+            **({"review": review} if review else {}),
         }
     )
     if truth.get("windows"):
@@ -3591,6 +3656,7 @@ def main() -> int:
         )
         if name == "sign":
             s.add_argument("--by", required=True)
+            s.add_argument("--model", required=True, type=model_id, help="the reviewer's model id (#9240)")
     args = ap.parse_args()
 
     (corpus,) = mc.select([args.corpus])
@@ -3677,8 +3743,8 @@ def main() -> int:
                 d = args.out / f"batch_{i:02d}"
                 d.mkdir(parents=True, exist_ok=True)
                 brief, truth = render_plimoves(key, staged, ws, i, len(groups))
-                (d / "brief.md").write_text(brief, encoding="utf-8")
-                write_truth(d, truth, args.truth_out)
+                truth["sample_rule"] = sample_rule(key, truth)  # as cut: a plan can be re-cut
+                write_batch(d, brief, truth, args.truth_out)
                 print(f"{d}: {len(ws)} windows, {sum(len(v) for v in truth['facts']['moves'].values())} key facts")
             return 0
         if suite == "pliresources":
@@ -3750,8 +3816,8 @@ def main() -> int:
                 d = args.out / f"batch_{i:02d}"
                 d.mkdir(parents=True, exist_ok=True)
                 brief, truth = render_lineage(key, staged, fs, ws, i, len(groups))
-                (d / "brief.md").write_text(brief, encoding="utf-8")
-                write_truth(d, truth, args.truth_out)
+                truth["sample_rule"] = sample_rule(key, truth)  # as cut: a plan can be re-cut
+                write_batch(d, brief, truth, args.truth_out)
                 n = sum(len(v) for t in truth["facts"].values() for v in t.values())
                 print(f"{d}: {len(fs)} IMS files, {len(ws)} windows, {n} key facts")
             return 0
@@ -3800,8 +3866,8 @@ def main() -> int:
                 "runners": render_runners,
             }.get(suite, render)
             brief, truth = make(key, staged, batch, i, len(packed))
-            (d / "brief.md").write_text(brief, encoding="utf-8")
-            write_truth(d, truth, args.truth_out)
+            truth["sample_rule"] = sample_rule(key, truth)  # as cut: a plan can be re-cut
+            write_batch(d, brief, truth, args.truth_out)
             n = sum(len(v) for t in truth["facts"].values() for v in t.values())
             print(f"{d}: {len(batch)} files, {n} key facts")
         return 0
@@ -3809,8 +3875,9 @@ def main() -> int:
     truth = json.loads(truth_path(args.dir, args.truth_dir).read_text(encoding="utf-8"))
     root = Path(truth["root"])
     answers = parse_answers((args.dir / "answers.json").read_text(encoding="utf-8"))
+    answer_method(answers)
     if args.cmd == "grade":
-        g = grade(truth, answers, root)
+        g = mark_run(grade(truth, answers, root), truth)
         (args.dir / "grade.json").write_text(json.dumps(g, indent=2) + "\n", encoding="utf-8")
         lines = [
             f"# Section census: {corpus['name']} batch {truth['batch']}",
@@ -3821,7 +3888,10 @@ def main() -> int:
         lines += [f"| {t} | {v['agree']} | {v['asked']} |" for t, v in g["tasks"].items()]
         lines += ["", f"**{len(g['disagreements'])} disagreement(s)**:", ""]
         lines += [f"- `{d['id']}` -- key: {d['key']}, reviewer: {d['reviewer']}" for d in g["disagreements"]]
-        md = "\n".join(lines) + "\n"
+        if g.get("out_of_window"):
+            lines += ["", f"**{len(g['out_of_window'])} outside the window** (not asked, no ruling needed):", ""]
+            lines += [f"- `{d['id']}`" for d in g["out_of_window"]]
+        md = "\n".join(lines) + "\n" + rates_md(args.dir, g)
         (args.dir / "grade.md").write_text(md, encoding="utf-8")
         print(md)
         return 0 if not g["disagreements"] else 1
@@ -3871,9 +3941,11 @@ def main() -> int:
     g = grade(current, answers, root)
     rulings_path = args.dir / "rulings.json"
     rulings = json.loads(rulings_path.read_text(encoding="utf-8")) if rulings_path.is_file() else {}
-    signed = sign(key, truth, g, rulings, args.by)
+    review = review_record(args.dir, truth, answers, args.model, truth.get("sample_rule") or sample_rule(key, truth))
+    signed = sign(key, truth, g, rulings, args.by, review=review)
     (REPO_ROOT / corpus["answer_key"]).write_text(json.dumps(signed, indent=2) + "\n", encoding="utf-8")
     print(f"{corpus['answer_key']}: batch {truth['batch']} signed by {args.by} ({len(truth['files'])} files)")
+    print(f"how the signed reviews were made: {method_mix(signed['section_census'])}")
     return 0
 
 

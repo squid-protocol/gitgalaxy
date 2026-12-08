@@ -2,7 +2,9 @@
 
 # CICS Command Specification (`gitgalaxy/standards/cics`)
 
-### One declarative specification for the `EXEC CICS` commands—driving the translator, the Java runtime, the C oracle stub, and the readiness scanner.
+[GitGalaxy](../../../README.md) / [gitgalaxy](../../README.md) / [standards](../README.md) / **cics**
+
+This folder holds one declarative specification of the `EXEC CICS` commands, read by the translator, the Java runtime, the C oracle stub and the readiness scanner.
 
 `gitgalaxy/standards/cics/` is the single source of truth for how GitGalaxy parses, translates,
 executes, and refuses `EXEC CICS` commands. Every command entry declares its status (`modelled`,
@@ -67,7 +69,7 @@ python -m gitgalaxy.standards.cics regen
 | You ask | `gitgalaxy/standards/cics` gives you |
 |---|---|
 | *How do you keep the Java runtime and the C oracle stub from disagreeing on `DFHRESP` numbers or abend codes?* | [`resp.py`](resp.py) defines `DFHRESP`, condition aliases (`DSIDERR` = `FILENOTFOUND`), and `CONDITION_ABEND` (`AEI0`..`AEY9`) once; [`cli.py`](cli.py) renders both [`CicsSpec.java`](../../tools/cobol_to_java/CicsSpec.java) and `tests/equivalence/cics/ggcics_spec.h`. |
-| *What happens when a COBOL program uses a CICS option we haven't modelled yet (e.g. `READ UPDATE NOSUSPEND` or `GETMAIN SHARED`)?* | Every `Command` in [`commands/`](commands/) lists the `options` it honours (`Arg`) and the ones it `refused` by name (`Refusal`). Both the `det` translator and `equivalence_cics.py` read the same spec entry and refuse the option by name with the same message. |
+| *What happens when a COBOL program uses a CICS option we haven't modelled yet (e.g. `READ UPDATE NOSUSPEND` or `GETMAIN SHARED`)?* | Every `Command` in [`commands/`](commands/) lists the `options` it honors (`Arg`) and the ones it `refused` by name (`Refusal`). Both the `det` translator and `equivalence_cics.py` read the same spec entry and refuse the option by name with the same message. |
 | *How are mutually exclusive or required option combinations enforced?* | `Group` rules (`required`, `one_of`, `at_most_one`, `requires`) in [`model.py`](model.py) validate option combinations structurally before code generation. |
 | *Where are the differences from IBM z/OS documented?* | Every modelled command or refusal links to its X-family entry in [`docs/language_status/register/`](../../../docs/language_status/register/) (rendered to [`oracle_assumptions.md`](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/oracle_assumptions.md)), and `python -m gitgalaxy.standards.cics check` verifies that option refusals match their command's register entry. |
 

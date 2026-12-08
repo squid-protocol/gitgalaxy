@@ -321,3 +321,27 @@ def test_evidence_plan_runs_from_the_lane_sparse_tree(tmp_path):
     assert set(kv) == {k for k, v in lane_outs.items() if "steps.db2parts" in v}
     assert json.loads(kv["records_matrix"])[0].startswith("1/")
     assert 25 <= int(json.loads(kv["sweep_timeout"])) <= plan.EVIDENCE_CEILING
+
+
+def test_measured_timeout_minutes_raises_from_history_and_respects_bounds():
+    # Fewer than min_obs observations leaves the static base untouched.
+    assert sp.measured_timeout_minutes(20, [25.0, 26.0], floor=20, ceiling=45) == 20
+    # 3+ observations raise above worst * 1.3 and worst + 4, clamped to ceiling.
+    assert sp.measured_timeout_minutes(20, [18.0, 21.0, 19.0], floor=20, ceiling=45) == 28  # ceil(21 * 1.3) = 28
+    assert sp.measured_timeout_minutes(20, [38.0, 40.0, 39.0], floor=20, ceiling=45) == 45  # ceiling
+    # Never lowers below base even when measured walls are fast.
+    assert sp.measured_timeout_minutes(25, [5.0, 6.0, 7.0], floor=20, ceiling=45) == 25
+
+
+def test_doom_plan_raises_timeout_from_measured_shard_walls():
+    import crucible_shard_plan as csp
+
+    ports = [f"p{i}" for i in range(8)]
+    loc = {p: 100_000 for p in ports}
+    base = csp.doom_plan(loc, ports)
+    raised = csp.doom_plan(loc, ports, walls=[21.0, 22.0, 20.5])
+    assert raised["timeout"] >= 29  # ceil(22 * 1.3) = 29, capped at DOOM_TIMEOUT_CEILING=30
+    assert raised["timeout"] >= base["timeout"]
+    assert "--doom --history-runs 10" in (ROOT / ".github" / "workflows" / "doom-rosetta.yml").read_text(
+        encoding="utf-8"
+    )

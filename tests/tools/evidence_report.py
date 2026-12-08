@@ -1359,7 +1359,8 @@ def preface(rep: dict[str, Any]) -> list[str]:
             "re-sweep makes it current again. A change to the program itself (its port, case, corpus pin, declared "
             "differences or options) is not shown as stale: the level drops, as the old measurement no longer describes "
             "it. A stale level is never a current one: the summary counts them apart, and the release gate "
-            "(`evidence_report.py --check --live`) fails while any program's level is stale. The translation survey is "
+            "(`tests/tools/release_evidence_gate.py`) requires a refresh merged at most 7 days before the tag "
+            "(named in the release note). The translation survey is "
             "fingerprinted too (the det translator, the CICS spec and the core modules it reads): when the translator "
             "in the tree differs from the one the survey ran, every level above L0 is stale on `translator` until the "
             "translation is surveyed again, and the summary counts those apart."
@@ -1409,7 +1410,8 @@ def survey_lines(rep: dict[str, Any]) -> list[str]:
         f"> **Stale survey.** The translation survey ran at commit `{_n(sv.get('sha'))}` and {st['why']}: the "
         f"translator in the tree has fingerprint `{st['now'][:12]}`. The {n} programs at L1 and above are shown as their "
         "last measured level (`*`, stale on `translator`) until the translation is surveyed again (the nightly "
-        "evidence refresh does it); the release gate (`evidence_report.py --check --live`) fails meanwhile.",
+        "evidence refresh does it); the release gate (`tests/tools/release_evidence_gate.py`) requires a recent "
+        "refresh merged at most 7 days before the tag.",
         "",
     ]
 
@@ -1724,9 +1726,10 @@ def render_index(reports: list[dict[str, Any]]) -> str:
         "(`.github/workflows/evidence-refresh.yml`) regenerates them on every push to main (and nightly) and publishes "
         "them here. Per-PR CI only prints "
         "the level changes a PR would cause in its job summary (`evidence_report.py --deltas --live`; advisory, never a "
-        "failure). A release tag is gated on `evidence_report.py --check --live` being clean AND on every level being "
-        "current: a `(k stale)` cell is a level last measured against an earlier harness or oracle (marked `*` in the "
-        "report), kept instead of counted as 0, and it fails the gate until the scheduled re-sweep refreshes it. The schema check "
+        "failure). A release tag is gated on `tests/tools/release_evidence_gate.py` (a refresh merged at most 7 days "
+        "before the tag, named in the release note): a `(k stale)` cell is a level last measured against an earlier "
+        "harness or oracle (marked `*` in the report), kept instead of counted as 0 until the scheduled re-sweep "
+        "refreshes it. The schema check "
         "(`test_committed_report_validates`), the evidence-record staleness check and the det-sweep baseline stay "
         "blocking in every PR; a PR still re-runs the proof of a record it makes stale.",
         "",
@@ -1831,9 +1834,8 @@ def deltas_markdown(live: bool = False) -> str:
     now = [new["summary"] for _e, _old, new in built]
     n = sum(s["programs"] for s in now)
     lines += [
-        f"Levels now: {n - len(sl)} current, {len(sl)} stale (last measured, awaiting a re-check; the release gate "
-        + ("fails" if sl else "would pass on levels")
-        + "). "
+        f"Levels now: {n - len(sl)} current, {len(sl)} stale (last measured, awaiting a re-check; "
+        "release tags require a refresh within 7 days via `tests/tools/release_evidence_gate.py`). "
         + "; ".join(
             f"{lv}+: {sum(plus(s, lv) for s in now)} ({sum(plus(s, lv, 'histogram_stale') for s in now)} stale)"
             for lv in ("L3", "L4")
@@ -1843,7 +1845,7 @@ def deltas_markdown(live: bool = False) -> str:
     ss = stale_surveys(built) if live else []
     if ss:
         lines += [
-            "The translation survey is stale (the release gate fails): "
+            "The translation survey is stale (awaiting nightly refresh; release tags require a refresh within 7 days): "
             + "; ".join(f"{e} (surveyed at {sha[:12]}: {why})" for e, sha, why in ss),
             "",
         ]

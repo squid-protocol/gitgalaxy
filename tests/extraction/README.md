@@ -1,4 +1,6 @@
-### Structural Extraction Gauntlets
+# Structural Extraction Gauntlets
+
+[GitGalaxy](../../README.md) / [tests](../README.md) / **extraction**
 
 This directory contains the adversarial test suite for GitGalaxy's universal extraction engine
 — the rules that pull function names, class names, arguments, and dependency paths out of raw
@@ -6,8 +8,8 @@ source text without an AST.
 
 Building a parser without an Abstract Syntax Tree (AST) means naive regular expressions can
 easily match the wrong thing or, worse, hang on nested logic via catastrophic backtracking
-(ReDoS). This suite exists to check that the heuristic **blAST Engine** isolates exact
-structural identifiers across 30+ languages and survives adversarial or pathological
+(ReDoS). This suite exists to check that the engine isolates exact
+structural identifiers in each language tested here and survives adversarial or pathological
 formatting without either failure mode.
 
 **Note:** most languages' cases have since migrated out of the four dict files below into

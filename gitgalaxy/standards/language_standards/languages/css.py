@@ -115,7 +115,7 @@ DEFINITION: dict[str, Any] = {
         # =====================================================================
         "args": None,
         # 3. structural_boundaries (Structural Keywords)
-        # Structural boundaries. EXCLUDES: Access modifiers (none in CSS) and !important (freeze_hits).
+        # Structural boundaries. EXCLUDES: Access modifiers (none in CSS) and !important (Immutability).
         # BUG FIX: all 8 at-rule alternatives are `@`-prefixed -- same
         # leading-\b bug as branch above. None ever matched.
         "structural_boundaries": re.compile(
@@ -152,7 +152,7 @@ DEFINITION: dict[str, Any] = {
             r"@supports\b|\bvar\([^,]+,\s*(?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*\)|\b(?:minmax|clamp)\s*\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*\)|\bcontain\s*:\s*(?:strict|content|paint|layout)\b",
             re.I,
         ),
-        # 7. safety_neg: safety_bypasses (Unsafe Constructs: universal selectors and ID overrides)
+        # 7. safety_bypasses (Unsafe Constructs: universal selectors and ID overrides)
         # Universal selectors and high-specificity ID overrides.
         "safety_bypasses": re.compile(r"^[ \t]*\*|^[ \t]*#[\w-]+\s*(?:[:.[>+~][^{;]*)?\{", re.M | re.I),
         # 8. danger (High-Risk Execution / System Calls)

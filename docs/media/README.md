@@ -1,6 +1,12 @@
 # What GitGalaxy does, shown
 
-Short animations of the engine at work. **Every frame is rendered from real engine output:**
+[GitGalaxy](../../README.md) / [docs](../README.md) / **media**
+
+This folder holds short animations of the engine at work, with how each one is made and the command that regenerates it.
+
+What each film shows is told in [docs/how-it-works.md](../how-it-works.md).
+
+**Every frame is rendered from real engine output:**
 - the generators scan the code with this repository's engine;
 - they take the function's actual database row or the scan's graph output;
 - they locate each highlighted token with the engine's own per-language rules, matched on the engine's comment-free
@@ -15,7 +21,7 @@ One function in a terminal. The engine:
 1. detects the language;
 2. finds the function's name and arguments;
 3. counts each keyword family (branches, structural keywords, pointers, state changes, public surface, defensive
-   checks, I/O and so on), shown as coloured highlights flowing into the function's record;
+   checks, I/O and so on), shown as colored highlights flowing into the function's record;
 4. takes a second pass for size and comments;
 5. produces the yes/no fingerprint of which keyword families are present, and the function's archetype.
 
@@ -60,7 +66,7 @@ functions have it and its level (= number of families present):
 | 7 | + class / struct declarations | 33,581 | 8 |
 
 **The whole family:** the 200 commonest shapes appear around the chain. They hold 3,449,456 functions, 49.7% of
-6,936,799, across levels 0–10. From here every dot, the chain's included, is unlabelled and sized by the number of
+6,936,799, across levels 0–10. From here every dot, the chain's included, is unlabeled and sized by the number of
 functions that share its shape.
 
 **Alternate parentage:** light grey dotted lines show it, 219 links in all: 148 of the 200 shapes could also have grown
@@ -81,7 +87,7 @@ plain grey. The film ends on the lattice map alone, with no history.
 The 571 repositories and 56 languages are counted from the population DB: those with at least one function of 3+
 lines. The scan had 745 targets.
 
-Colours and layout:
+Colors and layout:
 - At the end every circle has the same purple and transparency; the chain is traced only by its white links.
 - Alternate parents are subtle grey dotted lines, and the chain's own are soft violet.
 - The film is portrait (1280 × 1440), and each level's column is packed so circles do not overlap. Sizes stay
@@ -109,7 +115,7 @@ GitGalaxy's scan of each:
 Codex's shape share covers only its 6 functions of ≥ 3 lines (its style packs many 1–2 line functions).
 
 **Caption (keep it):**
-- Across all 10 jobs, a program's nearest same-job neighbour was written by the same model 42 of 50 times (84%,
+- Across all 10 jobs, a program's nearest same-job neighbor was written by the same model 42 of 50 times (84%,
   chance 28%). That result is exploratory.
 - Inside one shared codebase the model's handwriting mostly disappears: temporal-crucible WILD, Sonnet vs Opus,
   AUC 0.57, within chance.
@@ -218,7 +224,7 @@ CardDemo is Apache-2.0, © Amazon.com, Inc. or its affiliates.
 The whole path of one real scan, from `pip install` to the reports.
 
 1. The terminal shows the two commands. Then the scan's own log lines appear when the scan wrote them.
-2. The tree shows one tile per file, grouped into its top-level folder. Each tile is coloured by the language the
+2. The tree shows one tile per file, grouped into its top-level folder. Each tile is colored by the language the
    engine read it as, or grey if the scan left it out.
 3. The tiles pour into a flow:
    - files on disk, through the three stages that leave files out;
@@ -238,7 +244,7 @@ surface; its terminal window stays dark.
 
 **Target:** [language-crucible](https://github.com/squid-protocol/language-crucible) at `197cbc5` (2026-11-06), with
 its `data/` folder as the scan root. Scanning the repository root instead leaves out 2,757 files: each
-`data/<language>/<project>` folder ships its own upstream licence, so the vendored-copy detector (#4545) rightly reads
+`data/<language>/<project>` folder ships its own upstream license, so the vendored-copy detector (#4545) rightly reads
 it as a copy of another project.
 
 | | files |
@@ -267,7 +273,7 @@ What the picture shows along the way:
 - **Tcl gap:** most of the `tcl/` folder is grey. SQLite's 114 `.test` files are Tcl scripts that no language claims
   yet.
 - **Exclusion label:** the "System Exclusion, Hidden Directory, or Dynamic Ignored Dir" reason also covers
-  vendored-copy and licence-file exclusions. That is why the first gate is labelled "Path rules" rather than by that
+  vendored-copy and license-file exclusions. That is why the first gate is labeled "Path rules" rather than by that
   reason.
 
 [GIF](scan-flow.gif) · [MP4](scan-flow.mp4)
@@ -281,7 +287,7 @@ purpose so that all 64 names fit, staggered in three columns, and each label car
 "files read" bar the flow stays to scale. The non-code formats keep their hue, muted, and are bracketed as "structure
 only" and "counted only".
 
-The grey branch opens into the reasons the engine recorded, grouped into families (the 186 hidden, ignored, licence or
+The grey branch opens into the reasons the engine recorded, grouped into families (the 186 hidden, ignored, license or
 vendored files, the 142 with no language for their extension, and so on). A gold branch shows what still happens to
 left-out files, as traced in the engine:
 - **X-Ray:** the binary sweep (`run_xray_audit`) walks the disk itself and sees most left-out files. Here it found 63

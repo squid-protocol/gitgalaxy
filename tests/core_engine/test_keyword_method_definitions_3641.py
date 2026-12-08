@@ -290,3 +290,67 @@ def test_an_object_literal_member_reads_its_own_args_and_calls(lang):
     assert _names(lang, code) == ["if"]
     assert functions[0]["args_count"] == 2
     assert functions[0]["calls_out_to"] == ["run"]
+
+
+# #10124: headers whose braces are followed by text the old guess did not know, or that run past its 500 characters
+BRACED_HEADERS = [
+    "class A extends mix({ a: 1 }).Base {",
+    "class A extends (x || {} || y) {",
+    "class A extends (c ? {} : B) {",
+    "class A extends f({ a: 1 } as any) {",
+    "class A extends mix({ go2() { run(); } }) {",
+    "class A extends B<{ a: 1 } | null> {",
+    "class A extends B<{ a: 1 }[]> {",
+    "class A<T extends { x: number; y: string }> {",
+    "class A extends (a < b ? X : Y) {",
+    "class A extends mix({ a: n < 1 }) {",
+    "class A extends mix(1 << 2) {",
+    "class A extends mix({\n  a: 1,\n  b: 2\n}) {",
+    "class A extends mix({ " + ", ".join(f"k{i}: {i}" for i in range(80)) + " }) {",
+]
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_every_braced_header_keeps_and_owns_its_keyword_method(lang):
+    for header in BRACED_HEADERS:
+        code = f"{header}\n  if(a) {{\n    return a;\n  }}\n}}\nfunction free(z) {{\n  return z;\n}}\n"
+        parents = {f["name"]: f.get("parent_class_name") for f in _scan(lang, code)[0]}
+        assert parents.get("if", "missing") == "A", header
+        assert parents["free"] is None, header
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_an_anonymous_class_expression_with_a_braced_header_keeps_its_keyword_method(lang):
+    assert "if" in _names(lang, "const A = class extends (x || {}) {\n  if(a) {\n  }\n};\n")
+
+
+def test_a_braced_header_does_not_make_a_javascript_method_a_branch():
+    def branches(header: str) -> int:
+        code = f"{header}\n  if(a) {{\n    return a;\n  }}\n}}\n"
+        return StructuralExtractor("javascript", LANGUAGE_DEFINITIONS).splice(code, "")["equations"]["branch"]
+
+    for header in BRACED_HEADERS:
+        # a ternary in the header is a real decision; the method is not
+        assert branches(header) == int(" ? " in header), header
+
+
+def test_an_interface_header_with_braces_keeps_its_keyword_signature():
+    for header in ("interface I<T = { a: 1 } | null> {", "interface I extends J<{ a: 1 }[]> {"):
+        assert _names("typescript", f"{header}\n  if(a: number): void;\n}}\n") == ["if"], header
+
+
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize(
+    "code",
+    [
+        "const v = (<p>pick a class today</p>)\nfunction f(a) {\n  if (a) {\n  }\n}\n",
+        "function g() {\n  h(<p>a class apart</p>)\n}\nfunction f(a) {\n  if (a) {\n  }\n}\n",
+        "declare class A;\n{\n  if (a) {\n  }\n}\n",
+    ],
+)
+def test_a_class_word_that_opens_no_body_does_not_reach_a_later_block(lang, code):
+    assert not {f["name"] for f in _scan(lang, code)[0]} & set(KEYWORDS)
+
+
+def test_unclosed_class_headers_stay_linear():
+    assert_scales_linearly(lambda n: _ts_js_keyword_methods("class A<( if(a) {} " * n, "typescript"), 500, 4000)

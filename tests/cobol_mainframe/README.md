@@ -2,7 +2,7 @@
 
 # COBOL & Mainframe Modernization Test Suite (`tests/cobol_mainframe`)
 
-### Over 8,500 tests (collected 2026-10-29) pinning fact extraction, the CICS command spec, deterministic translation, equivalence proofs, mutation scores, and zero-leakage readiness reports.
+[GitGalaxy](../../README.md) / [tests](../README.md) / **cobol_mainframe**
 
 This directory tests GitGalaxy's mainframe modernization and CICS-to-Java stack:
 [`gitgalaxy/tools/cobol_to_java/`](../../gitgalaxy/tools/cobol_to_java/README.md),
@@ -15,14 +15,14 @@ live IBM Db2 Community Edition container.
 
 <table>
 <tr>
-<td align="center" width="190"><h2>8,573</h2></td>
-<td align="center" width="190"><h2>426</h2></td>
+<td align="center" width="190"><h2>13,843</h2></td>
+<td align="center" width="190"><h2>550</h2></td>
 <td align="center" width="190"><h2>6 + 1</h2></td>
 <td align="center" width="190"><h2>9</h2></td>
 </tr>
 <tr>
-<td align="center" valign="top"><sub><strong>tests collected (2026-10-29)</strong><br /><code>pytest --collect-only tests/cobol_mainframe/</code><br /><em><a href="#quickstart">run the suite</a> · unit, differential &amp; E2E</em></sub></td>
-<td align="center" valign="top"><sub><strong>test modules in this directory</strong><br />covering extraction, <code>det</code>, CICS &amp; proofs<br /><em><a href="#test-index-by-subsystem">test index</a> · plus <code>tests/equivalence/</code></em></sub></td>
+<td align="center" valign="top"><sub><strong>tests collected (2026-12-06)</strong><br /><code>pytest --collect-only tests/cobol_mainframe/</code><br /><em><a href="#quickstart">run the suite</a> · unit, differential &amp; E2E</em></sub></td>
+<td align="center" valign="top"><sub><strong>test modules in this directory (2026-12-06)</strong><br />covering extraction, <code>det</code>, CICS &amp; proofs<br /><em><a href="#test-index-by-subsystem">test index</a> · plus <code>tests/equivalence/</code></em></sub></td>
 <td align="center" valign="top"><sub><strong>burned estates + CICS crucible</strong><br />estate programs on the <a href="https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/progress.md">progress page</a> + 63 crucible trap programs<br /><em><a href="#real-corpora-answer-keys-and-differential-gates">pinned corpora</a> · <code>crucible_pins.toml</code></em></sub></td>
 <td align="center" valign="top"><sub><strong>CI ratchets in <code>pr_gates.py</code></strong><br />cics-spec, ports, port-surface, estate, fact-crosscheck, completeness, ground-truth, det-mutation, time<br /><em><a href="#ci-gates-and-ratchets">ratchets</a> · zero regressions</em></sub></td>
 </tr>
@@ -113,7 +113,7 @@ Tests pinning [`gitgalaxy/tools/cobol_to_cobol/`](../../gitgalaxy/tools/cobol_to
 Beyond synthetic fixtures, the suite gates against pinned real mainframe estates (`corpora.json` and `tests/crucible_pins.toml`):
 
 - **`corpora.json` & `test_mainframe_corpus.py`:** Manages local clones and committed CI excerpts (`refraction_excerpts/`, each with its `SOURCE.md` provenance) for eight corpora: `zopeneditor-sample`, `cics-banking-sample-application-cbsa`, `aws-mainframe-modernization-carddemo`, `cics-genapp`, `zecs`, `dsf`, `dbb-mortgage-application`, and `cics-async-api-credit-card-application-example`.
-- **Answer keys (`answer_key/` & `test_cobol_answer_key.py`):** Hand-verified ground-truth manifests, one `<corpus>.json` per corpus above (see [`answer_key/README.md`](answer_key/README.md)).
+- **Answer keys (`answer_key/` & `test_cobol_answer_key.py`):** Ground-truth manifests checked by LLM reviewers against the source (no human sign-off), one `<corpus>.json` per corpus above (see [`answer_key/README.md`](answer_key/README.md)).
 - **Forge ↔ Engine differential (`test_refraction_differential.py`):** Runs `tests/tools/refraction_differential.py --ci` to verify that every difference between the `cobol_to_cobol` extractors and the core engine DB has an explained cause code and matches the answer keys (**0 unexplained deltas**).
 - **Ground-truth & fact cross-check ledgers (`test_ground_truth_ledger.py`, `test_fact_crosscheck.py`):** Ensures `GalaxyIR` facts, the `<key>_skeleton.json` exports, and the `det` parser agree across the burned estates (`ground_truth_ledger.json`, `fact_crosscheck_ledger.json`).
 - **Clean-room output snapshot (`test_refraction_snapshot.py`):** Diffs the full generated clean-room and Spring Boot output on committed excerpts against `refraction_snapshot/excerpts/`.

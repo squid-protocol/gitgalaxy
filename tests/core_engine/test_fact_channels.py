@@ -1,5 +1,5 @@
 """
-#3383: the fact-channel registry (gitgalaxy/core/fact_channels.py).
+#3383: the fact-channel registry (gitgalaxy/core/fact_channels/).
 
 The persist (record_keeper) and restore (state_rehydrator) seams iterate CHANNELS, so
 these pin what a registry entry must satisfy for both to work, for every entry:
@@ -808,7 +808,7 @@ def test_every_channel_table_is_in_the_recorders_readme():
 
 def test_the_core_readme_points_at_the_registry():
     text = _CORE_README.read_text(encoding="utf-8")
-    assert "core/fact_channels.py" in text and "how_to_add_a_fact_channel.md" in text
+    assert "core/fact_channels/" in text and "how_to_add_a_fact_channel.md" in text
 
 
 # The recorders and the differential (#3383): their section tables are checked against the registry.
@@ -869,3 +869,26 @@ def test_a_fresh_db_has_every_channel_table_and_index(tmp_path):
         assert channel.table in names, channel.name
         for statement in channel.indexes:
             assert statement.split()[5] in names, statement
+
+
+def test_every_channel_lives_in_its_own_module_under_fact_channels_package():
+    pkg_dir = Path(__file__).resolve().parents[2] / "gitgalaxy" / "core" / "fact_channels"
+    assert pkg_dir.is_dir(), "fact_channels must be a package with one module per channel (#3383)"
+    modules = {p.stem for p in pkg_dir.glob("*.py") if not p.name.startswith("_")}
+    assert modules == {c.name for c in CHANNELS}
+
+
+def test_recorder_section_tables_are_derived_from_the_channel_registry():
+    from gitgalaxy.core import fact_channels as fc
+    from gitgalaxy.recorders import audit_recorder, llm_recorder
+
+    assert audit_recorder.AUDIT_SECTIONS is fc.AUDIT_SECTIONS
+    assert llm_recorder.FACT_LINES is fc.FACT_LINES
+    assert llm_recorder.FACT_SUMMARIES is fc.FACT_SUMMARIES
+    for channel in CHANNELS:
+        if channel.audit_section is not None:
+            assert channel.audit_section.key == channel.payload_key, channel.name
+        if channel.llm_line is not None:
+            assert channel.llm_line.key == channel.payload_key, channel.name
+        if channel.llm_summary is not None:
+            assert channel.llm_summary.key == channel.payload_key, channel.name

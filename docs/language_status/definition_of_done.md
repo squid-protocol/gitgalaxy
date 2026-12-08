@@ -17,7 +17,9 @@ run in the oracle; every other utility step or command is refused by name, in th
 **Out of scope or parked** (state of 2026-10-09; recheck before quoting):
 
 - Other languages (PL/I, HLASM, REXX, JCL, BMS, Easytrieve): epic #4515 (open). One assembler routine is translated and proven (register A1), as a case, not a capability.
-- IDMS DML (refused by name, support is #4532); IMS / DL/I (`EXEC DLI`, `ENTRY 'DLITCBL'`) and MQ ([det_port_design.md](det_port_design.md): "out of scope for this translator").
+- IDMS DML (refused by name, support is #4532).
+- IMS / DL/I is partly in scope (#4893): batch `CALL 'CBLTDLI'` under `ENTRY 'DLITCBL'` and `EXEC DLI` (SCHD PSB, TERM, GU, GN, GNP, ISRT, REPL, DLET) translate and are proven against a *stated* database on a modelled runtime, not a live IMS system ([det_port_design.md](det_port_design.md) "IMS DL/I"). Still refused by name: IMS TM (MPP / BMP programs, the I/O PCB, MFS), command codes and boolean SSAs, `AIBTDLI` / `CEETDLI`, HDAM order, secondary indexes, logical relationships, load mode, and a GSAM PCB that reads.
+- MQ from a CICS program (`MQOPEN` / `MQGET` / `MQPUT` / `MQPUT1` / `MQCLOSE`, #4892) translates on a modelled runtime; anything else is a named hole.
 - `EXEC CICS WEB` family (#4767) and `DOCUMENT` (#4769): open, not modelled.
 - National / DBCS data (`USAGE NATIONAL`, `PIC N`, DBCS literals): #4272, open. Refused by name.
 - `COMP-1` / `COMP-2` are modelled as IBM hexadecimal floating point (register C6) but what the oracle cannot decide is refused; `INTDATE(LILIAN)` is refused and `ARITH(EXTEND)` stops by name past a 30-digit intermediate (C5).
@@ -99,7 +101,7 @@ A feature that is modelled and proven but ASSUMED is "supported, uncalibrated", 
 2. **Assumed options.** An estate is not "done" with options marked `assumed: IBM default`: the customer confirms each assumed option in writing (intake checklist: #4709).
 3. **Declared differences.** Owner approval of the difference class is enough; each one is listed in that customer's evidence report.
 4. **Register entries.** DIFFERS entries an estate reaches need explicit customer acceptance; ASSUMED entries are disclosed. Until "reached" is measured, the upper-bound list (entries the commands name) is acceptable.
-5. **Refusals.** Programs on a standing refusal family (for example IDMS, DL/I, national text) are excluded from an estate's scope by default and listed; any other refusal needs the customer's agreement.
+5. **Refusals.** Programs on a standing refusal family (for example IDMS, DL/I outside the slice above, national text) are excluded from an estate's scope by default and listed; any other refusal needs the customer's agreement.
 6. **Stale levels.** An estate counts as done only at current levels (no `*`), matching the release gate.
 7. **Burned vs blind.** The report labels burned estates (developed against) and blind estates; a blind-estate result is the stronger claim.
 8. **Scope.** Data, JCL streams, interfaces, performance, security and cutover (#4514) stay outside this charter.

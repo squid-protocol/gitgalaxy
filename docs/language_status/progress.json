@@ -1,5 +1,5 @@
 {
- "commit": "2baeff716",
+ "commit": "a05100c85",
  "components": {
   "capabilities": {
    "groups": [
@@ -11,7 +11,7 @@
     "Other languages"
    ],
    "register": {
-    "entries": 150,
+    "entries": 151,
     "refused": 74
    },
    "rows": [
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-08T07:29:20Z",
+  "as_of": "2026-12-08T07:34:33Z",
   "core": {
    "closed": 272,
    "open": 16,
@@ -1630,9 +1630,9 @@
       "flow_matches": 55,
       "holes_by_kind": {
        "application": 3,
-       "build": 11,
+       "build": 6,
        "runner": 2,
-       "utility": 26
+       "utility": 31
       },
       "jobs": 55,
       "no_hole": 13,

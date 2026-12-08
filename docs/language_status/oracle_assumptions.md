@@ -191,6 +191,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | X76 | COBOL | JSON GENERATE identifier-1 FROM group [COUNT IN] [NAME OF ... IS literal | OMITTED] [SUPPRESS item [WHEN ...] | EVERY [NUMERIC | NONNUMERIC] WHEN ...] [CONVERTING item TO JSON BOOLEAN USING 88 | literal | item TO JSON NULL USING figurative [ALSO ...]] over DISPLAY alphanumeric, fixed-point numeric (DISPLAY, COMP, COMP-3, COMP-5, COMP-1) items and fixed OCCURS tables and OCCURS DEPENDING ON tables is generated as a runtime call that writes IBM's JSON text (names as written, group wrapper, trailing blanks trimmed, numbers as edited). GnuCOBOL has no JSON statement, so nothing backs it: no L2+ claim. JSON-STATUS, INDICATING, NAME OMITTED on a member, an ODO table inside another table or with an out-of-range count, a table as the source itself, COMP-2 items, an elementary source and any character beyond ASCII stay holes or runtime Holes | ASSUMED | no (no burned program uses JSON; fixture tests/cobol_mainframe/test_det_json_generate.py) |
 | X77 | COBOL | JSON PARSE source [WITH DETAIL] INTO group [NAME OF ... IS] [SUPPRESS item] over DISPLAY alphanumeric text and fixed-point numbers (DISPLAY, COMP, COMP-3 / PACKED-DECIMAL, COMP-5) and floating-point (COMP-1, COMP-2) is generated as a runtime call that reads one JSON object and stores its members by name. GnuCOBOL has no JSON statement, so nothing backs it: no L2+ claim. ON EXCEPTION / NOT ON EXCEPTION are modelled for malformed text, a non-object, a type mismatch, empty text, text after the closing brace and no name matching (the exception condition). JSON-CODE after an exception (100 invalid text, 101 empty, 102 text after the closing brace, 104 incompatible value, 106 no name matched) is set from IBM's Programming Guide table; JSON-STATUS is set to the nonexception bits seen so far, after a success or after an exception (malformed text and an exception with no stated code stay runtime Holes); SUPPRESS WHEN / EVERY, IGNORING / INDICATING, NAME OMITTED, an ODO table inside another table, an elementary receiver (IBM allows it, its pages say no mapping) and any character beyond ASCII stay holes or runtime Holes | ASSUMED | no (no burned program uses JSON; fixture tests/cobol_mainframe/test_det_json_parse.py) |
 | X78 | CICS | EXEC CICS DELAY INTERVAL / FOR with HOURS above 99, MINUTES, SECONDS or MILLISECS past the range that depends on whether another of them is given, or INTERVAL's mm / ss above 59, answers INVREQ with RESP2 4 (hours), 5 (minutes), 6 (seconds) or 22 (milliseconds); no child is dispatched and the clock does not move. Several out of range at once report the first of HOURS, MINUTES, SECONDS, MILLISECS (assumed: IBM does not order them). An INTERVAL hours part above 99 or a negative interval has no IBM range and keeps its earlier handling | ASSUMED | no (no burned program issues an out-of-range DELAY; both runtimes agree, test_cics_runtimes.py) |
+| X79 | CICS | a batch SDSF step that only opens / closes / enables / disables CICS files does nothing, RC 0 | ASSUMED | — |
 | L1 | LE | CEEDAYS: numeric date pictures (YYYY MM DD in any order, YYYY DDD) read as their span; date characters past the span ignored (documented), an all-blank picture tail ignored (assumed), the slack past a picture item blank (assumed, CRECUST), a non-blank tail refused; open conditions refused by name | MATCHED / ASSUMED / REFUSED | yes (CardDemo carddemo-dateutil; CBSA cbsa-crecust, cbsa-bnk1ccs, #4952, #5089) |
 | L2 | LE | CEE3ABD abend codes | MATCHED | yes |
 | L3 | LE | WORKING-STORAGE with no VALUE clause: GnuCOBOL's spaces vs LE's STORAGE option on z/OS | ASSUMED | yes (CardDemo READACCT OUTFILE, 2 bytes; CBSA CRDTAGY1-5 container-short, WS-CONT-IN past a short container) |
@@ -6378,6 +6379,19 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
 - **What we assume.** The order when more than one value is out of range; the page gives none.
 - **Status:** ASSUMED for the order only; the RESP2 values and ranges are IBM's text. Oracle-unbacked (GnuCOBOL has no CICS).
 
+### X79. SDSF opening or closing CICS files is not issued — ASSUMED
+- **What.** A `PGM=SDSF` step of a generated JCL job whose in-stream `ISFIN` holds only
+  `/F region,'CEMT SET FILE(name) OPEN | CLOSED | ENABLED | DISABLED'` (`/MODIFY` and CEMT's abbreviations too) ends
+  RC 0 and logs the commands it did not issue. The migrated job has no CICS region to ask, and these commands change who
+  may use a file, not its records. Any other command, panel, PARM or output dataset is refused by name (#10493).
+- **Not proven.** No oracle runs SDSF. Assumed: the step ends RC 0 on z/OS (a command the region rejects is not seen
+  here), and no later step depends on the file having been closed. The online application is not stopped from using a
+  file while the batch job that follows rewrites it: that exclusion is the migrator's to provide.
+- **IBM (document).** CICS TS, CEMT SET FILE (`ibm.com/docs/en/cics-ts`): OPEN, CLOSED, ENABLED and DISABLED set the
+  file's open and enable status. SDSF, issuing system commands in batch through `ISFIN`: a command is a line that
+  begins with a slash.
+- **Declared difference.** z/OS issues the command to the region; the generated job does not.
+
 ## Language Environment
 
 ### L1. CEEDAYS — MATCHED where documented, a blank picture tail and the slack past an item ASSUMED, REFUSED otherwise
@@ -8159,4 +8173,4 @@ Each answer becomes either a model that matches (MATCHED) or a declared differen
   render` writes a local copy to read.
 
 ### z/OS calibration
-0 of 150 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).
+0 of 151 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).

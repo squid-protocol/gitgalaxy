@@ -70,6 +70,8 @@ public final class Idcams {
         public final int avg;
         public final int max;
         public List<byte[]> records = new ArrayList<>();
+        /** DEFINE CLUSTER REUSE: bars an alternate index over the cluster. */
+        public boolean reusable;
 
         public Cluster(String name, boolean indexed, int keyLen, int keyOff, int avg, int max) {
             super(name);
@@ -88,6 +90,7 @@ public final class Idcams {
         Entry copy() {
             Cluster c = new Cluster(name, indexed, keyLen, keyOff, avg, max);
             c.records = new ArrayList<>(records);
+            c.reusable = reusable;
             return c;
         }
     }
@@ -241,6 +244,10 @@ public final class Idcams {
         cluster.put("IXD", new String[] {org, "INDEXED"});
         cluster.put("NONINDEXED", new String[] {org, "NONINDEXED"});
         cluster.put("NIXD", new String[] {org, "NONINDEXED"});
+        cluster.put("REUSE", new String[] {"reuse", "REUSE"});
+        cluster.put("RUS", new String[] {"reuse", "REUSE"});
+        cluster.put("NOREUSE", new String[] {"reuse", "NOREUSE"});
+        cluster.put("NRUS", new String[] {"reuse", "NOREUSE"});
         Map<String, String[]> aix = new HashMap<>();
         aix.put("UNIQUEKEY", new String[] {uniq, "UNIQUEKEY"});
         aix.put("UNQK", new String[] {uniq, "UNIQUEKEY"});
@@ -681,6 +688,8 @@ public final class Idcams {
                     got.put(key, op.args);
                 } else if (!kind.equals("PATH") && ALLOC.containsValue(key)) {
                     continue;
+                } else if (kind.equals("CLUSTER") && isCisz(op)) {
+                    continue;
                 } else {
                     throw new Refused("the IDCAMS DEFINE " + kind + " " + op.name + " parameter");
                 }
@@ -742,7 +751,9 @@ public final class Idcams {
                 return;
             }
             componentsFree(name, comps);
-            catalog.put(name, new Cluster(name, indexed, keyLen, keyOff, avg, mx));
+            Cluster defined = new Cluster(name, indexed, keyLen, keyOff, avg, mx);
+            defined.reusable = "REUSE".equals(flags.get("reuse"));
+            catalog.put(name, defined);
             end(0, "DEFINE CLUSTER " + name);
         }
 
@@ -782,6 +793,10 @@ public final class Idcams {
             }
             if (!(base instanceof Cluster b)) {
                 throw new Refused("the IDCAMS DEFINE ALTERNATEINDEX RELATE(" + relate + ") is not a cluster");
+            }
+            if (b.reusable) {
+                throw new Refused("the IDCAMS DEFINE ALTERNATEINDEX RELATE(" + relate
+                    + ") is a REUSE cluster (its code is not stated)");
             }
             if (k[0] < 1 || k[1] + k[0] > b.avg) {
                 throw new Refused("the IDCAMS DEFINE ALTERNATEINDEX KEYS(" + k[0] + " " + k[1]

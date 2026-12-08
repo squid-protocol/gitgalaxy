@@ -1,6 +1,6 @@
 {
   "format": "s2-job-proofs/1",
-  "commit": "2ab4f4503",
+  "commit": "fbcfaed79",
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
@@ -8,6 +8,7 @@
         "COMBTRAN",
         "CREASTMT",
         "DISCGRP",
+        "DUSRSECJ",
         "INTCALC",
         "TCATBALF",
         "TRANCATG",
@@ -21,6 +22,7 @@
         "carddemo-job-creastmt-forged",
         "carddemo-job-creastmt-padded",
         "carddemo-job-discgrp",
+        "carddemo-job-dusrsecj",
         "carddemo-job-intcalc-combtran-gdg",
         "carddemo-job-posttran-intcalc",
         "carddemo-job-posttran-intcalc-forged",
@@ -83,6 +85,17 @@
       "corpus": "aws-mainframe-modernization-carddemo",
       "declared_jobs": [
         "DISCGRP"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true
+    },
+    {
+      "case": "carddemo-job-dusrsecj",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "DUSRSECJ"
       ],
       "steps": 1,
       "steps_passed": 1,

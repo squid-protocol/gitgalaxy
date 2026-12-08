@@ -62,6 +62,11 @@ CASES = [
     (_aix(keys="KEYS(8 4)"), "base", "not inside the base's shortest record"),
     (_aix(relate="APP.GONE"), "base", "is not in the catalog"),
     (_aix(relate=PATH, name="A.NEW"), "defined", "is not a cluster"),
+    (
+        " DEFINE CLUSTER(NAME(A.R) KEYS(4 0) REUSE -\n RECORDSIZE(10 10))\n" + _aix(relate="A.R"),
+        "base",
+        "REUSE cluster",
+    ),
     (_aix().rstrip() + f" INDEX(NAME({BASE}))\n", "base", "component name is already an entry"),
     (" DEFINE NONVSAM (NAME(A.B))\n", "base", "only DEFINE CLUSTER, ALTERNATEINDEX and PATH"),
     (" DEFINE ALTERNATEINDEX (NAME(A.N) KEYS(4 4) RECORDSIZE(40 40))\n", "base", "without a single RELATE"),

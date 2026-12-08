@@ -6,19 +6,20 @@
         "jobs": 55,
         "not_measured": 0,
         "tested": 55,
-        "no_hole": 29,
+        "no_hole": 34,
         "holes_by_kind": {
           "application": 3,
           "build": 6,
+          "ftp": 1,
           "runner": 2,
-          "utility": 15
+          "utility": 9
         },
         "flow_matches": 55,
         "flow": {
           "answered": 9,
           "modelled_no_tests": 46
         },
-        "wired_both": 29
+        "wired_both": 34
       },
       "census_jobs": [
         "ACCTFILE",
@@ -79,11 +80,14 @@
       ],
       "wired_jobs": [
         "ACCTFILE",
+        "CARDFILE",
         "CBEXPORT",
         "CBIMPORT",
         "CBPAUP0J",
+        "CLOSEFIL",
         "COMBTRAN",
         "CREASTMT",
+        "CUSTFILE",
         "DALYREJS",
         "DEFCUST",
         "DEFGDGB",
@@ -94,6 +98,7 @@
         "INTRDRJ2",
         "LOADPADB",
         "MNTTRDB2",
+        "OPENFIL",
         "POSTTRAN",
         "READACCT",
         "READCARD",
@@ -103,6 +108,7 @@
         "SORTTEST",
         "TCATBALF",
         "TRANCATG",
+        "TRANFILE",
         "TRANIDX",
         "TRANTYPE",
         "WAITSTEP",

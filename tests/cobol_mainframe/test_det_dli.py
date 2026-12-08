@@ -1335,6 +1335,35 @@ def test_command_code_l_on_a_lower_ssa_after_c_of_a_gn_answers_the_same_on_both_
     assert cobol_db == java_db
 
 
+# #4893: command code L on the last lower SSA after the C SSA of a GNP / GHNP (`EMP *C(key)` then `SKILL *L`), parent DEPT D100
+# set by a GU. IBM IMS 15.4 Application Programming APIs, Table 57 marks L for GNP / GHNP; "L command code": L "specifies that
+# you want the last occurrence of a segment type" under its parent, and "C command code": the SSAs after the C SSA keep their
+# own codes. The call answers as the same path without the C: E001's last skill, not the first. Written from that text before
+# either runtime ran it.
+CLP_LOWER_STEPS = [
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "C-CE1 S-SKM", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GHNP", "C-CE1 S-SKM", "IOA", "SHOW1", "[  ] S2JAVA"),
+]
+CLP_LOWER_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CLP_LOWER_STEPS, 83)]
+
+
+@E2E
+def test_command_code_l_on_a_lower_ssa_after_c_of_a_gnp_answers_the_same_on_both_runtimes(tmp_path):
+    appended = _appended(CLP_LOWER_STEPS, ())
+
+    def edit(s: str) -> str:
+        s = _swap("       LINKAGE SECTION.", CE1 + CLL_LOWER_ITEM + "       LINKAGE SECTION.")(s)
+        return appended(_swap("       01  F-GHU ", "       01  F-GHNP PIC X(4) VALUE 'GHNP'.\n       01  F-GHU ")(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CLP_LOWER_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CLP_LOWER_EXPECTED
+    assert cobol_db == java_db
+
+
 # #4893: U or V on a lower SSA after C stays refused by name on both runtimes (only the C SSA itself takes them: it is
 # qualified, so IBM ignores them there; a lower SSA beside C is not modelled).
 @E2E
@@ -2139,14 +2168,18 @@ def test_command_code_c_alone_on_a_gnp_answers_the_same_on_both_runtimes(tmp_pat
             "a GNP whose SSAs name a segment outside its parent",
         ),
         (
-            ("CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-CE2 C-EL",),
-            "the command code C beside another SSA with a command code",
+            ("CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-CE1 S-SKF",),
+            "the command code C beside another SSA with a command code",  # F on a lower SSA after C (L is #4893, CLP_LOWER_STEPS)
         ),
     ],
     ids=["object-at-parent-level", "lower-ssa-with-code"],
 )
 def test_an_unmodelled_c_on_a_gnp_is_refused_by_both_runtimes(tmp_path, then, why):
-    edit = _gnp_c(then=then)
+    base = _gnp_c(then=then)
+
+    def edit(s: str) -> str:
+        return base(_swap("       LINKAGE SECTION.", CE1 + CF_LOWER_ITEM + "       LINKAGE SECTION.")(s))
+
     with pytest.raises(AssertionError, match=why):
         _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
     with pytest.raises(subprocess.CalledProcessError) as e:

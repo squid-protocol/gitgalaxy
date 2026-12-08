@@ -2015,6 +2015,19 @@
       "refused_by_name": false,
       "new_class": false,
       "summary": "The ESDSRRDS job could not be a job case: both IDCAMS implementations refused DEFINE CLUSTER NUMBERED, and the harness needed a key on every cluster DD, one dataset per DD name and one JCL step per sequential DD. Fix: NUMBERED is a fixed-length RRDS (register F6, record placement assumed), an ESDS or RRDS DD declares its organization, a DD can be declared per step, and a sequential DD no step changes may serve two steps."
+    },
+    {
+      "id": "P134",
+      "estate": "aws-mainframe-modernization-carddemo",
+      "after_round": 3,
+      "side": "harness",
+      "class": "vsam",
+      "programs": [],
+      "issue": null,
+      "fixed_by": "#10543",
+      "refused_by_name": false,
+      "new_class": false,
+      "summary": "The DEFGDGD job could not be a job case: both IDCAMS implementations refused DEFINE GENERATIONDATAGROUP, and the harness refused COND= and an IEBGENER step after an IDCAMS step. Fix: both take the GDG define (register F6), and the harness accepts COND=(0,NE) and writes the first generation of a base defined above (no Java side for the copy)."
     }
   ]
 }

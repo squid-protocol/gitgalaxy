@@ -194,7 +194,7 @@ CAT = {"APP.TRAN.VSAM": ksds(rec("0001")), "V": M.Cluster("V", True, 4, 0, 4, 12
         (" DELETE (A.B C.D)\n", "with no keyword before it"),
         (" DELETE 'A.B'\n", "quoted string"),
         (" DEFINE ALIAS(NAME(A) RELATE(B))\n", "DEFINE ALIAS"),
-        (" DEFINE GDG(NAME(A) LIMIT(3))\n", "DEFINE GDG"),
+        (" DEFINE GDG(NAME(A) LIMIT(3) EXTENDED)\n", "EXTENDED"),
         (
             " DEFINE CLUSTER(NAME(A) KEYS(4 0) RECORDSIZE(8 8)) -\n DATA(NAME(A.D) KEYS(1 0))\n",
             "DATA component operand",
@@ -391,6 +391,58 @@ def test_what_an_rrds_does_not_cover_is_refused_by_name(deck, why):
 @pytest.mark.parametrize("deck", [FILL + " REPRO INDATASET(R) OUTFILE(OUT)\n", *(d for d, _ in RRDS_REFUSALS)])
 def test_the_java_runtime_reads_numbered_as_the_model_does(deck):
     got = ej_java.compare(deck, {}, UNSORTED)
+    if got is None:
+        pytest.skip("no JDK")
+    assert got["equal"], got["differs"]
+
+
+# ----- #10497: DEFGDGD's DEFINE GENERATIONDATAGROUP (SC23-6846-60) ----------------------------------------------------
+
+GDG = " DEFINE GENERATIONDATAGROUP -\n   (NAME(APP.BKUP) -\n    LIMIT(5) -\n    SCRATCH -\n   )\n"
+
+
+@pytest.mark.parametrize(
+    ("deck", "entry"),
+    [
+        (GDG, M.Gdg("APP.BKUP", 5, True, False)),
+        (" DEFINE GDG(NAME(APP.BKUP) LIM(1))\n", M.Gdg("APP.BKUP", 1, False, False)),
+        (" DEFINE GDG(NAME(APP.BKUP) LIMIT(255) NSCR EMP)\n", M.Gdg("APP.BKUP", 255, False, True)),
+        (" DEFINE GDG(NAME(APP.BKUP) LIMIT(2) SCR NEMP)\n", M.Gdg("APP.BKUP", 2, True, False)),
+    ],
+)
+def test_define_gdg_catalogs_a_base(deck, entry):
+    got = M.run(deck, {}, {})
+    assert got.rc == 0 and got.catalog["APP.BKUP"] == entry
+
+
+def test_a_second_define_of_a_base_ends_12():
+    got = M.run(GDG + GDG, {}, {})
+    assert got.rc == 12 and "duplicate data set name" in got.log[-1]
+
+
+@pytest.mark.parametrize(
+    ("deck", "why"),
+    [
+        (" DEFINE GDG(NAME(A))\n", "without a single LIMIT"),
+        (" DEFINE GDG(LIMIT(3))\n", "without a single NAME"),
+        (" DEFINE GDG(NAME(A) LIMIT(0))\n", "outside 1..255"),
+        (" DEFINE GDG(NAME(A) LIMIT(256))\n", "outside 1..255"),
+        (" DEFINE GDG(NAME(A) LIMIT(3) PURGE)\n", "PURGE"),
+        (" DEFINE GDG(NAME(A) LIMIT(3) FIFO)\n", "FIFO"),
+        (" DEFINE GDG(NAME(A) LIMIT(3) TRK(1 1))\n", "TRK"),
+        (" DEFINE GDG(NAME(A) LIMIT(3)) DATA(NAME(A.D))\n", "DATA"),
+        (GDG + " DELETE APP.BKUP\n", "generation data group base"),
+        (GDG + " REPRO INFILE(IN) OUTDATASET(APP.BKUP)\n", "generation data group base"),
+    ],
+)
+def test_what_a_gdg_does_not_cover_is_refused_by_name(deck, why):
+    with pytest.raises(Refused, match=why):
+        M.run(deck, {}, SEQ8)
+
+
+@pytest.mark.parametrize("deck", [GDG + GDG, " DEFINE GDG(NAME(APP.BKUP) LIM(255) EMPTY)\n"])
+def test_the_java_step_catalogs_a_base_as_the_model_does(deck):
+    got = ej_java.compare(deck, {}, {})
     if got is None:
         pytest.skip("no JDK")
     assert got["equal"], got["differs"]

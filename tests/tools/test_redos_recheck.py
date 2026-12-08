@@ -4,6 +4,7 @@ The analyser is faked, so these run without Node. The one real-recheck test skip
 CI the tool's own canary proves the installed analyser answers before any verdict is read.
 """
 
+import itertools
 import re
 import shutil
 import subprocess
@@ -145,18 +146,89 @@ def test_changed_means_a_new_source_flags_pair():
 )
 def test_translation(source, flags, expected):
     js, _, approximated = rr.translate(source, flags)
-    assert (js, approximated) == (expected, False)
+    assert (js, approximated) == (expected, "")
 
 
 def test_flags_possessive_and_wide_characters():
     assert rr.translate("(?ims)a.", 0)[:2] == (r"a[\s\S]", "im")
     assert rr.translate("\U0001f600+", 0)[:2] == (r"\u{1f600}+", "u")
-    assert rr.translate("a++b", 0) == ("a+b", "", True)
-    assert rr.translate("(?>ab)", 0) == ("(?:ab)", "", True)
+    assert rr.translate("a++b", 0) == ("a+b", "", "possessive/atomic read as greedy")
+    assert rr.translate("(?>ab)", 0) == ("(?:ab)", "", "possessive/atomic read as greedy")
 
 
-@pytest.mark.parametrize("source", [r"(a)?(?(1)b|c)", r"(?i:a)b"])
-def test_untranslatable_is_named_never_counted_safe(source):
+@pytest.mark.parametrize(
+    ("source", "flags", "expected", "js_flags"),
+    [
+        (r"(?i:a1)b", 0, r"(?:[aA]1)b", ""),
+        (r"a(?-i:b)", re.I, r"[aA](?:b)", ""),
+        (r"(?i:[^a-c_x])", 0, r"(?:[^a-cA-C_xX])", ""),
+        (r"(?i:[X-b])", 0, r"(?:[X-bA-Bx-z])", ""),
+        ("(?i:\xe9)", 0, r"(?:[\xe9\xc9])", ""),
+        (r"(?i:q+)", 0, r"(?:[qQ]+)", ""),
+        (r"(?i:a(?-i:b(?i:c)))", 0, r"(?:[aA](?:b(?:[cC])))", ""),
+        (r"^a(?m:^b$)$", 0, r"^a(?:(?<![^\x0a])b(?![^\x0a]))$", ""),
+        (r"^a(?-m:^b$)\Z", re.M, r"(?<![^\x0a])a(?:^b$)$", ""),
+        (r".(?s:.).", 0, r"[^\x0a](?:[\s\S])[^\x0a]", ""),
+        (r".(?-s:.)", re.S, r"[\s\S](?:[^\x0a])", ""),
+        (r"(?a:\w)b", 0, r"(?:[\w])b", ""),
+        # A toggled flag is spelled out; the untouched ones stay ECMAScript flags.
+        (r"(?s:.)a$", re.I | re.M, r"(?:[\s\S])a$", "im"),
+    ],
+)
+def test_scoped_flags_translate_exactly(source, flags, expected, js_flags):
+    assert rr.translate(source, flags) == (expected, js_flags, "")
+
+
+@pytest.mark.parametrize(
+    ("source", "flags"),
+    [
+        (r"(?i:ab)c", 0),
+        (r"AB(?-i:cd)ef", re.I),
+        (r"(?i:[a-c]{2}[^x]y)", 0),
+        (r"(?i:[Y-b]+)z", 0),
+        (r"(?i:a(?-i:b(?i:c)))", 0),
+        (r"a(?m:$)", 0),
+        (r"(?m:^)b", 0),
+        (r"^a(?-m:$)", re.M),
+        (r"(?-m:^)a$", re.M),
+        (r"a(?s:.)b.", 0),
+        (r"a(?-s:.)b.", re.S),
+        (r"(x)(?i:y)\1", 0),
+        ("(?i:[\xe0-\xff]+)a", 0),
+    ],
+)
+def test_a_scoped_flag_translation_matches_what_the_pattern_matches(source, flags):
+    """Python reads these translations too, so the two can be compared without Node."""
+    js, js_flags, _ = rr.translate(source, flags)
+    translated = re.compile(js, (re.I if "i" in js_flags else 0) | (re.M if "m" in js_flags else 0))
+    atoms = ["a", "A", "b", "B", "c", "C", "x", "y", "Y", "z", "[", "_", "\n", "\xe9", "\xc9", "\u0178"]
+    texts = ["".join(p) for n in range(4) for p in itertools.product(atoms, repeat=n)]
+    texts += ["abC", "aBc", "ABcdEF", "abCDef", "abcz", "YaBz", "a\nb\n", "b\na\nc", "a\nbc", "xYx", "xyX"]
+
+    def spans(pattern):
+        # A final newline is left out: ECMAScript's `$` never matched before it, with or without these flags.
+        return [[m.span() for m in pattern.finditer(t)] for t in texts if not t.endswith("\n")]
+
+    assert spans(translated) == spans(re.compile(source, flags))
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        (r"(a)?(?(1)b|c)", r"(a)?(?:b|c)"),
+        (r"(a)?(?(1)b)d", r"(a)?(?:b|)d"),
+        (r"(?P<q>a)?(?(q)b|c)+", r"(a)?(?:(?:b|c))+"),
+        (r"(a)?(?(1)(?i:b)|c)", r"(a)?(?:(?:[bB])|c)"),
+    ],
+)
+def test_a_conditional_group_is_either_branch_and_only_advisory(source, expected):
+    assert rr.translate(source, 0) == (expected, "", "conditional group read as either branch")
+    results = rr.judge([entry(source)], fake({expected: EXPONENTIAL}))
+    assert results[0][0] == "warn" and "advisory: conditional group read as either branch" in results[0][2]
+
+
+def test_untranslatable_is_named_never_counted_safe():
+    source = r"(a)(?i:\1)"
     with pytest.raises(rr.Unsupported):
         rr.translate(source, 0)
     assert outcomes([entry(source)], fake()) == ["not-analysed"]
@@ -184,7 +256,7 @@ def test_fails_only_when_worse_than_what_it_replaced():
     same = entry("new3+", previous=[("old3+", 0)])
     worse = entry("new4+", previous=[("old3+", 0)])
     from_quadratic = entry("exp+", previous=[("old2+", 0)])
-    untranslatable_before = entry("new3+", previous=[("(?i:a)b", 0)])
+    untranslatable_before = entry("new3+", previous=[(r"(a)(?i:\1)", 0)])
     assert outcomes([same, worse, from_quadratic, untranslatable_before], runner) == ["warn", "fail", "fail", "fail"]
 
 
@@ -295,4 +367,5 @@ def test_an_unchanged_tree_still_runs_the_canary(repo, capsys, monkeypatch):
 )
 def test_the_real_analyser_agrees_with_the_policy():
     entries = [entry(r"^(a+)+$"), entry(r"^abc$"), entry(r"(?s)\A\s*x"), entry("\U0001f600+x"), entry(r"a*a*a*$")]
-    assert outcomes(entries, rr.run_recheck) == ["fail", "safe", "safe", "warn", "fail"]
+    entries += [entry(r"^(?i:(a+)+)$"), entry(r"(?m:^)(?i:abc)(?s:.)(?m:$)"), entry(r"^(x)?(?(1)y|z)$")]
+    assert outcomes(entries, rr.run_recheck) == ["fail", "safe", "safe", "warn", "fail", "fail", "safe", "safe"]

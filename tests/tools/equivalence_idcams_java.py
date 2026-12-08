@@ -46,6 +46,8 @@ def _describe(e: Any) -> str:
     if isinstance(e, M.Aix):
         return (f"AIX {e.name} {e.relate} {e.key_len} {e.key_off} {e.avg} {e.max} {_jbool(e.unique)} "
                 f"{_jbool(e.upgrade)} {_jbool(e.built)}")  # fmt: skip
+    if isinstance(e, M.Gdg):
+        return f"GDG {e.name} {e.limit} {_jbool(e.scratch)} {_jbool(e.empty)}"
     return f"PATH {e.name} {e.aix} {_jbool(e.update)}"
 
 

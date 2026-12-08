@@ -256,3 +256,23 @@ status = "supported"
 expect = ["Main.scala:go -> Main.scala:helper"]
 [case.files]
 "Main.scala" = "class Main {\n  def helper(f: Int => Int): Int = f(1)\n  def go(): Int = {\n    this.helper: x =>\n      x\n  }\n}\n"
+
+[[case]]
+id = "CALL-SCA-016"
+kind = "call"
+title = "call whose receiver dot ends the previous line"
+shape = "call:this+in-method+trailing-block"
+status = "supported"
+expect = ["Main.scala:go -> Main.scala:helper"]
+[case.files]
+"Main.scala" = "class Main {\n  def helper(f: Int => Int): Int = f(1)\n  def go(): Int = {\n    this.\n      helper { x => x }\n  }\n}\n"
+
+[[case]]
+id = "CALL-SCA-017"
+kind = "call"
+title = "a block after a blank line is not an argument"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"Main.scala" = "class Main {\n  def helper(f: Int => Int): Int = f(1)\n  def go(): Int = {\n    val h = this.helper _\n    this.toString\n\n    { 1 }\n  }\n}\n"

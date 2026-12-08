@@ -1476,7 +1476,11 @@ def _is_super_call(text: str, end: int) -> bool:
 
 
 def _call_qualifier(
-    text: str, pos: int, separators: tuple[str, ...] = _QUALIFIER_SEPARATORS, root_scope: bool = False
+    text: str,
+    pos: int,
+    separators: tuple[str, ...] = _QUALIFIER_SEPARATORS,
+    root_scope: bool = False,
+    mark_root: bool = False,
 ) -> str:
     """The receiver chain written before the callee name that starts at `pos`.
 
@@ -1490,8 +1494,10 @@ def _call_qualifier(
 
     `root_scope` (Ruby, Crystal; #10123): a `::` with no name touching it on the left is the root scope
     (`::Foo.new`, `x = ::Api::Client.new`), not a join to whatever token precedes it: the walk ends there.
+    `mark_root` (a `new`) keeps it (`::Foo`): the caller's own scope must not rebind a rooted name.
     """
     segments: list[str] = []
+    root = ""
     i = pos
     for _ in range(_QUALIFIER_MAX_SEGMENTS):
         j = i
@@ -1502,6 +1508,7 @@ def _call_qualifier(
             break
         k = j - len(sep)
         if root_scope and sep == "::" and not (k > 0 and (text[k - 1].isalnum() or text[k - 1] in "_$")):
+            root = "::" if mark_root and segments else ""
             break
         if sep == "." and text.startswith("...", k - 2):
             # #3787: `...f()` / `...ns.f()` is a spread (rest of a call or an object), not a
@@ -1522,7 +1529,7 @@ def _call_qualifier(
             break
         segments.append(ident)
         i = start
-    return ".".join(reversed(segments))
+    return root + ".".join(reversed(segments))
 
 
 def _message_receiver(chain: str | None) -> str:
@@ -4216,7 +4223,12 @@ _CALLS_OUT_GLOBAL_IGNORE_NOT_KEYWORDS: dict[str, frozenset[str]] = {
     # `sizeof`: `require(..)` stays dropped, which keyword-rosetta's kotlin a.kt is locked against.
     "kotlin": frozenset({"sizeof"}),
     # #6454: `return` (Monad), `try`, `catch` and `finally` (Control.Exception) are ordinary functions in haskell
-    "haskell": frozenset({"return", "try", "catch", "finally"}),
+    # #10128: so is every other word of the global set that haskell does not reserve (`for`, `while`, `require`)
+    "haskell": frozenset(
+        {"return", "try", "catch", "finally", "except", "__except", "RpcExcept", "RpcFinally"}
+        | {"for", "while", "switch", "sizeof", "typeof", "alignof", "decltype", "using", "await"}
+        | {"require", "include", "def", "function", "require_once", "include_once"}
+    ),
     # #6266: `def`, `function`, `include`, `require` ... are keywords of python / js / php / ruby, not of C or C++:
     # `Definition::def()` (doomsday), `gloom::include()` and a `function(..)` helper are ordinary callees; `d->import(f)`
     # (doomsday's `Impl::import`) too: a C++20 `import` declaration is never followed by `(`.
@@ -11946,7 +11958,8 @@ class StructuralExtractor:
             # #6572: Nim's `5'i32` literal suffix is an unpaired `'` just as Haskell's `x'` is.
             single_quote = r"'(?:\\.|[^'\\]){0,10}'"
         if lang_id == "haskell":
-            single_quote = r"'(?:\\.|[^'\\]){0,10}'"
+            # #10128: a prime ending a name opens no char literal (`f' c = c == ' '` blanked its own `=`)
+            single_quote = "(?<![" + ID_CONTINUE + r"'])'(?:\\[^\n][^'\n]{0,7}|[^'\\\n])'"
             comment_marker = r"--[^\n]*"
 
         # Order matters: triple-quote markers must precede the single-char
@@ -12082,6 +12095,10 @@ class StructuralExtractor:
             line_start_idx = safe_code.rfind("\n", 0, start_idx) + 1
             first_line = safe_code[line_start_idx : match.end()]
             base_indent = len(first_line) - len(first_line.lstrip())
+            # #10128: `where f x = ..` / `let f x = ..` opens a layout block at the NAME's column, so a sibling
+            # binding there ends `f`. The line's own indent is the keyword's.
+            if lang_id == "haskell" and match.group(3) is not None:
+                base_indent = match.start(4) - line_start_idx
 
             # #1564 (follow-up): dropped the `base_indent == last_hs_group_indent`
             # requirement this skip used to carry. It assumed every clause of a
@@ -12219,6 +12236,8 @@ class StructuralExtractor:
                         # function, which is nearly all of them.
                         if (
                             lang_id == "haskell"
+                            # #10128: an equation's later clause sits at its column; `f n` left of `let f` is a call
+                            and (match.group(3) is None or current_indent == base_indent)
                             and stripped.startswith(name)
                             and not _HASKELL_NAME_CHAR.match(stripped, len(name))
                         ):
@@ -15068,8 +15087,9 @@ class StructuralExtractor:
                 seen = kept.setdefault(callee, [])
                 if has_qualifiers:
                     name_start = _member_start(safe, m.start(1), self._call_lang())
+                    rubyish = self._call_lang() in _RUBYISH
                     qualifier = _call_qualifier(
-                        safe, name_start, _qualifier_separators(self._call_lang()), self._call_lang() in _RUBYISH
+                        safe, name_start, _qualifier_separators(self._call_lang()), rubyish, callee == "new"
                     )
                     qualifier = _mark_macro_qualifier(self.primary_lang_id, safe, m.end(1), qualifier)
                     # #8161: the rescan marks a scope path as the first scan does (`ns::f()`, Rust `Type::f()`)
@@ -15628,6 +15648,7 @@ class StructuralExtractor:
                             name_start,
                             _qualifier_separators(self._call_lang()),
                             self._call_lang() in _RUBYISH,
+                            callee == "new",
                         )
                     qualifier = _mark_macro_qualifier(
                         self.primary_lang_id, safe_block, callee_pos + len(callee), qualifier

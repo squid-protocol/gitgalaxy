@@ -210,7 +210,7 @@ def _member(kind: str, ddname: str, n: int) -> list[str]:
 
 def test_an_instream_or_path_member_of_a_concatenation_is_carried_as_refused(tmp_path):
     """In first, middle and last position, and beside a single dataset; a concatenation of in-stream decks alone, which
-    binds no dataset, is left as it was."""
+    binds no dataset, is marked on every member too (#10086)."""
     shapes = {
         f"{kind[0].upper()}{at}{of}": [kind if i == at else "dataset" for i in range(of)]
         for kind in ("instream", "path")
@@ -229,7 +229,7 @@ def test_an_instream_or_path_member_of_a_concatenation_is_carried_as_refused(tmp
     for step, kinds in shapes.items():
         got = [d.get("kind") for d in facts if d["step"] == step]
         assert got == [None if k == "dataset" else "UNCARRIED" for k in kinds], step
-    assert not [d for d in facts if d["step"] == "DECKS"]
+    assert [d.get("kind") for d in facts if d["step"] == "DECKS"] == ["UNCARRIED", "UNCARRIED"]
 
     skeletons = {"RPT": {"program": {"program_ids": ["RPT"], "file": "cbl/RPT.cbl"},
                          "sections": {"dataset_lineage": {"facts": [{"dd_name": "IN", "modes": ["INPUT"]}]}}}}  # fmt: skip

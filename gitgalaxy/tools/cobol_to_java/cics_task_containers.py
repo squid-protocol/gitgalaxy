@@ -225,11 +225,13 @@ CONTAINERS_JAVA = """\
     }
 
     /** PUT CONTAINER (X42): IBM's INVREQ RESP2 30 / CHANNELERR RESP2 3 name CICS-defined read-only containers and channels and
-     *  list none. The pipeline containers a burned program writes back (DFHREQUEST, DFH-BODY, DFH-DATA) run as ordinary ones;
+     *  list none. The pipeline containers a burned program writes back (DFHREQUEST, DFH-BODY, DFH-DATA) and the REST wrappers'
+     *  (DFHWS-DATA, DFHRESPONSE; #9631) run as ordinary ones;
      *  any other DFH container, and any DFH channel, is refused by name. */
     private static void refuseCicsDefinedPut(String channel, String container) {
         String c = container == null ? "" : container.strip().toUpperCase(java.util.Locale.ROOT);
-        boolean pipeline = c.equals("DFHREQUEST") || c.equals("DFH-BODY") || c.equals("DFH-DATA");
+        boolean pipeline = c.equals("DFHREQUEST") || c.equals("DFH-BODY") || c.equals("DFH-DATA")
+                || c.equals("DFHWS-DATA") || c.equals("DFHRESPONSE");
         boolean dfhChannel = channel != null && channel.strip().toUpperCase(java.util.Locale.ROOT).startsWith("DFH");
         if ((!pipeline && c.startsWith("DFH")) || dfhChannel) {
             throw refused("PUT CONTAINER naming a CICS-defined (DFH...) container or channel: it may be read-only, "

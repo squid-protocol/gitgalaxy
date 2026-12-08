@@ -182,7 +182,7 @@ written.** Corollaries every audited contract has needed so far:
 
 | key | purpose |
 |---|---|
-| `_anonymous_literals` | {pattern, reject_before} -- the unnamed callables of the language (go `func(a int) {`), group 1 = the parameter-list body; detector.py lists each match no unit owns as `anonymous_literals` ({start_idx, args}) beside `functions`, so their declared parameters count toward the args family without a synthetic unit (#9890); `reject_before` (regex or None) drops a match whose preceding text it matches (java `case X ->`), `angle` true nests `<>` when counting |
+| `_anonymous_literals` | {pattern, reject_before} -- the unnamed callables of the language (go `func(a int) {`, javascript arrows and anonymous `function`s, java lambdas), the LAST matched group = the parameter-list body; detector.py lists each match no unit owns as `anonymous_literals` ({start_idx, args}) beside `functions`, so their declared parameters count toward the args family without a synthetic unit (#9890); `reject_before` (regex or None) drops a match whose preceding text it matches (java `case X ->`), `angle` true nests `<>` when counting |
 | `_args_arrow_count_groups` | args strategy: arrow-function parameter groups |
 | `_args_bare_body_groups` | args strategy: bare-body parameter groups |
 | `_args_colon_selector_groups` | args strategy: colon-selector parameter groups (objective-c) |

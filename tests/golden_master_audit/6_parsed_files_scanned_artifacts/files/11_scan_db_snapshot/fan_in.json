@@ -20954,7 +20954,7 @@
       },
       "crystal/crystal_stdlib_http/formdata_parser.cr": {
         "has_next?@41": 2,
-        "initialize@4": 0,
+        "initialize@4": 1,
         "next@30": 1
       },
       "crystal/crystal_stdlib_http/formdata_part.cr": {
@@ -29310,8 +29310,8 @@
         "isInject@88": 0,
         "isNewOrRemoved@66": 0,
         "isOverride@124": 1,
-        "prettyPrintJson@203": 0,
-        "relativePathToMainApiChanges@216": 0
+        "prettyPrintJson@203": 1,
+        "relativePathToMainApiChanges@216": 1
       },
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractSuperClassChangesRule.groovy": {
         "AbstractSuperClassChangesRule@28": 0,
@@ -29471,8 +29471,8 @@
         "\"cannot use custom listener objects as build events listener\"@82": 0,
         "\"cannot use mapped build service provider as build events listener\"@60": 0,
         "assertUnsupportedListenerReported@209": 3,
-        "nonServiceTaskListener@180": 0,
-        "taskListenerService@169": 0,
+        "nonServiceTaskListener@180": 3,
+        "taskListenerService@169": 3,
         "withBuildEventsListenerRegistryPlugin@191": 0
       },
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildFeatureIntegrationTest.groovy": {
@@ -29572,7 +29572,7 @@
         "'#scriptTarget action can use build service registered #beforeOrAfter prior to the service being closed'@94": 0,
         "'#target #injectionStyle with #parameter can react to build work result'@23": 0,
         "'#target #injectionStyle with #parameter can react to configuration failure'@71": 0,
-        "applyPluginUsing@357": 0,
+        "applyPluginUsing@357": 2,
         "getFileName@270": 0,
         "getTargetType@274": 0,
         "scriptFileFor@372": 3,
@@ -30844,6 +30844,7 @@
         "escapeLink@680": 1,
         "escapeText@344": 1,
         "evalMuse@84": 1,
+        "f'@360": 0,
         "fixNotes@456": 0,
         "fixOrEscape@489": 1,
         "fixOrEscapeStr@492": 1,
@@ -30914,7 +30915,7 @@
         "propertiesDrawer@352": 1,
         "renderCiteItem@526": 0,
         "replaceSpecialStrings@104": 1,
-        "shouldFix@476": 0,
+        "shouldFix@476": 1,
         "splitStanza@153": 1,
         "tagName@173": 0,
         "taskListItemToOrg@333": 2,
@@ -30978,7 +30979,7 @@
         "spawn@439": 0,
         "spawnPID@443": 1,
         "trace@874": 6,
-        "trim@895": 0,
+        "trim@895": 1,
         "userCode@207": 3,
         "userCodeDef@212": 4,
         "whenJust@865": 7,
@@ -31009,7 +31010,7 @@
         "xmonad@62": 1
       },
       "haskell/xmonad_core/src_XMonad_Operations.hs": {
-        "adjust@116": 1,
+        "adjust@114": 1,
         "applyAspectHint@884": 0,
         "applyMaxSizeHint@897": 0,
         "applyResizeIncHint@892": 0,
@@ -31048,7 +31049,6 @@
         "nubScreens@351": 0,
         "pointScreen@759": 1,
         "pointWithin@766": 1,
-        "pure@472": 16,
         "readStateFile@669": 1,
         "readStrict@701": 0,
         "replace@567": 5,

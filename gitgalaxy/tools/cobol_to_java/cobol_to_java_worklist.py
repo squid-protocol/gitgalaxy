@@ -81,6 +81,14 @@ CATEGORIES = (
              ("a utility step to port",),
              "Replace the utility with its Spring Batch equivalent (SORT -> a sorting step, IDCAMS REPRO -> a copy, "
              "a TSO / IMS runner -> the program's runBatch), reading its control statements in SYSIN."),
+    Category("batch-sdsf", "SDSF operator command steps", "port",
+             ("an SDSF operator command step",),
+             "Decide what each operator command is for (the TODO names it) and give the migrated job that effect, "
+             "or drop the step if the target platform has no counterpart."),
+    Category("batch-ftp", "FTP transfer steps", "port",
+             ("an FTP transfer step",),
+             "Replace the transfer with the target platform's own (SFTP, a managed file transfer, object storage), "
+             "reading its subcommands in the JCL member; take the logon from a secret store, never from the deck."),
     Category("open-mode", "DDs without an OPEN mode", "fact-gap",
              ("no OPEN mode",),
              "Add the JCL step that runs the program (or state the mode); the access methods are generated from it."),

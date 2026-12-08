@@ -4,6 +4,10 @@ condition codes -- and every command or keyword the model does not cover refused
 
 from __future__ import annotations
 
+import json
+import sys
+from pathlib import Path
+
 import pytest
 
 from gitgalaxy.tools.cobol_to_java.det import idcams_model as M
@@ -196,9 +200,7 @@ CAT = {"APP.TRAN.VSAM": ksds(rec("0001")), "V": M.Cluster("V", True, 4, 0, 4, 12
             "DATA component operand",
         ),
         (" DEFINE CLUSTER(NAME(A) KEYS(4 0) RECORDSIZE(8 8)) CATALOG(X)\n", "outside CLUSTER"),
-        (" DEFINE CLUSTER(NAME(A) NUMBERED RECORDSIZE(8 8))\n", "NUMBERED parameter"),
         (" DEFINE CLUSTER(NAME(A) LINEAR)\n", "LINEAR parameter"),
-        (" DEFINE CLUSTER(NAME(A) KEYS(4 0) REUSE RECORDSIZE(8 8))\n", "REUSE parameter"),
         (" DEFINE CLUSTER(NAME(A) KEYS(4 0) SPANNED RECORDSIZE(8 8))\n", "SPANNED parameter"),
         (" DEFINE CLUSTER(NAME(A) KEYS(4 0) INDEXED NONINDEXED RECORDSIZE(8 8))\n", "organisation stated twice"),
         (" DEFINE CLUSTER(KEYS(4 0) RECORDSIZE(8 8))\n", "without a single NAME"),
@@ -240,3 +242,155 @@ def test_a_dd_naming_a_cluster_that_is_not_cataloged_is_refused():
 def test_a_sequential_record_of_the_wrong_length_is_a_caller_bug_not_a_refusal():
     with pytest.raises(ValueError, match="not 8 bytes"):
         M.run(" DELETE A\n", {}, {"IN": M.Sequential(8, [b"short"])})
+
+
+# ----- #10497: DUSRSECJ's DEFINE parameters, and the IEFBR14 / IEBGENER steps ahead of its IDCAMS steps --------------
+
+TOOLS = Path(__file__).resolve().parents[1] / "tools"
+sys.path.insert(0, str(TOOLS))
+import equivalence_idcams_java as ej_java  # noqa: E402
+import equivalence_job as ej_job  # noqa: E402
+
+REUSE = " DEFINE CLUSTER(NAME(A) KEYS(4 0) RECORDSIZE(8 8) REUSE CISZ(8192))\n"
+OVER_REUSE = REUSE + " DEFINE AIX(NAME(A.AIX) RELATE(A) KEYS(2 4) RECORDSIZE(20 20))\n"
+
+
+def test_define_cluster_takes_reuse_and_a_control_interval_size():
+    got = M.run(REUSE, {}, {})
+    assert got.rc == 0
+    assert got.catalog["A"].reusable
+    assert not M.run(REUSE.replace("REUSE", "NRUS"), {}, {}).catalog["A"].reusable
+    with pytest.raises(Refused, match="stated twice"):
+        M.run(REUSE.replace("CISZ(8192)", "NRUS"), {}, {})
+    with pytest.raises(Refused, match="CISZ parameter"):
+        M.run(REUSE.replace("CISZ(8192)", "CISZ(X)"), {}, {})
+
+
+def test_an_alternate_index_over_a_reuse_cluster_is_refused():
+    with pytest.raises(Refused, match="RELATE.A. is a REUSE cluster"):
+        M.run(OVER_REUSE, {}, {})
+
+
+@pytest.mark.parametrize("deck", [REUSE, OVER_REUSE])
+def test_the_java_runtime_reads_reuse_as_the_model_does(deck):
+    got = ej_java.compare(deck, {}, {})
+    if got is None:
+        pytest.skip("no JDK")
+    assert got["equal"], got["differs"]
+
+
+PREDEL = "//PREDEL EXEC PGM=IEFBR14\n//DD01 DD DSN=A.PS,DISP=(MOD,DELETE,DELETE)\n"
+GENER = (
+    "//STEP01 EXEC PGM=IEBGENER\n"
+    "//SYSUT1 DD *\n"
+    "KEY1 one\n"
+    "KEY2 two\n"
+    "/*\n"
+    "//SYSUT2 DD DSN=A.PS,DISP=(NEW,CATLG,DELETE),\n"
+    "//          DCB=(LRECL=80,RECFM=FB,BLKSIZE=0),SPACE=(TRK,(1,1))\n"
+    "//SYSPRINT DD SYSOUT=*\n"
+    "//SYSIN DD DUMMY\n"
+)
+LOAD = (
+    "//STEP02 EXEC PGM=IDCAMS\n"
+    "//IN DD DSN=A.PS,DISP=SHR\n"
+    "//SYSOUT DD SYSOUT=*\n"
+    "//SYSIN DD *\n"
+    " DEFINE CLUSTER(NAME(A.KSDS) KEYS(4 0) RECORDSIZE(80 80))\n"
+    "/*\n"
+)
+
+
+def test_the_utility_steps_leave_the_records_the_idcams_steps_read():
+    data, ran, named, rest = ej_job.jcl_utility_steps("//J JOB X\n" + PREDEL + GENER + LOAD)
+    assert data == {"A.PS": (80, b"".join(c.ljust(80).encode("cp037") for c in ("KEY1 one", "KEY2 two")))}
+    assert ran == ["PREDEL: A.PS deleted", "STEP01: A.PS kept (2 records)"]
+    assert named == {"A.PS"}
+    assert ej_job.jcl_idcams_steps(rest)[0][1] == {"IN": "A.PS"}  # the SYSOUT DD is spool, not a dataset
+    assert ej_job.jcl_utility_steps(LOAD)[3] == LOAD
+
+
+def test_disp_creates_keeps_and_deletes_and_mod_appends():
+    again = GENER.replace("STEP01", "STEP03").replace("(NEW,CATLG,DELETE)", "MOD")
+    assert len(ej_job.jcl_utility_steps(GENER + again)[0]["A.PS"][1]) == 4 * 80
+    # DISP not coded is NEW,DELETE: nothing is left
+    assert ej_job.jcl_utility_steps(PREDEL.replace(",DISP=(MOD,DELETE,DELETE)", ""))[0] == {}
+    copy = (
+        "//STEP04 EXEC PGM=IEBGENER\n//SYSUT1 DD DSN=A.PS,DISP=(OLD,DELETE)\n//SYSUT2 DD DSN=B.PS,DISP=(,CATLG)\n"
+        "//SYSPRINT DD SYSOUT=*\n//SYSIN DD DUMMY\n"
+    )
+    left = ej_job.jcl_utility_steps(GENER + copy)[0]
+    assert list(left) == ["B.PS"] and len(left["B.PS"][1]) == 2 * 80
+    empty = GENER.replace("*\nKEY1 one\nKEY2 two\n/*", "DUMMY")
+    assert ej_job.jcl_utility_steps(empty)[0] == {"A.PS": (80, b"")}
+
+
+@pytest.mark.parametrize(
+    "jcl, refused",
+    [
+        (GENER + GENER, "DISP=NEW of A.PS, which exists"),
+        (PREDEL.replace("(MOD,DELETE,DELETE)", "OLD"), "no earlier step left"),
+        (PREDEL.replace("(MOD,DELETE,DELETE)", "(MOD,PASS)"), "is not modelled"),
+        (PREDEL.replace("PGM=IEFBR14", "PGM=IEFBR14,COND=(0,NE)"), "EXEC COND on a IEFBR14 step"),
+        (PREDEL.replace("DSN=A.PS", "DSN=&&T"), "temporary, member"),
+        (GENER.replace("DD DUMMY", "DD *\n GENERATE MAXFLDS=1\n/*"), "IEBGENER GENERATE statement"),
+        (GENER.replace("DD DUMMY", "DD DSN=C.CNTL,DISP=SHR"), "neither DUMMY nor in-stream"),
+        (GENER.replace("LRECL=80", "LRECL=100"), "record length"),
+        (GENER.replace("RECFM=FB", "RECFM=VB"), "only fixed-length"),
+        (GENER.replace("KEY1 one", "KEY1 \u00e9"), "not an ASCII card image"),
+        (GENER.replace("//SYSPRINT DD SYSOUT=*\n", ""), "IEBGENER takes"),
+    ],
+)
+def test_what_the_utility_steps_do_not_cover_is_refused_by_name(jcl, refused):
+    with pytest.raises((Refused, ej_job.Unsupported), match=refused):
+        ej_job.jcl_utility_steps(jcl)
+
+
+def test_a_utility_step_after_an_idcams_step_is_still_refused():
+    rest = ej_job.jcl_utility_steps(PREDEL + LOAD + GENER)[3]
+    with pytest.raises(ej_job.Unsupported, match="only an unconditional EXEC PGM=IDCAMS"):
+        ej_job.jcl_idcams_steps(rest)
+
+
+def test_the_dusrsecj_case_is_a_job_of_idcams_steps_the_readers_accept():
+    job = json.loads((TOOLS.parent / "equivalence" / "jobs" / "carddemo-job-dusrsecj.json").read_text("utf-8"))
+    ej_job.check_job(job, ej_job.load_steps(job, None))
+
+
+# ----- #10497: ESDSRRDS's DEFINE CLUSTER NUMBERED, a fixed-length RRDS -----------------------------------------------
+
+RRDS = " DEFINE CLUSTER(NAME(R) NUMBERED RECORDSIZE(8 8))\n"
+FILL = RRDS + " REPRO INFILE(IN) OUTDATASET(R)\n"
+UNSORTED = {"IN": M.Sequential(8, [rec("0009"), rec("0001"), rec("0009")]), "OUT": M.Sequential(8)}
+
+
+@pytest.mark.parametrize("word", ["NUMBERED", "NUMD"])
+def test_a_numbered_cluster_loads_in_input_order_and_reads_back_in_it(word):
+    deck = FILL.replace("NUMBERED", word) + " REPRO INDATASET(R) OUTFILE(OUT)\n"
+    got = M.run(deck, {}, UNSORTED)
+    assert got.rc == 0 and got.catalog["R"].numbered and not got.catalog["R"].indexed
+    assert got.log[0].startswith("DEFINE CLUSTER R NUMBERED")
+    assert got.catalog["R"].records == got.datasets["OUT"].records == UNSORTED["IN"].records
+    assert not M.run(RRDS.replace("NUMBERED", "NONINDEXED"), {}, {}).catalog["R"].numbered
+
+
+RRDS_REFUSALS = [
+    (RRDS.replace("NUMBERED", "NUMBERED KEYS(4 0)"), "NUMBERED with KEYS"),
+    (RRDS.replace("(8 8)", "(4 8)"), "variable-length RRDS"),
+    (FILL + " REPRO INFILE(IN) OUTDATASET(R)\n", "non-empty RRDS"),
+    (RRDS + " DEFINE AIX(NAME(R.AIX) RELATE(R) KEYS(2 4) RECORDSIZE(20 20))\n", "or an RRDS"),
+]
+
+
+@pytest.mark.parametrize(("deck", "why"), RRDS_REFUSALS)
+def test_what_an_rrds_does_not_cover_is_refused_by_name(deck, why):
+    with pytest.raises(Refused, match=why):
+        M.run(deck, {}, UNSORTED)
+
+
+@pytest.mark.parametrize("deck", [FILL + " REPRO INDATASET(R) OUTFILE(OUT)\n", *(d for d, _ in RRDS_REFUSALS)])
+def test_the_java_runtime_reads_numbered_as_the_model_does(deck):
+    got = ej_java.compare(deck, {}, UNSORTED)
+    if got is None:
+        pytest.skip("no JDK")
+    assert got["equal"], got["differs"]

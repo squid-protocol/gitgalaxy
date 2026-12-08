@@ -1126,6 +1126,153 @@ def test_command_codes_u_v_f_on_the_c_ssa_answer_the_same_on_both_runtimes(tmp_p
     assert cobol_db == java_db
 
 
+# #4893: command code P on a lower SSA after the C SSA (`DEPT *C(key)`, `EMP *P`, `SKILL`), calls appended to DLICMD (so
+# after Q82). IBM IMS 15.4 Application Programming APIs, Table 57 marks P and C for every get; "P command code": parentage
+# is set "at the level of the SSA" it is coded on (here EMP, above the SKILL retrieved); "C command code": the key is the
+# path "qualified on their keys", so the SSAs after it keep their own codes. The GNP after each call walks the EMP's skills
+# (S2JAVA after S1COBOL); without P parentage would be the childless SKILL and the GNP would answer GE.
+CP_AFTER_C_STEPS = [
+    ("GU", "C-DC1 S-EMPP S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GU", "C-DC1 S-EMP S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),  # no P: parentage is the SKILL, which has no children
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GN", "C-DC1 S-EMPP S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S2JAVA"),
+]
+CP_AFTER_C_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CP_AFTER_C_STEPS, 83)]
+
+
+@E2E
+def test_command_code_p_on_a_lower_ssa_after_c_answers_the_same_on_both_runtimes(tmp_path):
+    cpath = _cpath(CP_AFTER_C_STEPS)
+    item = """       01  S-EMPP.
+           05 FILLER             PIC X(11) VALUE 'EMP     *P '.
+"""
+
+    def edit(s: str) -> str:
+        return cpath(_swap("       LINKAGE SECTION.", item + "       LINKAGE SECTION.")(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CP_AFTER_C_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CP_AFTER_C_EXPECTED
+    assert cobol_db == java_db
+
+
+# #4893: command code P on a lower SSA after the C SSA of a GNP (`DEPT *C(key)`, `EMP *P`, `SKILL`), calls appended to
+# DLICMD (so after Q82). IBM IMS 15.4 Application Programming APIs, "P command code" (p. 208): a GNP is processed "with the
+# parentage that was already set by preceding calls", then IMS "resets parentage with the parentage you specified using P",
+# here the EMP; Table 57 marks P and C for GNP / GHNP, and the C SSA (the parent's key) is the path "qualified on their
+# keys", so the SSAs after it keep their own codes. After the call the GNPs walk E001's skills and then answer GE; without
+# P parentage stays the DEPT and the next GNP goes on to E002. Written from that text before either runtime ran it.
+GNP_CP_AFTER_C_STEPS = [
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "C-DC1 S-EMPP S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "C-DC1 S-EMP S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),  # no P: parentage stays the DEPT
+    ("GNP", "", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GNP", "", "IOA", "SHOW1", "[GA] E002BOB"),  # on to the next EMP under the DEPT (GA: a higher level than the last)
+]
+GNP_CP_AFTER_C_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(GNP_CP_AFTER_C_STEPS, 83)]
+
+
+@E2E
+def test_command_code_p_on_a_lower_ssa_after_c_on_a_gnp_answers_the_same_on_both_runtimes(tmp_path):
+    cpath = _cpath(GNP_CP_AFTER_C_STEPS)
+    item = """       01  S-EMPP.
+           05 FILLER             PIC X(11) VALUE 'EMP     *P '.
+"""
+
+    def edit(s: str) -> str:
+        return cpath(_swap("       LINKAGE SECTION.", item + "       LINKAGE SECTION.")(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + GNP_CP_AFTER_C_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + GNP_CP_AFTER_C_EXPECTED
+    assert cobol_db == java_db
+
+
+# #4893: command code Q on a lower SSA after the C SSA (`EMP *C(key)` then `SKILL *Q`), calls appended to DLICMD (so after
+# Q82). IBM IMS 15.4 Application Programming APIs, Table 57 marks Q for every get; "Q command code": Q holds the segment until
+# the commit point and "IMS ignores Q in non-data sharing batch programs", so with one program the call answers as the same
+# call without Q; "C command code": the key is the path "qualified on their keys", so the SSAs after it keep their own codes.
+# Written from that text before either runtime ran it.
+CQ_LOWER_STEPS = [
+    ("GU", "C-CE1 S-SKQ", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GN", "C-CE1 S-SKQ", "IOA", "SHOW1", "[  ] S2JAVA"),  # forward from S1COBOL: the next skill of E001
+    ("GHU", "C-CE1 S-SKQ", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GU", "C-CX9 S-SKQ", "IOA", "SHOW1", "[GE]"),  # a get that fails answers GE as ever
+]
+CQ_LOWER_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CQ_LOWER_STEPS, 83)]
+
+
+@E2E
+def test_command_code_q_on_a_lower_ssa_after_c_answers_the_same_on_both_runtimes(tmp_path):
+    cpath = _cpath(CQ_LOWER_STEPS)  # CPATH_ITEMS already holds C-CE1 and C-CX9
+    item = """       01  S-SKQ.
+           05 FILLER             PIC X(11) VALUE 'SKILL   *Q '.
+"""
+
+    def edit(s: str) -> str:
+        return cpath(_swap("       LINKAGE SECTION.", item + "       LINKAGE SECTION.")(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CQ_LOWER_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CQ_LOWER_EXPECTED
+    assert cobol_db == java_db
+
+
+# #4893: command code F on a lower SSA after the C SSA of a GU / GHU (`EMP *C(key)` then `SKILL *F`), calls appended to
+# DLICMD (so after Q82). IBM IMS 15.4 Application Programming APIs, Table 57 marks F for GU / GHU; "F command code": F
+# "starts the search at the first occurrence" under the parent, which is where a GU always starts (F is "none on a GU"),
+# and "C command code": the key is the path "qualified on their keys", so the SSAs after it keep their own codes. The call
+# answers as the same call without F. On a GN the F stays refused by name. Written from that text before either runtime ran it.
+CF_LOWER_STEPS = [
+    ("GU", "C-CE1 S-SKF", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GHU", "C-CE1 S-SKF", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GN", "S-DEPT", "IOA", "SHOW1", "[  ] D200OPS"),  # position stayed on the GHU's skill: the next DEPT after D100
+    ("GU", "C-CX9 S-SKF", "IOA", "SHOW1", "[GE]"),  # a get that fails answers GE as ever
+]
+CF_LOWER_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CF_LOWER_STEPS, 83)]
+CF_LOWER_ITEM = """       01  S-SKF.
+           05 FILLER             PIC X(11) VALUE 'SKILL   *F '.
+"""
+
+
+@E2E
+def test_command_code_f_on_a_lower_ssa_after_c_answers_the_same_on_both_runtimes(tmp_path):
+    cpath = _cpath(CF_LOWER_STEPS)  # CPATH_ITEMS already holds C-CE1 and C-CX9
+
+    def edit(s: str) -> str:
+        return cpath(_swap("       LINKAGE SECTION.", CF_LOWER_ITEM + "       LINKAGE SECTION.")(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CF_LOWER_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CF_LOWER_EXPECTED
+    assert cobol_db == java_db
+
+
+@E2E
+def test_command_code_f_on_a_lower_ssa_after_c_of_a_gn_is_refused_by_name_on_both_runtimes(tmp_path):
+    cpath = _cpath([("GN", "C-CE1 S-SKF", "IOA", "SHOW1", "[  ] S1COBOL")])
+
+    def edit(s: str) -> str:
+        return cpath(_swap("       LINKAGE SECTION.", CF_LOWER_ITEM + "       LINKAGE SECTION.")(s))
+
+    why = "the command code C beside another SSA with a command code"
+    with pytest.raises(AssertionError, match=re.escape(why)):
+        _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert why in (e.value.stderr or b"").decode("utf-8")
+
+
 # #4893: U or V on a lower SSA after C stays refused by name on both runtimes (only the C SSA itself takes them: it is
 # qualified, so IBM ignores them there; a lower SSA beside C is not modelled).
 @E2E
@@ -1260,6 +1407,41 @@ def test_command_code_d_on_the_c_ssa_before_a_lower_ssa_answers_the_same_on_both
     assert cobol_db == java_db
 
 
+# #4893: command code D on a lower SSA after the C SSA of a get (`DEPT *C(key)`, `EMP *D`, `SKILL`), calls appended to DLICMD (so
+# after Q82). IBM IMS 15.4 Application Programming APIs, "D command code": the segment of each D-coded SSA is placed in the I/O
+# area, one after the other, followed by the last segment retrieved; "C command code": the concatenated key is the equivalent
+# of the SSAs in the path "qualified on their keys", so the SSAs after it keep their own codes, and the EMP's D puts it in the
+# area ahead of the SKILL (SHOWP: bytes 1-4 and 21-24). Table 57 marks C and D for every get. Written from that text before
+# either runtime ran it.
+CD_AFTER_C_STEPS = [
+    ("GU", "C-DC1 S-EMPD S-SKL", "IOP", "SHOWP", "[  ] E001/S1CO/"),
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GN", "C-DC1 S-EMPD S-SKL", "IOP", "SHOWP", "[  ] E001/S1CO/"),
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GHU", "C-DC1 S-EMPD S-SKL", "IOP", "SHOWP", "[  ] E001/S1CO/"),
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "C-DC1 S-EMPD S-SKL", "IOP", "SHOWP", "[  ] E001/S1CO/"),  # parentage is the DEPT the GU set
+]
+CD_AFTER_C_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CD_AFTER_C_STEPS, 83)]
+
+
+@E2E
+def test_command_code_d_on_a_lower_ssa_after_c_answers_the_same_on_both_runtimes(tmp_path):
+    cpath = _cpath(CD_AFTER_C_STEPS)
+    item = """       01  S-EMPD.
+           05 FILLER             PIC X(11) VALUE 'EMP     *D '.
+"""
+
+    def edit(s: str) -> str:
+        return cpath(_swap("       LINKAGE SECTION.", item + "       LINKAGE SECTION.")(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CD_AFTER_C_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CD_AFTER_C_EXPECTED
+    assert cobol_db == java_db
+
+
 # #4893: command code N beside D on the C SSA of a get-hold with a lower SSA after it (`EMP *CDN(key)` then SKILL), calls appended
 # to DLICMD (so after Q82). IBM IMS 15.4 APIs, "N command code": N "designates segments that you do not intend to replace", used
 # with D on a get-hold so that a REPL of the path leaves them alone; "C command code": the concatenated key is the SSAs of the
@@ -1308,12 +1490,12 @@ def test_command_code_n_beside_d_on_the_c_ssa_before_a_lower_ssa_answers_the_sam
     assert cobol_db == java_db
 
 
-# #4893: D on a lower SSA after the C SSA (`EMP *C(key)` then `SKILL *D`) stays refused by name on both runtimes.
+# #4893: D on a lower SSA after an ISRT's C SSA (`DEPT *C(key)`, `EMP *D`, `SKILL`) stays refused by name on both runtimes.
 @E2E
-def test_command_code_d_on_a_lower_ssa_after_c_is_refused_by_name_on_both_runtimes(tmp_path):
-    cpath = _cpath([("GU", "C-CE1 S-SKLD", "IOA", "SHOW1", "[  ] S1COBOL")])
-    item = """       01  S-SKLD.
-           05 FILLER             PIC X(11) VALUE 'SKILL   *D '.
+def test_command_code_d_on_a_lower_ssa_after_an_isrts_c_is_refused_by_name_on_both_runtimes(tmp_path):
+    cpath = _cpath([("ISRT", "C-DC1 S-EMPD S-SKL", "IOA", "SHOW1", "[  ] S1COBOL")])
+    item = """       01  S-EMPD.
+           05 FILLER             PIC X(11) VALUE 'EMP     *D '.
 """
 
     def edit(s: str) -> str:
@@ -1596,6 +1778,40 @@ def test_command_codes_u_v_on_an_isrt_c_ssa_answer_the_same_on_both_runtimes(tmp
     java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
     assert _lines(cobol_out) == CMD_EXPECTED + CUV_ISRT_EXPECTED
     assert _lines(java_out) == CMD_EXPECTED + CUV_ISRT_EXPECTED
+    assert cobol_db == java_db
+
+
+# #4893: P on an ISRT's C SSA. APIs Table 57 lists P and C for ISRT; P on a plain ISRT changes nothing modelled (I5), and the C SSA
+# names the parent by its whole key path, so each call answers as the same ISRT with *C. Written before either runtime ran it.
+CP_ISRT_STEPS = [
+    ("ISRT", "C-PE2 S-SKL", "N-SK3", "SHOWC", "[  ]"),  # E002 had no skill
+    ("GU", "C-CE2 S-SKL", "IOA", "SHOW1", "[  ] S3GO"),
+    ("ISRT", "C-PE2 S-SKL", "N-SK3", "SHOWC", "[II]"),  # the same skill again
+    ("ISRT", "C-PX9 S-SKL", "N-SK3", "SHOWC", "[GE]"),  # no such parent
+]
+CP_ISRT_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CP_ISRT_STEPS, 83)]
+CP_ISRT_ITEMS = """       01  C-PE2.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CP('.
+           05 FILLER             PIC X(8) VALUE 'D100E002'.
+           05 FILLER             PIC X VALUE ')'.
+       01  C-PX9.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CP('.
+           05 FILLER             PIC X(8) VALUE 'D100E999'.
+           05 FILLER             PIC X VALUE ')'.
+"""
+
+
+@E2E
+def test_command_code_p_on_an_isrt_c_ssa_answers_the_same_on_both_runtimes(tmp_path):
+    base = _cpath(CP_ISRT_STEPS)
+
+    def edit(s: str) -> str:
+        return _swap("       LINKAGE SECTION.", CL_ITEMS + CP_ISRT_ITEMS + "       LINKAGE SECTION.")(base(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CP_ISRT_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CP_ISRT_EXPECTED
     assert cobol_db == java_db
 
 

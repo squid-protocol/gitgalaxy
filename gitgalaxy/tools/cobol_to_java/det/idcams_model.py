@@ -16,8 +16,9 @@ The model (IBM z/OS DFSMS Access Method Services Commands, SC23-6846-60: "REPRO"
 * DELETE entryname [CLUSTER | ALTERNATEINDEX (absent entry only)] [PURGE | NOPURGE] [ERASE | NOERASE]: removes the cluster and its records (code 0); an
   entry not in the catalog is code 8 (entry not found). The model has no retention period, so PURGE / NOPURGE change
   nothing, and ERASE overwrites data nothing can read afterwards.
-* DEFINE CLUSTER (NAME(n) RECORDSIZE(avg max) [KEYS(length offset)] [INDEXED | NONINDEXED] ...): INDEXED (the
-  default) is a KSDS, NONINDEXED an ESDS. A name already in the catalog is code 12 (duplicate data set name) and the
+* DEFINE CLUSTER (NAME(n) RECORDSIZE(avg max) [KEYS(length offset)] [INDEXED | NONINDEXED | NUMBERED] ...): INDEXED
+  (the default) is a KSDS, NONINDEXED an ESDS, NUMBERED a fixed-length relative record data set (RRDS; no KEYS, and
+  average = maximum), which the log line says (`DEFINE CLUSTER n NUMBERED`). A name already in the catalog is code 12 (duplicate data set name) and the
   catalog is unchanged. Allocation (VOLUMES, CYLINDERS, TRACKS, RECORDS, MEGABYTES, KILOBYTES, SHAREOPTIONS, FREESPACE,
   SPEED, RECOVERY, UNIQUE, SUBALLOCATION) always succeeds and has no effect the model reads.
 * DEFINE ALTERNATEINDEX (NAME(n) RELATE(base) KEYS(length offset) [UNIQUEKEY | NONUNIQUEKEY] [UPGRADE] RECORDSIZE(avg
@@ -31,7 +32,9 @@ The model (IBM z/OS DFSMS Access Method Services Commands, SC23-6846-60: "REPRO"
 * REPRO INFILE(dd) | INDATASET(cluster)  OUTFILE(dd) | OUTDATASET(cluster): copies every record, fixed length. A KSDS
   is read, and a sequential or ESDS source is loaded into an EMPTY KSDS, in ascending key order (a source out of order
   or holding a duplicate key is refused: IBM reports an error the model does not state); an ESDS is read in arrival
-  order and appended to; a sequential output dataset is rewritten from its start. An output DD that is DUMMY (or
+  order and appended to; a sequential or VSAM source is loaded into an EMPTY RRDS, which holds the records as relative
+  records 1..n in input order (ASSUMED, register F6), and an RRDS is read in that order; a sequential output dataset is
+  rewritten from its start. An output DD that is DUMMY (or
   DSN=NULLFILE) takes every record with no I/O (JCL Reference, "Parameters on DD DUMMY statements") and the
   command ends with code 0; the source is checked as usual and no record length is compared.
 
@@ -40,8 +43,10 @@ catalog, a path over anything but an alternate index, BLDINDEX by DD / of an emp
 over duplicate keys / whose busiest key's record overflows RECORDSIZE, reading a path whose index is not built, REPRO
 onto a path or a base cluster that has an alternate index, DELETE of an alternate index, a path or a base that has an
 index; every other command (ALTER, LISTCAT, PRINT, ...), DEFINE of anything but
-a CLUSTER, ALTERNATEINDEX or PATH, a component other than DATA / INDEX with NAME(...) (and CISZ), a NUMBERED /
-LINEAR / REUSE / SPANNED cluster, INDEXED without KEYS, no
+a CLUSTER, ALTERNATEINDEX or PATH, a component other than DATA / INDEX with NAME(...) (and CISZ), a LINEAR /
+SPANNED cluster, NUMBERED with KEYS or with average != maximum (a variable-length RRDS), REPRO onto a non-empty RRDS,
+an alternate index over an RRDS, an alternate index over a REUSE cluster (REUSE and a cluster-level CISZ are otherwise
+accepted and change nothing here), INDEXED without KEYS, no
 RECORDSIZE, a key outside the shortest record, DELETE of an entry list, a password or quoted string, `SET LASTCC`, a
 value over 16, REPRO FROMKEY / TOKEY / SKIP / COUNT / REPLACE / REUSE and the other parameters, REPRO of variable-length
 records, of zero records (a DUMMY input is one), onto a non-empty KSDS, or between two datasets of different record length, a SYSOUT DD (no spool),
@@ -76,9 +81,13 @@ _VALUED = {"CLUSTER": ("NAME", "KEYS", "RECORDSIZE"), "ALTERNATEINDEX": ("NAME",
            "PATH": ("NAME", "PATHENTRY")}  # fmt: skip
 _ORG = "organisation"
 _UNIQ = "key uniqueness"
+_REUSE = "reuse"
 _FLAGS = {
     "CLUSTER": {"INDEXED": (_ORG, "INDEXED"), "IXD": (_ORG, "INDEXED"),
-                "NONINDEXED": (_ORG, "NONINDEXED"), "NIXD": (_ORG, "NONINDEXED")},
+                "NONINDEXED": (_ORG, "NONINDEXED"), "NIXD": (_ORG, "NONINDEXED"),
+                "NUMBERED": (_ORG, "NUMBERED"), "NUMD": (_ORG, "NUMBERED"),
+                "REUSE": (_REUSE, "REUSE"), "RUS": (_REUSE, "REUSE"),
+                "NOREUSE": (_REUSE, "NOREUSE"), "NRUS": (_REUSE, "NOREUSE")},
     "ALTERNATEINDEX": {"UNIQUEKEY": (_UNIQ, "UNIQUEKEY"), "UNQK": (_UNIQ, "UNIQUEKEY"),
                        "NONUNIQUEKEY": (_UNIQ, "NONUNIQUEKEY"), "NUNQK": (_UNIQ, "NONUNIQUEKEY"),
                        "UPGRADE": ("upgrade", "UPGRADE"), "UPG": ("upgrade", "UPGRADE"),
@@ -101,7 +110,8 @@ _REPRO = {"INFILE": "INFILE", "IFILE": "INFILE", "OUTFILE": "OUTFILE", "OFILE": 
 
 @dataclass
 class Cluster:
-    """A VSAM cluster in the catalog. A KSDS holds its records in key order, an ESDS in arrival order."""
+    """A VSAM cluster in the catalog. A KSDS holds its records in key order, an ESDS in arrival order, an RRDS
+    (`numbered`) in relative record number order from 1 with no empty slot (the model only loads an empty one)."""
 
     name: str
     indexed: bool
@@ -110,6 +120,8 @@ class Cluster:
     avg: int
     max: int
     records: list[bytes] = field(default_factory=list)
+    reusable: bool = False  # DEFINE CLUSTER REUSE: bars an alternate index; no step here opens it with reset
+    numbered: bool = False  # DEFINE CLUSTER NUMBERED: an RRDS (never with `indexed`)
 
     def key(self, rec: bytes) -> bytes:
         return rec[self.key_off : self.key_off + self.key_len]
@@ -421,7 +433,7 @@ class _Step:
                 if key in got:
                     raise Refused(f"the IDCAMS DEFINE {kind} {key} parameter twice")
                 got[key] = op.args
-            elif kind != "PATH" and key in _ALLOC.values():
+            elif (kind != "PATH" and key in _ALLOC.values()) or (kind == "CLUSTER" and _is_cisz(op)):
                 continue
             else:
                 raise Refused(f"the IDCAMS DEFINE {kind} {op.name} parameter")
@@ -450,7 +462,8 @@ class _Step:
         if kind == "ALTERNATEINDEX":
             self._define_aix(name, got, flags, avg, mx, comps)
             return
-        indexed = flags.get(_ORG, "INDEXED") == "INDEXED"
+        org = flags.get(_ORG, "INDEXED")
+        indexed, numbered = org == "INDEXED", org == "NUMBERED"
         key_len = key_off = 0
         if indexed:
             if "KEYS" not in got:
@@ -461,13 +474,17 @@ class _Step:
                     f"the IDCAMS DEFINE CLUSTER KEYS({key_len} {key_off}) is not inside the shortest record ({avg})"
                 )
         elif "KEYS" in got:
-            raise Refused("the IDCAMS DEFINE CLUSTER NONINDEXED with KEYS")
+            raise Refused(f"the IDCAMS DEFINE CLUSTER {org} with KEYS")
+        if numbered and avg != mx:
+            raise Refused(f"the IDCAMS DEFINE CLUSTER NUMBERED RECORDSIZE({avg} {mx}): a variable-length RRDS")
         if name in self.catalog:
             self.end(12, f"DEFINE CLUSTER {name}: duplicate data set name")
             return
         self._components_free(name, comps)
-        self.catalog[name] = Cluster(name, indexed, key_len, key_off, avg, mx)
-        self.end(0, f"DEFINE CLUSTER {name}")
+        self.catalog[name] = Cluster(
+            name, indexed, key_len, key_off, avg, mx, reusable=flags.get(_REUSE) == "REUSE", numbered=numbered
+        )
+        self.end(0, f"DEFINE CLUSTER {name}" + (" NUMBERED" if numbered else ""))
 
     def _components_free(self, name: str, comps: list[str]) -> None:
         if len(set(comps)) != len(comps) or name in comps or any(c in self.catalog for c in comps):
@@ -493,6 +510,10 @@ class _Step:
             )
         if not isinstance(base, Cluster):
             raise Refused(f"the IDCAMS DEFINE ALTERNATEINDEX RELATE({relate}) is not a cluster")
+        if base.reusable or base.numbered:
+            raise Refused(
+                f"the IDCAMS DEFINE ALTERNATEINDEX RELATE({relate}) is a REUSE cluster or an RRDS (its code is not stated)"
+            )
         if key_len < 1 or key_off + key_len > base.avg:
             raise Refused(
                 f"the IDCAMS DEFINE ALTERNATEINDEX KEYS({key_len} {key_off}) is not inside the base's shortest record "
@@ -653,6 +674,10 @@ class _Step:
             keys = [dst.key(r) for r in recs]
             if any(a >= b for a, b in itertools.pairwise(keys)):
                 raise Refused("the IDCAMS REPRO into a KSDS from a source out of key order or with a duplicate key")
+            dst.records = recs
+        elif dst.numbered:
+            if dst.records:
+                raise Refused("the IDCAMS REPRO onto a non-empty RRDS (where its records are placed is not modelled)")
             dst.records = recs
         else:
             dst.records = dst.records + recs

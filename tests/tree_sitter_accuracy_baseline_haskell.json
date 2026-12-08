@@ -1,12 +1,12 @@
 {
-  "args_comparable": 617,
+  "args_comparable": 618,
   "args_exact_match": 578,
   "corpus_path": "language-crucible/data/haskell",
   "extra_classes": 20,
-  "extra_functions": 5,
+  "extra_functions": 4,
   "files_scanned": 41,
   "found_classes": 60,
-  "found_functions": 617,
+  "found_functions": 618,
   "real_classes": 61,
   "real_functions": 658
 }

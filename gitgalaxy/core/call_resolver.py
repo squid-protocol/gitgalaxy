@@ -1710,13 +1710,75 @@ def _path_class(index: dict[tuple[str, str], "_Bucket"], group: str, chain: str,
     bucket = index.get((group, "::" + leaf))
     defs = bucket.defs if bucket else []
     found = [d for d in defs if d.name == path or d.name.endswith("::" + path)]
-    if len(found) != 1 or found[0].name != path or sum(d.path == found[0].path for d in defs) != 1:
-        return None
-    news = index.get((group, _key("new", lang)))
-    elsewhere = {d.path for d in defs} - {found[0].path}
-    if news is not None and any(d.shape == SINGLETON_NEW_SHAPE + leaf and d.path not in elsewhere for d in news.defs):
+    if len(found) != 1 or found[0].name != path or not _one_file_class(index, group, found[0], defs, lang):
         return None
     return path
+
+
+def _one_file_class(
+    index: dict[tuple[str, str], "_Bucket"], group: str, cls: _Definition, defs: list[_Definition], lang: str
+) -> bool:
+    """#10123: True when `cls` is the only class of its leaf (`defs`) in its file and has no `new` of its own."""
+    if sum(d.path == cls.path for d in defs) != 1:
+        return False
+    news = index.get((group, _key("new", lang)))
+    elsewhere = {d.path for d in defs} - {cls.path}
+    own_new = SINGLETON_NEW_SHAPE + _leaf(cls.name)[0]
+    return news is None or not any(d.shape == own_new and d.path not in elsewhere for d in news.defs)
+
+
+def _lexical_scopes(classes: list[dict[str, Any]], owner: str | None, lang: str) -> list[str]:
+    """#10123: the module paths constant lookup searches from a unit owned by `owner`, innermost first.
+
+    Ruby searches the nesting as written (`class A::B` does not open `A`); Crystal searches every namespace of the
+    path. None when the file has two different classes of the owner's name.
+    """
+    written: dict[str, str] = {}  # full path -> the name as written
+    mine: set[str] = set()
+    for cls in classes:
+        name = str(cls.get("name") or "")
+        full = str(cls.get("qualified_name") or name)
+        written[full] = name
+        if name == owner:
+            mine.add(full)
+    if len(mine) != 1:
+        return []
+    full = mine.pop()
+    if lang == "crystal":
+        parts = full.split("::")
+        return ["::".join(parts[:n]) for n in range(len(parts), 0, -1)]
+    scopes: list[str] = []
+    while full in written and len(scopes) < 16:
+        scopes.append(full)
+        full = full[: -len(written[full]) - 2] if full != written[full] else ""
+    return scopes
+
+
+def _lexical_class(
+    index: dict[tuple[str, str], "_Bucket"], group: str, chain: str, lang: str, scopes: list[str]
+) -> str | None:
+    """#10123: the class `chain.new` names from inside `scopes`, when two or more module paths end in its leaf.
+
+    The innermost scope that declares the name wins. Returns its full path, `""` when that class cannot be pinned
+    (reopened, two of the leaf in its file, its own `new`, no such member), so no other same-named class is picked,
+    and None when no scope declares the name (the other rules decide).
+    """
+    segments = chain.split(".")
+    if not scopes or not all(s[:1].isupper() for s in segments):
+        return None
+    bucket = index.get((group, "::" + segments[-1]))
+    defs = bucket.defs if bucket else []
+    if len({d.name for d in defs}) < 2:
+        return None
+    head = index.get((group, "::" + segments[0]))
+    for scope in scopes:
+        path = "::".join([scope, *segments])
+        found = [d for d in defs if d.name == path]
+        if found:
+            return path if len(found) == 1 and _one_file_class(index, group, found[0], defs, lang) else ""
+        if len(segments) > 1 and head and any(d.name == f"{scope}::{segments[0]}" for d in head.defs):
+            return ""
+    return None
 
 
 def _expand_new_calls(
@@ -1726,20 +1788,31 @@ def _expand_new_calls(
     group: str,
     lang: str,
     owner: str | None = None,
+    classes_here: list[dict[str, Any]] | None = None,
 ) -> tuple[list[str], dict[str, list[str]]]:
     """#3641: one call per class a unit constructs with `Const.new`, in place of the `new` it covers.
 
     Returns new lists (the unit's recorded calls are left as extracted). `new` stays for any receiver
     that is not a known repository class (a variable, a library class, a bare `new`).
+
+    #10123: the caller's own scope (`classes_here`, its file's classes) is searched first. A rooted `::Foo` skips
+    that search, and its `::` is dropped here: no later rule reads it.
     """
     chains = quals.get("new") or []
-    built = {
-        q: _constructed_class(index, group, q, lang, owner) or _path_class(index, group, q, lang) for q in chains if q
-    }
+    if not chains:
+        return calls, quals
+    scopes = _lexical_scopes(classes_here or [], owner, lang)
+    built: dict[str, str | None] = {}
+    for q in filter(None, chains):
+        chain = q.removeprefix("::")
+        hit = _lexical_class(index, group, chain, lang, scopes) if chain == q else None
+        if hit is None:
+            hit = _constructed_class(index, group, chain, lang, owner) or _path_class(index, group, chain, lang)
+        built[q] = hit
     classes = list(dict.fromkeys(c for c in built.values() if c))
     if "new" not in calls or not classes:
-        return calls, quals
-    rest = [q for q in chains if not built.get(q)]
+        return calls, {**quals, "new": list(dict.fromkeys(q.removeprefix("::") for q in chains))}
+    rest = list(dict.fromkeys(q.removeprefix("::") for q in chains if not built.get(q)))
     out = [c for c in calls if c != "new" or rest]
     out += [c for c in classes if c not in out]
     new_quals = {**quals, "new": rest}
@@ -3226,7 +3299,7 @@ def resolve_calls(
             qualifier_map = func.get("calls_out_qualifiers") or {}
             if lang in _NEW_MESSAGE_LANGS:
                 calls, qualifier_map = _expand_new_calls(
-                    calls, qualifier_map, index, group, lang, func.get("parent_class_name")
+                    calls, qualifier_map, index, group, lang, func.get("parent_class_name"), f.get("classes")
                 )
             callees = [(c, "call") for c in calls]
             callees += [(t, "transfer") for t in func.get("transfers_to") or []]

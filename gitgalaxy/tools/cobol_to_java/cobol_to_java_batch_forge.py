@@ -15,7 +15,11 @@
 #                 counts as that program: an estate program makes the job an
 #                 application job, an IBM utility (DSNTEP2, DSNTIAD) a utility job;
 #   utility       only data utilities (IDCAMS, IEBGENER, SORT, IEFBR14, ...) --
-#                 VSAM defines, loads, copies: listed, not generated;
+#                 VSAM defines, loads, copies. #10492: generated like an application
+#                 job when every step runs a modelled utility (MODELLED_UTILITIES) and
+#                 the estate has an application job; a step whose deck is refused is a
+#                 named TODO. Otherwise listed, not generated. #10493: a PGM=FTP step is
+#                 refused by name (a remote transfer is not modelled), so its job is listed;
 #   build         compilers, linkers, CSD updates, tooling -- listed, not generated.
 #
 # The listing is resources/batch/jcl-jobs.json. An application job becomes one
@@ -63,13 +67,26 @@ _PLI_COMPILER = "IBM" + "ZPLI"
 BUILD_PROGRAMS = frozenset({
     "IGYCRCTL", "IGYCRCTL2", "HEWL", "IEWL", "IEWBLINK", "HEWLH096", "HEWLKED", "ASMA90", "IEV90",
     "DFHECP1$", "DFHEAP1$", "DFHEPP1$", "DFHEDP1$", _PLI_COMPILER, "IEL0AA", "IEL1AA", "DSNHPC", "DSNHPSM",
-    "DSNHLI", "DFHCSDUP", "DFHMAPS", "EYU9XDUT", "EYU9XECS", "IEBCOPY", "SDSF", "BPXBATCH", "ITPSTL",
+    "DSNHLI", "DFHCSDUP", "DFHMAPS", "EYU9XDUT", "EYU9XECS", "IEBCOPY", "BPXBATCH", "ITPSTL",
     "ITPENTER", "ITPLL", "IEBUPDTE", "AMBLIST", "IKJEFT1A",
 })  # fmt: skip
+# #10493: SDSF in batch issues the commands of its ISFIN. The one shape modelled is a MODIFY asking a CICS region to
+# open, close, enable or disable one file (register X79): CEMT's minimum abbreviations, as in `CEMT SET FIL(X) CLO`.
+SDSF = frozenset({"SDSF"})
+_SDSF_FILE_STATE = re.compile(
+    r"/(?:F|MODIFY) +[A-Z0-9$@#]{1,8}, *'CEMT +SET +FI(?:L|LE)?\( *[A-Z0-9$@#]{1,8} *\) *"
+    r"(?:OP(?:EN?)?|CL(?:O|OS|OSE|OSED)?|ENA(?:B|BL|BLE|BLED)?|DIS(?:A|AB|ABL|ABLE|ABLED)?)'",
+    re.I,
+)
+# #10493: z/OS's batch FTP client moves files to or from a remote server. Not modelled: no oracle runs the server, and the
+# subcommands (SYSIN / INPUT) carry the logon, so the refusal quotes nothing the step codes.
+FTP = frozenset({"FTP"})
 RUNNERS = frozenset({"IKJEFT01", "IKJEFT1A", "IKJEFT1B", "DFSRRC00", "DFSRRC0"})
 COPY = frozenset({"IEBGENER", "ICEGENER"})
 IDCAMS = frozenset({"IDCAMS"})  # #4268: a REPRO INFILE/OUTFILE step is a record copy
 SORTS = frozenset({"SORT", "DFSORT", "ICEMAN", "SYNCSORT", "ICETOOL"})
+# #10492: the utilities the forge models; a utility job whose every step runs one is generated
+MODELLED_UTILITIES = COPY | IDCAMS | SORTS | SDSF | {"IEFBR14"}
 DFSORT = frozenset({"SORT", "DFSORT", "ICEMAN"})  # #4268: the programs whose SYSIN is DFSORT control statements
 
 
@@ -117,6 +134,14 @@ class Step:
     idcams_deck: str | None = (
         None  # #8886: an IDCAMS deck the det model runs (cobolrt/job/Idcams.java), not a REPRO copy
     )
+    operator_commands: list[str] = field(default_factory=list)  # #10493: an SDSF step's modelled ISFIN commands
+
+    @property
+    def hole_kind(self) -> str:
+        """#10493: the S1 hole kind of a step that has one of its own, "" for the job's kind."""
+        if self.program in FTP:
+            return "ftp"
+        return "sdsf" if self.program in SDSF else ""
 
 
 @dataclass
@@ -130,6 +155,12 @@ class Job:
     cls: str = ""
     spring: str = ""  # the Spring Batch job name
     index: int | None = None  # #10008: which job of a file with several JOB cards (`job_index`), else None
+    modelled: bool = False  # #10492: a utility job whose every step runs a modelled utility
+
+    @property
+    def forged(self) -> bool:
+        """#10492: the forge generates this job: an application job, or a utility job of modelled utilities only."""
+        return self.kind == "application" or (self.kind == "utility" and self.modelled)
 
 
 def _unit(row: dict) -> tuple[str, int | None]:
@@ -371,6 +402,11 @@ class BatchForge:
         }
         self.flows = (sections.get("job_dataset_flow") or {}).get("facts", [])
         self.jobs = [self._plan(j, dds) for j in (sections.get("job_steps") or {}).get("facts", [])]
+        # #10492: only beside an application job. A generated job brings the batch runtime (CobolFiles), which changes
+        # how every program of the estate is ported (det's has_batch, runBatch): a utility job alone must not.
+        if not any(j.kind == "application" for j in self.jobs):
+            for j in self.jobs:
+                j.modelled = False
         taken: set[str] = set()
         for j in self.jobs:
             base = java_class_base(j.job or j.file.rsplit("/", 1)[-1].split(".")[0]) + "JobConfig"
@@ -382,7 +418,7 @@ class BatchForge:
             j.cls = name
             for st in j.steps:
                 st.lowered_path = f"batch/sort/{name[: -len('JobConfig')]}-{self._const(st.name)}.cbl"
-                if st.lowered and j.kind == "application" and self.enabled:
+                if st.lowered and j.forged and self.enabled:
                     self._port_sort(name[: -len("JobConfig")], st)
         # A JCL job name is not unique across files (nor is it a Spring bean name): the Spring Batch
         # job carries it, suffixed with its file's stem when another generated job has it too.
@@ -397,7 +433,7 @@ class BatchForge:
 
     @property
     def applications(self) -> list[Job]:
-        return [j for j in self.jobs if j.kind == "application"] if self.enabled else []
+        return [j for j in self.jobs if j.forged] if self.enabled else []
 
     def _plan(self, j: dict, dds: dict) -> Job:
         steps: list[Step] = []
@@ -428,6 +464,8 @@ class BatchForge:
                     st.refused = self._idcams_refusal(unit, s["ordinal"], st)
                 elif prog in SORTS:
                     st.refused = self._sort_refusal(unit, s["ordinal"], st)
+                elif prog in SDSF:
+                    st.refused = self._sdsf_refusal(unit, s["ordinal"], st)
                 if not st.refused and (unit, s["ordinal"], st.proc_step) in self.sysin_symbolic:
                     st.refused = "has an in-stream deck inside its PROC that holds symbols (not substituted here)"
                 self._through_runner(st, ps.get("runner_programs") or [], unit, s["ordinal"])
@@ -489,13 +527,18 @@ class BatchForge:
             open_ = sorted({f"{st.program} ({st.unresolved})" for st in steps if st.program in RUNNERS
                             and not st.commands_only})  # fmt: skip
             kind, reason = "runner", f"runs {', '.join(open_)}"
-        elif progs and progs <= (BUILD_PROGRAMS | {p for p in progs if p.startswith("&")}):
+        elif progs - SDSF and progs <= (BUILD_PROGRAMS | SDSF | {p for p in progs if p.startswith("&")}):
             kind, reason = "build", f"builds / installs ({', '.join(sorted(progs))})"
         elif progs and not (progs & BUILD_PROGRAMS):
             kind, reason = "utility", f"data utilities only ({', '.join(sorted(progs))})"
         else:
             kind, reason = "build", f"tooling ({', '.join(sorted(progs)) or 'no program'})"
-        return Job(j["file"], j.get("job") or "", j.get("cond"), kind, reason, steps, index=j.get("job_index"))
+        # #10492: every step a utility the forge models (no runner, no TSO commands, no unknown program)
+        modelled = kind == "utility" and all(
+            st.program in MODELLED_UTILITIES and not st.runner and not st.commands_only for st in steps
+        )
+        return Job(j["file"], j.get("job") or "", j.get("cond"), kind, reason, steps, index=j.get("job_index"),
+                   modelled=modelled)  # fmt: skip
 
     def _call_refusal(self, call: dict, inner: list[dict], steps: list[Step]) -> str | None:
         """#4891: why the steps of one procedure call are not run. The facts apply no symbolic parameters, so a value
@@ -584,6 +627,27 @@ class BatchForge:
                 dfsort.iebgener(body)
             except dfsort.Refused as e:
                 return str(e)
+        return None
+
+    def _sdsf_refusal(self, unit: tuple, ordinal: int, st: Step) -> str | None:
+        """#10493: an SDSF step is modelled only while every command of its one in-stream ISFIN asks a CICS region to
+        open, close, enable or disable a file: that changes who may use the file and none of its records, and the
+        migrated job has no region to ask (register X79, assumed). Every other command, panel or output dataset is
+        refused by name."""
+        if st.parm:
+            return f"codes PARM={st.parm}, which is not modelled"
+        for d in st.dds:
+            if d.get("dd") != "STEPLIB" and d.get("dsn"):
+                return f"binds the dataset {d['dsn']} to {d.get('dd')}, which is not modelled"
+        decks = self._deck(unit, ordinal, st, "ISFIN")
+        if len(decks) != 1:
+            return f"has {len(decks)} in-stream ISFIN decks, not one, so its commands are not known"
+        commands = [line.strip() for line in decks[0].split("\n") if line.strip()]
+        if other := next((c for c in commands if not _SDSF_FILE_STATE.fullmatch(c)), None):
+            return f"issues `{other}`, which is not a CEMT SET FILE open / close / enable / disable"
+        if not commands:
+            return "has an empty ISFIN"
+        st.operator_commands = commands
         return None
 
     def _idcams_refusal(self, unit: tuple, ordinal: int, st: Step) -> str | None:
@@ -961,7 +1025,10 @@ class BatchForge:
         return self.enabled and not self.applications and bool(self.unscheduled)
 
     def sources(self) -> dict[tuple[str, ...], dict[str, str]]:
-        if not self.applications and not self.file_runtime_only:
+        # #10483: every ticket's rules name the program runtime (DISPLAY, abend, clock), so a project with programs and
+        # no batch work (CICS-only, CALLed only) gets those three. No CobolFiles: det's has_batch stays False there.
+        program_only = not self.applications and not self.file_runtime_only
+        if program_only and not self.programs:
             return {}
         pkg = f"{self.package}.{SUBPACKAGE}"
         idcams_used = any(st.idcams_deck for j in self.applications for st in j.steps)
@@ -980,8 +1047,9 @@ class BatchForge:
             .replace("{record_charset}", record_charset_java(self.target.data.record_charset))
             for name, text in _RUNTIME.items()
             if not (self.file_runtime_only and name in _SPRING_BATCH_RUNTIME)
+            and not (program_only and name not in _PROGRAM_RUNTIME)
         }
-        if self.file_runtime_only:
+        if self.file_runtime_only or program_only:
             return {("base_pkg", SUBPACKAGE): out}
         if self.target.features.rest_controllers:
             out["BatchJobController"] = _CONTROLLER.replace("{pkg}", pkg)
@@ -1033,7 +1101,7 @@ class BatchForge:
         if not self.enabled or not self.jobs:
             return {}
         rows = [{"job": j.job, "file": j.file, "kind": j.kind, "reason": j.reason,
-                 "generated": j.cls if j.kind == "application" else None, "spring_job": j.spring or None,
+                 "generated": j.cls if j.forged else None, "spring_job": j.spring or None,
                  "steps": [{"step": s.jcl, "program": s.program} for s in j.steps]} for j in self.jobs]  # fmt: skip
         out = {"batch/jcl-jobs.json": json.dumps(rows, indent=2) + "\n"}
         out.update({st.lowered_path: st.lowered for j in self.applications for st in j.steps if st.lowered})  # #4268
@@ -1213,6 +1281,13 @@ class BatchForge:
             return f"TODO: {st.jcl} runs {p} through {st.runner}, which {st.refused} -- not run: a utility step to port"
         if st.concat_refused:
             return f"TODO: {st.jcl} runs {p}, which {st.concat_refused} -- not run: a utility step to port"
+        if p in FTP:
+            return (f"TODO: {st.jcl} runs FTP, which transfers files to or from a remote server (not modelled) "
+                    "-- not run: an FTP transfer step")  # fmt: skip
+        if p in SDSF:
+            if st.refused:
+                return f"TODO: {st.jcl} runs SDSF, which {st.refused} -- not run: an SDSF operator command step"
+            return None
         if p in IDCAMS and st.refused:
             return f"TODO: {st.jcl} runs {p}, which {st.refused} -- not run as a record copy: a utility step to port"
         if p in IDCAMS and (st.copy_dds or st.idcams_deck):
@@ -1298,6 +1373,10 @@ class BatchForge:
             return f"steps.ended({head}, 16, {_jstr(f'{st.program}: {st.ice043a}')})"
         if st.sort_service:  # #4268: the lowered SORT / MERGE, det-translated, on the step's DDs
             return f"steps.program({head}, () -> {self._sort_var(st)}.runBatch({dds}, null))"
+        # #10493: no data effect, so RC 0 and a log of what was not done; a step refused after its deck was read is not
+        if st.program in SDSF and st.operator_commands and not st.refused:
+            why = f"SDSF: not issued, no CICS region here: {'; '.join(st.operator_commands)}"
+            return f"steps.ended({head}, 0, {_jstr(why)})"
         if st.program == "IEFBR14":
             return f"steps.iefbr14({head}, {consts})"
         if st.program in COPY and not st.refused:
@@ -1373,15 +1452,18 @@ class BatchForge:
 
     def audit_line(self) -> str:
         kinds = [j.kind for j in self.jobs]
+        made = sum(1 for j in self.applications if j.kind == "utility")
         steps = sum(len(j.steps) for j in self.applications)
         todo = sum(1 for j in self.applications for st in j.steps if self._step_todo(st))
-        return (f"  • Batch jobs (#3622)       : {len(self.jobs)} JCL jobs -- {kinds.count('application')} application "
-                f"(generated: {steps} steps, {todo} utility steps to port), {kinds.count('runner')} runner, "
-                f"{kinds.count('utility')} utility, {kinds.count('build')} build (resources/batch/jcl-jobs.json)\n")  # fmt: skip
+        return (f"  • Batch jobs (#3622)       : {len(self.jobs)} JCL jobs -- {len(self.applications)} generated "
+                f"({kinds.count('application')} application, {made} utility; {steps} steps, {todo} utility steps to "
+                f"port), {kinds.count('runner')} runner, {kinds.count('utility')} utility, {kinds.count('build')} build "
+                f"(resources/batch/jcl-jobs.json)\n")  # fmt: skip
 
 
 # Runtime classes that import Spring Batch: left out of a no-JCL estate's file runtime (#6065).
 _SPRING_BATCH_RUNTIME = {"JclSteps", "JclJobLauncher"}
+_PROGRAM_RUNTIME = ("Sysout", "CobolAbend", "MainframeClock")  # #10483: what a program with no files still uses
 
 _RUNTIME = {
     "Sysout": """package {pkg};

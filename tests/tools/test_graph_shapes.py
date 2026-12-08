@@ -685,6 +685,57 @@ def test_every_entry_shape_is_one_the_miner_reports_for_its_own_files(lang):
     assert unseen == []
 
 
+def test_objective_c_keys_cover_imports_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b'#import <A/A.h>\n#import "b.h"\n#import HDR\n#include <c.h>\n#include "d.h"\n@import E;\n@import F.G;\n'
+        b"@implementation P\n- (void)f {\n  g();\n  s.cb();\n  p->cb();\n  h(1)(2);\n  (*fp)(3);\n  [self a];\n"
+        b"  [super b];\n  [Foo c];\n  [obj d];\n  [self.x e];\n  [[Foo alloc] init];\n  [mk() i];\n"
+        b'  [@"s" length];\n  [obj j:1 k:2];\n  [obj j:1\n        k:2];\n  run(\n    1);\n'
+        b"  go(^{ [self l]; });\n}\n@end\n"
+    )
+    assert [s.key for s in sorted(miner.objc_shapes(source), key=lambda s: (s.line, s.span or s.anchor))] == [
+        "import:import-sys",
+        "import:import-local",
+        "import:import+dynamic",
+        "import:include-sys",
+        "import:include-local",
+        "import:module",
+        "import:module+submodule",
+        "call:name+in-fn",
+        "call:selector+dot+in-fn",
+        "call:selector+arrow+in-fn",
+        "call:name+in-fn",  # `h(1)` of `h(1)(2)`, which starts where the chain does and ends first
+        "call:chained+in-fn",
+        "call:other+in-fn",
+        "call:send-self+in-fn",
+        "call:send-super+in-fn",
+        "call:send-class+in-fn",
+        "call:send-name+in-fn",
+        "call:send-member+in-fn",
+        "call:send-chained+in-fn",  # the outer send, which starts before the one inside it
+        "call:send-class+in-fn",  # `[Foo alloc]`
+        "call:send-other+in-fn",
+        "call:name+in-fn",  # `mk()`
+        "call:send-other+in-fn",
+        "call:send-name+in-fn+keyword",
+        "call:send-name+in-fn+keyword+multiline",
+        "call:name+in-fn+multiline",
+        "call:name+in-fn",
+        "call:send-self+in-block+in-fn",
+    ]
+
+
+def test_objective_c_text_that_only_looks_like_a_call_or_import_has_no_shape():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b"@class A;\n@protocol B;\n@interface C : D <B>\n@property (nonatomic) int x;\n- (void)f:(int)a;\n@end\n"
+        b"@implementation C\n- (void)f:(int)a {\n  SEL s = @selector(f:);\n  int y = self.x;\n"
+        b'  // [self g];\n  NSString *t = @"[self g] #import <z.h>";\n}\n@end\n'
+    )
+    assert miner.objc_shapes(source) == []
+
+
 def test_mining_a_tree_reports_uncovered_shapes(tmp_path):
     pytest.importorskip("tree_sitter_language_pack")
     (tmp_path / "a.py").write_text("import os\nx = table[0](1)\n", encoding="utf-8")
@@ -802,7 +853,75 @@ def test_powershell_keys_cover_loads_and_every_call_head():
     ]
 
 
+def _solidity_keys(source):
+    return [s.key for s in sorted(miner.solidity_shapes(source), key=lambda s: (s.line, s.span or s.anchor))]
+
+
+def test_solidity_keys_cover_imports_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    imports = (
+        b'import "./A.sol";\nimport "../B.sol" as B;\nimport {C} from "@s/p/C.sol";\nimport {D, E as F} from "d/D.sol";\n'
+        b'import * as G from "./G.sol";\nimport {\n    H\n} from "../H.sol";\n'
+    )
+    assert _solidity_keys(imports) == [
+        "import:import+relative",
+        "import:import+alias+parent",
+        "import:import+named+package",
+        "import:import+alias+bare+list+named",
+        "import:import+relative+star",
+        "import:import+multiline+named+parent",
+    ]
+    calls = (
+        b"contract P is Q(1) {\n    uint v = init();\n    constructor() R(2) {}\n    modifier m() { check(); _; }\n"
+        b"    fallback() external { f(); }\n    function g() external m onlyRole(K) {\n"
+        b"        a();\n        this.b();\n        super.c();\n        lib.d();\n        Lib.e();\n        s.t.u();\n"
+        b"        x().y();\n        z[0].w();\n        address(this).h();\n        string.concat(p);\n"
+        b"        ok || super.i();\n        t.call{value: 1}(p);\n        new Foo{salt: k}();\n        IToken(o);\n"
+        b"        ops[0]();\n        run(\n            1);\n    }\n}\n"
+    )
+    body = "in-function"
+    assert _solidity_keys(calls) == [
+        "call:base+in-inheritance",
+        "call:name+outside-function",
+        "call:modifier+args+in-constructor",
+        "call:name+in-modifier",
+        "call:name+in-fallback",
+        "call:modifier+bare+in-function",
+        "call:modifier+args+in-function",
+        f"call:name+{body}",
+        f"call:member+{body}+receiver-this",
+        f"call:member+{body}+receiver-super",
+        f"call:member+{body}+receiver-name",
+        f"call:member+{body}+receiver-type",
+        f"call:member+{body}+receiver-member",
+        f"call:name+{body}",  # `x()`, then the call on its result
+        f"call:member+{body}+receiver-chained",
+        f"call:member+{body}+receiver-index",
+        f"call:member+{body}+receiver-cast",
+        f"call:member+{body}+receiver-type",
+        f"call:member+{body}+receiver-super",
+        f"call:member+{body}+options+receiver-name",
+        f"call:new+{body}+options",
+        f"call:type-named+{body}",
+        f"call:computed+array-access+{body}",
+        f"call:name+{body}+multiline",
+    ]
+
+
+def test_solidity_text_that_only_looks_like_a_call_or_import_has_no_shape():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b'// import "./a.sol"; f();\ncontract P {\n    string s = "f()";\n    function g() external returns (uint) {\n'
+        b"        emit Moved(1);\n        revert Denied(2);\n        uint256(1);\n        address(this);\n"
+        b"        payable(o);\n        type(P).max;\n        new uint[](3);\n        new bytes(3);\n"
+        b"        assembly { let r := add(mload(0), 2) }\n    }\n}\n"
+    )
+    assert miner.solidity_shapes(source) == []
+
+
 CALL_FIXTURES = {
+    "solidity": b"contract P {\n    function f() public {\n        g();\n        a.b();\n    }\n}\n",
+    "objective-c": b"@implementation P\n- (void)f {\n    g();\n    [self a];\n}\n@end\n",
     "powershell": b"function f {\n    Get-Thing\n    $a.b()\n    [A]::c()\n    Run-It `\n        1\n}\n",
     "shell": b"f() {\n    g\n}\n",
     "python": b"f()\na.b()\na.b().c()\nFoo(1)\nrun(\n    1,\n)\n",
@@ -909,6 +1028,11 @@ def test_ruby_words_that_are_not_counted_are_named(tmp_path):
 
 # Every import and decorator form the extractors key, per language: one head token each.
 HEAD_FIXTURES = {
+    "objective-c": (
+        b'#import <A/A.h>\n#import "b.h"\n#import "../c.h"\n#import HDR\n#include <d.h>\n#include "e.h"\n'
+        b"#include HDR2\n@import F;\n@import G.H;\n#if __has_include(<i.h>)\n#import <i.h>\n#endif\n"
+        b'@class J;\n@protocol K;\nstatic NSString *s = @"#import l";\n// @import M;\n'
+    ),
     "powershell": (
         b"#Requires -Modules A\nusing module ./b.psm1\nusing namespace C.D\nusing assembly e.dll\nImport-Module F\n"
         b'ipmo ./g.psm1\n. ./h.ps1\n. $PSScriptRoot/i.ps1\n. "$PSScriptRoot/j.ps1"\n'
@@ -992,6 +1116,10 @@ HEAD_FIXTURES = {
     "java": (
         b"import a.B;\nimport static a.B.c;\nimport a.*;\nimport static a.B.*;\nimport a.b.C;\nimport a.b.*;\n"
         b"import static a.b.C.d;\nimport static a.b.*;\nclass P {}\n"
+    ),
+    "solidity": (
+        b'import "./A.sol";\nimport "../B.sol" as B;\nimport {C} from "@s/p/C.sol";\nimport {D, E as F} from "d/D.sol";\n'
+        b'import * as G from "./G.sol";\nimport {\n    H\n} from "../H.sol";\nimport "I.sol"; import "J.sol";\ncontract P {}\n'
     ),
     "go": (
         b'package p\nimport "a"\nimport b "b/c"\nimport . "d"\nimport _ "e"\nimport `f`\nimport "C"\n'
@@ -1176,6 +1304,10 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
             "perl",
             b"# use A;\nmy $s = 'require B;';\nmy %h = (use => 1, no => 2, do => 3);\n$o->require(1);\n"
             b"=pod\n\nuse C;\n\n=cut\n__END__\nuse D;\n",
+        ),
+        (
+            "solidity",
+            b'// import "./a.sol";\n/* import "./b.sol"; */\ncontract P {\n    string s = "import \'./c.sol\';";\n    uint importCount;\n}\n',
         ),
         ("go", b'package p\n// import "a"\nvar x = "import \\"b\\""\nvar y = `import "c"`\nvar importPath = 1\n'),
         (

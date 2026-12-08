@@ -297,8 +297,12 @@ class ScriptingComments:
         to the documentation stream. Newline-count preserving."""
         lits: list[str] = []
 
+        from gitgalaxy.core.template_holes import blank_keeping_multiline_holes
+
         def _repl(m: "re.Match[str]") -> str:
             # #9640: a here-string is data, not a comment: blanked from the code stream, not sent to the comment stream
+            if m.group(0).startswith('@"'):  # #10126: its `$(...)` subexpressions are code
+                return blank_keeping_multiline_holes(m.group(0), "powershell")
             return "".join("\n" if ch == "\n" else " " for ch in m.group(0))
 
         return self._PS_HERESTRING_RE.sub(_repl, text), lits
@@ -328,8 +332,12 @@ class ScriptingComments:
         each to the documentation stream. Newline-count preserving."""
         lits: list[str] = []
 
+        from gitgalaxy.core.template_holes import blank_keeping_multiline_holes
+
         def _repl(m: "re.Match[str]") -> str:
             # #9640: a triple-quoted string is data, not a comment: blanked from the code stream, not sent to the comment stream
+            if m.group(0).startswith('"""'):  # #10126: a GString's `${...}` holes are code
+                return blank_keeping_multiline_holes(m.group(0), "groovy")
             return "".join("\n" if ch == "\n" else " " for ch in m.group(0))
 
         return self._GROOVY_TRIPLE_QUOTED_RE.sub(_repl, text), lits

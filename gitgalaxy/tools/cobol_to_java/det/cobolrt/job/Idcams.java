@@ -31,6 +31,8 @@ import java.util.regex.Pattern;
  * A failing command does not stop the commands after it.</li>
  * <li>DELETE of a missing entry is code 8, DEFINE of a name already cataloged is code 12 and changes nothing.</li>
  * <li>REPRO copies fixed-length records; a KSDS is read, and loaded from a sequential or ESDS source, in key order.</li>
+ * <li>NUMBERED defines a fixed-length RRDS (its DEFINE log line says so); REPRO loads an empty one with relative
+ * records 1..n in input order (ASSUMED).</li>
  * <li>BLDINDEX builds an alternate index; reading the base through its path gives the base's records in alternate-key
  * order, records sharing a key in the order the base holds them (key order for a KSDS, arrival order for an ESDS).</li>
  * </ul>
@@ -62,7 +64,7 @@ public final class Idcams {
         abstract Entry copy();
     }
 
-    /** A VSAM cluster: a KSDS holds its records in key order, an ESDS in arrival order. */
+    /** A VSAM cluster: a KSDS holds its records in key order, an ESDS in arrival order, an RRDS by record number. */
     public static final class Cluster extends Entry {
         public final boolean indexed;
         public final int keyLen;
@@ -70,6 +72,10 @@ public final class Idcams {
         public final int avg;
         public final int max;
         public List<byte[]> records = new ArrayList<>();
+        /** DEFINE CLUSTER REUSE: bars an alternate index over the cluster. */
+        boolean reusable;
+        /** DEFINE CLUSTER NUMBERED: an RRDS, relative record numbers 1..n with no empty slot. */
+        boolean numbered;
 
         public Cluster(String name, boolean indexed, int keyLen, int keyOff, int avg, int max) {
             super(name);
@@ -88,6 +94,8 @@ public final class Idcams {
         Entry copy() {
             Cluster c = new Cluster(name, indexed, keyLen, keyOff, avg, max);
             c.records = new ArrayList<>(records);
+            c.reusable = reusable;
+            c.numbered = numbered;
             return c;
         }
     }
@@ -241,6 +249,12 @@ public final class Idcams {
         cluster.put("IXD", new String[] {org, "INDEXED"});
         cluster.put("NONINDEXED", new String[] {org, "NONINDEXED"});
         cluster.put("NIXD", new String[] {org, "NONINDEXED"});
+        cluster.put("NUMBERED", new String[] {org, "NUMBERED"});
+        cluster.put("NUMD", new String[] {org, "NUMBERED"});
+        cluster.put("REUSE", new String[] {"reuse", "REUSE"});
+        cluster.put("RUS", new String[] {"reuse", "REUSE"});
+        cluster.put("NOREUSE", new String[] {"reuse", "NOREUSE"});
+        cluster.put("NRUS", new String[] {"reuse", "NOREUSE"});
         Map<String, String[]> aix = new HashMap<>();
         aix.put("UNIQUEKEY", new String[] {uniq, "UNIQUEKEY"});
         aix.put("UNQK", new String[] {uniq, "UNIQUEKEY"});
@@ -681,6 +695,8 @@ public final class Idcams {
                     got.put(key, op.args);
                 } else if (!kind.equals("PATH") && ALLOC.containsValue(key)) {
                     continue;
+                } else if (kind.equals("CLUSTER") && isCisz(op)) {
+                    continue;
                 } else {
                     throw new Refused("the IDCAMS DEFINE " + kind + " " + op.name + " parameter");
                 }
@@ -720,7 +736,9 @@ public final class Idcams {
                 defineAix(name, got, flags, avg, mx, comps);
                 return;
             }
-            boolean indexed = flags.getOrDefault("organisation", "INDEXED").equals("INDEXED");
+            String organisation = flags.getOrDefault("organisation", "INDEXED");
+            boolean indexed = organisation.equals("INDEXED");
+            boolean numbered = organisation.equals("NUMBERED");
             int keyLen = 0;
             int keyOff = 0;
             if (indexed) {
@@ -735,15 +753,22 @@ public final class Idcams {
                         + ") is not inside the shortest record (" + avg + ")");
                 }
             } else if (got.containsKey("KEYS")) {
-                throw new Refused("the IDCAMS DEFINE CLUSTER NONINDEXED with KEYS");
+                throw new Refused("the IDCAMS DEFINE CLUSTER " + organisation + " with KEYS");
+            }
+            if (numbered && avg != mx) {
+                throw new Refused("the IDCAMS DEFINE CLUSTER NUMBERED RECORDSIZE(" + avg + " " + mx
+                    + "): a variable-length RRDS");
             }
             if (catalog.containsKey(name)) {
                 end(12, "DEFINE CLUSTER " + name + ": duplicate data set name");
                 return;
             }
             componentsFree(name, comps);
-            catalog.put(name, new Cluster(name, indexed, keyLen, keyOff, avg, mx));
-            end(0, "DEFINE CLUSTER " + name);
+            Cluster defined = new Cluster(name, indexed, keyLen, keyOff, avg, mx);
+            defined.reusable = "REUSE".equals(flags.get("reuse"));
+            defined.numbered = numbered;
+            catalog.put(name, defined);
+            end(0, "DEFINE CLUSTER " + name + (numbered ? " NUMBERED" : ""));
         }
 
         private void componentsFree(String name, List<String> comps) {
@@ -782,6 +807,10 @@ public final class Idcams {
             }
             if (!(base instanceof Cluster b)) {
                 throw new Refused("the IDCAMS DEFINE ALTERNATEINDEX RELATE(" + relate + ") is not a cluster");
+            }
+            if (b.reusable || b.numbered) {
+                throw new Refused("the IDCAMS DEFINE ALTERNATEINDEX RELATE(" + relate
+                    + ") is a REUSE cluster or an RRDS (its code is not stated)");
             }
             if (k[0] < 1 || k[1] + k[0] > b.avg) {
                 throw new Refused("the IDCAMS DEFINE ALTERNATEINDEX KEYS(" + k[0] + " " + k[1]
@@ -999,6 +1028,12 @@ public final class Idcams {
                             throw new Refused(
                                 "the IDCAMS REPRO into a KSDS from a source out of key order or with a duplicate key");
                         }
+                    }
+                    c.records = recs;
+                } else if (c.numbered) {
+                    if (!c.records.isEmpty()) {
+                        throw new Refused(
+                            "the IDCAMS REPRO onto a non-empty RRDS (where its records are placed is not modelled)");
                     }
                     c.records = recs;
                 } else {

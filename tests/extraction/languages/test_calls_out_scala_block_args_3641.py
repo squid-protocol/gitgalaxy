@@ -3,6 +3,8 @@
 parentheses. `xs.foreach { .. }`, `x.map[T] { case .. }` never reached `calls_out_to`; nor did the receiver-less
 form, `synchronized { .. }`, `intercept[E] { .. }`, nor Scala 3's colon argument, `xs.map: x =>` (#10126).
 
+The `{` may sit on the next line, and the receiver's `.` may end the line above the member (#10126).
+
 A name before `{` also ends a TYPE or a declaration (`extends a.B {`, `object A {`), which is not a call.
 
 Driven through `StructuralExtractor.splice()`, the path a scan takes.
@@ -69,7 +71,7 @@ def test_block_argument_call_keeps_its_qualifier():
         ("def f(): pkg.Shape {\n    }", "Shape"),
         ("val r = xs.head.match { case x => x }", "match"),
         ("import scala.util.{Failure, Success}", "util"),
-        ("val t = xs.size\n    { t }", "size"),  # a block on the next line is its own expression
+        ("val t = xs.size\n\n    { t }", "size"),  # a blank line ends the statement: its own block
         ("if (ok) { 1 } else { 2 }", "else"),
         ("class Box[T] {\n    }", "Box"),
         ("class A extends B with C {\n    }", "C"),
@@ -275,6 +277,96 @@ def test_colon_argument_call_keeps_its_qualifier():
 )
 def test_a_line_ending_in_a_colon_is_not_always_a_call(body, absent):
     assert absent not in _unit(body)["calls_out_to"]
+
+
+@pytest.mark.parametrize(
+    "body, callees",
+    [
+        ("xs.foreach\n    { x => x }", {"foreach"}),
+        ("xs.foreach\n      {\n      x => x\n    }", {"foreach"}),
+        ("xs.foreach // each\n    { x => x }", {"foreach"}),
+        ("xs.map[Int]\n    { x => x }", {"map"}),
+        ("synchronized\n    { 1 }", {"synchronized"}),
+        ("intercept[Error]\n    { 1 }", {"intercept"}),
+        ("val f = Future\n    { 1 }", {"Future"}),
+        ("xs map\n    { x => x }", {"map"}),
+        ("xs\n      .collect\n      { case x => x }", {"collect"}),
+        ("new Base\n    { }", {"Base"}),
+        ("xs.\n      map { x => x }", {"map"}),
+        ("xs.\nmap { x => x }", {"map"}),
+        ("xs.\n\n      map { x => x }", {"map"}),
+        ("xs.\n      map(x => x)", {"map"}),
+        ("xs.\n      map[Int] { x => x }", {"map"}),
+        ("xs.\n      foreach:\n        x => x", {"foreach"}),
+        ("xs.\n      map\n      { x => x }", {"map"}),
+        ("xs.filter { x => x }.\n      flatMap { x => x }", {"filter", "flatMap"}),
+    ],
+)
+def test_calls_split_across_lines_are_recorded(body, callees):
+    assert callees <= set(_unit(body)["calls_out_to"])
+
+
+@pytest.mark.parametrize(
+    "body, callee",
+    [
+        ("handler.partitions.\n      foreach { p => p }", "foreach"),
+        ("handler.partitions.foreach\n    { p => p }", "foreach"),
+    ],
+)
+def test_calls_split_across_lines_keep_their_qualifier(body, callee):
+    assert _unit(body)["calls_out_qualifiers"][callee] == ["handler.partitions"]
+
+
+@pytest.mark.parametrize(
+    "body, absent",
+    [
+        ("class Local\n    {\n    }", "Local"),
+        ("object Local\n    {\n    }", "Local"),
+        ("trait Local\n    {\n    }", "Local"),
+        ("package kafka.server\n    {\n    }", "server"),
+        ("object A extends pkg.Base\n    {\n    }", "Base"),
+        ("class A extends Root with Mixin\n    {\n    }", "Mixin"),
+        ("class A extends Root,\n      pkg.Mixin\n    {\n    }", "Mixin"),
+        ("class A extends\n      Base\n    {\n    }", "Base"),
+        ("def local\n    {\n    }", "local"),
+        ("def f(): Shape\n    {\n    }", "Shape"),
+        ("def f(): pkg.Shape\n    {\n    }", "Shape"),
+        ("def f():\n      Shape\n    {\n    }", "Shape"),
+        ("val x: pkg.Shape\n    { def a: Int } = null", "Shape"),
+        ("type T = pkg.Shape\n    { def a: Int }", "Shape"),
+        ("val a = xs.head match\n    { case x => x }", "match"),
+        ("if (ok) 1 else\n    { 2 }", "else"),
+        ("try\n    { 1 } finally\n    { 2 }", "try"),
+        ("val y = for (x <- xs) yield\n    { x }", "yield"),
+        ("synchronized\n\n    { 1 }", "synchronized"),
+        ("class A extends pkg.\n      Base {\n    }", "Base"),
+        ("val f = foo _\n    { 1 }", "_"),
+        ("// see xs.\n    Local", "Local"),
+        ('val s = "xs.foreach\\n{"', "foreach"),
+        ("// xs.foreach\n    { 1 }", "foreach"),
+    ],
+)
+def test_declarations_split_across_lines_are_not_calls(body, absent):
+    assert absent not in _unit(body)["calls_out_to"]
+
+
+@pytest.mark.parametrize("text", ["new pkg.\n  Base", "class A extends pkg.\n  Base {", "val x: pkg.\n  Base"])
+def test_a_type_path_split_after_its_dot_is_left_split(text):
+    assert ".\n" in _RULES["_calls_out_rewrite"](text)
+
+
+@pytest.mark.parametrize("text", ["xs.\n  map\n{ x }\n", "a.\r\n\r\nb[C]\r\n{ }", "class A\n{\n}\n", "x.\n.\ny\n\n{"])
+def test_the_rewrite_keeps_length_and_line_count(text):
+    rewritten = _RULES["_calls_out_rewrite"](text)
+    assert (len(rewritten), rewritten.count("\n")) == (len(text), text.count("\n"))
+
+
+@pytest.mark.parametrize(
+    "unit", ["a.\n", "a.\n\n\n\n", "f\n{\n", "\n\n\n\nf\n{", "x = f\n{ ", "a[b]\n \n", "def = " * 4 + "f\n{\n"]
+)
+def test_split_line_rewrites_scale_linearly(unit):
+    rewrite = _RULES["_calls_out_rewrite"]
+    assert_scales_linearly(lambda n: rewrite(unit * n), 4000, 16000, what="scala split line rewrite")
 
 
 @pytest.mark.parametrize(

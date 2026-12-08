@@ -27,6 +27,7 @@ import re
 import sys
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Iterator
+from functools import cache
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -1120,6 +1121,10 @@ def _scm_positions(node: Any, head: str) -> list[Any]:
     return []
 
 
+# `#;(..)` is `sexp_comment` in tree-sitter-language-pack 1.21 and `comment` in 1.20: no code inside either name
+_SCM_UNREAD = ("sexp_comment", "comment", "quote", "quasiquote")
+
+
 def scheme_shapes(source: bytes) -> list[Shape]:
     import tree_sitter_language_pack  # lazy: only mining needs it
 
@@ -1132,8 +1137,8 @@ def scheme_shapes(source: bytes) -> list[Shape]:
     names: set[tuple[int, int]] = set()  # lists that are not calls
     opaque: list[tuple[int, int]] = []
     for node, ancestors in _walk(root):
-        if node.type in ("sexp_comment", "quote", "quasiquote") or node.type != "list":
-            if node.type in ("sexp_comment", "quote", "quasiquote"):
+        if node.type in _SCM_UNREAD or node.type != "list":
+            if node.type in _SCM_UNREAD:
                 opaque.append(_span(node))
             continue
         span = _span(node)
@@ -1266,6 +1271,79 @@ def c_shapes(source: bytes, grammar: str = "c") -> list[Shape]:
 
 def cpp_shapes(source: bytes) -> list[Shape]:
     return c_shapes(source, "cpp")
+
+
+# ------------------------------------------------------------------------------------------------ objective-c
+
+_OBJC_FUNCTIONS = frozenset({"function_definition", "method_definition"})
+_OBJC_RECEIVERS = {"field_expression": "member", "message_expression": "chained"}
+
+
+def _objc_import(node: Any) -> tuple[str, str]:
+    """(shape key, the token) of a `#import` / `#include` (local, system or macro-named) or an `@import Module;`."""
+    if node.type == "module_import":
+        names = [_text(c) for c in node.children_by_field_name("path") if c.type == "identifier"]
+        return _key("import", "module", {"submodule"} if len(names) > 1 else set()), ".".join(names)
+    key, token = _c_import(node)
+    if any(c.type == "#import" for c in node.children):
+        key = key.replace("import:include", "import:import")  # include once: the same forms, its own directive
+    return key, token
+
+
+def _objc_context(ancestors: list[Any]) -> set[str]:
+    found = set()
+    if any(a.type in _OBJC_FUNCTIONS for a in ancestors):
+        found.add("in-fn")
+    if any(a.type == "block_literal" for a in ancestors):
+        found.add("in-block")
+    return found
+
+
+def _objc_send(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the first selector keyword) of a message send, by what receives it."""
+    receiver = node.child_by_field_name("receiver")
+    features = _objc_context(ancestors)
+    if any(c.type == ":" for c in node.children):
+        features.add("keyword")  # `[a b:x c:y]`: the selector takes arguments
+    if node.start_point[0] != node.end_point[0]:
+        features.add("multiline")
+    name = _text(receiver)
+    if receiver.type != "identifier":
+        head = _OBJC_RECEIVERS.get(receiver.type, "other")  # a call, a literal, a cast, parentheses
+    elif name in ("self", "super"):
+        head = name
+    else:
+        head = "class" if name[:1].isupper() else "name"
+    return _key("call", f"send-{head}", features), _text(node.child_by_field_name("method"))
+
+
+def objc_shapes(source: bytes) -> list[Shape]:
+    """C calls and `#include`, plus `#import`, `@import` and message sends. `@selector(..)`, `@class X;` and a
+    dot-syntax property read are written like no call or import, so they get no shape."""
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "objc")
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type in ("preproc_include", "module_import"):
+            key, token = _objc_import(node)
+            found.append(Shape(key, import_shape(token), line, anchor=_span(node)))
+        elif node.type == "message_expression":
+            key, name = _objc_send(node, ancestors)
+            row = node.child_by_field_name("method").start_point[0]
+            found.append(Shape(key, shape_family(lines[row], name), line, _span(node)))
+        elif node.type == "call_expression":
+            if _text(node.child_by_field_name("function")) == "__has_include":
+                continue  # a preprocessor test, not a call
+            key, name = _c_call(node, ancestors)
+            head, *features = key.partition(":")[2].split("+")
+            key = _key("call", head, set(features) - {"in-fn"} | _objc_context(ancestors))
+            row = (node.child_by_field_name("arguments") or node).start_point[0]
+            found.append(Shape(key, shape_family(lines[row], name), line, _span(node)))
+    return found
 
 
 # ------------------------------------------------------------------------------------------------ csharp
@@ -2611,6 +2689,118 @@ def powershell_shapes(source: bytes) -> list[Shape]:
     return found
 
 
+# ------------------------------------------------------------------------------------------------ solidity
+
+_SOLIDITY_BODIES = {
+    "function_definition": "in-function",
+    "constructor_definition": "in-constructor",
+    "modifier_definition": "in-modifier",
+    "fallback_receive_definition": "in-fallback",
+}
+
+
+def _solidity_inner(node):
+    """The node inside the grammar's `expression` wrapper."""
+    while node is not None and node.type == "expression" and node.named_child_count == 1:
+        node = node.named_child(0)
+    return node
+
+
+def _solidity_import(node) -> tuple[str, set]:
+    """(path text, features) of an `import_directive`."""
+    words = [c.type for c in node.children if not c.is_named]
+    path = next((_text(c)[1:-1] for c in node.named_children if c.type == "string"), "")
+    features = {"named"} if "{" in words else {"star"} if "*" in words else set()
+    if "as" in words and "*" not in words:
+        features.add("alias")
+    if "," in words:
+        features.add("list")
+    if path.startswith("../"):
+        features.add("parent")
+    elif path.startswith("./"):
+        features.add("relative")
+    elif path.startswith("@"):
+        features.add("package")
+    else:
+        features.add("bare")
+    if node.start_point[0] != node.end_point[0]:
+        features.add("multiline")
+    return path, features
+
+
+def _solidity_callee(node) -> tuple[str | None, str, set]:
+    """(head, called name, features) of a callee. A None head is no call: a built-in type is made, not called."""
+    features: set = set()
+    node = _solidity_inner(node)
+    if node is not None and node.type == "struct_expression":  # `f{value: v}(x)`
+        features.add("options")
+        node = _solidity_inner(node.named_child(0))
+    if node is None:
+        return None, "", features
+    if node.type == "identifier":
+        name = _text(node)
+        return ("type-named" if name[:1].isupper() else "name"), name, features
+    if node.type == "new_expression":
+        made = node.named_child(0)
+        user = made.named_child(0) if made is not None else None
+        if user is None or user.type != "user_defined_type":
+            return None, "", features
+        return "new", _text(user), features
+    if node.type == "member_expression":
+        receiver = _solidity_inner(node.named_child(0))
+        while receiver.type in ("binary_expression", "unary_expression", "ternary_expression"):
+            # the grammar binds `a || b.f()` as `(a || b).f()`: the receiver written is the last operand
+            receiver = _solidity_inner(receiver.named_children[-1])
+        text = _text(receiver)
+        if receiver.type == "primitive_type":
+            word = "type"
+        elif receiver.type == "identifier":
+            word = text if text in ("this", "super") else "type" if text[:1].isupper() else "name"
+        else:
+            kinds = {"member_expression": "member", "call_expression": "chained", "array_access": "index"}
+            kinds |= {"type_cast_expression": "cast", "payable_conversion_expression": "cast"}
+            word = kinds.get(receiver.type, "expression")
+        features.add(f"receiver-{word}")
+        return "member", _text(node.named_children[-1]), features
+    return "computed", "", features | {node.type.removesuffix("_expression").replace("_", "-")}
+
+
+def solidity_shapes(source: bytes) -> list[Shape]:
+    """`import` directives, calls, modifier uses and base constructor arguments. `emit E()` and `revert E()` raise a
+    declared event or error, a built-in type cast makes a value and Yul inside `assembly` calls opcodes: no shape."""
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "solidity")
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        multiline = node.start_point[0] != node.end_point[0]
+        if node.type == "import_directive":
+            path, features = _solidity_import(node)
+            found.append(Shape(_key("import", "import", features), import_shape(path), line, anchor=_span(node)))
+            continue
+        within = next((_SOLIDITY_BODIES[a.type] for a in reversed(ancestors) if a.type in _SOLIDITY_BODIES), None)
+        if node.type == "call_expression":
+            head, name, features = _solidity_callee(node.named_child(0))
+            if head is None:
+                continue
+            features.add(within or "outside-function")
+        elif node.type == "modifier_invocation":  # on a constructor, also how a base constructor is run
+            head = "modifier"
+            name = _text(node.named_child(0))
+            features = {within or "outside-function", "args" if any(c.type == "(" for c in node.children) else "bare"}
+        elif node.type == "inheritance_specifier" and any(c.type == "(" for c in node.children):
+            head, name, features = "base", _text(node.named_child(0)), {"in-inheritance"}
+        else:
+            continue
+        if multiline:
+            features.add("multiline")
+        found.append(Shape(_key("call", head, features), shape_family(lines[line - 1], name), line, _span(node)))
+    return found
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -2622,6 +2812,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "php": ((".php", ".phtml"), php_shapes),
     "c": ((".c", ".h"), c_shapes),
     "cpp": ((".cc", ".cpp", ".cxx", ".hpp", ".hh", ".hxx", ".inl", ".ipp", ".tcc"), cpp_shapes),
+    "objective-c": ((".m", ".mm", ".h"), objc_shapes),
     "csharp": ((".cs",), csharp_shapes),
     "kotlin": ((".kt", ".kts"), kotlin_shapes),
     "swift": ((".swift",), swift_shapes),
@@ -2632,6 +2823,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "perl": ((".pl", ".pm", ".t", ".plx", ".cgi"), perl_shapes),
     "scheme": ((".scm", ".ss", ".sld", ".sls", ".sps", ".sch"), scheme_shapes),
     "shell": ((".sh", ".bash", ".zsh", ".bats"), shell_shapes),
+    "solidity": ((".sol",), solidity_shapes),
     "powershell": ((".ps1", ".psm1"), powershell_shapes),
 }
 
@@ -2653,6 +2845,15 @@ TAGS_QUERIES = {
 _TAGS_CALLS = ("reference.call", "reference.class")  # not reference.type / reference.implementation: no call
 
 
+@cache
+def _compiled_query(grammar: str, text: str) -> Any:
+    """Compiled once: it costs far more than matching one file, and a catalog holds hundreds of files."""
+    import tree_sitter
+    import tree_sitter_language_pack
+
+    return tree_sitter.Query(tree_sitter_language_pack.get_language(grammar), text)
+
+
 def tags_references(source: bytes, lang: str) -> list[Any]:
     """The call nodes the grammar's `tags.scm` captures, each once, in source order."""
     import tree_sitter
@@ -2660,9 +2861,8 @@ def tags_references(source: bytes, lang: str) -> list[Any]:
 
     root, grammar = _parse(source, lang)
     text = "\n".join(tree_sitter_language_pack.get_tags_query(name) for name in TAGS_QUERIES[lang])
-    query = tree_sitter.Query(tree_sitter_language_pack.get_language(grammar), text)
     found: dict[tuple[int, int], Any] = {}
-    for _, captures in tree_sitter.QueryCursor(query).matches(root):
+    for _, captures in tree_sitter.QueryCursor(_compiled_query(grammar, text)).matches(root):
         for capture in _TAGS_CALLS:
             for node in captures.get(capture, []):
                 parent = node.parent  # the JavaScript query captures a member call's arguments (or template)
@@ -2729,6 +2929,7 @@ _HEAD_WORDS = {
     "rust": frozenset({"use", "mod", "extern"}),
     "c": frozenset({"#include"}),
     "cpp": frozenset({"#include"}),
+    "objective-c": frozenset({"#import", "#include", "@import"}),
     "php": frozenset({"use", "include", "include_once", "require", "require_once"}),
     "csharp": frozenset({"using"}),
     "kotlin": frozenset({"import"}),
@@ -2740,17 +2941,21 @@ _HEAD_WORDS = {
     "perl": _PERL_LOADS,
     "shell": _SH_LOADS,
     "powershell": _PS_LOADS,
+    "solidity": frozenset({"import"}),
     "scheme": frozenset({"import", "use-modules", "define-module", "require", *_SCM_LOADS}),
 }
 # words that are a name, not a keyword: they head an import only as the thing called
 _CALLED_WORDS = frozenset({"__import__", "import_module", "require"}) | _RB_LOADS | _RB_MIXINS | _LUA_LOADS
 
 
+_GRAMMARS = {"shell": "bash", "objective-c": "objc"}  # where the grammar's name is not the language's
+
+
 def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
     """(word, leaf, its ancestors) for each token that can head an import or a decorator, in source order."""
     if lang == "powershell":
         source = _ps_source(source)
-    root, _ = _parse(source, "bash" if lang == "shell" else lang)
+    root, _ = _parse(source, _GRAMMARS.get(lang, lang))
     words = _HEAD_WORDS[lang]
     found = []
     for node, ancestors in _walk(root):
@@ -2772,12 +2977,17 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
             if word == "@" and _text(ancestors[-1]) in words:
                 found.append((_text(ancestors[-1]), node, ancestors))
             continue
-        if word == "@" and lang not in ("ruby", "swift", "perl"):  # Swift: an attribute, Perl: the array sigil
+        if word == "@" and lang not in (
+            "ruby",
+            "swift",
+            "perl",
+            "objective-c",
+        ):  # Swift: attribute, Perl: sigil, ObjC: `@class`
             found.append((word, node, ancestors))
             continue
         if word not in words:
             continue
-        if lang == "scheme" and any(a.type in ("quote", "quasiquote", "sexp_comment") for a in ancestors):
+        if lang == "scheme" and any(a.type in _SCM_UNREAD for a in ancestors):
             continue  # quoted data and `#;` datums are no code, like a comment
         parent = ancestors[-1].type
         if word == "from" and parent != "export_statement":
@@ -2925,7 +3135,7 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return "an inline module loads no file"
     if lang == "rust" and word == "extern" and parent.type != "extern_crate_declaration":
         return "`extern` ABI or block loads no crate"
-    if lang in ("c", "cpp") and parent.type == "ERROR":
+    if lang in ("c", "cpp", "objective-c") and parent.type == "ERROR":
         return "the grammar did not parse the directive (a syntax error in the file)"
     if lang == "php" and parent.type == "ERROR":
         return "the grammar did not parse the statement (a syntax error in the file)"
@@ -2937,7 +3147,7 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return "a `using` statement or declaration disposes a resource, loads no file"
     if lang == "scheme":
         return _scheme_reason(word, node, ancestors)
-    if lang in ("php", "c", "cpp", "csharp") or word not in _CALLED_WORDS:
+    if lang in ("php", "c", "cpp", "csharp", "objective-c") or word not in _CALLED_WORDS:
         return "UNSEEN"  # a PHP include is a keyword, never a call
     call = _call_of(node, ancestors)
     if call is None:

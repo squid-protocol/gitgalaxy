@@ -11,8 +11,8 @@ equal reasons count together. Only burned estates (`estate4_draw.BURNED_NAMES`) 
     python tests/tools/forged_utility_refusals.py CORPORA --work DIR            # print the table
     python tests/tools/forged_utility_refusals.py CORPORA --work DIR --write    # rewrite the committed page
 
-The page is `docs/language_status/forged_utility_refusals.md`; `test_forged_utility_refusals.py` re-measures it
-wherever the corpora are present.
+The page is `docs/language_status/forged_utility_refusals.md`; this tool's test re-measures it wherever the corpora are
+present. `CONTROL_MEMBERS` is also what `s1_wired.py` hands the forge (#10495).
 """
 
 from __future__ import annotations

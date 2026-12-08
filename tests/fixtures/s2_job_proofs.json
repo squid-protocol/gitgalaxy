@@ -1,29 +1,71 @@
 {
   "format": "s2-job-proofs/1",
-  "commit": "47951847f",
+  "commit": "80876b55c",
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
+        "ACCTFILE",
+        "CARDFILE",
         "COMBTRAN",
         "CREASTMT",
+        "CUSTFILE",
+        "DISCGRP",
+        "DUSRSECJ",
+        "ESDSRRDS",
         "INTCALC",
-        "POSTTRAN",
-        "TRANBKP",
-        "TRANREPT"
+        "TCATBALF",
+        "TRANCATG",
+        "TRANFILE",
+        "TRANREPT",
+        "TRANTYPE",
+        "XREFFILE"
       ],
       "passing_cases": [
+        "carddemo-job-acctfile",
+        "carddemo-job-cardfile",
         "carddemo-job-creastmt",
         "carddemo-job-creastmt-forged",
         "carddemo-job-creastmt-padded",
+        "carddemo-job-custfile",
+        "carddemo-job-discgrp",
+        "carddemo-job-dusrsecj",
+        "carddemo-job-esdsrrds",
         "carddemo-job-intcalc-combtran-gdg",
         "carddemo-job-posttran-intcalc",
         "carddemo-job-posttran-intcalc-forged",
         "carddemo-job-posttran-tranidx-onekey",
-        "carddemo-job-tranrept"
+        "carddemo-job-tcatbalf",
+        "carddemo-job-trancatg",
+        "carddemo-job-tranfile",
+        "carddemo-job-tranrept",
+        "carddemo-job-trantype",
+        "carddemo-job-xreffile"
       ]
     }
   },
   "cases": [
+    {
+      "case": "carddemo-job-acctfile",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "ACCTFILE"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true
+    },
+    {
+      "case": "carddemo-job-cardfile",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "CARDFILE"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true
+    },
     {
       "case": "carddemo-job-creastmt",
       "corpus": "aws-mainframe-modernization-carddemo",
@@ -33,16 +75,7 @@
       "steps": 3,
       "steps_passed": 1,
       "verdict": "PROVEN",
-      "passed": true,
-      "proven_jobs": [
-        "CREASTMT"
-      ],
-      "failed_jobs": [],
-      "not_reached": [
-        "creastmt-step020",
-        "carddemo-cbstm03a"
-      ],
-      "stopped": []
+      "passed": true
     },
     {
       "case": "carddemo-job-creastmt-forged",
@@ -53,16 +86,7 @@
       "steps": 3,
       "steps_passed": 1,
       "verdict": "PROVEN",
-      "passed": true,
-      "proven_jobs": [
-        "CREASTMT-FORGED"
-      ],
-      "failed_jobs": [],
-      "not_reached": [
-        "creastmt-step020",
-        "carddemo-cbstm03a"
-      ],
-      "stopped": []
+      "passed": true
     },
     {
       "case": "carddemo-job-creastmt-padded",
@@ -73,13 +97,51 @@
       "steps": 3,
       "steps_passed": 3,
       "verdict": "PROVEN",
-      "passed": true,
-      "proven_jobs": [
-        "CREASTMT"
+      "passed": true
+    },
+    {
+      "case": "carddemo-job-custfile",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "CUSTFILE"
       ],
-      "failed_jobs": [],
-      "not_reached": [],
-      "stopped": []
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true
+    },
+    {
+      "case": "carddemo-job-discgrp",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "DISCGRP"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true
+    },
+    {
+      "case": "carddemo-job-dusrsecj",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "DUSRSECJ"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true
+    },
+    {
+      "case": "carddemo-job-esdsrrds",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "ESDSRRDS"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true
     },
     {
       "case": "carddemo-job-intcalc-combtran-gdg",
@@ -91,14 +153,7 @@
       "steps": 2,
       "steps_passed": 2,
       "verdict": "PROVEN",
-      "passed": true,
-      "proven_jobs": [
-        "COMBTRAN",
-        "INTCALC"
-      ],
-      "failed_jobs": [],
-      "not_reached": [],
-      "stopped": []
+      "passed": true
     },
     {
       "case": "carddemo-job-posttran-intcalc",
@@ -109,13 +164,7 @@
       "steps": 2,
       "steps_passed": 2,
       "verdict": "PROVEN",
-      "passed": true,
-      "proven_jobs": [
-        "POSTTRAN-INTCALC"
-      ],
-      "failed_jobs": [],
-      "not_reached": [],
-      "stopped": []
+      "passed": true
     },
     {
       "case": "carddemo-job-posttran-intcalc-forged",
@@ -126,13 +175,7 @@
       "steps": 2,
       "steps_passed": 2,
       "verdict": "PROVEN",
-      "passed": true,
-      "proven_jobs": [
-        "POSTTRAN-INTCALC-FORGED"
-      ],
-      "failed_jobs": [],
-      "not_reached": [],
-      "stopped": []
+      "passed": true
     },
     {
       "case": "carddemo-job-posttran-tranidx",
@@ -143,15 +186,7 @@
       "steps": 2,
       "steps_passed": 1,
       "verdict": "NOT_PROVEN",
-      "passed": false,
-      "proven_jobs": [],
-      "failed_jobs": [
-        "POSTTRAN-TRANIDX"
-      ],
-      "not_reached": [],
-      "stopped": [
-        "carddemo-tranidx: the IDCAMS model refuses: the IDCAMS BLDINDEX record for the busiest key needs 4255 bytes, over RECORDSIZE maximum 350 (IDC1646I: IBM keeps the pointers that fit and states no condition code or which pointers; the outcome is not modelled)"
-      ]
+      "passed": false
     },
     {
       "case": "carddemo-job-posttran-tranidx-onekey",
@@ -162,13 +197,40 @@
       "steps": 2,
       "steps_passed": 2,
       "verdict": "PROVEN",
-      "passed": true,
-      "proven_jobs": [
-        "POSTTRAN-TRANIDX-ONEKEY"
+      "passed": true
+    },
+    {
+      "case": "carddemo-job-tcatbalf",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "TCATBALF"
       ],
-      "failed_jobs": [],
-      "not_reached": [],
-      "stopped": []
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true
+    },
+    {
+      "case": "carddemo-job-trancatg",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "TRANCATG"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true
+    },
+    {
+      "case": "carddemo-job-tranfile",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "TRANFILE"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true
     },
     {
       "case": "carddemo-job-tranrept",
@@ -179,13 +241,29 @@
       "steps": 2,
       "steps_passed": 2,
       "verdict": "PROVEN",
-      "passed": true,
-      "proven_jobs": [
-        "TRANREPT"
+      "passed": true
+    },
+    {
+      "case": "carddemo-job-trantype",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "TRANTYPE"
       ],
-      "failed_jobs": [],
-      "not_reached": [],
-      "stopped": []
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true
+    },
+    {
+      "case": "carddemo-job-xreffile",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "XREFFILE"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true
     },
     {
       "case": "carddemo-nightly",
@@ -201,24 +279,7 @@
       "steps": 9,
       "steps_passed": 6,
       "verdict": "NOT_PROVEN",
-      "passed": false,
-      "proven_jobs": [
-        "COMBTRAN",
-        "CREASTMT",
-        "INTCALC",
-        "POSTTRAN",
-        "TRANBKP"
-      ],
-      "failed_jobs": [
-        "TRANIDX"
-      ],
-      "not_reached": [
-        "creastmt-step020",
-        "carddemo-cbstm03a"
-      ],
-      "stopped": [
-        "carddemo-tranidx: the IDCAMS model refuses: the IDCAMS BLDINDEX record for the busiest key needs 5055 bytes, over RECORDSIZE maximum 350 (IDC1646I: IBM keeps the pointers that fit and states no condition code or which pointers; the outcome is not modelled)"
-      ]
+      "passed": false
     }
   ]
 }

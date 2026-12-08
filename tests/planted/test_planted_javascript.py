@@ -46,14 +46,6 @@ XFAIL: dict[tuple[str, str], str] = {
         "p8",
     ): "owner-question: does `else if` count as one arm or two hits (else + if)? engine counts 4, the case says 3",
     ("doc", "f2"): "owner-question: is a plain /* */ block that carries JSDoc tags a 'tagged block' (doc contract)?",
-    (
-        "args",
-        "p2",
-    ): "#9890 anonymous function literal / lambda parameters get no functions[] entry (args arity)",
-    (
-        "args",
-        "m1",
-    ): "#9890 anonymous function literal / lambda parameters get no functions[] entry (args arity)",
 }
 
 # ---------------------------------------------------------------------------------------------------------------------

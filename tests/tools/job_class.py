@@ -153,7 +153,7 @@ class Step:
 class JobClass:
     file: str
     job: str
-    ordinal: int
+    ordinal: int  # 0-based position among the file's censused jobs, as s1_wired.JobS1.ordinal
     cls: str = "unclassified"
     mixed: bool = False
     reason: str = ""
@@ -412,10 +412,10 @@ def measure_estate(root: Path, estate: str) -> Result:
     out: list[JobClass] = []
     seen: Counter[str] = Counter()
     for f, job, defs in jobs:
-        seen[f] += 1
         steps = [s for d in defs for s in _expand(d, procs, programs, d.symbols)]
         cls, mixed, reason = classify_job(steps)
         out.append(JobClass(f, job, seen[f], cls, mixed, reason, steps))
+        seen[f] += 1
     return Result(estate, out, *_side_census(root))
 
 
@@ -427,6 +427,8 @@ def fixture_payload(results: list[Result]) -> dict[str, Any]:
             r.estate: {
                 "counts": r.counts(),
                 "operating_jobs": sorted(j.job for j in r.jobs if j.cls == "operating"),
+                # file#ordinal -> job name, the same key s1_wired.py records: names repeat across files, keys do not
+                "operating_keys": {f"{j.file}#{j.ordinal}": j.job for j in r.jobs if j.cls == "operating"},
                 "unclassified": [
                     {"file": j.file, "job": j.job, "reason": j.reason} for j in r.jobs if j.cls == "unclassified"
                 ],

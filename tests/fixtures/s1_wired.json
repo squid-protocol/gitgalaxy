@@ -6,19 +6,19 @@
         "jobs": 55,
         "not_measured": 0,
         "tested": 55,
-        "no_hole": 29,
+        "no_hole": 32,
         "holes_by_kind": {
-          "application": 3,
+          "application": 2,
           "build": 6,
           "runner": 2,
-          "utility": 15
+          "utility": 13
         },
         "flow_matches": 55,
         "flow": {
           "answered": 9,
           "modelled_no_tests": 46
         },
-        "wired_both": 29
+        "wired_both": 32
       },
       "census_jobs": [
         "ACCTFILE",
@@ -99,11 +99,14 @@
         "READCARD",
         "READCUST",
         "READXREF",
+        "REPRTEST",
         "REPTFILE",
         "SORTTEST",
         "TCATBALF",
+        "TRANBKP",
         "TRANCATG",
         "TRANIDX",
+        "TRANREPT",
         "TRANTYPE",
         "WAITSTEP",
         "XREFFILE"

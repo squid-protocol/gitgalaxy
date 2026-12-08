@@ -37,18 +37,41 @@ _SCALA_PARENT_ARGS = re.compile(r"\([^()\n]{0,120}\)")
 _SCALA_TYPE_LEAD = re.compile(r"(?:\b(?:package|extends|with|derives)\b[^={}()]*|(?<=[\w)\]]):[ \t]*)\Z")
 
 
+def _scala_path_lead(text: str, end: int) -> str:
+    """What precedes, on its line, the dotted path that ends at `text[:end]`, parent arguments dropped."""
+    low = max(0, end - 200)
+    head = text[max(low, text.rfind("\n", low, end) + 1) : end]
+    cut = len(head)
+    while cut and (head[cut - 1].isalnum() or head[cut - 1] in "_$."):
+        cut -= 1
+    return _SCALA_PARENT_ARGS.sub("", head[:cut])
+
+
 def _blank_scala_type_braces(text: str) -> str:
     """`text` with the last segment of every dotted type name before a `{` blanked, at the same length."""
     out = list(text)
     for m in _SCALA_DOTTED_BRACE.finditer(text):
         start = m.start("pat")
-        low = max(0, start - 200)
-        head = text[max(low, text.rfind("\n", low, start) + 1) : start]
-        end = len(head)
-        while end and (head[end - 1].isalnum() or head[end - 1] in "_$."):
-            end -= 1
-        if _SCALA_TYPE_LEAD.search(_SCALA_PARENT_ARGS.sub("", head[:end])):
+        if _SCALA_TYPE_LEAD.search(_scala_path_lead(text, start)):
             out[start : m.end("pat")] = " " * (m.end("pat") - start)
+    return "".join(out)
+
+
+# #10126: `xs.` ending a line, with the member on a later one.
+_SCALA_TRAILING_DOT = re.compile(r"(?<!\.)\.(?P<gap>[ \t\r]*\n\s*)(?=[^\W\d])")
+
+
+def _join_scala_trailing_dots(text: str) -> str:
+    """`text` with each line-ending `.` moved down to touch its member, so the dotted rules read it.
+
+    The length and the line breaks are unchanged, and the qualifier reader skips the gap the dot leaves. A type or
+    parent path and `new a.` / `B` stay split: joined, `a` would read as the constructed type.
+    """
+    out = list(text)
+    for m in _SCALA_TRAILING_DOT.finditer(text):
+        lead = _scala_path_lead(text, m.start())
+        if not (_SCALA_TYPE_LEAD.search(lead) or _SCALA_AFTER_NEW.search(lead)):
+            out[m.start() : m.end()] = m.group("gap") + "."
     return "".join(out)
 
 
@@ -179,6 +202,44 @@ def _open_scala_colon_args(text: str) -> str:
     return "".join(out)
 
 
+# #10126: `name` / `name[T]` with its `{` on the next line. The language takes ONE newline before an argument block
+# (SLS 1.2, "Newline Characters"); a blank line ends the statement. A declaration may be written the same way.
+_SCALA_NEXT_LINE_BRACE = re.compile(
+    r"(?<![@$`'#\w])(?P<pat>[^\W\d]\w*)(?:\[(?:[^\[\]\n]|\[[^\[\]\n]{0,80}\]){1,160}\])?"
+    r"(?P<gap>[ \t\r]*\n[ \t]*)\{"
+)
+_SCALA_DECL_HEAD = re.compile(r"(?<![.\w])(?:def|import|export)\b")
+_SCALA_LINE_OPEN = re.compile(r"(?:[,:]|(?<![.\w])(?:extends|with|derives))\Z")
+
+
+def _join_scala_next_line_braces(text: str) -> str:
+    """`text` with a next-line `{` pulled up to its name (swapped with the newline), unless a declaration owns it."""
+    out = list(text)
+    for m in _SCALA_NEXT_LINE_BRACE.finditer(text):
+        start = m.start("pat")
+        # At most one match per line (the name ends it), so reading the whole line stays linear.
+        line_start = text.rfind("\n", 0, start) + 1
+        decl = _SCALA_PARENT_ARGS.sub("", text[line_start:start])
+        after = 0
+        for equals in _SCALA_BARE_EQUALS.finditer(decl):
+            after = equals.end()
+        if (
+            m.group("pat") == "_"  # `f _`: eta expansion, not a name
+            or _SCALA_TEMPLATE_HEAD.search(decl, after)
+            or _SCALA_DECL_HEAD.search(decl, after)
+            or _SCALA_TYPE_ALIAS.search(decl)
+            or _SCALA_LIST_ITEM.match(decl)
+        ):
+            continue
+        end = line_start
+        while end and text[end - 1].isspace():
+            end -= 1
+        if _SCALA_LINE_OPEN.search(text[max(0, end - 20) : end]):
+            continue  # a parent or a return type carried over from the line above
+        out[m.start("gap") : m.end()] = "{" + m.group("gap")
+    return "".join(out)
+
+
 def _blank_scala_patterns(text: str) -> str:
     def _blank(m: "re.Match[str]") -> str:
         raw = m.group(0)
@@ -186,7 +247,8 @@ def _blank_scala_patterns(text: str) -> str:
         return raw[:lo] + " " * (hi - lo) + raw[hi:]
 
     text = _SCALA_CLASS_DECL.sub(_blank, _SCALA_CASE_PATTERN.sub(_blank, text))
-    return _blank_scala_bare_non_calls(_blank_scala_type_braces(_open_scala_colon_args(text)))
+    text = _open_scala_colon_args(_join_scala_trailing_dots(text))
+    return _blank_scala_bare_non_calls(_blank_scala_type_braces(_join_scala_next_line_braces(text)))
 
 
 DEFINITION: dict[str, Any] = {

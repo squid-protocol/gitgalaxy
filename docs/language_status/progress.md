@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `b922e9c8a` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `d87e189b0` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -20,14 +20,14 @@ Entries that no longer hold (the program is above L0): dbb-mortgage-application/
 
 | Estate | Programs | L0 | L1 | L2 | L3 | L4 | L5 | L2+ | L4+ | L5 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `aws-mainframe-modernization-carddemo` | 44 | 2 | 0 | 0 | 0 | 40 | 2 | 42 (95.5%) | 42 (95.5%) | 2 |
-| `cics-async-api-credit-card-application-example` | 10 | 0 | 0 | 0 | 0 | 8 | 2 | 10 (100.0%) | 10 (100.0%) | 2 |
+| `aws-mainframe-modernization-carddemo` | 44 | 2 | 0 | 0 | 0 | 39 | 3 | 42 (95.5%) | 42 (95.5%) | 3 |
+| `cics-async-api-credit-card-application-example` | 10 | 0 | 0 | 0 | 0 | 6 | 4 | 10 (100.0%) | 10 (100.0%) | 4 |
 | `cics-banking-sample-application-cbsa` | 31 | 0 | 0 | 0 | 0 | 25 | 6 | 31 (100.0%) | 31 (100.0%) | 6 |
 | `cics-genapp` | 31 | 0 | 0 | 0 | 0 | 31 | 0 | 31 (100.0%) | 31 (100.0%) | 0 |
 | `dbb-mortgage-application` | 6 | 1 | 0 | 0 | 0 | 5 | 0 | 5 (83.3%) | 5 (83.3%) | 0 |
-| `example-health-apis` | 29 | 1 | 0 | 4 | 1 | 23 | 0 | 28 (96.6%) | 23 (79.3%) | 0 |
+| `example-health-apis` | 29 | 1 | 0 | 3 | 0 | 25 | 0 | 28 (96.6%) | 25 (86.2%) | 0 |
 | `zecs` | 7 | 0 | 0 | 0 | 0 | 6 | 1 | 7 (100.0%) | 7 (100.0%) | 1 |
-| **Total** | 158 | 4 | 0 | 4 | 1 | 138 | 11 | 154 (97.5%) | 149 (94.3%) | 11 |
+| **Total** | 158 | 4 | 0 | 3 | 0 | 137 | 14 | 154 (97.5%) | 151 (95.6%) | 14 |
 
 L0 inventoried, L1 translated whole, L2 executed equal, L3 every paragraph, L4 every net branch, L5 every
 surviving translator mutant accounted for (`definition_of_done.md`).
@@ -71,14 +71,14 @@ judged; *sample* is mutants judged of those the program has. Claims are the revi
 
 | Estate | Programs | Measured | L5 | Ready | Raw caught | Sample | Equivalent | Unreachable |
 |---|---|---|---|---|---|---|---|---|
-| `aws-mainframe-modernization-carddemo` | 44 | 25 | 2 | 0 | 51.1% (6080 of 11888) | 41.3% (12366 of 29964) | 2250 | 209 |
-| `cics-async-api-credit-card-application-example` | 10 | 10 | 2 | 0 | 86.2% (4810 of 5578) | 100.0% (5660 of 5660) | 363 | 68 |
+| `aws-mainframe-modernization-carddemo` | 44 | 25 | 3 | 0 | 51.3% (6096 of 11888) | 41.3% (12366 of 29964) | 2250 | 209 |
+| `cics-async-api-credit-card-application-example` | 10 | 10 | 4 | 0 | 86.2% (4810 of 5578) | 100.0% (5660 of 5660) | 363 | 68 |
 | `cics-banking-sample-application-cbsa` | 31 | 23 | 6 | 0 | 43.1% (3776 of 8770) | 18.9% (9072 of 47992) | 2815 | 826 |
 | `cics-genapp` | 31 | 11 | 0 | 0 | 26.6% (2706 of 10172) | 100.0% (10370 of 10370) | 1014 | 0 |
 | `dbb-mortgage-application` | 6 | 2 | 0 | 0 | 50.6% (322 of 636) | 100.0% (648 of 648) | 6 | 0 |
 | `example-health-apis` | 29 | 0 | 0 | 0 | not measured | not measured | 0 | 0 |
 | `zecs` | 7 | 4 | 1 | 0 | 50.1% (1178 of 2350) | 100.0% (2444 of 2445) | 847 | 354 |
-| **Total** | 158 | 75 | 11 | 0 | 47.9% (18872 of 39394) | 41.8% (40560 of 97079) | 7295 | 1457 |
+| **Total** | 158 | 75 | 14 | 0 | 47.9% (18888 of 39394) | 41.8% (40560 of 97079) | 7295 | 1457 |
 | `cics-crucible` (test estate, not in the total) | 139 | 69 | 2 | 0 | 29.9% (6594 of 22029) | 61.7% (22380 of 36274) | 3992 | 324 |
 
 ## Capability ledger
@@ -141,15 +141,15 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 | Era | Programs | L2+ | L4+ |
 |---|---|---|---|
 | 0 | 0 | 0 | 0 |
-| 1 | 11 | 11 | 10 |
-| 2 | 94 | 93 | 92 |
+| 1 | 11 | 11 | 11 |
+| 2 | 94 | 93 | 93 |
 | 3 | 16 | 14 | 14 |
 | 4 | 24 | 23 | 20 |
 | untagged | 13 | 13 | 13 |
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-08T15:04:35Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-08T16:02:03Z.
 
 - `scope:core`: 16 open, 273 closed.
 - Milestone 28: 0 open, 136 closed.

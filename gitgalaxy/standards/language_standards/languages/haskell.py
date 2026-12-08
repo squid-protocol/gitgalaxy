@@ -96,6 +96,20 @@ def _hs_binds_here(stripped: str) -> bool:
     return False
 
 
+_HS_STRING = re.compile('"(?:[^"\\\\\n]|\\\\.)*"')
+
+
+def _hs_applies_from_below(stripped: str, indent: int, head_indent: int) -> bool:
+    """#10128: two lines that apply the head above even at its own indent. A `$` line (`$ fixNS` / `$ removeAttr r`)
+    is never a statement of its own; nor is a list or string line, unless it binds (`[a] <- ..`). Column 0 is left
+    to the top level."""
+    if stripped.startswith(("$ ", "$! ")):
+        return indent >= head_indent
+    if not (indent == head_indent > 0 and stripped.startswith(("[", '"'))):
+        return False
+    return _HS_BINDING_OPS.isdisjoint(_HS_TOKEN.findall(_HS_STRING.sub('""', stripped)))
+
+
 def _hs_join_continuations(text: str) -> str:
     """#6454: a head alone at the end of a line, its arguments on the following more-indented lines
     (`foo` / `  bar` / `  (baz x)`), is one application. The newline becomes a space so the juxtaposition rule
@@ -107,12 +121,14 @@ def _hs_join_continuations(text: str) -> str:
     for line in text.split("\n"):
         stripped = line.lstrip(" \t")
         indent = len(line) - len(stripped)
-        if (
-            head_indent >= 0
-            and indent > head_indent
-            and _HS_ARG_LINE.match(stripped)
-            and not _HS_JOIN_NOT_ARG.match(stripped)
-            and not _hs_binds_here(stripped)
+        if head_indent >= 0 and (
+            (
+                indent > head_indent
+                and _HS_ARG_LINE.match(stripped)
+                and not _HS_JOIN_NOT_ARG.match(stripped)
+                and not _hs_binds_here(stripped)
+            )
+            or _hs_applies_from_below(stripped, indent, head_indent)
         ):
             out[-1] += " " + stripped
             continue
@@ -161,12 +177,14 @@ _HS_PATTERN_TAIL = "(?![^\\n|]{0,120}?<-|[^\\n]{0,120}?" + _HS_DEF_EQ + "|" + _H
 _HS_REC_BRACE = "(?=[ \t]*\\{(?![^{}\n]{0,200}\\}[ \t)\\]]*(?:<-|->|" + _HS_DEF_EQ + ")))"
 
 
-# #6454: a prime ending an identifier (`t'`, `go'`) is part of the name. The shared literal shield pairs two of them
+# #6454: a prime ending an identifier (`t'`, `go'`) is part of the name. The shared literal shield pairs two primes
 # on one line (`Just (_, t') -> case T.unsnoc t' of`) as a char literal and blanks the code between. Before the
 # shield each one becomes a letter-class stand-in (a modifier prime, built with chr()); `_hs_restore_primes` puts the
 # prime back for the `calls_out` pattern. A real char literal (`'a'`, `'\n'`) is matched first and left alone.
+# #10128: EVERY other prime is masked, not only the first after a name: `x''`, a Template Haskell quote (`'foo`,
+# `''Foo`) and a promoted constructor (`'True`) paired up the same way.
 _HS_PRIME_STAND_IN = chr(0x2B9)
-_HS_PRIME_OR_CHAR = re.compile(r"(?<![" + ID_CONTINUE + r"'])'(?:\\[^\n']{1,8}|[^'\\\n])'|(?<=[" + ID_CONTINUE + r"])'")
+_HS_PRIME_OR_CHAR = re.compile(r"(?<![" + ID_CONTINUE + r"'])'(?:\\[^\n']{1,8}|[^'\\\n])'|'")
 
 
 def _hs_mask_primes(text: str) -> str:
@@ -267,8 +285,55 @@ def _hs_guards_follow(lines: list[str], at: int) -> bool:
     return False
 
 
+_HS_HEAD_LINES = 8  # a clause head is read over at most this many lines, which keeps the pass linear
+
+
+def _hs_split_head_end(lines: list[str], at: int) -> list[tuple[int, int, int]]:
+    """#10128: the argument spans `(line, start, end)` of a clause head whose `=` or `|` sits on a later, deeper line
+    (`f (A x) (B y)` / ` = ..`, or a bracket left open across lines). Empty when line `at` opens no such head: every
+    token between the name and that terminator must be able to stand in a pattern."""
+    indent = len(lines[at]) - len(lines[at].lstrip(" \t"))
+    words: list[str] = []
+    spans: list[tuple[int, int, int]] = []
+    depth = 0
+    for row in range(at, min(len(lines), at + _HS_HEAD_LINES)):
+        line = lines[row]
+        stripped = line.lstrip(" \t")
+        if not stripped or (row > at and len(line) - len(stripped) <= indent):
+            return []
+        tokens = list(_HS_TOKEN.finditer(line))
+        if row == at:
+            if tokens[0].group(0) in ("where", "let"):
+                tokens = tokens[1:]
+            if not tokens or not tokens[0].group(0)[0].islower() or tokens[0].group(0) in _HS_NOT_ATOM:
+                return []
+            tokens = tokens[1:]
+        end = len(tokens)
+        for i, token in enumerate(tokens):
+            word = token.group(0)
+            if word in _HS_OPENERS:
+                depth += 1
+            elif word in _HS_CLOSERS:
+                depth -= 1
+            elif word in ("=", "|") and depth == 0:
+                end = i
+                break
+        if end:
+            words += [t.group(0) for t in tokens[:end]]
+            spans.append((row, tokens[0].start(), tokens[end - 1].end()))
+        if end < len(tokens):
+            return spans if row > at and words and _hs_is_pattern(words) else []
+        if len(words) > _HS_SPAN_TOKENS:
+            return []
+    return []
+
+
 def _hs_blank_patterns(text: str) -> str:
     lines = text.split("\n")
+    for at, line in enumerate(lines):
+        if line.strip():
+            for row, lo, hi in _hs_split_head_end(lines, at):
+                lines[row] = lines[row][:lo] + " " * (hi - lo) + lines[row][hi:]
     previous = ""
     for at, line in enumerate(lines):
         if not line.strip():

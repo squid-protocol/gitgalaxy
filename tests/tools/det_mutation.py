@@ -76,6 +76,7 @@ from typing import Any
 def _default_jobs() -> int:
     return min(os.cpu_count() or 4, 8)
 
+
 TOOLS = Path(__file__).resolve().parent
 REPO = TOOLS.parents[1]
 sys.path.insert(0, str(TOOLS))
@@ -966,15 +967,27 @@ def refresh(cases: list[str], work: Path, run_moved: bool = False, budget_min: f
                   f"does not fit what is left of the budget of {budget_min:g} min")  # fmt: skip
             return 0, True, None
         if fresh or again:
-            only = work / case / "survivors"
-            only.mkdir(parents=True, exist_ok=True)
-            results = [{"id": i, "verdict": "survived"} for i in [*again, *fresh]]
-            (only / "mutation.json").write_text(json.dumps({"results": results}), encoding="utf-8")
+
+            def rerun(ids: list, name: str, run_dir: str, one_jvm: bool) -> dict:
+                """`mu.run` over these mutants only; the two names keep each pass's files apart under the work dir."""
+                only = work / case / name
+                only.mkdir(parents=True, exist_ok=True)
+                asked = [{"id": i, "verdict": "survived"} for i in ids]
+                (only / "mutation.json").write_text(json.dumps({"results": asked}), encoding="utf-8")
+                return mu.run(case, work / case / run_dir, n_jobs, None, entry["seed"], set(mu.OPERATORS), None,
+                              False, entry.get("mode") == "full", only=only, port=port, files=FILES,
+                              select=scope_filter(case_kind(case), port), one_jvm=one_jvm)  # fmt: skip
+
             try:
-                res = mu.run(case, work / case / "rerun", n_jobs, None, entry["seed"], set(mu.OPERATORS), None, False,
-                             entry.get("mode") == "full", only=only, port=port, files=FILES,
-                             select=scope_filter(case_kind(case), port),
-                             one_jvm=entry.get("mode") != "full")  # fmt: skip
+                res = rerun([*again, *fresh], "survivors", "rerun", entry.get("mode") != "full")
+                # A one-JVM time limit also fires on a stalled worker or a loaded runner. A recorded survivor that
+                # "timed out" is judged again as a run of its own before it counts as killed (#10547): a real hang
+                # times out there too.
+                slow = [r["id"] for r in res["results"] if r["verdict"] == "timeout" and r["id"] in again]
+                if slow and entry.get("mode") != "full":
+                    print(f"{case}: {len(slow)} recorded survivor(s) timed out in one JVM: judging them again alone")
+                    alone = {r["id"]: r for r in rerun(slow, "alone", "alone-run", False)["results"]}
+                    res["results"] = [alone.get(r["id"], r) for r in res["results"]]
             except SystemExit as e:  # the det port is not proven now: nothing to carry
                 print(f"{case}: {e}")
                 return 1, False, None
@@ -1010,7 +1023,9 @@ def refresh(cases: list[str], work: Path, run_moved: bool = False, budget_min: f
         with lock:
             print(f"{case}: renewed ({', '.join(moved + info)}){'' if same_port else ', program moved'}; {_row(s)}")
             for i in s["refuted"]:
-                print(f"{case}: {i} is stated {stated(case)[i]['verdict']} but the re-run killed it: the claim is wrong")
+                print(
+                    f"{case}: {i} is stated {stated(case)[i]['verdict']} but the re-run killed it: the claim is wrong"
+                )
                 case_rc = 1
         return case_rc, False, None
 

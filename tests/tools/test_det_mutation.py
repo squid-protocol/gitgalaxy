@@ -259,6 +259,27 @@ def test_refresh_flags_a_killed_stated_claim(monkeypatch, tmp_path):
     assert written[CASE]["survived"] == [S1]
 
 
+@pytest.mark.parametrize("alone, rc, left", [("survived", 0, [S1, S2]), ("timeout", 1, [S1])])
+def test_a_one_jvm_timeout_of_a_recorded_survivor_is_judged_again_alone_10547(monkeypatch, tmp_path, alone, rc, left):
+    """#10547: a stalled one-JVM worker "timed out" mutants that cannot change behaviour, and refuted correct claims.
+    The run of its own decides: a stall survives it, a real hang times out again and still counts as a kill."""
+    import mutation as mu
+
+    written, _ = refresh_env(monkeypatch, tmp_path, True, {**FP, "case": "a2"}, ("survived", "survived"))
+    passes = []
+
+    def fake_run(case, work, jobs, n, seed, ops, timeout, keep, full, only=None, one_jvm=True, **kw):
+        ids = [r["id"] for r in json.loads((only / "mutation.json").read_text(encoding="utf-8"))["results"]]
+        passes.append((ids, one_jvm))
+        second = [rr(S2, "timeout" if one_jvm else alone)]
+        return {"results": ([rr(S1, "survived")] if one_jvm else []) + second, "coverage": "cov"}
+
+    monkeypatch.setattr(mu, "run", fake_run)
+    assert dm.refresh([CASE], tmp_path) == rc
+    assert passes == [([S1["id"], S2["id"]], True), ([S2["id"]], False)]
+    assert written[CASE]["survived"] == left and written[CASE]["coverage"] == "cov"
+
+
 def test_refresh_info_drift_only_does_not_rerun(monkeypatch, tmp_path):
     drift = {**FP, "generator": "g2", "harness": "c2", "oracle": "d2"}
     written, calls = refresh_env(monkeypatch, tmp_path, True, drift, ("killed", "killed"))
@@ -563,7 +584,9 @@ def carry_env(monkeypatch, tmp_path, every, results):
 def test_refresh_carries_a_moved_program_and_runs_only_the_new_mutants(monkeypatch, tmp_path):
     new = {"id": "new0000001", "op": "CON", "file": "service/X.java", "line": 90, "before": "y = 1;", "after": "y = 2;"}
     every = ["k1", "k2", "s1", S1["id"], S2["id"], new["id"]]  # k3 went with its line, one mutant is new
-    written, calls = carry_env(monkeypatch, tmp_path, every, [rr(S1, "survived"), rr(S2, "survived"), {**new, "verdict": "killed"}])
+    written, calls = carry_env(
+        monkeypatch, tmp_path, every, [rr(S1, "survived"), rr(S2, "survived"), {**new, "verdict": "killed"}]
+    )
     assert dm.refresh([CASE], tmp_path) == 0
     assert [r["id"] for r in calls[0]] == [new["id"]]  # nothing carried is run again
     e = written[CASE]
@@ -575,7 +598,9 @@ def test_refresh_carries_a_moved_program_and_runs_only_the_new_mutants(monkeypat
 def test_a_new_survivor_withholds_l5_until_it_is_accounted_for(monkeypatch, tmp_path):
     new = {"id": "new0000001", "op": "CON", "file": "service/X.java", "line": 90, "before": "y = 1;", "after": "y = 2;"}
     every = ["k1", "k2", "k3", "s1", S1["id"], S2["id"], new["id"]]
-    written, _ = carry_env(monkeypatch, tmp_path, every, [rr(S1, "survived"), rr(S2, "survived"), {**new, "verdict": "survived"}])
+    written, _ = carry_env(
+        monkeypatch, tmp_path, every, [rr(S1, "survived"), rr(S2, "survived"), {**new, "verdict": "survived"}]
+    )
     assert dm.refresh([CASE], tmp_path) == 0
     s = dm.summary(CASE, written[CASE])
     assert (s["unaccounted"], s["l5"]) == (1, False)
@@ -584,7 +609,9 @@ def test_a_new_survivor_withholds_l5_until_it_is_accounted_for(monkeypatch, tmp_
 def test_a_new_mutant_with_no_verdict_leaves_the_entry_stale(monkeypatch, tmp_path):
     new = {"id": "new0000001", "op": "CON", "file": "service/X.java", "line": 90, "before": "y = 1;", "after": "y = 2;"}
     every = ["k1", "k2", "k3", "s1", S1["id"], S2["id"], new["id"]]
-    written, _ = carry_env(monkeypatch, tmp_path, every, [rr(S1, "survived"), rr(S2, "survived"), {**new, "verdict": "error"}])
+    written, _ = carry_env(
+        monkeypatch, tmp_path, every, [rr(S1, "survived"), rr(S2, "survived"), {**new, "verdict": "error"}]
+    )
     assert dm.refresh([CASE], tmp_path) == 1
     assert written == {}
 
@@ -615,7 +642,9 @@ def test_a_runtime_move_is_recorded_and_runs_nothing(monkeypatch, tmp_path):
 
 
 def test_a_case_move_still_reruns_the_survivors_of_a_moved_program(monkeypatch, tmp_path):
-    written, calls = carry_env(monkeypatch, tmp_path, ["k1", S1["id"], S2["id"]], [rr(S1, "survived"), rr(S2, "killed")])
+    written, calls = carry_env(
+        monkeypatch, tmp_path, ["k1", S1["id"], S2["id"]], [rr(S1, "survived"), rr(S2, "killed")]
+    )
     dm.load()[CASE]["inputs"]["case"] = "an older case"
     assert dm.refresh([CASE], tmp_path) == 1  # S2 is stated equivalent and the re-run killed it: a wrong claim
     assert sorted(r["id"] for r in calls[0]) == sorted([S1["id"], S2["id"]])

@@ -1753,7 +1753,11 @@
         "fcall:fsharp/giraffe_web/FormatExpressions.fs",
         "fcall:fsharp/giraffe_web/Routing.fs"
       ],
+      "fsharp/giraffe_web/HttpContextExtensions.fs": [
+        "fcall:fsharp/giraffe_web/Helpers.fs"
+      ],
       "fsharp/giraffe_web/Routing.fs": [
+        "fcall:fsharp/giraffe_web/Helpers.fs",
         "import:fsharp/giraffe_web/FormatExpressions.fs"
       ]
     },

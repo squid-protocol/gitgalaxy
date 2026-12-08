@@ -27706,7 +27706,7 @@
         "applyAfter@328": 0,
         "applyBefore@321": 0,
         "bindRouteHandler@293": 0,
-        "configureEndpoint@335": 0,
+        "configureEndpoint@335": 2,
         "convertToRouteTemplate@38": 0,
         "getConstraint@24": 0,
         "routeBind@308": 0,
@@ -27715,8 +27715,8 @@
         "subRouteWithExtensions@311": 1
       },
       "fsharp/giraffe_web/FormatExpressions.fs": {
-        "convert@70": 1,
-        "convertToRegexPatternAndFormatChars@69": 0,
+        "convert@70": 2,
+        "convertToRegexPatternAndFormatChars@69": 1,
         "decodeSlashes@13": 1,
         "formatRegex@84": 0,
         "parseGuid@25": 1,
@@ -27725,14 +27725,14 @@
         "tuplePrint@193": 0
       },
       "fsharp/giraffe_web/Helpers.fs": {
-        "is1xxStatusCode@43": 0,
-        "is2xxStatusCode@50": 0,
+        "is1xxStatusCode@43": 1,
+        "is2xxStatusCode@50": 1,
         "is3xxStatusCode@57": 0,
         "is4xxStatusCode@64": 0,
         "is5xxStatusCode@71": 0,
         "isNotNull@17": 0,
-        "readFileAsStringAsync@32": 0,
-        "strOption@24": 0
+        "readFileAsStringAsync@32": 1,
+        "strOption@24": 1
       },
       "fsharp/giraffe_web/HttpContextExtensions.fs": {
         "GetRequestUrl@32": 0,

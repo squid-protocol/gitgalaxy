@@ -12,8 +12,9 @@
           "build": 6,
           "db2-sql": 1,
           "ftp": 1,
+          "ims-utility": 1,
           "runner": 2,
-          "utility": 6
+          "utility": 5
         },
         "flow_matches": 55,
         "flow": {

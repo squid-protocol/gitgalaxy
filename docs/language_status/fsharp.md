@@ -34,11 +34,15 @@ and `and` heads with a parameter pattern; value bindings (`let x = 42`, `let mut
 `class_start`: `type`, `module`, `namespace`, `exception`, `and` + capitalised name. `args` counts a tupled list or a
 curried pattern list. `branch` counts `if/elif/match/when/for/while` and match arms (not union-case declarations).
 `state_mutation` counts `<-` and `:=` assignments.
+`calls_out` (#10126) reads `f(`, the operand of `|>` / `||>` / `|||>`, the head of an expression before `<|`, and a
+function with an argument after `do!` / `return!` / `yield!` / `match!` / `let!` / `use!` / `and!`
+(`docs/calls_out_rule_contract.md`).
 
 ## 4. What it does not track
 
-No positional invocation model (F# calls are by name, `unreferenced_by_name`). No type inference, computation
-expression or active-pattern semantics.
+No positional invocation model (F# calls are by name, `unreferenced_by_name`). Plain application (`f a b`),
+composition operands (`>>`), backticked names and calls inside `$"{..}"` holes are not read. No type inference,
+computation expression or active-pattern semantics.
 
 ## 5. Known limitations
 

@@ -94,6 +94,11 @@ CATEGORIES = (
              "Read the step's SYSIN in the JCL member. An unload (DSNTIAUL) becomes a query that writes the same "
              "fixed-length records: check CHAR padding and column formats on the target database. Move DDL and GRANT "
              "statements into the target's schema scripts, and other statements into a step that runs them."),
+    Category("batch-ims-utility", "IMS database utility steps", "port",
+             ("an IMS database utility step",),
+             "Decide what the step is for on the target database: an unload or reload becomes an export or import of "
+             "the migrated tables, a reorganization or image copy the database's own maintenance and backup. Check "
+             "which later jobs read the data set it writes: its layout is IMS's."),
     Category("open-mode", "DDs without an OPEN mode", "fact-gap",
              ("no OPEN mode",),
              "Add the JCL step that runs the program (or state the mode); the access methods are generated from it."),

@@ -71,7 +71,7 @@ public final class Idcams {
         public final int max;
         public List<byte[]> records = new ArrayList<>();
         /** DEFINE CLUSTER REUSE: bars an alternate index over the cluster. */
-        public boolean reusable;
+        boolean reusable;
 
         public Cluster(String name, boolean indexed, int keyLen, int keyOff, int avg, int max) {
             super(name);

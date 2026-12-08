@@ -2142,7 +2142,7 @@
       "haskell/pandoc/App.hs": -124.87,
       "haskell/pandoc/CONTRIBUTING.md": -249.52,
       "haskell/pandoc/COPYING.md": -133.61,
-      "haskell/pandoc/COPYRIGHT": -119.42,
+      "haskell/pandoc/COPYRIGHT": -119.43,
       "haskell/pandoc/Class.hs": -243.58,
       "haskell/pandoc/Filter.hs": -208.67,
       "haskell/pandoc/Options.hs": -107.09,
@@ -2151,17 +2151,17 @@
       "haskell/pandoc/Shared.hs": -149.19
     },
     "haskell/pandoc_writers": {
-      "haskell/pandoc_writers/COPYING.md": 222.33,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs": 278.26,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_ChunkedHTML.hs": 233.05,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DocBook.hs": 238.66,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs": 280.38,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs": 331.27,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": 223.83,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": 236.26,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": 176.08,
+      "haskell/pandoc_writers/COPYING.md": 222.35,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs": 278.23,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_ChunkedHTML.hs": 233.06,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DocBook.hs": 238.69,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs": 280.34,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs": 331.25,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": 223.82,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": 236.28,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": 176.11,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": 211.99,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs": 216.09
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs": 216.08
     },
     "haskell/xmonad_core": {
       "haskell/xmonad_core/Main.hs": 34.11,

@@ -105018,7 +105018,8 @@
           "formatTime",
           "msum",
           "map",
-          "parsetimeWith"
+          "parsetimeWith",
+          "parseTimeM"
         ],
         "normalizeDate@276": [
           "fmap"
@@ -105041,8 +105042,7 @@
         ],
         "rejectBadYear@283": [
           "toGregorian",
-          "Just",
-          "parseTimeM"
+          "Just"
         ],
         "removeFormatting@344": [
           "query",
@@ -105938,6 +105938,7 @@
           "Str"
         ],
         "imageToJira@251": [
+          "stringify",
           "imageWithParams",
           "Parameter",
           "map",
@@ -105946,8 +105947,7 @@
         ],
         "imageWithParams@255": [
           "Image",
-          "URL",
-          "stringify"
+          "URL"
         ],
         "inlineListToJira@84": [
           "fmap"
@@ -107721,9 +107721,7 @@
         ],
         "maybeShow@656": [
           "Just",
-          "show",
-          "mapLayout",
-          "mapMaybe"
+          "show"
         ],
         "mkAdjust@851": [
           "withDisplay",

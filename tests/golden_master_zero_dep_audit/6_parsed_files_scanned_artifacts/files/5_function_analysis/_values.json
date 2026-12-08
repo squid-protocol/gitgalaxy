@@ -392560,20 +392560,6 @@
         {
           "Control Flow Branches": 2,
           "Control Flow Ratio": "50.0%",
-          "End Line": 289,
-          "Function Name": "rejectBadYear",
-          "Has Header Comment": 0,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 7,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 283,
-          "Structural Impact": 4.6
-        },
-        {
-          "Control Flow Branches": 2,
-          "Control Flow Ratio": "50.0%",
           "End Line": 215,
           "Function Name": "stripFirstAndLast",
           "Has Header Comment": 1,
@@ -392598,6 +392584,20 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 848,
           "Structural Impact": 4.5
+        },
+        {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "50.0%",
+          "End Line": 285,
+          "Function Name": "rejectBadYear",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 3,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 283,
+          "Structural Impact": 4.4
         },
         {
           "Control Flow Branches": 2,
@@ -392924,20 +392924,6 @@
         {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
-          "End Line": 696,
-          "Function Name": "combine",
-          "Has Header Comment": 0,
-          "Input Parameters": 2,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 4,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 693,
-          "Structural Impact": 1.9
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
           "End Line": 754,
           "Function Name": "go",
           "Has Header Comment": 0,
@@ -393003,6 +392989,20 @@
           "Lines of Code (LOC)": 8,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 643,
+          "Structural Impact": 1.8
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 694,
+          "Function Name": "combine",
+          "Has Header Comment": 0,
+          "Input Parameters": 2,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 2,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 693,
           "Structural Impact": 1.8
         },
         {
@@ -395557,13 +395557,13 @@
         {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
-          "End Line": 256,
+          "End Line": 255,
           "Function Name": "imageWithParams",
           "Has Header Comment": 0,
           "Input Parameters": 1,
           "Is Documented": 0,
           "Is Public": 0,
-          "Lines of Code (LOC)": 2,
+          "Lines of Code (LOC)": 1,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 255,
           "Structural Impact": 1.5
@@ -396233,20 +396233,6 @@
           "Structural Impact": 19.2
         },
         {
-          "Control Flow Branches": 11,
-          "Control Flow Ratio": "91.7%",
-          "End Line": 377,
-          "Function Name": "p",
-          "Has Header Comment": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 14,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 364,
-          "Structural Impact": 17.7
-        },
-        {
           "Control Flow Branches": 10,
           "Control Flow Ratio": "71.4%",
           "End Line": 546,
@@ -396346,6 +396332,20 @@
         },
         {
           "Control Flow Branches": 3,
+          "Control Flow Ratio": "75.0%",
+          "End Line": 367,
+          "Function Name": "p",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 364,
+          "Structural Impact": 5.9
+        },
+        {
+          "Control Flow Branches": 3,
           "Control Flow Ratio": "100.0%",
           "End Line": 371,
           "Function Name": "q",
@@ -396429,20 +396429,6 @@
           "Structural Impact": 4.4
         },
         {
-          "Control Flow Branches": 2,
-          "Control Flow Ratio": "50.0%",
-          "End Line": 683,
-          "Function Name": "escapeLink",
-          "Has Header Comment": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 4,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 680,
-          "Structural Impact": 4.4
-        },
-        {
           "Control Flow Branches": 1,
           "Control Flow Ratio": "33.3%",
           "End Line": 575,
@@ -396454,6 +396440,20 @@
           "Lines of Code (LOC)": 7,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 569,
+          "Structural Impact": 4.3
+        },
+        {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "50.0%",
+          "End Line": 680,
+          "Function Name": "escapeLink",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 680,
           "Structural Impact": 4.3
         },
         {
@@ -398360,16 +398360,16 @@
         {
           "Control Flow Branches": 3,
           "Control Flow Ratio": "42.9%",
-          "End Line": 444,
+          "End Line": 441,
           "Function Name": "ok",
           "Has Header Comment": 1,
           "Input Parameters": 1,
           "Is Documented": 0,
           "Is Public": 0,
-          "Lines of Code (LOC)": 11,
+          "Lines of Code (LOC)": 8,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 434,
-          "Structural Impact": 6.2
+          "Structural Impact": 6.1
         },
         {
           "Control Flow Branches": 1,
@@ -398712,13 +398712,13 @@
         {
           "Control Flow Branches": 2,
           "Control Flow Ratio": "50.0%",
-          "End Line": 442,
+          "End Line": 441,
           "Function Name": "event_time",
           "Has Header Comment": 0,
           "Input Parameters": 1,
           "Is Documented": 0,
           "Is Public": 0,
-          "Lines of Code (LOC)": 6,
+          "Lines of Code (LOC)": 5,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 437,
           "Structural Impact": 4.5
@@ -399454,16 +399454,16 @@
         {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
-          "End Line": 661,
+          "End Line": 658,
           "Function Name": "maybeShow",
           "Has Header Comment": 1,
           "Input Parameters": 0,
           "Is Documented": 1,
           "Is Public": 0,
-          "Lines of Code (LOC)": 6,
+          "Lines of Code (LOC)": 3,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 656,
-          "Structural Impact": 1.3
+          "Structural Impact": 1.1
         }
       ],
       "haskell/xmonad_core/tests_Instances.hs": [

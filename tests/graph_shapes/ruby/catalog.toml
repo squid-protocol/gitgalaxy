@@ -2342,7 +2342,7 @@ expect = ["lib/app.rb:main -> far/alpha.rb:initialize"]
 id = "CALL-RB-149"
 kind = "call"
 title = "a call after an endless method in a singleton class belongs to the later method, not the endless one"
-shape = "call:endless-def+scope"
+shape = "call:name+parenthesized"
 status = "supported"
 expect = ["app.rb:main -> greeter.rb:hello"]
 [case.files]
@@ -2353,7 +2353,7 @@ expect = ["app.rb:main -> greeter.rb:hello"]
 id = "CALL-RB-150"
 kind = "call"
 title = "an endless method keeps the call in a body written on the lines below its head"
-shape = "call:endless-def+multiline"
+shape = "call:name+parenthesized"
 status = "supported"
 expect = ["app.rb:main -> greeter.rb:hello"]
 [case.files]

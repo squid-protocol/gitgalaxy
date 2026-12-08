@@ -34665,9 +34665,10 @@
         "fn:engine-attributes-to-another-function": 3
       },
       "ruby": {
-        "fn:bare-name-call": 45,
-        "fn:engine-attributes-to-another-function": 7,
-        "fp:outside-ts-function": 58
+        "fn:bare-name-call": 46,
+        "fn:engine-attributes-to-another-function": 2,
+        "fp:not-a-call-in-ts": 1,
+        "fp:outside-ts-function": 2
       },
       "rust": {
         "fp:nested-named-function": 4,

@@ -13444,7 +13444,7 @@
       "investigated_at": "2026-12-08",
       "investigated_by": "claude (churn worker, #10128)",
       "language": "haskell",
-      "last_reconciled_at": "2026-12-08T10:10:17Z",
+      "last_reconciled_at": "2026-12-08T11:01:32Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -13474,7 +13474,7 @@
       ],
       "metric": "inner-named-function",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong on the owner; all three live examples read (xmonad Main.hs line 191, `launch -> take/max/repeat`). The calls are real but belong to `padToLen`, bound by an inline `initialWinset = let padToLen n xs = ..` that is no unit. No credit."
     },

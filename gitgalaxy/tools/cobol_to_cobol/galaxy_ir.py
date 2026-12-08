@@ -5003,6 +5003,7 @@ class GalaxyIR:
             if why := self._override_refusal(exec_row, scope_rows, proc_rows, inner):
                 return why
             over: list = []  # the DD statements coded after this EXEC, in-stream data included
+            aimed: list = []  # its qualified DD * / DATA statements: only their target step is checked
             mine = False
             for r in scope_rows:
                 if (r.in_proc or "").upper() != (exec_row.in_proc or "").upper():
@@ -5015,8 +5016,10 @@ class GalaxyIR:
                     return f"nests procedures and codes a DISP-only override of DD {r.dd_name}: not answered"
                 elif mine and r.kind in (*_DD_KINDS, "INSTREAM"):
                     over.append(r)
+                elif mine and r.kind == "DD_STAR":  # #10065: no body kept
+                    aimed.append(r)
             direct = {(s.step_name or "").upper() for s in inner if not s.proc}
-            for r in over:
+            for r in (*over, *aimed):
                 to = (r.step_name or "").upper()
                 if to not in direct or to == (exec_row.step_name or "").upper():
                     return (f"nests procedures and codes DD {r.dd_name} for {to}, which is not shown to be a program "

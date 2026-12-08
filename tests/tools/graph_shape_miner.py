@@ -1268,6 +1268,79 @@ def cpp_shapes(source: bytes) -> list[Shape]:
     return c_shapes(source, "cpp")
 
 
+# ------------------------------------------------------------------------------------------------ objective-c
+
+_OBJC_FUNCTIONS = frozenset({"function_definition", "method_definition"})
+_OBJC_RECEIVERS = {"field_expression": "member", "message_expression": "chained"}
+
+
+def _objc_import(node: Any) -> tuple[str, str]:
+    """(shape key, the token) of a `#import` / `#include` (local, system or macro-named) or an `@import Module;`."""
+    if node.type == "module_import":
+        names = [_text(c) for c in node.children_by_field_name("path") if c.type == "identifier"]
+        return _key("import", "module", {"submodule"} if len(names) > 1 else set()), ".".join(names)
+    key, token = _c_import(node)
+    if any(c.type == "#import" for c in node.children):
+        key = key.replace("import:include", "import:import")  # include once: the same forms, its own directive
+    return key, token
+
+
+def _objc_context(ancestors: list[Any]) -> set[str]:
+    found = set()
+    if any(a.type in _OBJC_FUNCTIONS for a in ancestors):
+        found.add("in-fn")
+    if any(a.type == "block_literal" for a in ancestors):
+        found.add("in-block")
+    return found
+
+
+def _objc_send(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the first selector keyword) of a message send, by what receives it."""
+    receiver = node.child_by_field_name("receiver")
+    features = _objc_context(ancestors)
+    if any(c.type == ":" for c in node.children):
+        features.add("keyword")  # `[a b:x c:y]`: the selector takes arguments
+    if node.start_point[0] != node.end_point[0]:
+        features.add("multiline")
+    name = _text(receiver)
+    if receiver.type != "identifier":
+        head = _OBJC_RECEIVERS.get(receiver.type, "other")  # a call, a literal, a cast, parentheses
+    elif name in ("self", "super"):
+        head = name
+    else:
+        head = "class" if name[:1].isupper() else "name"
+    return _key("call", f"send-{head}", features), _text(node.child_by_field_name("method"))
+
+
+def objc_shapes(source: bytes) -> list[Shape]:
+    """C calls and `#include`, plus `#import`, `@import` and message sends. `@selector(..)`, `@class X;` and a
+    dot-syntax property read are written like no call or import, so they get no shape."""
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "objc")
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type in ("preproc_include", "module_import"):
+            key, token = _objc_import(node)
+            found.append(Shape(key, import_shape(token), line, anchor=_span(node)))
+        elif node.type == "message_expression":
+            key, name = _objc_send(node, ancestors)
+            row = node.child_by_field_name("method").start_point[0]
+            found.append(Shape(key, shape_family(lines[row], name), line, _span(node)))
+        elif node.type == "call_expression":
+            if _text(node.child_by_field_name("function")) == "__has_include":
+                continue  # a preprocessor test, not a call
+            key, name = _c_call(node, ancestors)
+            head, *features = key.partition(":")[2].split("+")
+            key = _key("call", head, set(features) - {"in-fn"} | _objc_context(ancestors))
+            row = (node.child_by_field_name("arguments") or node).start_point[0]
+            found.append(Shape(key, shape_family(lines[row], name), line, _span(node)))
+    return found
+
+
 # ------------------------------------------------------------------------------------------------ csharp
 
 _CS_FUNCTIONS = {
@@ -2622,6 +2695,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "php": ((".php", ".phtml"), php_shapes),
     "c": ((".c", ".h"), c_shapes),
     "cpp": ((".cc", ".cpp", ".cxx", ".hpp", ".hh", ".hxx", ".inl", ".ipp", ".tcc"), cpp_shapes),
+    "objective-c": ((".m", ".mm", ".h"), objc_shapes),
     "csharp": ((".cs",), csharp_shapes),
     "kotlin": ((".kt", ".kts"), kotlin_shapes),
     "swift": ((".swift",), swift_shapes),
@@ -2729,6 +2803,7 @@ _HEAD_WORDS = {
     "rust": frozenset({"use", "mod", "extern"}),
     "c": frozenset({"#include"}),
     "cpp": frozenset({"#include"}),
+    "objective-c": frozenset({"#import", "#include", "@import"}),
     "php": frozenset({"use", "include", "include_once", "require", "require_once"}),
     "csharp": frozenset({"using"}),
     "kotlin": frozenset({"import"}),
@@ -2746,11 +2821,14 @@ _HEAD_WORDS = {
 _CALLED_WORDS = frozenset({"__import__", "import_module", "require"}) | _RB_LOADS | _RB_MIXINS | _LUA_LOADS
 
 
+_GRAMMARS = {"shell": "bash", "objective-c": "objc"}  # where the grammar's name is not the language's
+
+
 def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
     """(word, leaf, its ancestors) for each token that can head an import or a decorator, in source order."""
     if lang == "powershell":
         source = _ps_source(source)
-    root, _ = _parse(source, "bash" if lang == "shell" else lang)
+    root, _ = _parse(source, _GRAMMARS.get(lang, lang))
     words = _HEAD_WORDS[lang]
     found = []
     for node, ancestors in _walk(root):
@@ -2772,7 +2850,12 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
             if word == "@" and _text(ancestors[-1]) in words:
                 found.append((_text(ancestors[-1]), node, ancestors))
             continue
-        if word == "@" and lang not in ("ruby", "swift", "perl"):  # Swift: an attribute, Perl: the array sigil
+        if word == "@" and lang not in (
+            "ruby",
+            "swift",
+            "perl",
+            "objective-c",
+        ):  # Swift: attribute, Perl: sigil, ObjC: `@class`
             found.append((word, node, ancestors))
             continue
         if word not in words:
@@ -2925,7 +3008,7 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return "an inline module loads no file"
     if lang == "rust" and word == "extern" and parent.type != "extern_crate_declaration":
         return "`extern` ABI or block loads no crate"
-    if lang in ("c", "cpp") and parent.type == "ERROR":
+    if lang in ("c", "cpp", "objective-c") and parent.type == "ERROR":
         return "the grammar did not parse the directive (a syntax error in the file)"
     if lang == "php" and parent.type == "ERROR":
         return "the grammar did not parse the statement (a syntax error in the file)"
@@ -2937,7 +3020,7 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return "a `using` statement or declaration disposes a resource, loads no file"
     if lang == "scheme":
         return _scheme_reason(word, node, ancestors)
-    if lang in ("php", "c", "cpp", "csharp") or word not in _CALLED_WORDS:
+    if lang in ("php", "c", "cpp", "csharp", "objective-c") or word not in _CALLED_WORDS:
         return "UNSEEN"  # a PHP include is a keyword, never a call
     call = _call_of(node, ancestors)
     if call is None:

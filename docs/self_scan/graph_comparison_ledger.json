@@ -10814,7 +10814,7 @@
       "investigated_at": "2026-12-02T22:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
+      "last_reconciled_at": "2026-12-08T15:22:43Z",
       "last_seen_count": 17,
       "last_seen_examples": [
         {
@@ -10878,8 +10878,8 @@
       "investigated_at": "2026-12-02T22:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
-      "last_seen_count": 255,
+      "last_reconciled_at": "2026-12-08T15:22:43Z",
+      "last_seen_count": 227,
       "last_seen_examples": [
         {
           "file_path": "fsharp/giraffe_web/Auth.fs",
@@ -10942,23 +10942,15 @@
       "investigated_at": "2026-12-02T22:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
-      "last_seen_count": 20,
+      "last_reconciled_at": "2026-12-08T15:22:43Z",
+      "last_seen_count": 28,
       "last_seen_examples": [
         {
           "file_path": "fsharp/giraffe_web/Core.fs",
-          "name": "bindForm -> f",
+          "name": "compose -> func",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 380
-          }
-        },
-        {
-          "file_path": "fsharp/giraffe_web/Core.fs",
-          "name": "bindModel -> f",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 476
+            "tree_sitter": 107
           }
         },
         {
@@ -10971,18 +10963,26 @@
         },
         {
           "file_path": "fsharp/giraffe_web/Core.fs",
-          "name": "bindJson -> f",
+          "name": "mustAccept -> next",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 345
+            "tree_sitter": 247
           }
         },
         {
-          "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
-          "name": "MapGiraffeEndpoints -> createRequestDelegate",
+          "file_path": "fsharp/giraffe_web/Core.fs",
+          "name": "httpVerb -> next",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 416
+            "tree_sitter": 160
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/Core.fs",
+          "name": "setHttpHeader -> next",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 227
           }
         }
       ],
@@ -11006,7 +11006,7 @@
       "investigated_at": "2026-12-02T22:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
+      "last_reconciled_at": "2026-12-08T15:22:43Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -11052,7 +11052,7 @@
       ],
       "metric": "infix_expression/-+generic",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "Engine missed, all occurrences read: a piped call with type arguments (`|> Seq.cast<Group>`, `|> Dictionary<..>`)."
     },
@@ -11070,7 +11070,7 @@
       "investigated_at": "2026-12-02T22:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
+      "last_reconciled_at": "2026-12-08T15:22:43Z",
       "last_seen_count": 33,
       "last_seen_examples": [
         {
@@ -11116,7 +11116,7 @@
       ],
       "metric": "infix_expression/-",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "Engine missed, all occurrences read: the applied side of a pipe (`|> ignore`, `x |> Option.defaultValue d`) is a call with no `(` after the name."
     },
@@ -11132,30 +11132,14 @@
       "investigated_at": "2026-12-02T22:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
-      "last_seen_count": 5,
+      "last_reconciled_at": "2026-12-08T15:22:43Z",
+      "last_seen_count": 6,
       "last_seen_examples": [
         {
           "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
           "name": "convertToRouteTemplate -> ToString",
           "readings": {
             "gitgalaxy": 70,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
-          "name": "convertToRouteTemplate -> tryFindIndex",
-          "readings": {
-            "gitgalaxy": 47,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
-          "name": "convertToRouteTemplate -> ofList",
-          "readings": {
-            "gitgalaxy": 54,
             "tree_sitter": null
           }
         },
@@ -11172,6 +11156,22 @@
           "name": "convertToRouteTemplate -> Some",
           "readings": {
             "gitgalaxy": 54,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
+          "name": "convertToRouteTemplate -> splitAt",
+          "readings": {
+            "gitgalaxy": 51,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
+          "name": "convertToRouteTemplate -> tryFindIndex",
+          "readings": {
+            "gitgalaxy": 47,
             "tree_sitter": null
           }
         }
@@ -11194,7 +11194,7 @@
       "investigated_at": "2026-12-02T22:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
+      "last_reconciled_at": "2026-12-08T15:22:43Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -11224,7 +11224,7 @@
       "investigated_at": "2026-12-02T22:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
+      "last_reconciled_at": "2026-12-08T15:22:43Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -11262,7 +11262,7 @@
       "investigated_at": "2026-12-02T22:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
+      "last_reconciled_at": "2026-12-08T15:22:43Z",
       "last_seen_count": 19,
       "last_seen_examples": [
         {
@@ -11270,6 +11270,14 @@
           "name": "convertToRouteTemplate -> c",
           "readings": {
             "gitgalaxy": 44,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
+          "name": "MapGiraffeEndpoints -> SimpleEndpoint",
+          "readings": {
+            "gitgalaxy": 415,
             "tree_sitter": null
           }
         },
@@ -11283,14 +11291,6 @@
         },
         {
           "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
-          "name": "MapGiraffeEndpoints -> TemplateEndpoint",
-          "readings": {
-            "gitgalaxy": 418,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
           "name": "MapGiraffeEndpoints -> MultiEndpoint",
           "readings": {
             "gitgalaxy": 422,
@@ -11299,9 +11299,9 @@
         },
         {
           "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
-          "name": "MapGiraffeEndpoints -> SimpleEndpoint",
+          "name": "MapGiraffeEndpoints -> TemplateEndpoint",
           "readings": {
-            "gitgalaxy": 415,
+            "gitgalaxy": 418,
             "tree_sitter": null
           }
         }
@@ -11324,28 +11324,12 @@
       "investigated_at": "2026-12-02T22:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
-      "last_seen_count": 37,
+      "last_reconciled_at": "2026-12-08T15:22:43Z",
+      "last_seen_count": 43,
       "last_seen_examples": [
         {
           "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
-          "name": "convertToRouteTemplate -> NestedEndpoint",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
-          "name": "convertToRouteTemplate -> routeWithExtensions",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
-          "name": "convertToRouteTemplate -> decodeSlashes",
+          "name": "convertToRouteTemplate -> applyHttpVerbToEndpoint",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -11361,7 +11345,23 @@
         },
         {
           "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
-          "name": "convertToRouteTemplate -> GetType",
+          "name": "convertToRouteTemplate -> forVerbs",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
+          "name": "convertToRouteTemplate -> toArray",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
+          "name": "convertToRouteTemplate -> GetRouteData",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -34590,12 +34590,12 @@
         "fp:use-only-imported-name": 2
       },
       "fsharp": {
-        "fn:engine-attributes-to-another-function": 20,
-        "fn:no-callee-field": 288,
-        "fn:no-callee-field+generic": 22,
-        "fp:nested-named-function": 5,
+        "fn:engine-attributes-to-another-function": 28,
+        "fn:no-callee-field": 227,
+        "fn:no-callee-field+generic": 17,
+        "fp:nested-named-function": 6,
         "fp:not-a-call-in-ts": 22,
-        "fp:outside-ts-function": 37
+        "fp:outside-ts-function": 43
       },
       "go": {
         "fn:engine-attributes-to-another-function": 2,

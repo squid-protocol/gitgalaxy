@@ -685,6 +685,57 @@ def test_every_entry_shape_is_one_the_miner_reports_for_its_own_files(lang):
     assert unseen == []
 
 
+def test_objective_c_keys_cover_imports_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b'#import <A/A.h>\n#import "b.h"\n#import HDR\n#include <c.h>\n#include "d.h"\n@import E;\n@import F.G;\n'
+        b"@implementation P\n- (void)f {\n  g();\n  s.cb();\n  p->cb();\n  h(1)(2);\n  (*fp)(3);\n  [self a];\n"
+        b"  [super b];\n  [Foo c];\n  [obj d];\n  [self.x e];\n  [[Foo alloc] init];\n  [mk() i];\n"
+        b'  [@"s" length];\n  [obj j:1 k:2];\n  [obj j:1\n        k:2];\n  run(\n    1);\n'
+        b"  go(^{ [self l]; });\n}\n@end\n"
+    )
+    assert [s.key for s in sorted(miner.objc_shapes(source), key=lambda s: (s.line, s.span or s.anchor))] == [
+        "import:import-sys",
+        "import:import-local",
+        "import:import+dynamic",
+        "import:include-sys",
+        "import:include-local",
+        "import:module",
+        "import:module+submodule",
+        "call:name+in-fn",
+        "call:selector+dot+in-fn",
+        "call:selector+arrow+in-fn",
+        "call:name+in-fn",  # `h(1)` of `h(1)(2)`, which starts where the chain does and ends first
+        "call:chained+in-fn",
+        "call:other+in-fn",
+        "call:send-self+in-fn",
+        "call:send-super+in-fn",
+        "call:send-class+in-fn",
+        "call:send-name+in-fn",
+        "call:send-member+in-fn",
+        "call:send-chained+in-fn",  # the outer send, which starts before the one inside it
+        "call:send-class+in-fn",  # `[Foo alloc]`
+        "call:send-other+in-fn",
+        "call:name+in-fn",  # `mk()`
+        "call:send-other+in-fn",
+        "call:send-name+in-fn+keyword",
+        "call:send-name+in-fn+keyword+multiline",
+        "call:name+in-fn+multiline",
+        "call:name+in-fn",
+        "call:send-self+in-block+in-fn",
+    ]
+
+
+def test_objective_c_text_that_only_looks_like_a_call_or_import_has_no_shape():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b"@class A;\n@protocol B;\n@interface C : D <B>\n@property (nonatomic) int x;\n- (void)f:(int)a;\n@end\n"
+        b"@implementation C\n- (void)f:(int)a {\n  SEL s = @selector(f:);\n  int y = self.x;\n"
+        b'  // [self g];\n  NSString *t = @"[self g] #import <z.h>";\n}\n@end\n'
+    )
+    assert miner.objc_shapes(source) == []
+
+
 def test_mining_a_tree_reports_uncovered_shapes(tmp_path):
     pytest.importorskip("tree_sitter_language_pack")
     (tmp_path / "a.py").write_text("import os\nx = table[0](1)\n", encoding="utf-8")
@@ -803,6 +854,7 @@ def test_powershell_keys_cover_loads_and_every_call_head():
 
 
 CALL_FIXTURES = {
+    "objective-c": b"@implementation P\n- (void)f {\n    g();\n    [self a];\n}\n@end\n",
     "powershell": b"function f {\n    Get-Thing\n    $a.b()\n    [A]::c()\n    Run-It `\n        1\n}\n",
     "shell": b"f() {\n    g\n}\n",
     "python": b"f()\na.b()\na.b().c()\nFoo(1)\nrun(\n    1,\n)\n",
@@ -909,6 +961,11 @@ def test_ruby_words_that_are_not_counted_are_named(tmp_path):
 
 # Every import and decorator form the extractors key, per language: one head token each.
 HEAD_FIXTURES = {
+    "objective-c": (
+        b'#import <A/A.h>\n#import "b.h"\n#import "../c.h"\n#import HDR\n#include <d.h>\n#include "e.h"\n'
+        b"#include HDR2\n@import F;\n@import G.H;\n#if __has_include(<i.h>)\n#import <i.h>\n#endif\n"
+        b'@class J;\n@protocol K;\nstatic NSString *s = @"#import l";\n// @import M;\n'
+    ),
     "powershell": (
         b"#Requires -Modules A\nusing module ./b.psm1\nusing namespace C.D\nusing assembly e.dll\nImport-Module F\n"
         b'ipmo ./g.psm1\n. ./h.ps1\n. $PSScriptRoot/i.ps1\n. "$PSScriptRoot/j.ps1"\n'

@@ -49,6 +49,7 @@ LANG_CODES = {
     "c": "C",
     "cpp": "CPP",
     "csharp": "CS",
+    "objective-c": "OC",
     "kotlin": "KT",
     "swift": "SW",
     "scala": "SCA",

@@ -1992,6 +1992,24 @@ def test_the_stub_refuses_what_ibm_leaves_open_on_move_and_browse(tmp_path, step
     assert proc.returncode != 0 and why in proc.stderr + proc.stdout
 
 
+@pytest.mark.parametrize("name", ["DFHWS-DATA", "dfhresponse", "DFHREQUEST"])
+def test_the_stub_puts_the_pipeline_containers_a_burned_program_writes(tmp_path, name):
+    """#9631 (X42): the stub runs a PUT of DFHWS-DATA / DFHRESPONSE (example-health-apis' REST wrappers) as an ordinary
+    one, like CicsTask; DFHX beside it stays refused (the parametrized refusals above)."""
+    main = (
+        _MOVE_STUB_MAIN.split("int main(void) {")[0]
+        + "int main(void) {\n    char *area = NULL;\n"
+        + '    blank(c.name1, 8, "MAIN"); c.len = 0; GGCTASK(&c); GGCNEXT(&c, &area);\n'
+        + f'    put("CH1", "{name}", "x", "CHANNEL");\n'
+        + "    return 0;\n}\n"
+    )
+    exe = _stub(tmp_path, main)
+    (tmp_path / "out").mkdir(exist_ok=True)
+    env = {**_stub_base_env(), "GGCICS_DIR": str(tmp_path), "GGCICS_OUT": str(tmp_path / "out")}
+    proc = subprocess.run([str(exe)], env=env, capture_output=True, text=True, check=False)  # noqa: S603
+    assert proc.returncode == 0 and "CICS-defined" not in proc.stderr + proc.stdout, proc.stderr + proc.stdout
+
+
 @needs_javac
 @pytest.mark.parametrize(
     ("steps", "why"),
@@ -2134,14 +2152,26 @@ def test_cics_task_returns_on_a_dfh_channel_the_harness_handed_it(tmp_path):
 
 @needs_javac
 def test_cics_task_still_puts_the_pipeline_containers_a_burned_program_writes_back(tmp_path):
-    """#5005 (X42): DFHREQUEST, DFH-BODY and DFH-DATA (DBB epscsmrd.cbl) run as ordinary containers, in either case."""
+    """#5005 (X42): DFHREQUEST, DFH-BODY and DFH-DATA (DBB epscsmrd.cbl) and #9631's DFHWS-DATA and DFHRESPONSE (the
+    example-health-apis REST wrappers) run as ordinary containers, in either case; DFHWS-USERID stays refused."""
     out = _cics_task(
         tmp_path,
         'CicsTask t = new CicsTask("CA05", "ENTER", null, null).withProgram("MAIN");\n'
-        'for (String n : new String[] {"DFHREQUEST", "dfh-body", "DFH-DATA"})\n'
+        'for (String n : new String[] {"DFHREQUEST", "dfh-body", "DFH-DATA", "DFHWS-DATA", "dfhresponse"})\n'
         '    System.out.println(n + " " + t.putContainer("CH1", n, "a".getBytes(), 1, null, false).resp());',
     )
-    assert out.split() == ["DFHREQUEST", "NORMAL", "dfh-body", "NORMAL", "DFH-DATA", "NORMAL"], out
+    assert out.split() == [
+        "DFHREQUEST",
+        "NORMAL",
+        "dfh-body",
+        "NORMAL",
+        "DFH-DATA",
+        "NORMAL",
+        "DFHWS-DATA",
+        "NORMAL",
+        "dfhresponse",
+        "NORMAL",
+    ], out
 
 
 # ---- #5005: DELETE CHANNEL and QUERY CHANNEL -------------------------------------------------------------

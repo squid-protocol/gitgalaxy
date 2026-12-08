@@ -1160,6 +1160,42 @@ def test_command_code_p_on_a_lower_ssa_after_c_answers_the_same_on_both_runtimes
     assert cobol_db == java_db
 
 
+# #4893: command code P on a lower SSA after the C SSA of a GNP (`DEPT *C(key)`, `EMP *P`, `SKILL`), calls appended to
+# DLICMD (so after Q82). IBM IMS 15.4 Application Programming APIs, "P command code" (p. 208): a GNP is processed "with the
+# parentage that was already set by preceding calls", then IMS "resets parentage with the parentage you specified using P",
+# here the EMP; Table 57 marks P and C for GNP / GHNP, and the C SSA (the parent's key) is the path "qualified on their
+# keys", so the SSAs after it keep their own codes. After the call the GNPs walk E001's skills and then answer GE; without
+# P parentage stays the DEPT and the next GNP goes on to E002. Written from that text before either runtime ran it.
+GNP_CP_AFTER_C_STEPS = [
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "C-DC1 S-EMPP S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "C-DC1 S-EMP S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),  # no P: parentage stays the DEPT
+    ("GNP", "", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GNP", "", "IOA", "SHOW1", "[GA] E002BOB"),  # on to the next EMP under the DEPT (GA: a higher level than the last)
+]
+GNP_CP_AFTER_C_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(GNP_CP_AFTER_C_STEPS, 83)]
+
+
+@E2E
+def test_command_code_p_on_a_lower_ssa_after_c_on_a_gnp_answers_the_same_on_both_runtimes(tmp_path):
+    cpath = _cpath(GNP_CP_AFTER_C_STEPS)
+    item = """       01  S-EMPP.
+           05 FILLER             PIC X(11) VALUE 'EMP     *P '.
+"""
+
+    def edit(s: str) -> str:
+        return cpath(_swap("       LINKAGE SECTION.", item + "       LINKAGE SECTION.")(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + GNP_CP_AFTER_C_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + GNP_CP_AFTER_C_EXPECTED
+    assert cobol_db == java_db
+
+
 # #4893: command code Q on a lower SSA after the C SSA (`EMP *C(key)` then `SKILL *Q`), calls appended to DLICMD (so after
 # Q82). IBM IMS 15.4 Application Programming APIs, Table 57 marks Q for every get; "Q command code": Q holds the segment until
 # the commit point and "IMS ignores Q in non-data sharing batch programs", so with one program the call answers as the same

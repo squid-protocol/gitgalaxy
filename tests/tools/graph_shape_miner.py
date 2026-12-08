@@ -2173,6 +2173,178 @@ def perl_shapes(source: bytes) -> list[Shape]:
     return found
 
 
+# ------------------------------------------------------------------------------------------------ shell
+
+_SH_LOADS = frozenset({"source", "."})
+_SH_WRAPPERS = frozenset({"builtin", "command", "exec", "nice", "nohup", "sudo", "time"})
+_SH_WRAPPER_VALUES = {"nice": {"-n"}, "sudo": {"-g", "-u"}}  # flags whose next word is their value, not the command
+_SH_NOT_COMMANDS = frozenset(
+    {"{", "}", "@test", "if", "then", "else", "elif", "fi", "for", "while", "until", "do", "done", "case", "esac", "in"}
+)  # reserved words, and what the grammar reads as a command in a bats `@test` block
+_SH_EXPANSIONS = frozenset({"simple_expansion", "expansion", "command_substitution", "arithmetic_expansion"})
+_SH_STRINGS = frozenset({"string", "raw_string"})
+
+
+def _shell_context(node: Any, ancestors: list[Any]) -> set[str]:
+    """The nearest construct around a command that changes when or where it runs."""
+    chain = [*ancestors, node]
+    for depth in range(len(ancestors) - 1, -1, -1):
+        outer, inner = chain[depth], chain[depth + 1]
+        if outer.type == "command_substitution":
+            if any(a.type == "heredoc_body" for a in chain[:depth]):
+                return {"in-heredoc"}
+            if depth and chain[depth - 1].type == "string":
+                return {"in-string-substitution"}
+            return {"in-backtick" if outer.children[0].type == "`" else "in-substitution"}
+        if outer.type in ("if_statement", "elif_clause"):
+            then = next((c for c in outer.children if c.type == "then"), None)
+            return {"condition" if then is not None and inner.start_byte < then.start_byte else "in-if"}
+        if outer.type == "while_statement" and inner.type != "do_group":
+            return {"condition"}
+        found = {
+            "case_item": "in-case",
+            "function_definition": "in-function",
+            "heredoc_body": "in-heredoc",
+            "list": "in-list",
+            "pipeline": "in-pipeline",
+            "process_substitution": "in-process-substitution",
+            "subshell": "in-subshell",
+        }.get(outer.type)
+        if found:
+            return {found}
+    return set()
+
+
+def _shell_unquoted(node: Any) -> str:
+    text = _text(node)
+    return text[1:-1] if node.type in _SH_STRINGS else text
+
+
+def _shell_target(operand: Any) -> tuple[str, set[str]] | None:
+    """(path as written, features) of the file a `source` operand names, or None when it names none."""
+    text = _shell_unquoted(operand)
+    features = {"quoted"} if operand.type in _SH_STRINGS else set()
+    expansions = [n for n, _ in _walk(operand) if n.type in _SH_EXPANSIONS] if operand.type != "raw_string" else []
+    if expansions:
+        # only a literal `/name` after the last expansion names a file
+        tail = operand.text[max(n.end_byte for n in expansions) - operand.start_byte :].decode("utf-8", "replace")
+        tail = tail.rstrip("\"'")
+        if "/" not in tail or not tail.rsplit("/", 1)[1]:
+            return None
+        here = any(mark in text for mark in ("dirname", "BASH_SOURCE", "0%/*"))
+        features.add("script-dir" if here else "variable-prefix")
+        return text, features
+    if not text:
+        return None
+    if text.startswith("~"):
+        features.add("home")
+    elif text.startswith("/"):
+        features.add("absolute")
+    elif text.startswith(("./", "../")):
+        features |= _path_features(text)
+    else:
+        features.add("path" if "/" in text else "name")
+    if "*" in text:
+        features.add("glob")
+    return text, features
+
+
+def _shell_wrapped(wrapper: str, args: list[Any]) -> int | None:
+    """The index of the command a wrapper runs, or None (`command -v f` only asks about f)."""
+    skip = False
+    for index, arg in enumerate(args):
+        text = _text(arg)
+        if skip:
+            skip = False
+        elif text.startswith("-"):
+            if wrapper == "command" and text in ("-v", "-V"):
+                return None
+            skip = text in _SH_WRAPPER_VALUES.get(wrapper, ())
+        elif arg.type != "variable_assignment":
+            return index
+    return None
+
+
+def _shell_command(node: Any, ancestors: list[Any]) -> list[tuple[str, str, str]]:
+    """(kind, key, raw token or callee) for what one command loads or calls."""
+    from call_graph_accuracy import CONTRACT_NON_CALLS
+
+    command_name = next((c for c in node.children if c.type == "command_name"), None)
+    if command_name is None or not command_name.named_children:
+        return []
+    head = command_name.named_children[0]
+    args = [c for c in node.named_children if c.start_byte >= command_name.end_byte]
+    features = _shell_context(node, ancestors)
+    if any(c.type == "variable_assignment" for c in node.children[:1]):
+        features.add("assignment-prefix")
+    if node.start_point[0] != node.end_point[0]:
+        features.add("multiline")
+    if head.type != "word":
+        if head.type == "concatenation" and "/" in _text(head):
+            return [("call", _key("call", "path", features | {"variable"}), "")]
+        return [("call", _key("call", "dynamic", features), "")]
+    name = _text(head)
+    if name in _SH_WRAPPERS:
+        at = _shell_wrapped(name, args)
+        if at is None or args[at].type != "word":
+            return []
+        features.add(name)
+        name, args = _text(args[at]), args[at + 1 :]
+        if name not in _SH_LOADS:
+            if name in CONTRACT_NON_CALLS["shell"] or name in _SH_NOT_COMMANDS:
+                return []
+            return [("call", _key("call", "wrapped", features), name)]
+    if name in _SH_LOADS:
+        target = _shell_target(args[0]) if args else None
+        if target is None:
+            return []
+        load = "source" if name == "source" else "dot"
+        return [("import", _key("import", load, features | target[1]), target[0])]
+    if name in ("trap", "eval") and args:
+        if name == "trap" and (len(args) < 2 or _text(args[0]).startswith("-")):
+            return []
+        words = _shell_unquoted(args[0]).split()
+        if not words or "$" in words[0] or words[0] in CONTRACT_NON_CALLS["shell"]:
+            return []
+        form = "string" if args[0].type in _SH_STRINGS else "word"
+        return [("call", _key("call", f"{name}-{form}", features), words[0])]
+    if name in ("compgen", "complete"):
+        flag = next((i for i, a in enumerate(args[:-1]) if _text(a) == "-F"), None)
+        return [] if flag is None else [("call", _key("call", "function-argument", features), _text(args[flag + 1]))]
+    if name in CONTRACT_NON_CALLS["shell"] or name in _SH_NOT_COMMANDS:
+        return []
+    if "/" in name:
+        form = "path"
+    elif "::" in name:
+        form = "namespaced"
+    elif "." in name:
+        form = "dotted"
+    else:
+        form = "hyphenated" if "-" in name else "name"
+    return [("call", _key("call", form, features), name)]
+
+
+def shell_shapes(source: bytes) -> list[Shape]:
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "bash")
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in sorted(_walk(root), key=lambda row: row[0].start_byte):
+        if node.type != "command":
+            continue
+        name = next((c for c in node.children if c.type == "command_name"), node)
+        line = name.start_point[0]  # the command's name, not an assignment above it
+        for kind, key, token in _shell_command(node, ancestors):
+            if kind == "import":
+                found.append(Shape(key, import_shape(token), line + 1, anchor=_span(node)))
+            else:
+                family = shape_family(lines[line], token) if token else "dynamic-call"
+                found.append(Shape(key, family, line + 1, _span(node)))
+    return found
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -2193,6 +2365,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "zig": ((".zig",), zig_shapes),
     "perl": ((".pl", ".pm", ".t", ".plx", ".cgi"), perl_shapes),
     "scheme": ((".scm", ".ss", ".sld", ".sls", ".sps", ".sch"), scheme_shapes),
+    "shell": ((".sh", ".bash", ".zsh", ".bats"), shell_shapes),
 }
 
 
@@ -2298,6 +2471,7 @@ _HEAD_WORDS = {
     "dart": _DART_DIRECTIVES,
     "zig": _ZIG_LOADS,
     "perl": _PERL_LOADS,
+    "shell": _SH_LOADS,
     "scheme": frozenset({"import", "use-modules", "define-module", "require", *_SCM_LOADS}),
 }
 # words that are a name, not a keyword: they head an import only as the thing called
@@ -2306,11 +2480,15 @@ _CALLED_WORDS = frozenset({"__import__", "import_module", "require"}) | _RB_LOAD
 
 def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
     """(word, leaf, its ancestors) for each token that can head an import or a decorator, in source order."""
-    root, _ = _parse(source, lang)
+    root, _ = _parse(source, "bash" if lang == "shell" else lang)
     words = _HEAD_WORDS[lang]
     found = []
     for node, ancestors in _walk(root):
         if node.child_count or not ancestors:
+            continue
+        if lang == "shell":
+            if node.type == "word" and _text(node) in words and _shell_runs(node, ancestors):
+                found.append((_text(node), node, ancestors))
             continue
         if node.is_named and node.type not in ("identifier", "import", "symbol"):
             continue  # a comment, a string's content, a property name
@@ -2333,6 +2511,19 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
             continue  # `import x = require(...)` is headed by `import`
         found.append((word, node, ancestors))
     return sorted(found, key=lambda row: row[1].start_byte)
+
+
+def _shell_runs(node: Any, ancestors: list[Any]) -> bool:
+    """Whether this word is run: the command's name, or what `command` / `builtin` runs."""
+    parent = ancestors[-1]
+    if parent.type == "command_name":
+        return True
+    if parent.type != "command":
+        return False
+    args = [c for c in parent.named_children if c.type != "variable_assignment"][1:]
+    wrapper = _text(parent.child_by_field_name("name"))
+    at = _shell_wrapped(wrapper, args) if wrapper in ("builtin", "command") else None
+    return at is not None and args[at] == node
 
 
 def _call_of(node: Any, ancestors: list[Any]) -> Any:
@@ -2381,6 +2572,12 @@ def _perl_reason(word: str, parent: Any) -> str:
 def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
     """Why an unpaired token heads no import or decorator, or UNSEEN."""
     parent = ancestors[-1]
+    if lang == "shell":
+        command = ancestors[-2] if parent.type == "command_name" else parent
+        after = [c for c in command.named_children if c.start_byte >= node.end_byte]
+        if not after:
+            return "no operand: no file is named"
+        return "the operand is an expression: no file is named" if _shell_target(after[0]) is None else "UNSEEN"
     if lang == "zig":
         siblings = ancestors[-2].children
         at = next(i for i, c in enumerate(siblings) if c == parent)

@@ -194,7 +194,7 @@ Source: `language-crucible@v1.9.0`, `expressjs/express@9a34acf03cb818ff3f8bc40e4
 | 2711 | 2711 | 0 | `call:name+in-callback+name-argument` | bare-name-call | CALL-JS-021 |
 | 2614 | 2614 | 0 | `call:name+in-callback` | bare-name-call | CALL-JS-041 |
 | 2160 | 2160 | 0 | `call:attribute+in-callback+name-argument` | receiver-qualified-call | CALL-JS-042 |
-| 1602 | 1602 | 0 | `call:attribute+name-argument` | receiver-qualified-call | CALL-JS-022, CALL-JS-058, CALL-JS-063, CALL-JS-064, CALL-JS-065, CALL-JS-073, CALL-JS-116, CALL-JS-117, CALL-JS-118, CALL-JS-119 |
+| 1602 | 1602 | 0 | `call:attribute+name-argument` | receiver-qualified-call | CALL-JS-022, CALL-JS-058, CALL-JS-063, CALL-JS-064, CALL-JS-065, CALL-JS-073, CALL-JS-116, CALL-JS-117, CALL-JS-118, CALL-JS-119, CALL-JS-120 |
 | 1499 | 1499 | 0 | `call:name+name-argument` | bare-name-call | CALL-JS-043, CALL-JS-071, CALL-JS-072 |
 | 1379 | 1379 | 0 | `call:attribute` | receiver-qualified-call | IMP-JS-043, CALL-JS-005, CALL-JS-006, CALL-JS-012, CALL-JS-014, CALL-JS-028, CALL-JS-050, CALL-JS-100, CALL-JS-102, CALL-JS-103 |
 | 1364 | 1364 | 0 | `call:attribute+in-callback+multiline` | receiver-qualified-call | CALL-JS-044 |
@@ -433,7 +433,7 @@ Source: `language-crucible@v1.9.0`, `colinhacks/zod@2bf7b0630d5378033e90bcee82cb
 | 11399 | 11399 | 0 | `call:attribute+in-callback` | receiver-qualified-call | CALL-TS-033 |
 | 9224 | 9224 | 0 | `call:chained+in-callback` | chained-call | CALL-TS-034 |
 | 6372 | 6372 | 0 | `call:attribute` | receiver-qualified-call | CALL-TS-002, CALL-TS-008, CALL-TS-021 |
-| 6328 | 6328 | 0 | `call:attribute+name-argument` | receiver-qualified-call | CALL-TS-035, CALL-TS-047, CALL-TS-052, CALL-TS-053, CALL-TS-054, CALL-TS-055, CALL-TS-063, CALL-TS-114, CALL-TS-115, CALL-TS-116, CALL-TS-117 |
+| 6328 | 6328 | 0 | `call:attribute+name-argument` | receiver-qualified-call | CALL-TS-035, CALL-TS-047, CALL-TS-052, CALL-TS-053, CALL-TS-054, CALL-TS-055, CALL-TS-063, CALL-TS-114, CALL-TS-115, CALL-TS-116, CALL-TS-117, CALL-TS-120 |
 | 5598 | 5598 | 0 | `call:name+in-callback+name-argument` | bare-name-call | CALL-TS-036 |
 | 5128 | 5128 | 0 | `call:name` | bare-name-call | CALL-TS-001, CALL-TS-011, CALL-TS-012, CALL-TS-068, CALL-TS-091, CALL-TS-092, CALL-TS-112, CALL-TS-113 |
 | 5108 | 5108 | 0 | `call:name+in-callback` | bare-name-call | CALL-TS-037 |
@@ -2640,3 +2640,231 @@ Import and decorator tokens with no shape: 43.
 | 1 | `include-library-declarations/list` | `include-library-declarations` is a name or an argument, not a form head |
 | 1 | `load/list` | it sits inside an export list, a syntax-rules pattern or template, or a record form: data, no call |
 | 1 | `load/syntax_quote` | `load` is a name or an argument, not a form head |
+
+## shell
+
+Source: `language-crucible@v1.9.0`, `Bash-it/bash-it@4725d29db8c0ac8c21df47664b28539f3b8fce94`, `bats-core/bats-core@5b61d8f22b46abf001e218cdd63f2938c356fa93`, `ohmybash/oh-my-bash@4d86087c31b867a30ddaaea270804839b0988e74`, `tfutils/tfenv@de6ce2e809c155cbc5e2cfeb3b1bef151244e045` (1167 files).
+
+210 shapes, 178 uncovered; 20149 of 22508 occurrences (89.5%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 6101 | 0 | 0 | `call:name` | other-call-shape | CALL-SH-001 |
+| 3674 | 0 | 0 | `call:name+in-function` | other-call-shape | CALL-SH-002 |
+| 2232 | 0 | 0 | `call:name+in-pipeline` | other-call-shape | CALL-SH-003 |
+| 1911 | 0 | 0 | `call:name+in-if` | other-call-shape | CALL-SH-004 |
+| 1391 | 0 | 0 | `call:name+in-string-substitution` | other-call-shape | CALL-SH-007 |
+| 1265 | 0 | 0 | `call:name+in-list` | other-call-shape | CALL-SH-009 |
+| 1041 | 0 | 0 | `call:name+in-case` | other-call-shape | CALL-SH-010 |
+| 954 | 0 | 0 | `call:name+in-substitution` | other-call-shape | CALL-SH-006 |
+| 425 | 0 | 0 | `call:name+condition` | other-call-shape | CALL-SH-005 |
+| 278 | 0 | 0 | `call:hyphenated` | other-call-shape | **UNCOVERED** |
+| 223 | 0 | 0 | `call:name+in-subshell` | other-call-shape | CALL-SH-011 |
+| 211 | 0 | 0 | `call:name+in-case+multiline` | other-call-shape | **UNCOVERED** |
+| 202 | 0 | 0 | `call:name+in-function+multiline` | other-call-shape | CALL-SH-014 |
+| 190 | 0 | 0 | `call:hyphenated+in-if` | other-call-shape | **UNCOVERED** |
+| 186 | 0 | 0 | `call:hyphenated+in-function` | other-call-shape | CALL-SH-015 |
+| 112 | 0 | 0 | `call:function-argument` | other-call-shape | CALL-SH-018 |
+| 111 | 0 | 0 | `call:hyphenated+in-list` | other-call-shape | **UNCOVERED** |
+| 107 | 0 | 0 | `call:hyphenated+in-pipeline` | other-call-shape | **UNCOVERED** |
+| 104 | 0 | 0 | `call:name+in-backtick` | other-call-shape | CALL-SH-008 |
+| 101 | 0 | 0 | `call:hyphenated+in-string-substitution` | other-call-shape | **UNCOVERED** |
+| 73 | 0 | 73 | `import:source+quoted+variable-prefix` | path-with-dirs | IMP-SH-001 |
+| 72 | 0 | 0 | `call:dynamic+in-if` | dynamic-call | **UNCOVERED** |
+| 70 | 0 | 0 | `call:dynamic+in-list` | dynamic-call | **UNCOVERED** |
+| 66 | 0 | 0 | `call:name+multiline` | other-call-shape | **UNCOVERED** |
+| 64 | 0 | 0 | `call:name+assignment-prefix` | other-call-shape | **UNCOVERED** |
+| 63 | 0 | 0 | `call:dynamic+in-pipeline` | dynamic-call | **UNCOVERED** |
+| 54 | 0 | 0 | `call:dynamic+in-function` | dynamic-call | CALL-SH-025 |
+| 53 | 0 | 0 | `call:namespaced+in-function` | other-call-shape | CALL-SH-016 |
+| 51 | 0 | 0 | `call:name+in-pipeline+multiline` | other-call-shape | **UNCOVERED** |
+| 51 | 0 | 0 | `call:path` | other-call-shape | **UNCOVERED** |
+| 44 | 0 | 0 | `call:dynamic+in-substitution` | dynamic-call | **UNCOVERED** |
+| 38 | 0 | 0 | `call:wrapped+command+in-pipeline` | other-call-shape | **UNCOVERED** |
+| 32 | 0 | 0 | `call:name+in-process-substitution` | other-call-shape | CALL-SH-012 |
+| 29 | 0 | 0 | `call:hyphenated+condition` | other-call-shape | **UNCOVERED** |
+| 26 | 0 | 0 | `call:dynamic` | dynamic-call | **UNCOVERED** |
+| 26 | 0 | 0 | `call:wrapped+command+condition` | other-call-shape | **UNCOVERED** |
+| 25 | 0 | 0 | `call:dynamic+in-string-substitution` | dynamic-call | **UNCOVERED** |
+| 24 | 0 | 0 | `call:eval-word+in-if` | other-call-shape | **UNCOVERED** |
+| 24 | 0 | 0 | `call:path+in-if` | other-call-shape | **UNCOVERED** |
+| 23 | 0 | 0 | `call:namespaced+in-list` | other-call-shape | **UNCOVERED** |
+| 23 | 0 | 23 | `import:source+in-if+quoted+variable-prefix` | path-with-dirs | IMP-SH-002 |
+| 22 | 0 | 0 | `call:dynamic+condition` | dynamic-call | **UNCOVERED** |
+| 22 | 0 | 0 | `call:dynamic+multiline` | dynamic-call | **UNCOVERED** |
+| 22 | 0 | 0 | `call:namespaced+in-if` | other-call-shape | **UNCOVERED** |
+| 21 | 0 | 0 | `call:name+assignment-prefix+in-string-substitution` | other-call-shape | **UNCOVERED** |
+| 19 | 0 | 0 | `call:name+in-heredoc` | other-call-shape | CALL-SH-024 |
+| 19 | 0 | 0 | `call:wrapped+command+in-function` | other-call-shape | CALL-SH-022 |
+| 18 | 0 | 0 | `call:name+in-if+multiline` | other-call-shape | **UNCOVERED** |
+| 16 | 0 | 16 | `import:source+quoted+script-dir` | path-with-dirs | IMP-SH-003 |
+| 15 | 0 | 0 | `call:dynamic+in-subshell` | dynamic-call | **UNCOVERED** |
+| 15 | 0 | 0 | `call:namespaced` | other-call-shape | **UNCOVERED** |
+| 14 | 0 | 0 | `call:dynamic+in-case` | dynamic-call | **UNCOVERED** |
+| 13 | 0 | 0 | `call:hyphenated+assignment-prefix+in-pipeline` | other-call-shape | **UNCOVERED** |
+| 13 | 0 | 0 | `call:hyphenated+in-case` | other-call-shape | **UNCOVERED** |
+| 13 | 0 | 0 | `call:path+in-list` | other-call-shape | **UNCOVERED** |
+| 13 | 0 | 0 | `call:trap-string` | other-call-shape | **UNCOVERED** |
+| 13 | 0 | 0 | `call:wrapped+command+in-list` | other-call-shape | **UNCOVERED** |
+| 12 | 0 | 0 | `call:wrapped+command+in-if` | other-call-shape | **UNCOVERED** |
+| 11 | 0 | 0 | `call:hyphenated+in-substitution` | other-call-shape | **UNCOVERED** |
+| 11 | 0 | 0 | `call:name+assignment-prefix+in-pipeline` | other-call-shape | **UNCOVERED** |
+| 11 | 0 | 0 | `call:name+in-string-substitution+multiline` | other-call-shape | **UNCOVERED** |
+| 11 | 0 | 0 | `call:path+in-pipeline` | other-call-shape | **UNCOVERED** |
+| 10 | 0 | 0 | `call:function-argument+in-if` | other-call-shape | **UNCOVERED** |
+| 10 | 0 | 0 | `call:function-argument+in-list` | other-call-shape | **UNCOVERED** |
+| 10 | 0 | 0 | `call:path+in-function` | other-call-shape | **UNCOVERED** |
+| 10 | 0 | 10 | `import:dot+quoted+variable-prefix` | path-with-dirs | IMP-SH-005 |
+| 9 | 0 | 0 | `call:dynamic+assignment-prefix+in-pipeline` | dynamic-call | **UNCOVERED** |
+| 9 | 0 | 0 | `call:wrapped+command+in-substitution` | other-call-shape | **UNCOVERED** |
+| 8 | 0 | 0 | `call:name+assignment-prefix+in-list` | other-call-shape | **UNCOVERED** |
+| 8 | 0 | 0 | `call:name+assignment-prefix+multiline` | other-call-shape | **UNCOVERED** |
+| 8 | 0 | 0 | `call:namespaced+in-subshell` | other-call-shape | **UNCOVERED** |
+| 8 | 0 | 0 | `call:namespaced+in-substitution` | other-call-shape | **UNCOVERED** |
+| 7 | 0 | 0 | `call:hyphenated+assignment-prefix` | other-call-shape | **UNCOVERED** |
+| 7 | 0 | 0 | `call:hyphenated+in-process-substitution` | other-call-shape | **UNCOVERED** |
+| 7 | 0 | 0 | `call:wrapped+command+in-string-substitution` | other-call-shape | **UNCOVERED** |
+| 7 | 0 | 7 | `import:dot+in-if+quoted+variable-prefix` | path-with-dirs | **UNCOVERED** |
+| 6 | 0 | 0 | `call:dotted+in-pipeline` | other-call-shape | **UNCOVERED** |
+| 6 | 0 | 0 | `call:dynamic+in-pipeline+multiline` | dynamic-call | **UNCOVERED** |
+| 6 | 0 | 0 | `call:eval-word+in-function` | other-call-shape | **UNCOVERED** |
+| 6 | 0 | 0 | `call:name+assignment-prefix+in-subshell` | other-call-shape | **UNCOVERED** |
+| 6 | 0 | 0 | `call:name+in-list+multiline` | other-call-shape | **UNCOVERED** |
+| 6 | 0 | 0 | `call:name+in-subshell+multiline` | other-call-shape | **UNCOVERED** |
+| 6 | 0 | 0 | `call:path+in-backtick` | other-call-shape | **UNCOVERED** |
+| 5 | 0 | 0 | `call:dynamic+assignment-prefix+in-function` | dynamic-call | **UNCOVERED** |
+| 5 | 0 | 0 | `call:dynamic+assignment-prefix+in-if` | dynamic-call | **UNCOVERED** |
+| 5 | 0 | 0 | `call:dynamic+condition+multiline` | dynamic-call | **UNCOVERED** |
+| 5 | 0 | 0 | `call:dynamic+in-backtick` | dynamic-call | **UNCOVERED** |
+| 5 | 0 | 0 | `call:dynamic+in-if+multiline` | dynamic-call | **UNCOVERED** |
+| 5 | 0 | 0 | `call:eval-string+in-substitution` | other-call-shape | **UNCOVERED** |
+| 5 | 0 | 0 | `call:namespaced+assignment-prefix+in-if` | callee-not-written | **UNCOVERED** |
+| 5 | 0 | 0 | `call:path+in-case` | other-call-shape | **UNCOVERED** |
+| 5 | 0 | 0 | `call:trap-string+in-function` | other-call-shape | CALL-SH-020 |
+| 5 | 0 | 5 | `import:dot+absolute+in-if` | path-with-dirs | **UNCOVERED** |
+| 5 | 0 | 5 | `import:source+in-function+quoted+variable-prefix` | path-with-dirs | **UNCOVERED** |
+| 5 | 0 | 5 | `import:source+in-if+variable-prefix` | path-with-dirs | **UNCOVERED** |
+| 5 | 0 | 5 | `import:source+variable-prefix` | path-with-dirs | IMP-SH-006 |
+| 4 | 0 | 0 | `call:dynamic+assignment-prefix+in-substitution+multiline` | dynamic-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:dynamic+in-list+multiline` | dynamic-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:eval-word+in-substitution` | other-call-shape | **UNCOVERED** |
+| 4 | 0 | 0 | `call:name+condition+multiline` | other-call-shape | **UNCOVERED** |
+| 4 | 0 | 0 | `call:name+in-substitution+multiline` | other-call-shape | **UNCOVERED** |
+| 4 | 0 | 0 | `call:path+assignment-prefix` | callee-not-written | **UNCOVERED** |
+| 4 | 0 | 0 | `call:path+in-substitution+variable` | dynamic-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:trap-word` | other-call-shape | **UNCOVERED** |
+| 4 | 0 | 0 | `call:wrapped+exec+in-if` | other-call-shape | **UNCOVERED** |
+| 4 | 0 | 0 | `call:wrapped+in-if+sudo` | other-call-shape | **UNCOVERED** |
+| 4 | 0 | 4 | `import:source+home+in-if` | path-with-dirs | **UNCOVERED** |
+| 4 | 0 | 4 | `import:source+in-list+quoted+variable-prefix` | path-with-dirs | IMP-SH-011 |
+| 4 | 0 | 4 | `import:source+name` | bare-name | IMP-SH-007 |
+| 4 | 0 | 4 | `import:source+parent` | relative-path | IMP-SH-008 |
+| 3 | 0 | 0 | `call:dotted` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:dynamic+assignment-prefix` | dynamic-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:eval-string` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:eval-word+in-string-substitution` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:namespaced+condition` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:path+in-list+variable` | dynamic-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:path+in-pipeline+variable` | dynamic-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:wrapped+in-if+time` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:wrapped+in-pipeline+sudo` | bare-name-call | **UNCOVERED** |
+| 3 | 0 | 3 | `import:dot+in-if+variable-prefix` | path-with-dirs | **UNCOVERED** |
+| 3 | 0 | 3 | `import:source+absolute` | path-with-dirs | **UNCOVERED** |
+| 2 | 0 | 0 | `call:dotted+in-if` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:dynamic+in-subshell+multiline` | dynamic-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:eval-string+in-function` | other-call-shape | CALL-SH-021 |
+| 2 | 0 | 0 | `call:eval-string+in-if` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:eval-string+in-list` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:eval-word+in-if+multiline` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:hyphenated+in-pipeline+multiline` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:hyphenated+in-subshell` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:name+assignment-prefix+in-backtick` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:name+in-backtick+multiline` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:namespaced+in-string-substitution` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:namespaced+multiline` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:path+assignment-prefix+in-list` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:path+assignment-prefix+in-string-substitution` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:path+in-backtick+variable` | dynamic-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:path+in-if+variable` | dynamic-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:path+in-subshell+variable` | dynamic-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:trap-string+in-if` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:trap-string+in-subshell` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:trap-word+in-function` | other-call-shape | CALL-SH-019 |
+| 2 | 0 | 0 | `call:wrapped+command+in-if+multiline` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:wrapped+command+in-pipeline+multiline` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:wrapped+command+in-subshell` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:wrapped+exec` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:wrapped+in-substitution+sudo` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 2 | `import:dot+home+in-if` | path-with-dirs | **UNCOVERED** |
+| 2 | 0 | 2 | `import:dot+in-list+quoted+variable-prefix` | path-with-dirs | **UNCOVERED** |
+| 2 | 0 | 2 | `import:source+absolute+in-if` | path-with-dirs | **UNCOVERED** |
+| 2 | 0 | 2 | `import:source+in-function+name+quoted` | bare-name | IMP-SH-010 |
+| 2 | 0 | 2 | `import:source+in-function+variable-prefix` | path-with-dirs | **UNCOVERED** |
+| 2 | 0 | 2 | `import:source+in-if+name` | dotted-module | **UNCOVERED** |
+| 1 | 0 | 0 | `call:dotted+assignment-prefix` | callee-not-written | **UNCOVERED** |
+| 1 | 0 | 0 | `call:dotted+in-subshell` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:dynamic+assignment-prefix+condition+multiline` | dynamic-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:dynamic+assignment-prefix+in-list` | dynamic-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:eval-string+condition` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:eval-string+in-function+multiline` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:eval-string+in-pipeline` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:eval-word` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:eval-word+in-list` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:eval-word+in-pipeline` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:function-argument+in-function` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:hyphenated+assignment-prefix+in-function` | callee-not-written | **UNCOVERED** |
+| 1 | 0 | 0 | `call:hyphenated+assignment-prefix+in-if` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:hyphenated+multiline` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:name+assignment-prefix+in-case` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:name+assignment-prefix+in-function+multiline` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:name+assignment-prefix+in-if` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:name+assignment-prefix+in-if+multiline` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:name+assignment-prefix+in-substitution` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:name+in-process-substitution+multiline` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:namespaced+assignment-prefix+in-function` | callee-not-written | **UNCOVERED** |
+| 1 | 0 | 0 | `call:namespaced+assignment-prefix+in-subshell` | callee-not-written | **UNCOVERED** |
+| 1 | 0 | 0 | `call:namespaced+in-if+multiline` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:namespaced+in-pipeline` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:path+assignment-prefix+in-subshell+variable` | dynamic-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:path+assignment-prefix+variable` | dynamic-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:path+condition` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:path+in-backtick+multiline` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:path+in-pipeline+multiline` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:path+in-pipeline+multiline+variable` | dynamic-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:path+in-subshell` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:path+in-substitution` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:path+multiline` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:path+multiline+variable` | dynamic-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:path+variable` | dynamic-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:wrapped+assignment-prefix+builtin+in-pipeline` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:wrapped+assignment-prefix+builtin+in-substitution` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:wrapped+assignment-prefix+command+in-pipeline` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:wrapped+builtin+in-function` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:wrapped+command` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:wrapped+condition+sudo` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:wrapped+exec+in-case` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:wrapped+exec+in-function` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:wrapped+exec+in-substitution` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:wrapped+in-function+sudo` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:wrapped+in-list+multiline+time` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:wrapped+in-list+sudo` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 1 | `import:dot+absolute` | path-with-dirs | IMP-SH-013 |
+| 1 | 0 | 1 | `import:dot+absolute+in-substitution` | path-with-dirs | **UNCOVERED** |
+| 1 | 0 | 1 | `import:dot+home+in-function` | path-with-dirs | **UNCOVERED** |
+| 1 | 0 | 1 | `import:dot+in-function+variable-prefix` | path-with-dirs | **UNCOVERED** |
+| 1 | 0 | 1 | `import:dot+variable-prefix` | path-with-dirs | **UNCOVERED** |
+| 1 | 0 | 1 | `import:source+absolute+in-function` | path-with-dirs | **UNCOVERED** |
+| 1 | 0 | 1 | `import:source+absolute+in-if+quoted` | path-with-dirs | **UNCOVERED** |
+| 1 | 0 | 1 | `import:source+condition+quoted+variable-prefix` | path-with-dirs | **UNCOVERED** |
+| 1 | 0 | 1 | `import:source+in-if+name+quoted` | dotted-module | **UNCOVERED** |
+| 1 | 0 | 1 | `import:source+in-substitution+path` | path-with-dirs | **UNCOVERED** |
+| 1 | 0 | 1 | `import:source+name+quoted` | bare-name | **UNCOVERED** |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 54.
+
+| count | node structure | why |
+|---:|---|---|
+| 45 | `source/command_name` | the operand is an expression: no file is named |
+| 9 | `./command_name` | the operand is an expression: no file is named |

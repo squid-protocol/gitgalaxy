@@ -69,6 +69,8 @@ before it, ran equal (a step IBM itself bypasses counts as IBM's outcome); a lat
 not take it away, and a job with an unequal step in any case is not proven. A written job case alone counts nothing, and a level with no measure yet (S3, S4) reads
 "not measured", never 0 (the progress page and slide, `progress_report.system_ladder`).
 
+**Decided (owner, 2026-12-08, #10496):** count S2 chain proof per JCL job, even if a later job in the same run fails.
+
 **Decided (#8888):** the default promise adds **S2** for every batch job in scope, next to the program promise above.
 
 ## 3. Per estate: "done"

@@ -15246,14 +15246,14 @@
       },
       "typescript/fp-ts/HKT.ts": {},
       "typescript/fp-ts/TaskEither.ts": {
-        "Callbacks & Closures": 2,
-        "Generic / Templated Code": 34,
+        "Callbacks & Closures": 3,
+        "Generic / Templated Code": 33,
         "Parameter Forwarders": 4
       },
       "typescript/fp-ts/package.json": {},
       "typescript/fp-ts/pipeable.ts": {
-        "Callbacks & Closures": 4,
-        "Generic / Templated Code": 220
+        "Callbacks & Closures": 1,
+        "Generic / Templated Code": 223
       }
     },
     "typescript/nx_util_ai": {
@@ -15342,11 +15342,10 @@
       "typescript/typescript_compiler/LICENSE.txt": {},
       "typescript/typescript_compiler/binder.ts": {
         "Callbacks & Closures": 4,
-        "Compute Cores": 59,
+        "Compute Cores": 60,
         "Defensive Guards": 2,
         "Generic / Templated Code": 3,
         "I/O & Config Routines": 9,
-        "Interface Declarations": 1,
         "Many-Argument Workhorses": 11,
         "Parameter Forwarders": 23,
         "State Mutators": 41,
@@ -15357,10 +15356,10 @@
         "Compute Cores": 1029,
         "Defensive Guards": 162,
         "Encapsulated Accessors": 1,
-        "Generic / Templated Code": 44,
+        "Generic / Templated Code": 43,
         "I/O & Config Routines": 26,
         "Interface Declarations": 41,
-        "Many-Argument Workhorses": 254,
+        "Many-Argument Workhorses": 255,
         "Parameter Forwarders": 476,
         "State Mutators": 109,
         "Type Conversions": 317

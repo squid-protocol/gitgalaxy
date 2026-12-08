@@ -220277,7 +220277,10 @@
         "taskify@1473": [],
         "taskify@1476": [],
         "taskify@1479": [],
-        "taskify@1482": [],
+        "taskify@1482": [
+          "call",
+          "Promise"
+        ],
         "traverseArray@1673": [
           "traverseReadonlyArrayWithIndex",
           "f"
@@ -220316,7 +220319,9 @@
         "alt@544": [],
         "alt@547": [],
         "alt@548": [],
-        "alt@549": [],
+        "alt@549": [
+          "alt"
+        ],
         "ap@203": [],
         "ap@206": [],
         "ap@209": [],
@@ -220324,14 +220329,18 @@
         "ap@215": [],
         "ap@218": [],
         "ap@219": [],
-        "ap@220": [],
+        "ap@220": [
+          "ap"
+        ],
         "bimap@257": [],
         "bimap@260": [],
         "bimap@263": [],
         "bimap@266": [],
         "bimap@269": [],
         "bimap@272": [],
-        "bimap@275": [],
+        "bimap@275": [
+          "bimap"
+        ],
         "chain@230": [],
         "chain@233": [],
         "chain@236": [],
@@ -220339,14 +220348,18 @@
         "chain@242": [],
         "chain@245": [],
         "chain@246": [],
-        "chain@247": [],
+        "chain@247": [
+          "chain"
+        ],
         "compose@963": [],
         "compose@966": [],
         "compose@969": [],
         "compose@972": [],
         "compose@975": [],
         "compose@978": [],
-        "compose@979": [],
+        "compose@979": [
+          "compose"
+        ],
         "contramap@141": [],
         "contramap@144": [],
         "contramap@147": [],
@@ -220354,7 +220367,9 @@
         "contramap@153": [],
         "contramap@156": [],
         "contramap@159": [],
-        "contramap@160": [],
+        "contramap@160": [
+          "contramap"
+        ],
         "extend@313": [],
         "extend@316": [],
         "extend@319": [],
@@ -220362,7 +220377,9 @@
         "extend@325": [],
         "extend@328": [],
         "extend@331": [],
-        "extend@332": [],
+        "extend@332": [
+          "extend"
+        ],
         "filter@559": [],
         "filter@565": [],
         "filter@571": [],
@@ -220370,7 +220387,9 @@
         "filter@583": [],
         "filter@589": [],
         "filter@595": [],
-        "filter@599": [],
+        "filter@599": [
+          "filter"
+        ],
         "filterMap@609": [],
         "filterMap@612": [],
         "filterMap@615": [],
@@ -220378,7 +220397,9 @@
         "filterMap@621": [],
         "filterMap@624": [],
         "filterMap@627": [],
-        "filterMap@628": [],
+        "filterMap@628": [
+          "filterMap"
+        ],
         "filterMapWithIndex@791": [],
         "filterMapWithIndex@794": [],
         "filterMapWithIndex@797": [],
@@ -220386,7 +220407,9 @@
         "filterMapWithIndex@803": [],
         "filterMapWithIndex@806": [],
         "filterMapWithIndex@809": [],
-        "filterMapWithIndex@812": [],
+        "filterMapWithIndex@812": [
+          "filterMapWithIndex"
+        ],
         "filterOrElse@2593": [
           "chain",
           "predicate",
@@ -220401,7 +220424,9 @@
         "filterWithIndex@761": [],
         "filterWithIndex@767": [],
         "filterWithIndex@773": [],
-        "filterWithIndex@779": [],
+        "filterWithIndex@779": [
+          "filterWithIndex"
+        ],
         "foldMap@369": [],
         "foldMap@372": [],
         "foldMap@375": [],
@@ -220462,14 +220487,18 @@
         "map@126": [],
         "map@129": [],
         "map@130": [],
-        "map@131": [],
+        "map@131": [
+          "map"
+        ],
         "mapLeft@287": [],
         "mapLeft@290": [],
         "mapLeft@293": [],
         "mapLeft@296": [],
         "mapLeft@299": [],
         "mapLeft@302": [],
-        "mapLeft@303": [],
+        "mapLeft@303": [
+          "mapLeft"
+        ],
         "mapWithIndex@170": [],
         "mapWithIndex@173": [],
         "mapWithIndex@176": [],
@@ -220477,7 +220506,9 @@
         "mapWithIndex@182": [],
         "mapWithIndex@185": [],
         "mapWithIndex@188": [],
-        "mapWithIndex@191": [],
+        "mapWithIndex@191": [
+          "mapWithIndex"
+        ],
         "partition@638": [],
         "partition@648": [],
         "partition@656": [],
@@ -220485,7 +220516,9 @@
         "partition@670": [],
         "partition@676": [],
         "partition@682": [],
-        "partition@686": [],
+        "partition@686": [
+          "partition"
+        ],
         "partitionMap@698": [],
         "partitionMap@703": [],
         "partitionMap@708": [],
@@ -220493,7 +220526,9 @@
         "partitionMap@714": [],
         "partitionMap@717": [],
         "partitionMap@720": [],
-        "partitionMap@723": [],
+        "partitionMap@723": [
+          "partitionMap"
+        ],
         "partitionMapWithIndex@894": [],
         "partitionMapWithIndex@899": [],
         "partitionMapWithIndex@904": [],
@@ -220501,7 +220536,9 @@
         "partitionMapWithIndex@912": [],
         "partitionMapWithIndex@915": [],
         "partitionMapWithIndex@918": [],
-        "partitionMapWithIndex@921": [],
+        "partitionMapWithIndex@921": [
+          "partitionMapWithIndex"
+        ],
         "partitionWithIndex@824": [],
         "partitionWithIndex@834": [],
         "partitionWithIndex@844": [],
@@ -220509,7 +220546,9 @@
         "partitionWithIndex@862": [],
         "partitionWithIndex@870": [],
         "partitionWithIndex@876": [],
-        "partitionWithIndex@882": [],
+        "partitionWithIndex@882": [
+          "partitionWithIndex"
+        ],
         "pipeable@2314": [],
         "pipeable@2344": [],
         "pipeable@2374": [],
@@ -220569,7 +220608,9 @@
         "promap@942": [],
         "promap@945": [],
         "promap@948": [],
-        "promap@951": [],
+        "promap@951": [
+          "promap"
+        ],
         "reduce@342": [],
         "reduce@345": [],
         "reduce@348": [],

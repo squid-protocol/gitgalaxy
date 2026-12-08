@@ -4854,9 +4854,9 @@
       "typescript/excalidraw_text_wrapping/textWrapping.ts": -82.04
     },
     "typescript/fp-ts": {
-      "typescript/fp-ts/Either.ts": 279.89,
+      "typescript/fp-ts/Either.ts": 279.88,
       "typescript/fp-ts/HKT.ts": 234.96,
-      "typescript/fp-ts/TaskEither.ts": 50.23,
+      "typescript/fp-ts/TaskEither.ts": 50.22,
       "typescript/fp-ts/package.json": 181.96,
       "typescript/fp-ts/pipeable.ts": 177.34
     },
@@ -4882,7 +4882,7 @@
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 8.84,
-      "typescript/typescript_compiler/binder.ts": 42.27,
+      "typescript/typescript_compiler/binder.ts": 41.26,
       "typescript/typescript_compiler/checker.ts": 72.08,
       "typescript/typescript_compiler/emitter.ts": 194.96,
       "typescript/typescript_compiler/package.json": 121.28,

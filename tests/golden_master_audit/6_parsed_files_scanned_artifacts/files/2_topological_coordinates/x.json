@@ -2178,7 +2178,7 @@
       "haskell/xmonad_core/tests_Properties_Stack.hs": -9394.79
     },
     "hcl": {
-      "hcl/SOURCES.md": -9321.49
+      "hcl/SOURCES.md": -9321.47
     },
     "hcl/terraform_aws_vpc": {
       "hcl/terraform_aws_vpc/examples_block-public-access_main.tf": -4899.6,
@@ -2321,8 +2321,8 @@
       "html/polyglot_odoo/database_manager.qweb.html": 12189.4
     },
     "html/polyglot_vscode": {
-      "html/polyglot_vscode/LICENSE.txt": -9562.38,
-      "html/polyglot_vscode/vscode_builtin.html": -9706.85
+      "html/polyglot_vscode/LICENSE.txt": -9562.37,
+      "html/polyglot_vscode/vscode_builtin.html": -9706.84
     },
     "html/revealjs_decks": {
       "html/revealjs_decks/500-slides.html": -5239.15,
@@ -4751,7 +4751,7 @@
       "tabular/tsv_genomics/B.cell_eQTL.tsv": -12655.78
     },
     "tcl": {
-      "tcl/SOURCES.md": -9976.32
+      "tcl/SOURCES.md": -9976.3
     },
     "tcl/macports_port_api": {
       "tcl/macports_port_api/fetch_common.tcl": -4821.66,
@@ -4854,10 +4854,10 @@
       "typescript/excalidraw_text_wrapping/textWrapping.ts": -11175.22
     },
     "typescript/fp-ts": {
-      "typescript/fp-ts/Either.ts": -9054.99,
-      "typescript/fp-ts/HKT.ts": -8497.45,
-      "typescript/fp-ts/TaskEither.ts": -8777.16,
-      "typescript/fp-ts/package.json": -9288.39,
+      "typescript/fp-ts/Either.ts": -9054.96,
+      "typescript/fp-ts/HKT.ts": -8497.44,
+      "typescript/fp-ts/TaskEither.ts": -8777.15,
+      "typescript/fp-ts/package.json": -9288.38,
       "typescript/fp-ts/pipeable.ts": -8785.11
     },
     "typescript/nx_util_ai": {
@@ -4882,7 +4882,7 @@
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": -3797.97,
-      "typescript/typescript_compiler/binder.ts": -3320.93,
+      "typescript/typescript_compiler/binder.ts": -3317.6,
       "typescript/typescript_compiler/checker.ts": -3567.02,
       "typescript/typescript_compiler/emitter.ts": -3534.92,
       "typescript/typescript_compiler/package.json": -3161.91,
@@ -4933,8 +4933,8 @@
       "xml/odoo/views/views.xml": -12301.22
     },
     "xml/powertoys": {
-      "xml/powertoys/App.xaml.cs": -9080.01,
-      "xml/powertoys/MainWindow.xaml.cs": -8865.78
+      "xml/powertoys/App.xaml.cs": -9079.99,
+      "xml/powertoys/MainWindow.xaml.cs": -8865.76
     },
     "xml/springboot": {
       "xml/springboot/LICENSE.txt": 7879.0

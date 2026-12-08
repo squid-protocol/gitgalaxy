@@ -1,6 +1,6 @@
 {
   "format": "s2-job-proofs/1",
-  "commit": "ef08bd8ce",
+  "commit": "80876b55c",
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
@@ -11,6 +11,7 @@
         "CUSTFILE",
         "DISCGRP",
         "DUSRSECJ",
+        "ESDSRRDS",
         "INTCALC",
         "TCATBALF",
         "TRANCATG",
@@ -28,6 +29,7 @@
         "carddemo-job-custfile",
         "carddemo-job-discgrp",
         "carddemo-job-dusrsecj",
+        "carddemo-job-esdsrrds",
         "carddemo-job-intcalc-combtran-gdg",
         "carddemo-job-posttran-intcalc",
         "carddemo-job-posttran-intcalc-forged",
@@ -124,6 +126,17 @@
       "corpus": "aws-mainframe-modernization-carddemo",
       "declared_jobs": [
         "DUSRSECJ"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true
+    },
+    {
+      "case": "carddemo-job-esdsrrds",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "ESDSRRDS"
       ],
       "steps": 1,
       "steps_passed": 1,

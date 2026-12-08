@@ -289,6 +289,43 @@ _OPTION_RULES = {
 }
 
 
+# #10483: a rule may name only a class the ticket's project has. Without the class, the rule that is about it is left
+# out (found by how it starts), and a rule that only mentions it keeps its other text (the phrase is replaced).
+_RULE_NEEDS = (
+    ("batch.CobolFiles", "Every file I/O statement"),
+    ("batch.DatasetResolver", "A sequential dataset"),
+    ("cics.CicsTask", "A CICS program is ported"),
+    ("cics.CicsTask", "CICS condition and abend handling"),
+)
+_PHRASE_NEEDS = (
+    ("batch.DatasetResolver", "the batch runtime (DatasetResolver, Dd), ", ""),
+    ("cics.CicsTask", "runTask(CicsTask) for a CICS program, ", ""),
+    (
+        "repository.db2.Db2Dates",
+        "convert only through the generated Db2Dates (date / time / timestamp, parseDate / parseTime / "
+        "parseTimestamp), never",
+        "convert with an explicit DateTimeFormatter for that format, never",
+    ),
+)
+
+
+def project_rules(java_dir: Path, package: str) -> list[str]:
+    """#10483: PORTING_RULES as this generated project can follow them (all of them when `java_dir` holds no
+    generated project to look in)."""
+    if not (java_dir / "src/main/java").is_dir():
+        return list(PORTING_RULES)
+
+    def missing(name: str) -> bool:
+        return not (java_dir / _class_path(f"{package}.{name}")).is_file()
+
+    dropped = tuple(start for name, start in _RULE_NEEDS if missing(name))
+    rules = [r for r in PORTING_RULES if not r.startswith(dropped)]
+    for name, phrase, instead in _PHRASE_NEEDS:
+        if missing(name):
+            rules = [r.replace(phrase, instead) for r in rules]
+    return rules
+
+
 def line_sequential_rules(file_control: list[dict[str, Any]]) -> list[str]:
     """#3833: a LINE SEQUENTIAL file (Micro Focus, GnuCOBOL, Windows estates) is one record per line, not the
     RECFM=FB records the sequential rule describes; one rule naming this program's such files."""
@@ -728,7 +765,7 @@ def build_ticket(key: str, skeleton: dict[str, Any], java_dir: Path, package: st
     relations, ranges, sequences = collation_facts(text, prog.get("copybooks", []), source_root, declared)  # #4035
     options = compiler_options(text)  # #3828
     file_control = (skeleton.get("sections", {}).get("file_control") or {}).get("facts") or []
-    rules = list(PORTING_RULES) + option_rules(options) + line_sequential_rules(file_control)  # #3833
+    rules = project_rules(java_dir, package) + option_rules(options) + line_sequential_rules(file_control)  # #3833
     rules += decimal_point_rules(text, target.get("culture"))  # #3984
     rules += collation_rules(target.get("culture"))  # #3986
     rules += collating_sequence_rules(sequences)  # #4035

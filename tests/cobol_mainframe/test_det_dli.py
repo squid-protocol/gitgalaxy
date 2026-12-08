@@ -1126,6 +1126,40 @@ def test_command_codes_u_v_f_on_the_c_ssa_answer_the_same_on_both_runtimes(tmp_p
     assert cobol_db == java_db
 
 
+# #4893: command code P on a lower SSA after the C SSA (`DEPT *C(key)`, `EMP *P`, `SKILL`), calls appended to DLICMD (so
+# after Q82). IBM IMS 15.4 Application Programming APIs, Table 57 marks P and C for every get; "P command code": parentage
+# is set "at the level of the SSA" it is coded on (here EMP, above the SKILL retrieved); "C command code": the key is the
+# path "qualified on their keys", so the SSAs after it keep their own codes. The GNP after each call walks the EMP's skills
+# (S2JAVA after S1COBOL); without P parentage would be the childless SKILL and the GNP would answer GE.
+CP_AFTER_C_STEPS = [
+    ("GU", "C-DC1 S-EMPP S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GU", "C-DC1 S-EMP S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),  # no P: parentage is the SKILL, which has no children
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GN", "C-DC1 S-EMPP S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S2JAVA"),
+]
+CP_AFTER_C_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CP_AFTER_C_STEPS, 83)]
+
+
+@E2E
+def test_command_code_p_on_a_lower_ssa_after_c_answers_the_same_on_both_runtimes(tmp_path):
+    cpath = _cpath(CP_AFTER_C_STEPS)
+    item = """       01  S-EMPP.
+           05 FILLER             PIC X(11) VALUE 'EMP     *P '.
+"""
+
+    def edit(s: str) -> str:
+        return cpath(_swap("       LINKAGE SECTION.", item + "       LINKAGE SECTION.")(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CP_AFTER_C_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CP_AFTER_C_EXPECTED
+    assert cobol_db == java_db
+
+
 # #4893: U or V on a lower SSA after C stays refused by name on both runtimes (only the C SSA itself takes them: it is
 # qualified, so IBM ignores them there; a lower SSA beside C is not modelled).
 @E2E

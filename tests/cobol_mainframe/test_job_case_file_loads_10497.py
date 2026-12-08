@@ -33,6 +33,7 @@ LOADS = {
     "trantype",
     "xreffile",
     "esdsrrds",
+    "defgdgd",
 }
 
 JCL = """//LOAD    JOB 'X'
@@ -125,7 +126,7 @@ def test_a_java_difference_stops_the_case(tmp_path, monkeypatch):
     ("old", "new", "why"),
     [
         ("//S2      EXEC PGM=IDCAMS", "//S2      EXEC PGM=IEBGENER", "only an unconditional EXEC PGM=IDCAMS"),
-        ("//S2      EXEC PGM=IDCAMS", "//S2      EXEC PGM=IDCAMS,COND=(0,NE)", "only an unconditional"),
+        ("//S2      EXEC PGM=IDCAMS", "//S2      EXEC PGM=IDCAMS,COND=(4,LT)", "only an unconditional"),
         ("//S2      EXEC", "// IF (S1.RC = 0) THEN\n//S2      EXEC", "IF statement"),
         (
             "//SYSIN    DD *\n   DEFINE AIX",
@@ -309,3 +310,103 @@ def test_the_organization_rules(changes):
     _check(_keyless_job())
     with pytest.raises(ej_job.Unsupported, match="organization is ESDS or RRDS"):
         _check(_keyless_job(**changes))
+
+
+# ----- DEFGDGD: IDCAMS defines a generation data group, IEBGENER writes its first generation, step by step -----------
+
+GDG_JCL = """//LOAD    JOB 'X'
+//S1      EXEC PGM=IDCAMS
+//SYSIN    DD *
+   DEFINE GENERATIONDATAGROUP (NAME(APP.A.BKUP) LIMIT(5) SCRATCH)
+/*
+//S2      EXEC PGM=IEBGENER,COND=(0,NE)
+//SYSPRINT DD SYSOUT=*
+//SYSIN    DD DUMMY
+//SYSUT1   DD DISP=SHR,DSN=APP.IN.PS
+//SYSUT2   DD DSN=APP.A.BKUP(+1),DISP=(NEW,CATLG),
+//            DCB=(LRECL=8,RECFM=FB,BLKSIZE=80),SPACE=(TRK,(1,1),RLSE)
+//S3      EXEC PGM=IDCAMS,COND=(0,NE)
+//SYSIN    DD *
+   DEFINE GDG (NAME(APP.B.BKUP) LIMIT(5))
+/*
+//
+"""
+
+
+def _gdg_job(sources=None, generations=None):
+    spec = {
+        "deck": "@corpus/jcl/LOAD.jcl",
+        "dds": {},
+        "sources": {"APP.IN.PS": {"file": "@corpus/data/APP.IN.PS", "reclen": 8}} if sources is None else sources,
+        "generations": {"APP.A.BKUP": {"reclen": 8}} if generations is None else generations,
+    }
+    return _job(idcams=spec, inputs={})
+
+
+def test_iebgener_writes_the_first_generation_of_a_base_idcams_defined(tmp_path, monkeypatch):
+    _check(_gdg_job())
+    rc, report, seen = _run(tmp_path, monkeypatch, _gdg_job(), jcl=GDG_JCL)
+    step = report["steps"][0]
+    assert rc == 0 and report["proven"] is True, step
+    assert step["jcl_steps"] == [0, 0] and step["records"] == {"APP.A.BKUP(+1)": 2}
+    assert list(step["gdg_created"]) == ["APP.A.BKUP"] and "S2: APP.A.BKUP" in " ".join(step["utility_steps"])
+    assert "APP.B.BKUP" in seen[0][3][0][0]
+
+
+def test_a_failing_idcams_step_leaves_no_generation(tmp_path, monkeypatch):
+    twice = GDG_JCL.replace("APP.B.BKUP", "APP.A.BKUP")
+    rc, report, _ = _run(tmp_path, monkeypatch, _gdg_job(), jcl=twice)
+    assert rc == 1 and "condition code 12" in report["steps"][0]["stopped"]
+    assert "gdg_created" not in report["steps"][0]
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "why"),
+    [
+        ("IEBGENER,COND=(0,NE)", "IEBGENER,COND=EVEN", "only an unconditional"),
+        ("IEBGENER,COND=(0,NE)", "IEBGENER,PARM=X", "EXEC PARM"),
+        ("APP.A.BKUP(+1)", "APP.A.BKUP(+2)", "must be a new generation"),
+        ("APP.A.BKUP(+1)", "APP.B.BKUP(+1)", "no generation data group"),
+        ("(NEW,CATLG)", "(NEW,KEEP)", "needs DISP="),
+        ("LRECL=8", "LRECL=4", "record length (8)"),
+        ("DSN=APP.IN.PS", "DSN=APP.OTHER.PS", "not one of the case's sources"),
+        ("DISP=SHR,DSN=APP.IN.PS", "DISP=(OLD,DELETE),DSN=APP.IN.PS", "is deleted by the step"),
+        (
+            "//S3      EXEC",
+            "//S2B     EXEC PGM=IEBGENER\n//SYSPRINT DD SYSOUT=*\n//SYSIN    DD DUMMY\n"
+            "//SYSUT1   DD DISP=SHR,DSN=APP.IN.PS\n"
+            "//SYSUT2   DD DSN=APP.A.BKUP(+1),DISP=(NEW,CATLG),DCB=(LRECL=8)\n//S3      EXEC",
+            "APP.A.BKUP",
+        ),
+    ],
+)
+def test_a_generation_step_the_harness_does_not_model_is_refused(old, new, why, tmp_path, monkeypatch):
+    assert old in GDG_JCL
+    rc, report, _ = _run(tmp_path, monkeypatch, _gdg_job(), jcl=GDG_JCL.replace(old, new, 1))
+    assert rc == 1 and report["proven"] is False and why in report["steps"][0]["stopped"], report["steps"][0]
+
+
+@pytest.mark.parametrize(
+    ("job", "data", "why"),
+    [
+        (_gdg_job(generations={"APP.B.BKUP": {"reclen": 8}}), ROWS, "the case declares"),
+        (_gdg_job(generations={"APP.A.BKUP": {"reclen": 4}}), ROWS, "the declared 4 bytes"),
+        (_gdg_job(), ROWS[:-1], "not whole records"),
+    ],
+)
+def test_a_generation_case_that_does_not_match_its_jcl_stops(job, data, why, tmp_path, monkeypatch):
+    rc, report, _ = _run(tmp_path, monkeypatch, job, jcl=GDG_JCL, data=data)
+    assert rc == 1 and report["proven"] is False and why in report["steps"][0]["stopped"], report["steps"][0]
+
+
+@pytest.mark.parametrize(
+    ("job", "why"),
+    [
+        (_gdg_job(sources={"APP.IN.PS": {"file": "x", "reclen": 8}}), "each source needs"),
+        (_gdg_job(sources={"APP.IN.PS": {"file": "@corpus/data/APP.IN.PS"}}), "needs a record length"),
+        (_gdg_job(generations={}), "dds"),
+    ],
+)
+def test_the_generation_declarations(job, why):
+    with pytest.raises(ej_job.Unsupported, match=why):
+        _check(job)

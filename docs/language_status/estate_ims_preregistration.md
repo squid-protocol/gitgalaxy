@@ -1,6 +1,6 @@
 # Pre-registration: IMS DL/I reach census (#4893), a metadata-only candidate draw
 
-*Status: registered 2026-12-08 before any crawl, draw or target. Nothing here has been crawled. The crawl waits on the owner's answer to section 0 (a); any change after a candidate list exists counts as a deviation and is recorded where the list is published.*
+*Status: registered 2026-12-08 before any crawl, draw or target. The owner approved the metadata-only crawl the same day (section 0 (a)); the crawl is run after this file's commit and nothing has been drawn. any change after a candidate list exists counts as a deviation and is recorded where the list is published.*
 
 This file adapts [`estate_batch_preregistration.md`](estate_batch_preregistration.md) (#3806) to **IMS**. Sections not restated here (blindness rule, weighting, drand draw, ineligible list, known limits of a public-code estate) apply unchanged, with "IMS program" for "batch program".
 
@@ -10,7 +10,7 @@ A scan of the 9 census clones (`CICS_CENSUS_CORPORA`) and the 9 burned / local c
 This draw produces the **candidate list only**. It is not a trial: no code is translated, run or proven here.
 
 ## 0. Owner decisions
-- (a) **Pending:** approve the metadata-only crawl. `tests/tools/estate4_draw.py build --kind ims` refuses to run without `--approved-by-owner`, set only after this is answered.
+- (a) **Answered 2026-12-08 (owner, in the session):** the metadata-only crawl is approved, on the condition in section 1 that the 17 CICS and 37 batch held-back candidates are never listed. `tests/tools/estate4_draw.py build --kind ims` still refuses to run without `--approved-by-owner`.
 - (b) **Pending:** does PL/I-only IMS (`PLITDLI`) count? Default here: **no**, the pool is repositories whose GitHub primary language is COBOL, and the translator is COBOL to Java.
 - (c) **Pending:** how many estates to draw (the batch draw used three rounds without replacement). The target round is **not set** until (a) is answered; it is written into the candidates page before the draw.
 
@@ -18,6 +18,7 @@ This draw produces the **candidate list only**. It is not a trial: no code is tr
 - Candidates are public COBOL repositories with IMS evidence, **not** on the ineligible list (`INELIGIBLE_LIST` / `BURNED_NAMES` in `tests/tools/estate4_draw.py`) and not development data (`estate4_devdata_repos.json`).
 - Chosen from metadata only (name, licence, size, language stats, file names). **Nobody, human or agent, opens a candidate repository's code or README**; tools count only, with aggregate output. No edited, patched or excerpted copy is made (owner rule, #7709).
 - `/search/code` stays forbidden by the allow-list: IMS evidence cannot be read from code, only inferred from file names.
+- **Held-back blind repos are never listed.** A repo on the committed CICS candidate list (17) or batch candidate list (37) is held for a later blind trial of that kind; the IMS list drops it (`held_back_blind_repos()`), so drawing an IMS estate cannot spend one. How many IMS-bearing repos this removed is recorded in the filter counts (`R7a`), so the prevalence answer stays honest.
 - Method: weighted random draw, drand round fixed in advance, `seed = sha256(randomness + sha256(candidates file bytes))`, successive rounds without replacement.
 
 ## 2. Eligibility rules for the candidate list

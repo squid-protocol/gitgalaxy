@@ -483,6 +483,17 @@ def ims_evidence(paths: list[str]) -> int:
     return n
 
 
+def held_back_blind_repos() -> set[str]:
+    """Repos on a committed cics or batch candidate list: held back for a later blind trial of that kind.
+
+    The IMS draw never lists them, so drawing an IMS estate cannot spend a blind repo another trial still needs."""
+    held: set[str] = set()
+    for path in (CANDIDATES_JSON, BATCH_CANDIDATES_JSON):
+        if path.exists():
+            held |= {c["full_name"].lower() for c in json.loads(path.read_text())["candidates"]}
+    return held
+
+
 def kind_paths(kind: str) -> tuple[Path, Path]:
     """(candidates json, request log) for an estate kind."""
     if kind not in KINDS:
@@ -780,6 +791,11 @@ def cmd_build(args: argparse.Namespace) -> int:
     counts["R6_not_on_ineligible_list"] = len(s6)
     s7 = {k: v for k, v in s6.items() if k not in devdata}
     counts["R7_not_development_data"] = len(s7)
+    if kind == "ims":
+        held = held_back_blind_repos()
+        counts["R7a_ims_evidence_but_held_back_for_cics_or_batch"] = sum(1 for k in s7 if k in held)
+        s7 = {k: v for k, v in s7.items() if k not in held}
+        counts["R7b_not_held_back_for_cics_or_batch"] = len(s7)
     s8: dict[str, dict[str, Any]] = {}
     for k, v in s7.items():
         m = v["meta"]

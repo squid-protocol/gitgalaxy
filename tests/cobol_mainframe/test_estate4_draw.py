@@ -215,3 +215,11 @@ def test_committed_batch_request_log_has_no_forbidden_endpoint():
     if not log.exists():
         pytest.skip("no batch request log committed yet")
     assert e4.forbidden_in_log(json.loads(log.read_text())) == []
+
+
+def test_ims_draw_never_lists_a_repo_held_back_for_cics_or_batch():
+    held = e4.held_back_blind_repos()
+    cics = {c["full_name"].lower() for c in json.loads(e4.CANDIDATES_JSON.read_text())["candidates"]}
+    batch = {c["full_name"].lower() for c in json.loads(e4.BATCH_CANDIDATES_JSON.read_text())["candidates"]}
+    assert held == cics | batch
+    assert len(cics) == 17

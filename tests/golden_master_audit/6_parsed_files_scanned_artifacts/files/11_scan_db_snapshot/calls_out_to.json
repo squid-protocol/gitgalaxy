@@ -104518,7 +104518,6 @@
           "outputPdfProgram",
           "makePDF",
           "optPdfEngineOpts",
-          "writerOptions",
           "BinaryOutput",
           "PandocPDFError",
           "toStrict",
@@ -104850,7 +104849,6 @@
         "extractSpaces@330": [
           "unMany",
           "viewl",
-          "space",
           "viewr",
           "f",
           "Many"
@@ -104925,14 +104923,12 @@
           "lookup",
           "intercalate",
           "map",
-          "kvs",
           "filter",
           "return",
           "Div",
           "Header",
           "all",
-          "combineAttr",
-          "rest"
+          "combineAttr"
         ],
         "go@719": [
           "all",
@@ -104942,7 +104938,6 @@
         ],
         "go@751": [],
         "go@768": [
-          "r",
           "Just"
         ],
         "handleItem@680": [
@@ -105079,8 +105074,7 @@
         ],
         "splitTextByIndices@142": [
           "splitTextByRelIndices",
-          "zipWith",
-          "ns"
+          "zipWith"
         ],
         "splitTextByRelIndices@145": [
           "pack",
@@ -105373,7 +105367,6 @@
           "writerVariables",
           "mapM",
           "chunkToEntry",
-          "epochtime",
           "encode",
           "toJSON",
           "tocTreeToContext",
@@ -105518,7 +105511,6 @@
           "inTagsSimple",
           "inlinesToDocBook",
           "inTags",
-          "ask",
           "null",
           "selfClosingTag",
           "idName",
@@ -105610,8 +105602,8 @@
           "docAuthors",
           "setMeta",
           "metaToContext",
-          "fromBlocks",
           "inlinesToDocBook",
+          "fromBlocks",
           "defField",
           "writerHTMLMathMethod",
           "return",
@@ -105855,7 +105847,6 @@
         ],
         "go@241": [
           "fetchItem",
-          "return",
           "insert",
           "BinaryData",
           "pairsToJSONMeta",
@@ -105865,9 +105856,9 @@
           "fromTextLazy",
           "fromStrict",
           "JsonData",
+          "return",
           "TextualData",
-          "foldM",
-          "bs"
+          "foldM"
         ],
         "inlineWriter@65": [
           "writePlain",
@@ -106191,7 +106182,6 @@
         "headToLaTeX@212": [
           "mapM",
           "rowToLaTeX",
-          "colCount",
           "return",
           "vcat"
         ],
@@ -106232,7 +106222,6 @@
           "ColNumber"
         ],
         "multicolumnDescriptor@388": [
-          "colWidths",
           "ColumnCount",
           "fromIntegral",
           "length",
@@ -106242,8 +106231,7 @@
           "printf",
           "unpack",
           "colAlign",
-          "alignCommand",
-          "width"
+          "alignCommand"
         ],
         "removeNote@63": [
           "Span"
@@ -106251,7 +106239,6 @@
         "rowToLaTeX@227": [
           "mapM",
           "cellToLaTeX",
-          "colCount",
           "fillRow",
           "return",
           "hsep",
@@ -106304,12 +106291,12 @@
         ],
         "pandocTable@84": [
           "all",
-          "lblock",
           "maybe",
           "map",
           "transpose",
           "zipWith",
           "intersperse",
+          "lblock",
           "literal",
           "zipWith3",
           "makeRow",
@@ -106598,7 +106585,6 @@
         "offset'@247": [
           "maximum",
           "map",
-          "length",
           "lines",
           "render"
         ],
@@ -106617,8 +106603,8 @@
           "Just",
           "writerColumns",
           "metaToContext",
-          "blockListToMuse",
           "fmap",
+          "blockListToMuse",
           "defField",
           "return",
           "render",
@@ -106936,8 +106922,8 @@
           "Just",
           "writerColumns",
           "metaToContext",
-          "blockListToOrg",
           "fmap",
+          "blockListToOrg",
           "defField",
           "fromList",
           "isEnabled",
@@ -107009,7 +106995,6 @@
           "getDirectoryContents",
           "return",
           "filterM",
-          "cs",
           "mapM"
         ],
         "andCopyFromResultDir@750": [
@@ -107284,8 +107269,7 @@
           "return"
         ],
         "whenX@869": [
-          "when",
-          "b"
+          "when"
         ],
         "withDisplay@219": [
           "asks"
@@ -107389,7 +107373,6 @@
           "ev_subwindow",
           "focus",
           "unless",
-          "ctf",
           "allowEvents",
           "ev_mode",
           "queryPointer",
@@ -107416,7 +107399,6 @@
           "wa_width",
           "wa_height",
           "ev_border_width",
-          "none",
           "sendEvent",
           "sync",
           "getAtom",
@@ -107480,7 +107462,6 @@
           "foldr",
           "allWindows",
           "mapM_",
-          "ws",
           "userCode",
           "startupHook",
           "xrrQueryExtension",
@@ -107583,8 +107564,7 @@
           "allocaXEvent",
           "fix",
           "checkMaskEvent",
-          "when",
-          "more"
+          "when"
         ],
         "containedIn@341": [
           "Rectangle",
@@ -107642,7 +107622,6 @@
           "current",
           "Just",
           "screenDetail",
-          "sc",
           "rect_x",
           "rect_width",
           "rect_y",
@@ -107790,7 +107769,6 @@
           "pure",
           "createFontCursor",
           "grabPointer",
-          "grabModeAsync",
           "modify",
           "Just",
           "withDisplay",
@@ -107896,7 +107874,6 @@
         "restart@707": [
           "broadcastMessage",
           "when",
-          "resume",
           "catchIO",
           "executeFile"
         ],
@@ -107971,7 +107948,6 @@
           "io",
           "forM_",
           "grabButton",
-          "pointerMode",
           "ungrabButton"
         ],
         "setFocusX@411": [
@@ -108108,7 +108084,6 @@
           "uncurry",
           "nub",
           "unless",
-          "isMouseFocused",
           "clearEvents",
           "userCodeDef"
         ],

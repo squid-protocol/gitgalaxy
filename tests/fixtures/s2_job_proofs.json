@@ -1,6 +1,6 @@
 {
   "format": "s2-job-proofs/1",
-  "commit": "80876b55c",
+  "commit": "468fadf8a",
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
@@ -13,7 +13,9 @@
         "DUSRSECJ",
         "ESDSRRDS",
         "INTCALC",
+        "POSTTRAN",
         "TCATBALF",
+        "TRANBKP",
         "TRANCATG",
         "TRANFILE",
         "TRANREPT",
@@ -53,7 +55,13 @@
       "steps": 1,
       "steps_passed": 1,
       "verdict": "PROVEN",
-      "passed": true
+      "passed": true,
+      "proven_jobs": [
+        "ACCTFILE"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
     },
     {
       "case": "carddemo-job-cardfile",
@@ -64,7 +72,13 @@
       "steps": 1,
       "steps_passed": 1,
       "verdict": "PROVEN",
-      "passed": true
+      "passed": true,
+      "proven_jobs": [
+        "CARDFILE"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
     },
     {
       "case": "carddemo-job-creastmt",
@@ -75,7 +89,16 @@
       "steps": 3,
       "steps_passed": 1,
       "verdict": "PROVEN",
-      "passed": true
+      "passed": true,
+      "proven_jobs": [
+        "CREASTMT"
+      ],
+      "failed_jobs": [],
+      "not_reached": [
+        "creastmt-step020",
+        "carddemo-cbstm03a"
+      ],
+      "stopped": []
     },
     {
       "case": "carddemo-job-creastmt-forged",
@@ -86,7 +109,16 @@
       "steps": 3,
       "steps_passed": 1,
       "verdict": "PROVEN",
-      "passed": true
+      "passed": true,
+      "proven_jobs": [
+        "CREASTMT-FORGED"
+      ],
+      "failed_jobs": [],
+      "not_reached": [
+        "creastmt-step020",
+        "carddemo-cbstm03a"
+      ],
+      "stopped": []
     },
     {
       "case": "carddemo-job-creastmt-padded",
@@ -97,7 +129,13 @@
       "steps": 3,
       "steps_passed": 3,
       "verdict": "PROVEN",
-      "passed": true
+      "passed": true,
+      "proven_jobs": [
+        "CREASTMT"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
     },
     {
       "case": "carddemo-job-custfile",
@@ -108,7 +146,13 @@
       "steps": 1,
       "steps_passed": 1,
       "verdict": "PROVEN",
-      "passed": true
+      "passed": true,
+      "proven_jobs": [
+        "CUSTFILE"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
     },
     {
       "case": "carddemo-job-discgrp",
@@ -119,7 +163,13 @@
       "steps": 1,
       "steps_passed": 1,
       "verdict": "PROVEN",
-      "passed": true
+      "passed": true,
+      "proven_jobs": [
+        "DISCGRP"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
     },
     {
       "case": "carddemo-job-dusrsecj",
@@ -130,7 +180,13 @@
       "steps": 1,
       "steps_passed": 1,
       "verdict": "PROVEN",
-      "passed": true
+      "passed": true,
+      "proven_jobs": [
+        "DUSRSECJ"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
     },
     {
       "case": "carddemo-job-esdsrrds",
@@ -141,7 +197,13 @@
       "steps": 1,
       "steps_passed": 1,
       "verdict": "PROVEN",
-      "passed": true
+      "passed": true,
+      "proven_jobs": [
+        "ESDSRRDS"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
     },
     {
       "case": "carddemo-job-intcalc-combtran-gdg",
@@ -153,7 +215,14 @@
       "steps": 2,
       "steps_passed": 2,
       "verdict": "PROVEN",
-      "passed": true
+      "passed": true,
+      "proven_jobs": [
+        "COMBTRAN",
+        "INTCALC"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
     },
     {
       "case": "carddemo-job-posttran-intcalc",
@@ -164,7 +233,13 @@
       "steps": 2,
       "steps_passed": 2,
       "verdict": "PROVEN",
-      "passed": true
+      "passed": true,
+      "proven_jobs": [
+        "POSTTRAN-INTCALC"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
     },
     {
       "case": "carddemo-job-posttran-intcalc-forged",
@@ -175,7 +250,13 @@
       "steps": 2,
       "steps_passed": 2,
       "verdict": "PROVEN",
-      "passed": true
+      "passed": true,
+      "proven_jobs": [
+        "POSTTRAN-INTCALC-FORGED"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
     },
     {
       "case": "carddemo-job-posttran-tranidx",
@@ -186,7 +267,15 @@
       "steps": 2,
       "steps_passed": 1,
       "verdict": "NOT_PROVEN",
-      "passed": false
+      "passed": false,
+      "proven_jobs": [],
+      "failed_jobs": [
+        "POSTTRAN-TRANIDX"
+      ],
+      "not_reached": [],
+      "stopped": [
+        "carddemo-tranidx: the IDCAMS model refuses: the IDCAMS BLDINDEX record for the busiest key needs 4255 bytes, over RECORDSIZE maximum 350 (IDC1646I: IBM keeps the pointers that fit and states no condition code or which pointers; the outcome is not modelled)"
+      ]
     },
     {
       "case": "carddemo-job-posttran-tranidx-onekey",
@@ -197,7 +286,13 @@
       "steps": 2,
       "steps_passed": 2,
       "verdict": "PROVEN",
-      "passed": true
+      "passed": true,
+      "proven_jobs": [
+        "POSTTRAN-TRANIDX-ONEKEY"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
     },
     {
       "case": "carddemo-job-tcatbalf",
@@ -208,7 +303,13 @@
       "steps": 1,
       "steps_passed": 1,
       "verdict": "PROVEN",
-      "passed": true
+      "passed": true,
+      "proven_jobs": [
+        "TCATBALF"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
     },
     {
       "case": "carddemo-job-trancatg",
@@ -219,7 +320,13 @@
       "steps": 1,
       "steps_passed": 1,
       "verdict": "PROVEN",
-      "passed": true
+      "passed": true,
+      "proven_jobs": [
+        "TRANCATG"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
     },
     {
       "case": "carddemo-job-tranfile",
@@ -230,7 +337,13 @@
       "steps": 1,
       "steps_passed": 1,
       "verdict": "PROVEN",
-      "passed": true
+      "passed": true,
+      "proven_jobs": [
+        "TRANFILE"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
     },
     {
       "case": "carddemo-job-tranrept",
@@ -241,7 +354,13 @@
       "steps": 2,
       "steps_passed": 2,
       "verdict": "PROVEN",
-      "passed": true
+      "passed": true,
+      "proven_jobs": [
+        "TRANREPT"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
     },
     {
       "case": "carddemo-job-trantype",
@@ -252,7 +371,13 @@
       "steps": 1,
       "steps_passed": 1,
       "verdict": "PROVEN",
-      "passed": true
+      "passed": true,
+      "proven_jobs": [
+        "TRANTYPE"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
     },
     {
       "case": "carddemo-job-xreffile",
@@ -263,7 +388,13 @@
       "steps": 1,
       "steps_passed": 1,
       "verdict": "PROVEN",
-      "passed": true
+      "passed": true,
+      "proven_jobs": [
+        "XREFFILE"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
     },
     {
       "case": "carddemo-nightly",
@@ -279,7 +410,24 @@
       "steps": 9,
       "steps_passed": 6,
       "verdict": "NOT_PROVEN",
-      "passed": false
+      "passed": false,
+      "proven_jobs": [
+        "COMBTRAN",
+        "CREASTMT",
+        "INTCALC",
+        "POSTTRAN",
+        "TRANBKP"
+      ],
+      "failed_jobs": [
+        "TRANIDX"
+      ],
+      "not_reached": [
+        "creastmt-step020",
+        "carddemo-cbstm03a"
+      ],
+      "stopped": [
+        "carddemo-tranidx: the IDCAMS model refuses: the IDCAMS BLDINDEX record for the busiest key needs 5055 bytes, over RECORDSIZE maximum 350 (IDC1646I: IBM keeps the pointers that fit and states no condition code or which pointers; the outcome is not modelled)"
+      ]
     }
   ]
 }

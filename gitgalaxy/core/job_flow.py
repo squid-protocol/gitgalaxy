@@ -51,7 +51,7 @@
 #     those (`DD *` / `DD DATA`, PATH=, SUBSYS=, any other form naming no dataset) is also an UNCARRIED row
 #     (step_name, dd_name, in_proc, line), so no reader takes the rest for the whole concatenation.
 #     An in-stream control deck (`DD *` / `DD DATA` named SYSIN, SYMNAMES, SORTCNTL, DFSPARM, ICETOOL's TOOLIN and its USING(xxxx) xxxxCNTL, IKJEFT01's
-#     SYSTSIN, BPXBATCH's STDPARM / STDIN / STDENV, #4268) is an INSTREAM row: step_name, dd_name, in_proc, line,
+#     SYSTSIN, BPXBATCH's STDPARM / STDIN / STDENV, SDSF's ISFIN, #4268, #10493) is an INSTREAM row: step_name, dd_name, in_proc, line,
 #     instream (the body as written); `line` is the DD statement's last physical line (the body starts on the next). Other in-stream DDs (SORTIN, SYSUT1 data) are not kept,
 #     except that a qualified (call override) one leaves a DD_STAR row: step_name, dd_name, in_proc, line (#4891). SYSTSIN's commands
 #     are also read by the runs / systsin_member channel (RUN PROGRAM).
@@ -172,9 +172,9 @@ _INSTREAM_DD = re.compile(r"^//([^ \t]*)[ \t]+DD[ \t]+(\*|DATA)((?:,[^ \t]*)?)(?
 _ANY_DD = re.compile(r"^//([^ \t]*)[ \t]+DD(?:[ \t]|$)", re.I)
 _DLM = re.compile(r"DLM=(?:'(..)'|(..))", re.I)
 # The control-statement DDs a utility reads in-stream (DFSORT: SYSIN / SYMNAMES, SORTCNTL, DFSPARM; ICETOOL: TOOLIN;
-# IKJEFT01: SYSTSIN, the DSN / BIND subcommands; BPXBATCH: STDPARM, STDIN, STDENV, #4890).
+# IKJEFT01: SYSTSIN, the DSN / BIND subcommands; BPXBATCH: STDPARM, STDIN, STDENV, #4890; SDSF: ISFIN, #10493).
 _CONTROL_DDS = frozenset(
-    {"SYSIN", "SYMNAMES", "SORTCNTL", "DFSPARM", "TOOLIN", "SYSTSIN", "STDPARM", "STDIN", "STDENV"}
+    {"SYSIN", "SYMNAMES", "SORTCNTL", "DFSPARM", "TOOLIN", "SYSTSIN", "STDPARM", "STDIN", "STDENV", "ISFIN"}
 )
 # ICETOOL `USING(xxxx)` reads its operator control statements from the DD `xxxxCNTL` (xxxx is 1-4 characters).
 _USING_CNTL_DD = re.compile(r"^[A-Z" + NATIONAL + r"0-9@#$]{1,4}CNTL$", re.I)

@@ -104384,7 +104384,6 @@
           "listValue"
         ],
         "toParseJSON@60": [
-          "Parser",
           "iparse",
           "tojson",
           "failure",
@@ -104940,7 +104939,7 @@
         ],
         "go@751": [],
         "go@768": [
-          "Just"
+          "checkPathSeperator"
         ],
         "handleItem@680": [
           "Plain",
@@ -105062,7 +105061,6 @@
           "return"
         ],
         "splitAt'@155": [
-          "splitAt",
           "charWidth"
         ],
         "splitBy@126": [
@@ -105360,6 +105358,7 @@
           "chunkedChunks",
           "chunkUp",
           "chunkedTOC",
+          "Node",
           "buildTOC",
           "writeHtml5String",
           "runWithDefaultPartials",
@@ -105479,7 +105478,9 @@
           "filter",
           "map"
         ],
-        "fixNS'@419": [],
+        "fixNS'@419": [
+          "Just"
+        ],
         "getStartLvl@50": [
           "writerTopLevelDivision"
         ],
@@ -105800,6 +105801,7 @@
         ],
         "blockToOutput@212": [
           "return",
+          "Just",
           "Stream",
           "Source",
           "breakLines",
@@ -106288,6 +106290,7 @@
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": {
         "alignHeader@95": [],
         "blockFor@46": [
+          "not",
           "lblock",
           "cblock",
           "rblock"
@@ -106320,8 +106323,8 @@
           "writerColumns",
           "length",
           "sum",
-          "asks",
           "not",
+          "asks",
           "all",
           "fromIntegral",
           "const",
@@ -106544,6 +106547,7 @@
           "escapeLink",
           "local",
           "urlEscapeBrackets",
+          "stripPrefix",
           "Image",
           "dimension",
           "tshow",
@@ -106835,6 +106839,7 @@
           "singleton"
         ],
         "fixMarkers@469": [
+          "shouldFix",
           "Str"
         ],
         "hpipeBlocks@242": [
@@ -107062,7 +107067,7 @@
         "copyBinary@721": [
           "readProc",
           "return",
-          "Right",
+          "trim",
           "copyBinaryFrom"
         ],
         "copyBinaryFrom@769": [
@@ -107170,6 +107175,7 @@
           "hFlush",
           "return",
           "proc",
+          "Just",
           "UseHandle"
         ],
         "pureLayout@316": [
@@ -107337,8 +107343,7 @@
         ],
         "grab@459": [
           "io",
-          "grabButton",
-          "grabModeAsync"
+          "grabButton"
         ],
         "handle@284": [
           "withDisplay",
@@ -107644,6 +107649,7 @@
           "asks",
           "member",
           "peek",
+          "Just",
           "windows",
           "focusWindow",
           "view"
@@ -107743,7 +107749,9 @@
           "keycodeToKeysym",
           "delete",
           "fromListWith",
-          "zip"
+          "zip",
+          "pure",
+          "keysymToKeycodes"
         ],
         "modifyWindowSet@233": [
           "modify",
@@ -107821,9 +107829,6 @@
           "rect_width",
           "rect_y",
           "rect_height"
-        ],
-        "pure@472": [
-          "keysymToKeycodes"
         ],
         "readStateFile@669": [
           "asks",

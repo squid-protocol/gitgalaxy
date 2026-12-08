@@ -2168,7 +2168,7 @@
       "haskell/xmonad_core/src_XMonad.hs": 16.5,
       "haskell/xmonad_core/src_XMonad_Core.hs": 204.2,
       "haskell/xmonad_core/src_XMonad_Main.hs": 101.06,
-      "haskell/xmonad_core/src_XMonad_Operations.hs": 236.0,
+      "haskell/xmonad_core/src_XMonad_Operations.hs": 233.8,
       "haskell/xmonad_core/tests_Instances.hs": 5.78,
       "haskell/xmonad_core/tests_Properties_Delete.hs": 16.76,
       "haskell/xmonad_core/tests_Properties_Floating.hs": 16.54,

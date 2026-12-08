@@ -2164,18 +2164,18 @@
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs": 216.08
     },
     "haskell/xmonad_core": {
-      "haskell/xmonad_core/Main.hs": 34.11,
-      "haskell/xmonad_core/src_XMonad.hs": 58.77,
-      "haskell/xmonad_core/src_XMonad_Core.hs": 163.96,
-      "haskell/xmonad_core/src_XMonad_Main.hs": 208.21,
+      "haskell/xmonad_core/Main.hs": 34.13,
+      "haskell/xmonad_core/src_XMonad.hs": 58.79,
+      "haskell/xmonad_core/src_XMonad_Core.hs": 163.97,
+      "haskell/xmonad_core/src_XMonad_Main.hs": 208.19,
       "haskell/xmonad_core/src_XMonad_Operations.hs": 147.36,
       "haskell/xmonad_core/tests_Instances.hs": 95.07,
-      "haskell/xmonad_core/tests_Properties_Delete.hs": 162.79,
-      "haskell/xmonad_core/tests_Properties_Floating.hs": 211.7,
-      "haskell/xmonad_core/tests_Properties_GreedyView.hs": 269.07,
-      "haskell/xmonad_core/tests_Properties_Layout_Full.hs": 311.09,
-      "haskell/xmonad_core/tests_Properties_Screen.hs": 76.36,
-      "haskell/xmonad_core/tests_Properties_Stack.hs": 92.9
+      "haskell/xmonad_core/tests_Properties_Delete.hs": 162.78,
+      "haskell/xmonad_core/tests_Properties_Floating.hs": 211.69,
+      "haskell/xmonad_core/tests_Properties_GreedyView.hs": 269.05,
+      "haskell/xmonad_core/tests_Properties_Layout_Full.hs": 311.07,
+      "haskell/xmonad_core/tests_Properties_Screen.hs": 76.38,
+      "haskell/xmonad_core/tests_Properties_Stack.hs": 92.91
     },
     "hcl": {
       "hcl/SOURCES.md": -15.46

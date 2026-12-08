@@ -7181,7 +7181,7 @@
       "haskell/xmonad_core/src_XMonad_Operations.hs": {
         "Callbacks & Closures": 25,
         "Compute Cores": 5,
-        "Defensive Guards": 3,
+        "Defensive Guards": 2,
         "Generic / Templated Code": 4,
         "Interface Declarations": 3,
         "Parameter Forwarders": 8,

@@ -1,0 +1,29 @@
+{
+  "kind": "job",
+  "job": "DUSRSECJ",
+  "corpus": "aws-mainframe-modernization-carddemo",
+  "steps": [
+    {
+      "case": "carddemo-dusrsecj-idcams",
+      "idcams": {
+        "deck": "@corpus/app/jcl/DUSRSECJ.jcl",
+        "dds": {
+          "IN": {
+            "reclen": 80
+          },
+          "OUT": {
+            "cluster": "AWS.M2.CARDDEMO.USRSEC.VSAM.KSDS",
+            "reclen": 80,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 8
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "notes": "#10497: the user security file load. PREDEL (IEFBR14) and STEP01 (IEBGENER, in-stream records) are modelled in the harness only, in cp037; STEP02 (DELETE, DEFINE) and STEP03 (REPRO) are compared between the IDCAMS model and the Java runtime. No COBOL runs."
+}

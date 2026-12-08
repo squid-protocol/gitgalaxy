@@ -41,7 +41,8 @@ over duplicate keys / whose busiest key's record overflows RECORDSIZE, reading a
 onto a path or a base cluster that has an alternate index, DELETE of an alternate index, a path or a base that has an
 index; every other command (ALTER, LISTCAT, PRINT, ...), DEFINE of anything but
 a CLUSTER, ALTERNATEINDEX or PATH, a component other than DATA / INDEX with NAME(...) (and CISZ), a NUMBERED /
-LINEAR / REUSE / SPANNED cluster, INDEXED without KEYS, no
+LINEAR / SPANNED cluster, an alternate index over a REUSE cluster (REUSE and a cluster-level CISZ are otherwise
+accepted and change nothing here), INDEXED without KEYS, no
 RECORDSIZE, a key outside the shortest record, DELETE of an entry list, a password or quoted string, `SET LASTCC`, a
 value over 16, REPRO FROMKEY / TOKEY / SKIP / COUNT / REPLACE / REUSE and the other parameters, REPRO of variable-length
 records, of zero records (a DUMMY input is one), onto a non-empty KSDS, or between two datasets of different record length, a SYSOUT DD (no spool),
@@ -76,9 +77,12 @@ _VALUED = {"CLUSTER": ("NAME", "KEYS", "RECORDSIZE"), "ALTERNATEINDEX": ("NAME",
            "PATH": ("NAME", "PATHENTRY")}  # fmt: skip
 _ORG = "organisation"
 _UNIQ = "key uniqueness"
+_REUSE = "reuse"
 _FLAGS = {
     "CLUSTER": {"INDEXED": (_ORG, "INDEXED"), "IXD": (_ORG, "INDEXED"),
-                "NONINDEXED": (_ORG, "NONINDEXED"), "NIXD": (_ORG, "NONINDEXED")},
+                "NONINDEXED": (_ORG, "NONINDEXED"), "NIXD": (_ORG, "NONINDEXED"),
+                "REUSE": (_REUSE, "REUSE"), "RUS": (_REUSE, "REUSE"),
+                "NOREUSE": (_REUSE, "NOREUSE"), "NRUS": (_REUSE, "NOREUSE")},
     "ALTERNATEINDEX": {"UNIQUEKEY": (_UNIQ, "UNIQUEKEY"), "UNQK": (_UNIQ, "UNIQUEKEY"),
                        "NONUNIQUEKEY": (_UNIQ, "NONUNIQUEKEY"), "NUNQK": (_UNIQ, "NONUNIQUEKEY"),
                        "UPGRADE": ("upgrade", "UPGRADE"), "UPG": ("upgrade", "UPGRADE"),
@@ -110,6 +114,7 @@ class Cluster:
     avg: int
     max: int
     records: list[bytes] = field(default_factory=list)
+    reusable: bool = False  # DEFINE CLUSTER REUSE: bars an alternate index; no step here opens it with reset
 
     def key(self, rec: bytes) -> bytes:
         return rec[self.key_off : self.key_off + self.key_len]
@@ -421,7 +426,7 @@ class _Step:
                 if key in got:
                     raise Refused(f"the IDCAMS DEFINE {kind} {key} parameter twice")
                 got[key] = op.args
-            elif kind != "PATH" and key in _ALLOC.values():
+            elif (kind != "PATH" and key in _ALLOC.values()) or (kind == "CLUSTER" and _is_cisz(op)):
                 continue
             else:
                 raise Refused(f"the IDCAMS DEFINE {kind} {op.name} parameter")
@@ -466,7 +471,7 @@ class _Step:
             self.end(12, f"DEFINE CLUSTER {name}: duplicate data set name")
             return
         self._components_free(name, comps)
-        self.catalog[name] = Cluster(name, indexed, key_len, key_off, avg, mx)
+        self.catalog[name] = Cluster(name, indexed, key_len, key_off, avg, mx, reusable=flags.get(_REUSE) == "REUSE")
         self.end(0, f"DEFINE CLUSTER {name}")
 
     def _components_free(self, name: str, comps: list[str]) -> None:
@@ -493,6 +498,10 @@ class _Step:
             )
         if not isinstance(base, Cluster):
             raise Refused(f"the IDCAMS DEFINE ALTERNATEINDEX RELATE({relate}) is not a cluster")
+        if base.reusable:
+            raise Refused(
+                f"the IDCAMS DEFINE ALTERNATEINDEX RELATE({relate}) is a REUSE cluster (its code is not stated)"
+            )
         if key_len < 1 or key_off + key_len > base.avg:
             raise Refused(
                 f"the IDCAMS DEFINE ALTERNATEINDEX KEYS({key_len} {key_off}) is not inside the base's shortest record "

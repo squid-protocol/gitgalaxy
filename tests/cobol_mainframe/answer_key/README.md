@@ -309,13 +309,13 @@ The review is done by LLMs, not people. What makes it evidence is **independence
 3. **Blind review.**
    - `cross_verify.py brief --corpus <name> --out <dir>` writes `brief.md`. It holds the dead units shuffled among an equal share of seeded live controls, every PROGRAM-ID, and copybooks, calls and files for a program sample. Programs with notes are always included. The key's answers go only to `truth.json`, written outside the reviewer directory (`--truth-out`, default the sibling `<out>.truth`), which the reviewer must not see.
    - Give **only** `brief.md` to a reviewer model with a fresh context. A different model family is stronger evidence: Gemini through `agy -p "$(cat brief.md)" … --dangerously-skip-permissions`, which the user has to launch. A fresh Claude subagent that is told to read only the brief and the corpus also works.
-   - Save the reviewer's JSON reply as `<dir>/answers.json`.
+   - Save the reviewer's JSON reply as `<dir>/answers.json`. It must carry `"made_by"`: `read`, `grep` or `script`, as the brief asks; `grade` and `sign` refuse a reply without it.
 4. **Grade and settle.** `cross_verify.py grade --corpus <name> --dir <dir>` lists every disagreement. Settle each one against the source:
    - If the **key** is wrong, fix it (and the reader, with a test) and rule it `key_fixed`.
    - If the **reviewer** is wrong, rule it `key_correct` with the source evidence.
 
    Rulings go in `<dir>/rulings.json`.
-5. **Sign.** `cross_verify.py sign --corpus <name> --dir <dir> --by "<reviewer model>"` re-grades the same questions against the current key. It refuses while anything is unruled, or while a `key_fixed` item still disagrees. It then sets every program to `cross_verified` with `cross_by` and appends the evidence (sample, agreement, rulings) to the key's `cross_verification` list.
+5. **Sign.** `cross_verify.py sign --corpus <name> --dir <dir> --by "<reviewer model>" --model <model id>` re-grades the same questions against the current key. It refuses while anything is unruled, or while a `key_fixed` item still disagrees. It then sets every program to `cross_verified` with `cross_by` and appends the evidence (sample, agreement, rulings) to the key's `cross_verification` list. The record's `review` holds the model id, the sha256 of the `brief.md` given, `made_by` and the sample rule; `cross_verify_sections.py sign` records the same in `section_census`. Records signed before #9240 have no `review`.
 6. **Re-measure.** Run `ground_truth_ledger.py update`: any key fix moves the ledger. Triage the new entries, and explain the key changes in the PR.
 
 A second reviewer from another family can be run the same way later. Each run appends to `cross_verification`. `human_signed` stays available if a person ever does step 4.

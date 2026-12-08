@@ -1,10 +1,10 @@
 {
- "sha": "c523afa46491cd9d5a7d5fa8cee170654734c28d",
- "surveyed_utc": "2026-12-08T17:45:49Z",
+ "sha": "46b93befaae92360c14f47e65d8f3e8594110545",
+ "surveyed_utc": "2026-12-08T20:55:00Z",
  "scope": "burned + local corpora (no census) + cics-crucible",
  "census": false,
  "crucible": true,
- "seconds": 297,
+ "seconds": 213,
  "runs": {
   "b": {
    "root": "/home/runner/work/gitgalaxy/gitgalaxy/.mainframe_corpora",
@@ -32,5 +32,5 @@
    ]
   }
  },
- "translator": "git archive c523afa46491cd9d5a7d5fa8cee170654734c28d (gitgalaxy, tests/tools, pyproject.toml)"
+ "translator": "git archive 46b93befaae92360c14f47e65d8f3e8594110545 (gitgalaxy, tests/tools, pyproject.toml)"
 }

@@ -3218,6 +3218,184 @@ def _tcl_reason(node: Any, ancestors: list[Any]) -> str:
     return "no operand: nothing is named" if line.strip() == _text(node) else "UNSEEN"
 
 
+# ------------------------------------------------------------------------------------------------ fortran
+
+# A column-1 `c` / `*` line of a fixed form source. `c = 1`, `c(i) = 1` and `c%x = 1` are free form statements.
+_FTN_COMMENT = re.compile(rb"(?m)^(?:\*|[cC](?![A-Za-z0-9_])(?![ \t]*(?:=(?!=)|\(|%)))")
+_FTN_COLUMN_6 = re.compile(rb"(?m)^(     )(?:[$+*.#>&]|[1-9](?=[ \t]))")
+# The miner's own list, not the engine's `_calls_out_ignore`: an extractor that shares it cannot disagree with it.
+_FTN_INTRINSICS = frozenset(
+    "abs achar acos acosh adjustl adjustr aimag aint all allocated alog alog10 amax0 amax1 amin0 amin1 amod anint "
+    "any asin asinh associated atan atan2 atanh bit_size btest c_associated c_f_pointer c_funloc c_loc c_sizeof "
+    "cabs ceiling char cmplx command_argument_count conjg cos cosh count cpu_time cshift dabs dacos dasin datan "
+    "datan2 date_and_time dble dcmplx dconjg dcos dcosh dexp digits dim dimag dint dlog dlog10 dmax1 dmin1 dmod "
+    "dnint dot_product dprod dsign dsin dsinh dsqrt dtan dtanh eoshift epsilon erf erfc exp exponent findloc "
+    "float floor fraction gamma huge hypot iabs iachar iall iand iany ibclr ibits ibset ichar idim idint idnint "
+    "ieor ifix index int ior iparity is_contiguous ishft ishftc isign kind lbound leadz len len_trim lge lgt lle "
+    "llt log log10 log_gamma logical matmul max max0 max1 maxexponent maxloc maxval merge min min0 min1 "
+    "minexponent minloc minval mod modulo move_alloc mvbits nearest new_line nint norm2 not null num_images "
+    "pack parity popcnt precision present product radix random_number random_seed range rank real repeat reshape "
+    "rrspacing scale scan selected_char_kind selected_int_kind selected_real_kind set_exponent shape shifta "
+    "shiftl shiftr sign sin sinh size sngl spacing spread sqrt storage_size sum system_clock tan tanh this_image "
+    "tiny trailz transfer transpose trim ubound unpack verify loc sizeof".split()
+)
+_FTN_UNITS = {
+    "subroutine": "in-subroutine",
+    "function": "in-function",
+    "program": "in-program",
+    "module_procedure": "in-module-procedure",
+}
+
+
+def _ftn_source(source: bytes) -> bytes:
+    """Fixed form spelled for the grammar, byte offsets unchanged: column-1 comments and column-6 continuations."""
+    if not _FTN_COMMENT.search(source):
+        return source
+    return _FTN_COLUMN_6.sub(rb"\1&", _FTN_COMMENT.sub(b"!", source))
+
+
+def _ftn_context(ancestors: list[Any]) -> set[str]:
+    unit = next((_FTN_UNITS[a.type] for a in reversed(ancestors) if a.type in _FTN_UNITS), None)
+    features = {unit} if unit else set()
+    if any(a.type == "if_statement" for a in ancestors):
+        features.add("in-if")
+    return features
+
+
+def _ftn_arrays(root: Any) -> tuple[set[str], set[str], set[str]]:
+    """The names this file declares as an array variable, an array component and a derived type (lower case)."""
+    variables: set[str] = set()
+    components: set[str] = set()
+    types: set[str] = set()
+    for node, ancestors in _walk(root):
+        inside = components if any(a.type == "derived_type_definition" for a in ancestors) else variables
+        if node.type in ("sized_declarator", "sized_allocation") and node.named_children:
+            inside.add(_text(node.named_children[0]).lower())
+        elif node.type in ("variable_declaration", "variable_modification"):
+            qualifiers = " ".join(_text(c).lower() for c in node.named_children if c.type == "type_qualifier")
+            if "dimension" in qualifiers or "allocatable" in qualifiers:
+                inside.update(_text(c).lower() for c in node.named_children if c.type == "identifier")
+        elif node.type == "type_name" and ancestors and ancestors[-1].type == "derived_type_statement":
+            types.add(_text(node).lower())
+    return variables, components, types
+
+
+def _ftn_import(node: Any, ancestors: list[Any]) -> tuple[str, set[str], str] | None:
+    """(head word, features, the name or path loaded) for a load statement, else None."""
+    features = _ftn_context(ancestors)
+    if node.type == "use_statement":
+        module = next((c for c in node.named_children if c.type == "module_name"), None)
+        if module is None:
+            return None
+        words = {c.type for c in node.children}
+        features |= words & {"intrinsic", "non_intrinsic"}
+        if "::" in words:
+            features.add("double-colon")
+        inside = {n.type for n, ancestors_ in _walk(node) if ancestors_}  # a rename needs no `only` list
+        for kind, feature in (("only", "only"), ("use_alias", "rename"), ("operator", "operator")):
+            if kind in inside:
+                features.add(feature)
+        if "assignment" in inside:
+            features.add("operator")
+        return "use", features, _text(module)
+    if node.type in ("include_statement", "preproc_include"):
+        operand = node.named_children[0] if node.named_children else None
+        if operand is None:
+            return None
+        if operand.type == "system_lib_string":
+            features.add("system")
+        head = "include" if node.type == "include_statement" else "#include"
+        return head, features, _text(operand).strip("\"'<>")
+    if node.type == "submodule_statement":
+        parents = [c for c in node.named_children if c.type == "module_name"]
+        if not parents:
+            return None
+        if len(parents) > 1:
+            features.add("nested-parent")
+        return "submodule", features, _text(parents[0])
+    return None
+
+
+def _ftn_member(node: Any) -> tuple[str, set[str]]:
+    """(component name, features) of `a%b`."""
+    name = next((c for c in node.named_children if c.type == "type_member"), None)
+    base = node.named_children[0]
+    features = {"chained"} if base.type == "derived_type_member_expression" else set()
+    if base.type == "call_expression":
+        features.add("element-receiver")
+    return _text(name) if name is not None else "", features
+
+
+def _ftn_call(node: Any, ancestors: list[Any], arrays: tuple[set[str], set[str], set[str]]) -> tuple | None:
+    """(head word, features, callee) for a `call` statement or a function reference, else None.
+
+    `a(i)` and `f(x)` are spelled alike. A type this file declares, written so, is a constructor (a call to the
+    name written, contract C3). Not a call: an array this file declares, an array section or
+    substring, a store target, a `read` / `data` item, an element that is itself subscripted or a receiver,
+    and an intrinsic. An array another file declares cannot be told apart: `f(i)` counts as a function reference,
+    and `a%b(i)` gets its own head, `member-reference`, because the corpora write it mostly for elements.
+    """
+    if node.type not in ("subroutine_call", "call_expression") or not node.named_children:
+        return None
+    callee = node.named_children[0]
+    arguments = next((c for c in node.named_children[1:] if c.type == "argument_list"), None)
+    features = _ftn_context(ancestors)
+    statement = node.type == "subroutine_call"
+    variables, components, types = arrays
+    if not statement:
+        parent = ancestors[-1]
+        if parent.type in ("derived_type_member_expression", "call_expression", "assignment_statement"):
+            if parent.named_children[0] == node:
+                return None
+        if parent.type in ("input_item_list", "pointer_association_statement"):
+            return None
+        if any(a.type == "data_statement" for a in ancestors):
+            return None
+        if arguments is not None and any(c.type == "extent_specifier" for c in arguments.named_children):
+            return None
+    if callee.type == "identifier":
+        name = _text(callee)
+        if not statement and name.lower() in variables | _FTN_INTRINSICS:
+            return None
+        head = "subroutine" if statement else "constructor" if name.lower() in types else "function"
+    elif callee.type == "derived_type_member_expression":
+        name, more = _ftn_member(callee)
+        if not statement and name.lower() in components:
+            return None
+        features |= more
+        head = "type-bound" if statement else "member-reference"  # a bound function, or a component element
+    else:
+        return None
+    if statement and (arguments is None or not arguments.named_children):
+        features.add("no-args")
+    if node.start_point[0] != node.end_point[0]:
+        features.add("multiline")
+    return head, features, name
+
+
+def fortran_shapes(source: bytes) -> list[Shape]:
+    """The import and call shapes of one Fortran file, free or fixed form. `.inc` is not read: PHP and C use it too."""
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(_ftn_source(source), "fortran")
+    lines = source.decode("utf-8", "replace").split("\n")
+    arrays = _ftn_arrays(root)
+    shapes = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        load = _ftn_import(node, ancestors)
+        if load is not None:
+            head, features, target = load
+            shapes.append(Shape(_key("import", head, features), import_shape(target), line, anchor=_span(node)))
+            continue
+        call = _ftn_call(node, ancestors, arrays)
+        if call is not None:
+            head, features, name = call
+            shapes.append(Shape(_key("call", head, features), shape_family(lines[line - 1], name), line, _span(node)))
+    return shapes
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -3243,6 +3421,10 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "solidity": ((".sol",), solidity_shapes),
     "powershell": ((".ps1", ".psm1"), powershell_shapes),
     "tcl": ((".tcl", ".itcl", ".tm"), tcl_shapes),
+    "fortran": (
+        (".f", ".F", ".f90", ".F90", ".f77", ".for", ".fpp", ".f95", ".f03", ".f08", ".f18", ".ftn"),
+        fortran_shapes,
+    ),
 }
 
 
@@ -3361,6 +3543,7 @@ _HEAD_WORDS = {
     "powershell": _PS_LOADS,
     "solidity": frozenset({"import"}),
     "tcl": _TCL_LOADS,
+    "fortran": frozenset({"use", "include", "#include", "submodule"}),
     "scheme": frozenset({"import", "use-modules", "define-module", "require", *_SCM_LOADS}),
 }
 # words that are a name, not a keyword: they head an import only as the thing called
@@ -3374,6 +3557,8 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
     """(word, leaf, its ancestors) for each token that can head an import or a decorator, in source order."""
     if lang == "powershell":
         source = _ps_source(source)
+    if lang == "fortran":
+        source = _ftn_source(source)
     root, _ = _parse(source, _GRAMMARS.get(lang, lang))
     words = _HEAD_WORDS[lang]
     found = []
@@ -3392,6 +3577,11 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
         if lang == "tcl":
             if node.type == "simple_word" and _text(node) in words and _tcl_runs(node, ancestors):
                 found.append((_text(node), node, ancestors))
+            continue
+        if lang == "fortran":  # case-blind: a keyword leaf, or a name spelled like one
+            word = _text(node).lower() if node.type == "identifier" or not node.is_named else ""
+            if word in words:
+                found.append((word, node, ancestors))
             continue
         if node.is_named and node.type not in ("identifier", "import", "symbol"):
             continue  # a comment, a string's content, a property name
@@ -3460,6 +3650,18 @@ def _ps_reason(word: str, ancestors: list[Any]) -> str:
     return "the operand is an expression: no module is named" if _ps_target(operand) is None else "UNSEEN"
 
 
+def _ftn_reason(word: str, node: Any, ancestors: list[Any]) -> str:
+    """Why a Fortran load word names no module or file."""
+    parent = ancestors[-1].type
+    if parent == "end_submodule_statement":
+        return "`end submodule` closes a unit, loads nothing"
+    if any(a.type == "ERROR" for a in ancestors):
+        return "inside a region the grammar could not parse"
+    if node.type == "identifier" or parent == "identifier":
+        return f"`{word}` is a name here, not a statement"
+    return "UNSEEN"
+
+
 def _shell_runs(node: Any, ancestors: list[Any]) -> bool:
     """Whether this word is run: the command's name, or what `command` / `builtin` runs."""
     parent = ancestors[-1]
@@ -3523,6 +3725,8 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return _ps_reason(word, ancestors)
     if lang == "tcl":
         return _tcl_reason(node, ancestors)
+    if lang == "fortran":
+        return _ftn_reason(word, node, ancestors)
     if lang == "shell":
         command = ancestors[-2] if parent.type == "command_name" else parent
         after = [c for c in command.named_children if c.start_byte >= node.end_byte]
@@ -3609,7 +3813,7 @@ def token_check(paths: Iterable[Path], lang: str) -> tuple[Counter[str], Counter
             anchors = free["decorator" if word == "@" else "import"]
             # a name that is not called heads nothing: it must not take the anchor of the statement around it
             heads = (
-                lang in ("php", "scheme", "perl", "tcl")
+                lang in ("php", "scheme", "perl", "tcl", "fortran")  # `include` is a Ruby mixin word too
                 or word not in _CALLED_WORDS
                 or _call_of(node, ancestors) is not None
             )

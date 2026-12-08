@@ -132,7 +132,10 @@ closing `)` `]` `}` or a literal) and a space precede the name on its line; it c
 A Scala 3 colon argument (#10126) is read when deeper-indented lines follow: `xs.foreach:` and `xs.map: x =>` call
 `foreach` / `map`; a receiver-less `locally:` only in this block form (`self: Base =>` is a self type). A `:` that ends a
 template head, a parent list or a name inside `(` / `[` is not a call, and neither is the one-line `xs.map: x => x`
-(a type ascription). Infix `xs map:`, a `{` on the next line and a bare
+(a type ascription). The `{` may open on the next line, and the receiver's `.` may end an earlier line
+(`xs.` / `map {..}`; #10126). One newline before the `{` is an argument block, as the language reads it; a blank or
+comment-only line between them is not read, nor is a `{` after a declaration head, a parent list or a return type, or
+under a line ending in `,` or `:`. A type path split after its dot stays split. Infix `xs map:` and a bare
 call after a line ending in `,` are not read. A leading infix word on a continuation line is told apart by its deeper
 indent; one written at the same indent is read as a call.
 

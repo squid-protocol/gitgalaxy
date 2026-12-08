@@ -34572,12 +34572,10 @@
         "fp:use-only-imported-name": 2
       },
       "fsharp": {
-        "fn:engine-attributes-to-another-function": 28,
-        "fn:no-callee-field": 227,
-        "fn:no-callee-field+generic": 17,
-        "fp:nested-named-function": 6,
-        "fp:not-a-call-in-ts": 22,
-        "fp:outside-ts-function": 43
+        "fn:engine-attributes-to-another-function": 54,
+        "fn:no-callee-field": 281,
+        "fn:no-callee-field+generic": 34,
+        "fp:not-a-call-in-ts": 25
       },
       "go": {
         "fn:engine-attributes-to-another-function": 2,

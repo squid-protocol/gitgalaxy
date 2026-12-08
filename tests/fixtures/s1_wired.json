@@ -6,9 +6,8 @@
         "jobs": 55,
         "not_measured": 0,
         "tested": 55,
-        "no_hole": 39,
+        "no_hole": 41,
         "holes_by_kind": {
-          "application": 2,
           "build": 6,
           "db2-sql": 1,
           "ftp": 1,
@@ -21,7 +20,7 @@
           "answered": 9,
           "modelled_no_tests": 46
         },
-        "wired_both": 39
+        "wired_both": 41
       },
       "census_jobs": [
         "ACCTFILE",
@@ -118,6 +117,8 @@
         "TRANIDX",
         "TRANREPT",
         "TRANTYPE",
+        "UNLDGSAM",
+        "UNLDPADB",
         "WAITSTEP",
         "XREFFILE"
       ]

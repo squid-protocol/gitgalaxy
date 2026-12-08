@@ -4017,9 +4017,9 @@
     },
     "ruby/homebrew_ruby": {
       "ruby/homebrew_ruby/LICENSE.txt": 0.0,
-      "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": 0.642,
+      "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": 1.373,
       "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": -0.153,
-      "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": 0.011,
+      "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": 0.035,
       "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 1.27,
       "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 0.677,
       "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": -0.055,

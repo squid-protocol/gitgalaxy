@@ -26,6 +26,17 @@ updates:
     labels:
       - "python"
 
+  # #10127: the pinned static ReDoS analyser (tests/tools/redos_recheck.py). A bump PR runs the Small Audits step,
+  # whose canary fails if the new release answers wrongly.
+  - package-ecosystem: "npm"
+    directory: "/ci/recheck"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7  # do not adopt a release in its first week
+    labels:
+      - "dependencies"
+
   # #4918: the hash-pinned install sets our own workflows use (ci/requirements/*.in -> *.txt, regenerated
   # with tests/tools/pin_ci_requirements.sh). One grouped PR so a bump of a shared dependency lands in
   # every set at once. Pins that nothing updates rot, so this entry is part of the pin.

@@ -30,6 +30,7 @@ from gitgalaxy.core import (
     literal_shields,
     overload_types,
     python_import_aliases,
+    ruby_endless,
     template_holes,
 )
 from gitgalaxy.core.call_resolver import (
@@ -12851,6 +12852,9 @@ class StructuralExtractor:
                 return self._extract_semantic_name(" ".join(parts), lang_key)
             return self._extract_semantic_name(s_line, lang_key)
 
+        # #10128: a ruby endless `def x = expr` has no `end`: head line index -> last line of its body.
+        endless = ruby_endless.endless_methods(original_lines, safe_lines, net_changes) if lang_key == "ruby" else {}
+
         # #10123: line index -> (name, brace block?) of each ruby `define_method` body.
         define_heads: dict[int, tuple[str, bool]] = {}
         if lang_key == "ruby":
@@ -12874,6 +12878,9 @@ class StructuralExtractor:
                 depth += safe_lines[j].count("{") - safe_lines[j].count("}") if brace else 0
                 if depth <= 0:
                     break
+        for k, last in endless.items():
+            if net_changes[k] <= 0:
+                define_lines.update(range(k, last + 1))
 
         block_join_sep = "" if lang_key == "matlab" else "\n"
         matlab_func_top = re.compile(r"^[ \t]*function\b") if lang_key == "matlab" else None
@@ -13169,10 +13176,11 @@ class StructuralExtractor:
                         sum_fxn_impact += mag
                         continue
                 define_head = define_heads.get(i)
-                # A lua one-liner and a top-level `define_method` closed on its line open no scope, so the primary
-                # scan above gave them no node.
+                endless_end = endless.get(i)
+                # A lua one-liner, a top-level `define_method` closed on its line and an endless method open no scope,
+                # so the primary scan above gave them no node.
                 if depth_before_line[i] <= 0 and not (
-                    (lang_key == "lua" or define_head is not None) and net_changes[i] <= 0
+                    (lang_key == "lua" or define_head is not None or endless_end is not None) and net_changes[i] <= 0
                 ):
                     continue
                 opener_line = matlab_scope_lines[i] if matlab_scope_lines is not None else safe_lines[i]
@@ -13184,6 +13192,9 @@ class StructuralExtractor:
                 block_lines: list[str] = []
                 j = i
                 trace_limit = min(n, i + max_trace_lines)
+                if endless_end is not None:  # the body is already bounded: nothing to trace
+                    block_lines = original_lines[i : endless_end + 1]
+                    j = trace_limit = endless_end + 1
                 while j < trace_limit:
                     # #10123: a `define_method(:a) { ... }` body ends where its braces balance.
                     local_depth += safe_lines[j].count("{") - safe_lines[j].count("}") if brace_body else net_changes[j]

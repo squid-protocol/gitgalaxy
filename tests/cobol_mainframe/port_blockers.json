@@ -2028,6 +2028,35 @@
       "refused_by_name": false,
       "new_class": false,
       "summary": "The DEFGDGD job could not be a job case: both IDCAMS implementations refused DEFINE GENERATIONDATAGROUP, and the harness refused COND= and an IEBGENER step after an IDCAMS step. Fix: both take the GDG define (register F6), and the harness accepts COND=(0,NE) and writes the first generation of a base defined above (no Java side for the copy)."
+    },
+    {
+      "id": "P135",
+      "estate": "aws-mainframe-modernization-carddemo",
+      "after_round": 3,
+      "side": "harness",
+      "class": "oracle-model",
+      "programs": [],
+      "issue": 8888,
+      "fixed_by": null,
+      "refused_by_name": true,
+      "new_class": false,
+      "summary": "#10497: INTRDRJ1 and INTRDRJ2 are not job cases. Both read AWS.M2.CARDEMO.FTP.TEST (INTRDRJ2 through the copy INTRDRJ1 makes), for which the estate ships no data and states no record length; a case would invent both. INTRDRJ1 also submits INTRDRJ2 with IEBGENER to SYSOUT=(A,INTRDR), and neither the harness nor the Java side models the internal reader. The harness now refuses any DD of a job-case deck routed to INTRDR by name; INTRDRJ2's JCL has no such DD, so nothing refuses it: it lacks only its input. Not fixed."
+    },
+    {
+      "id": "P136",
+      "estate": "aws-mainframe-modernization-carddemo",
+      "after_round": 3,
+      "side": "transaction-forge",
+      "class": "ims-mq",
+      "programs": [
+        "DBUNLDGS",
+        "PAUDBUNL"
+      ],
+      "issue": 10494,
+      "fixed_by": "#10573",
+      "refused_by_name": true,
+      "new_class": false,
+      "summary": "CardDemo's UNLDGSAM and UNLDPADB steps forged as utility holes: their DFSRRC00 PARM has N at position 14, and det/ims_region.py refused every value past the PSB. Position 14 of a DLI / DBB region is DBRC= (IMS 15.5 System Definition pp.615, 642, 543). Fix: that exact value is accepted by name (register F4); BMP position 14 (IMSID) and every other option stay refused."
     }
   ]
 }

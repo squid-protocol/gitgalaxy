@@ -6041,10 +6041,10 @@
         "stability": 46.15,
         "state_flux": 30.35,
         "tech_debt": 37.66,
-        "verification": 1.47
+        "verification": 1.48
       },
       "file_count": 13,
-      "total_mass": 245.18
+      "total_mass": 239.58
     },
     "ruby/rails": {
       "avg_exposures": {

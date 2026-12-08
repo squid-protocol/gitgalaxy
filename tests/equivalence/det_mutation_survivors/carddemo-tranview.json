@@ -471,24 +471,6 @@
    "reason": "isErrFlgOn() checks f6_WS_ERR_FLG.equals(\"Y\"); setting \"X\" vs \"N\" returns false under both values."
   },
   {
-   "id": "1db72b90ed",
-   "op": "DEL",
-   "line": 997,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, f108_TCATCDI, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f108_TCATCDI, CS); */",
-   "verdict": "equivalent",
-   "reason": "f108_TCATCDI cleared in p1() is immediately overwritten by record read or never read on error."
-  },
-  {
-   "id": "b7718b2713",
-   "op": "DEL",
-   "line": 1004,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, f150_MNAMEI, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f150_MNAMEI, CS); */",
-   "verdict": "equivalent",
-   "reason": "f150_MNAMEI cleared in p1() is immediately overwritten by record read or never read on error."
-  },
-  {
    "id": "29ce4895e5",
    "op": "COR",
    "line": 1051,
@@ -514,33 +496,6 @@
    "after": "if (to > 0) return GOTO | to;",
    "verdict": "unreachable",
    "reason": "Condition check in SEND-MAP is inside if (planned5[0] != 0), which is false in all deterministic test runs."
-  },
-  {
-   "id": "f0e94c62c8",
-   "op": "DEL",
-   "line": 1302,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, f90_TRNIDI, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f90_TRNIDI, CS); */",
-   "verdict": "equivalent",
-   "reason": "f90_TRNIDI map input field cleared in INITIALIZE-ALL-FIELDS is never read by SEND MAP or application logic."
-  },
-  {
-   "id": "faf3ab678e",
-   "op": "DEL",
-   "line": 1304,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, f102_TTYPCDI, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f102_TTYPCDI, CS); */",
-   "verdict": "equivalent",
-   "reason": "f102_TTYPCDI map input field cleared in INITIALIZE-ALL-FIELDS is never read by SEND MAP or application logic."
-  },
-  {
-   "id": "805d7ed2cf",
-   "op": "DEL",
-   "line": 1307,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, f126_TRNAMTI, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f126_TRNAMTI, CS); */",
-   "verdict": "equivalent",
-   "reason": "f126_TRNAMTI map input field cleared in INITIALIZE-ALL-FIELDS is never read by SEND MAP or application logic."
   }
  ]
 }

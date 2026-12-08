@@ -82,7 +82,7 @@ from typing import Any
 import equivalence_gdg as gdg
 from equivalence_gdg import Unsupported
 
-from gitgalaxy.core import job_flow
+from gitgalaxy.core import job_flow, job_submits
 from gitgalaxy.tools.cobol_to_java import cobol_to_java_batch_forge as forge
 from gitgalaxy.tools.cobol_to_java.det import dfsort
 from gitgalaxy.tools.cobol_to_java.det import idcams_model as idc
@@ -260,6 +260,11 @@ def jcl_utility_steps(text: str) -> tuple[dict[str, tuple[int | None, bytes]], l
     (LRECL, bytes)}; LRECL None for one no step wrote), a line per allocation, every DSN they named, and the JCL from the
     first other step on. Each step is taken to end normally; every dataset starts absent."""
     code = text.replace("\r\n", "\n")
+    for dd in job_submits.jcl_intrdr_dds(job_flow._statements(code)):  # whole deck: no step of it may submit a job
+        raise Unsupported(
+            f"JCL step {dd['step']} DD {dd['name']}: SYSOUT to the internal reader (INTRDR) submits a job, "
+            "which is not modelled"
+        )
     bodies = job_flow._instream_bodies(code, None)
     steps: list[tuple[str, str, dict[str, tuple[int, str]]]] = []
     before: list[str] = []

@@ -104888,7 +104888,9 @@
           "groupBy",
           "isPlaintext"
         ],
-        "fromMd@657": [],
+        "fromMd@657": [
+          "Str"
+        ],
         "getLevel@526": [
           "Min"
         ],
@@ -105120,7 +105122,9 @@
           "isAllowedPunct",
           "map"
         ],
-        "toMd@667": [],
+        "toMd@667": [
+          "rawMd"
+        ],
         "toRomanNumeral@237": [],
         "tolist@695": [],
         "trim@187": [
@@ -106455,7 +106459,9 @@
           "evalStateT",
           "runReaderT"
         ],
-        "fixNotes@456": [],
+        "fixNotes@456": [
+          "Str"
+        ],
         "fixOrEscape@489": [
           "fixOrEscapeStr"
         ],
@@ -106827,7 +106833,9 @@
         "expand@106": [
           "singleton"
         ],
-        "fixMarkers@469": [],
+        "fixMarkers@469": [
+          "Str"
+        ],
         "hpipeBlocks@242": [
           "hcat",
           "vfill",
@@ -106968,7 +106976,9 @@
         "taskListItemToOrg@333": [
           "handleTaskListItem"
         ],
-        "toOrg@336": [],
+        "toOrg@336": [
+          "Str"
+        ],
         "writeOrg@50": [
           "WriterState",
           "evalStateT",
@@ -107158,6 +107168,7 @@
           "unwords",
           "hFlush",
           "return",
+          "proc",
           "UseHandle"
         ],
         "pureLayout@316": [
@@ -107279,6 +107290,7 @@
           "gets"
         ],
         "xdgDirs@552": [
+          "for",
           "getXdgDirectory",
           "createDirectoryIfMissing"
         ],

@@ -48148,12 +48148,12 @@
     "ruby/homebrew_ruby": {
       "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": {
         "cmd_args@59": "Defensive Guards",
-        "command@42": "Defensive Guards",
+        "command@42": "Parameter Forwarders",
         "command_name@32": "Defensive Guards",
         "dev_cmd?@45": "Defensive Guards",
         "initialize@69": "Defensive Guards",
-        "parser@51": "Stateful Encapsulated Methods",
-        "ruby_cmd?@48": "Stateful Encapsulated Methods",
+        "parser@51": "Interface Declarations",
+        "ruby_cmd?@48": "Interface Declarations",
         "run@77": "Interface Declarations",
         "run@84": "Interface Declarations"
       },

@@ -48148,12 +48148,12 @@
     "ruby/homebrew_ruby": {
       "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": {
         "cmd_args@59": 0,
-        "command@42": 2,
+        "command@42": 1,
         "command_name@32": 0,
-        "dev_cmd?@45": 1,
+        "dev_cmd?@45": 0,
         "initialize@69": 1,
         "parser@51": 0,
-        "ruby_cmd?@48": 1,
+        "ruby_cmd?@48": 0,
         "run@77": 0,
         "run@84": 0
       },

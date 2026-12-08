@@ -216,17 +216,16 @@
   "haskell": {
     "families": {
       "fn:engine-attributes-to-another-function": 1,
-      "fp:callback-attribution": 3,
       "fp:not-a-call-in-ts": 9,
       "fp:outside-ts-function": 18
     },
     "fn": 1,
-    "fp": 30,
-    "matched_functions": 581,
+    "fp": 27,
+    "matched_functions": 582,
     "parse_failures": 0,
-    "precision_pct": 98.8,
+    "precision_pct": 98.9,
     "recall_pct": 100.0,
-    "tp": 2452
+    "tp": 2456
   },
   "java": {
     "families": {},

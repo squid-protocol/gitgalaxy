@@ -7175,7 +7175,7 @@
         "I/O & Config Routines": 1,
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 5,
-        "State Mutators": 2,
+        "State Mutators": 3,
         "Type Conversions": 1
       },
       "haskell/xmonad_core/src_XMonad_Operations.hs": {

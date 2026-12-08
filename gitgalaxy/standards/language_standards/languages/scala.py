@@ -123,9 +123,9 @@ _SCALA_COLON_ARG = re.compile(
 )
 _SCALA_BRACKET = re.compile(r"[()\[\]{}]")
 # A template or type head with no `=` after it: `object A extends p.B:`, `given p.Ord[Int]:`, `package a.b:`.
-_SCALA_TEMPLATE_HEAD = re.compile(
-    r"(?<![.\w])(?:package|class|object|trait|enum|given|type|extends|with|derives)\b(?:[^=]|=>)*\Z"
-)
+# Searched only past the line's last bare `=`: a `.*` tail on the pattern would rescan the line from every keyword.
+_SCALA_TEMPLATE_HEAD = re.compile(r"(?<![.\w])(?:package|class|object|trait|enum|given|type|extends|with|derives)\b")
+_SCALA_BARE_EQUALS = re.compile(r"=(?!>)")
 _SCALA_LIST_OPEN = re.compile(r"(?:,|(?<![.\w])(?:extends|with|derives))\Z")
 _SCALA_LIST_ITEM = re.compile(r"[ \t]*(?:\)[ \t]*)?,")  # `, p.C:` / `), p.C:`
 _SCALA_NOT_COLON_NAMES = frozenset(_SCALA_NOT_BARE.split("|")) | {"self"}
@@ -156,7 +156,11 @@ def _open_scala_colon_args(text: str) -> str:
             lead = head.rstrip()
             if m.group("lam") or m.group("pat") in _SCALA_NOT_COLON_NAMES or (lead and not lead.endswith(("=", "=>"))):
                 continue
-        if _SCALA_LIST_ITEM.match(head) or _SCALA_TEMPLATE_HEAD.search(_SCALA_PARENT_ARGS.sub("", head)):
+        decl = _SCALA_PARENT_ARGS.sub("", head)
+        after = 0
+        for equals in _SCALA_BARE_EQUALS.finditer(decl):
+            after = equals.end()
+        if _SCALA_LIST_ITEM.match(head) or _SCALA_TEMPLATE_HEAD.search(decl, after):
             continue
         end = line_start
         while end and text[end - 1].isspace():

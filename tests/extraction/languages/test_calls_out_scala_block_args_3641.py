@@ -296,3 +296,8 @@ def test_rewrite_scales_linearly():
 def test_bare_brace_rewrite_scales_linearly(unit):
     rewrite = _RULES["_calls_out_rewrite"]
     assert_scales_linearly(lambda n: rewrite(unit * n), 4000, 16000, what="scala bare brace rewrite")
+
+
+def test_a_long_declaration_line_scales_linearly():
+    rewrite = _RULES["_calls_out_rewrite"]
+    assert_scales_linearly(lambda n: rewrite("given => " * n + "= a.f:\n  x"), 2000, 8000, what="scala template head")

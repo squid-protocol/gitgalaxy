@@ -192,15 +192,6 @@
    "reason": "every SEND MAP follows MOVE LOW-VALUES TO COADM1AO or RECEIVE MAP's clear of COADM1AI (the same storage), and COADM01C writes no length, attribute, colour or highlight byte but ERRMSGC; OPTN008H read one byte on: OPTN008 is never filled (BUILD-MENU-OPTIONS fills options 1-6, CDEMO-ADMIN-OPT-COUNT VALUE 6), so both bytes are low-values and no highlight is sent either way"
   },
   {
-   "id": "97e69ffa92",
-   "op": "CON",
-   "line": 324,
-   "before": "private final Field f274_OPTN009O = Field.alphanumeric(s_COADM1AI, 545, 40, false);",
-   "after": "private final Field f274_OPTN009O = Field.alphanumeric(s_COADM1AI, 545, 41, false);",
-   "verdict": "equivalent",
-   "reason": "every SEND MAP follows MOVE LOW-VALUES TO COADM1AO or RECEIVE MAP's clear of COADM1AI (the same storage), and COADM01C writes no length, attribute, colour or highlight byte but ERRMSGC; OPTN009O is never filled (6 options), so its 40 bytes and the 41st after it (OPTN010L's high byte) are low-values: the same empty field is sent"
-  },
-  {
    "id": "f8ea12a8ee",
    "op": "CON",
    "line": 347,
@@ -372,6 +363,20 @@
    "reason": "without caBack = fill_ the task's COMMAREA object is not written back; for a terminal task that object is not observable (CICS discards it; linked_result drops it), and the RETURN / XCTL COMMAREA is built by out_ from CARDDEMO-COMMAREA"
   },
   {
+   "id": "0a1e1d1a1e",
+   "op": "DEL",
+   "line": 678,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "unreachable",
+   "reason": "the runTask epilogue's caBack.run() runs only when perform(0, 7) returns with the task not ended, and every path of COADM01C ends the task first: MAIN-PARA closes with EXEC CICS RETURN TRANSID (WS-TRANID) COMMAREA (CARDDEMO-COMMAREA) (the port's caBack.run(); returnTransid; throw Goback, so task.ended() holds) or XCTLs (which ends the task), and a failed XCTL or RECEIVE MAP falls through to that RETURN; no GOBACK or STOP RUN exists in the program. Attacked by LINK entries (a 159-byte and a 146-byte exact COMMAREA, a 10-byte raw tail with PF3): the mutant survived each",
+   "tried": [
+    "link-bytes-short-159",
+    "link-bytes-tail-pf3",
+    "link-short-146-first"
+   ]
+  },
+  {
    "id": "366f63ab53",
    "op": "NEG",
    "line": 683,
@@ -478,6 +483,20 @@
    "after": "if (!(performThru[d] == i)) {",
    "verdict": "unreachable",
    "reason": "the scan over outer PERFORMs iterates only when a paragraph that is not its range's last returns inside a nested PERFORM; COADM01C's PERFORMs each name one paragraph (from == thru), MAIN-PARA (runTask's 0-7) always ends in RETURN / XCTL, and the GO TO into PGMIDERR-ERR-PARA ends in its RETURN, so the scan never iterates"
+  },
+  {
+   "id": "159b74c122",
+   "op": "DEL",
+   "line": 903,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "the RETURN's caBack.run() hands the typed DFHCOMMAREA back into the LINK caller's bytes (the tail included), and COADM01C never writes DFHCOMMAREA: the only reference is the source of MOVE DFHCOMMAREA(1:EIBCALEN) TO CARDDEMO-COMMAREA (COADM01C.cbl line 90), so the bytes handed back are the bytes loaded and deleting the hand-back leaves the caller's area as it was; for a terminal task the area is discarded. Attacked through carddemo-adminmenu-linked (typed area, 159- and 146-byte exact areas, a raw 10-byte tail with a PF3 and with option 1): the mutant survived each",
+   "tried": [
+    "link-bytes-short-159",
+    "link-bytes-tail-pf3",
+    "link-short-146-first"
+   ]
   },
   {
    "id": "d88c462bd9",

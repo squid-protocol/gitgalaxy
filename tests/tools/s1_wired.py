@@ -9,8 +9,8 @@ are measured and reported apart:
                  job whose every step runs a modelled utility) and `BatchForge._step_todo` finds no TODO
                  for any of its steps, and the job's flow is not refused (`Step.job_refused`). A job the forge does
                  not generate (a build / runner job, a utility job with an unmodelled step) is NOT wired: it is
-                 counted, with its kind, as a hole. An open SDSF step is counted under its own kind, "sdsf", not the
-                 job's (#10493).
+                 counted, with its kind, as a hole. An open SDSF or FTP step is counted under its own kind, "sdsf" or
+                 "ftp", not the job's (#10493).
   flow_matches   the job's step flow, by the strongest evidence the repo holds for it:
                    answered          an IBM-written answer key names the job (`tests/equivalence/jcl/<case>/scenarios.json`)
                                      and `JclFlow` reproduces every answer on the real member
@@ -72,7 +72,7 @@ class JobS1:
     job: str
     ordinal: int  # the job's position among the file's censused jobs (a file may hold several JOB cards)
     kind: str = ""  # the forge's classification, "" when the forge did not run
-    hole_kind: str = ""  # #10493: the kind of an open step that has one of its own (SDSF)
+    hole_kind: str = ""  # #10493: the kind of an open step that has one of its own (SDSF, FTP)
     no_hole: bool | None = None  # None = not measured
     holes: list[str] = field(default_factory=list)
     flow: str = "not_measured"  # one of FLOW_STATES

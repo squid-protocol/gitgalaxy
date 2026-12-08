@@ -1972,6 +1972,7 @@
         "hcv1pl01"
       ],
       "issue": 10483,
+      "fixed_by": "#10502",
       "refused_by_name": false,
       "new_class": false,
       "summary": "A porting rule named a generated class the ticket's project did not have. Rule 8 writes DISPLAY as Sysout.display(...) (batch/Sysout.java), but a CICS-only project got no batch package, so a model-written port either failed to compile on the import or left DISPLAY out and differed on SYSOUT (the Blind 1 model leg, #8372). Fix: Sysout, CobolAbend and MainframeClock are generated for every project with a program."

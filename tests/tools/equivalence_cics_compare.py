@@ -206,6 +206,8 @@ def _link_as_compared(e: dict[str, Any]) -> dict[str, Any]:
         out = {"event": "LINK", "program": e.get("program") or e.get("target")}
         if e.get("area") is not None:
             out.update({"length": e.get("length"), "area": e["area"]})
+        if "commarea_error" in e:  # #10580: an unreadable COMMAREA fails the LINK too
+            out["commarea_error"] = e["commarea_error"]
         return out
     return e
 
@@ -373,7 +375,11 @@ def compare_events(
             for name in sorted(set(cc) | set(jc)):
                 if cc.get(name) != jc.get(name):
                     bad.append({"field": f"containers.{name}", "cobol": cc.get(name), "java": jc.get(name)})
-        for part in ("screen", "commarea"):
+        parts = ("screen", "commarea")
+        if "commarea_error" in j:  # #10580: never equal, whatever the COBOL area holds (even nothing)
+            bad.append({"field": "commarea", "cobol": c.get("commarea"), "java": j["commarea_error"]})
+            parts = ("screen",)
+        for part in parts:
             cv, jv = c.get(part) or {}, j.get(part) or {}
             same = (
                 _same_commarea if part == "commarea" or (exact_bytes and c["event"] == "SEND-MAP") else _same_loose

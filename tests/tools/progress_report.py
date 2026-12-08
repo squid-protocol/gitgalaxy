@@ -98,8 +98,9 @@ SOURCES = {
     "fresh": "docs/language_status/estate_journey/journey.json, tests/cobol_mainframe/trials.json, "
     "docs/language_status/estate4_candidates.json (count only)",
     "system": "S0: the estate's JCL jobs (estate_size.py jcl_jobs); S1: s1_wired.py (tests/fixtures/s1_wired.json, "
-    "no_hole and flow_matches); S2: s2_job_proofs.py (tests/fixtures/s2_job_proofs.json, passing job cases in "
-    "tests/equivalence/jobs/*.json intersected with the JCL census); S3 and S4 are not measured yet (#8888)",
+    "no_hole and flow_matches); S2: s2_job_proofs.py (tests/fixtures/s2_job_proofs.json, per JCL job: its steps and "
+    "every step before them equal in a job case of tests/equivalence/jobs/*.json and unequal in none, intersected "
+    "with the JCL census); S3 and S4 are not measured yet (#8888)",
 }
 
 
@@ -147,8 +148,8 @@ def system_ladder(
 ) -> dict[str, Any]:
     """An estate's S ladder (#8888): each JCL job at its highest measured level (S2 > S1 > S0).
 
-    `proven` holds real census JCL jobs proven by passing job cases (`s2_job_proofs.py`); a written job case alone
-    moves nothing. `wired` holds S1-wired job names (or count) from `s1_wired.py`, or None when not measured.
+    `proven` holds real census JCL jobs whose steps a job case proved (`s2_job_proofs.py`, per job since #10496); a
+    written job case alone moves nothing. `wired` holds S1-wired job names (or count) from `s1_wired.py`, or None when not measured.
     `jobs` None: not measured."""
     proven_list = sorted(set(proven or []))
     proven_set = set(proven_list)

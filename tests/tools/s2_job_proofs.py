@@ -5,7 +5,11 @@ Runs the committed multi-step job cases (`tests/equivalence/jobs/*.json`, `"kind
 `tests/tools/equivalence.py run <case>` and records which real JCL jobs (intersected with each estate's
 census from `s1_wired.py`) have a passing chain proof in `tests/fixtures/s2_job_proofs.json`.
 
-A written job case alone counts nothing on the S ladder; only a recorded passing proof moves a job to S2.
+A written job case alone counts nothing on the S ladder; only a recorded proof moves a job to S2. S2 is per JCL
+job (definition_of_done.md, #10496): a job case credits job J when every step of J, and every step before J's last
+step, ran equal on both sides (a step IBM itself bypasses after an `ibm_stops` step of J counts as IBM's outcome). A
+later job's refusal does not take J's credit away (the nightly: TRANIDX stops at IDC1646I, POSTTRAN still counts),
+while a job with a step that ran and was not equal in ANY case is not credited at all.
 Synthetic variant names (e.g. `CREASTMT-FORGED`, `POSTTRAN-INTCALC`) that are not in the estate's JCL
 census are recorded in `cases` for traceability but never inflate `proven_jobs`.
 
@@ -27,6 +31,8 @@ TOOLS = Path(__file__).resolve().parent
 REPO = TOOLS.parents[1]
 sys.path.insert(0, str(TOOLS))
 sys.path.insert(0, str(REPO))
+
+import equivalence_gdg  # noqa: E402  (each step's JCL job, as the job runner names it)
 
 JOB_CASES = REPO / "tests" / "equivalence" / "jobs"
 CASES_DIR = REPO / "tests" / "equivalence"
@@ -58,27 +64,71 @@ def discover_job_cases(jobs_dir: Path = JOB_CASES, cases_dir: Path = CASES_DIR) 
                 "job": str(data.get("job") or path.stem),
                 "declared_jobs": sorted(declared),
                 "steps": len(steps),
+                "step_cases": [str(s["case"]) for s in steps],
+                "step_jobs": equivalence_gdg.job_names({**data, "job": data.get("job") or path.stem}),
             }
         )
     return out
+
+
+def jobs_from_report(info: dict[str, Any], report: dict[str, Any]) -> tuple[list[str], list[str]]:
+    """(proven, failed) JCL jobs of one job case's `report.json` (#10496).
+
+    A job is proven when each of its steps ran equal (`ok`, not `model_only` / `cobol_only`) or was bypassed by IBM's
+    own stop of that job (`ibm_stop.not_reached`), and every step before its last step ran equal (the hand-offs it
+    reads). A job is failed when one of its own steps ran and was not equal. A step that never ran is neither."""
+    cases: list[str] = list(info.get("step_cases") or [])
+    jobs: list[str] = list(info.get("step_jobs") or [])
+    if not cases or len(cases) != len(jobs):
+        return [], []
+    stop = report.get("ibm_stop") or {}
+    bypassed = {(str(stop.get("job")), str(n)) for n in stop.get("not_reached") or []}
+    ran = list(report.get("steps") or [])
+    status: list[str] = []  # per declared step: "ok", "bad", "ibm" (bypassed by IBM's stop) or "none" (never ran)
+    k = 0
+    for case, job in zip(cases, jobs):
+        if (job, case) in bypassed:
+            status.append("ibm")
+        elif k < len(ran) and ran[k].get("case") == case:
+            st = ran[k]
+            k += 1
+            good = bool(st.get("ok")) and not st.get("model_only") and not st.get("cobol_only")
+            status.append("ok" if good else "bad")
+        else:
+            status.append("none")
+    proven: list[str] = []
+    failed: list[str] = []
+    for job in dict.fromkeys(jobs):
+        idx = [i for i, j in enumerate(jobs) if j == job]
+        if any(status[i] == "bad" for i in idx):
+            failed.append(job)
+            continue
+        if all(status[i] in ("ok", "ibm") for i in range(idx[-1] + 1)):
+            proven.append(job)
+    return sorted(proven), sorted(failed)
 
 
 def proven_jobs_by_estate(
     case_results: list[dict[str, Any]],
     census_by_estate: dict[str, set[str]] | None = None,
 ) -> dict[str, list[str]]:
-    """Aggregate passing job cases to sorted unique real census JCL job names per estate."""
+    """Real census JCL jobs proven per estate: every job a case proves (its `proven_jobs`; a row without them counts
+    its `declared_jobs` only when the whole case passed), less any job that failed in any case of the estate."""
     by_estate: dict[str, set[str]] = {}
+    failed: dict[str, set[str]] = {}
     for row in case_results:
-        if not row.get("passed"):
-            continue
         estate = str(row["corpus"])
-        jobs = set(row.get("declared_jobs") or [])
+        failed.setdefault(estate, set()).update(row.get("failed_jobs") or [])
+        if "proven_jobs" in row:
+            jobs = set(row.get("proven_jobs") or [])
+        else:
+            jobs = set(row.get("declared_jobs") or []) if row.get("passed") else set()
         if census_by_estate is not None and estate in census_by_estate:
             jobs &= census_by_estate[estate]
         if jobs:
             by_estate.setdefault(estate, set()).update(jobs)
-    return {estate: sorted(names) for estate, names in sorted(by_estate.items())}
+    out = {estate: sorted(names - failed.get(estate, set())) for estate, names in sorted(by_estate.items())}
+    return {estate: names for estate, names in out.items() if names}
 
 
 def _head_commit() -> str:
@@ -113,21 +163,41 @@ def run_job_case(case_info: dict[str, Any], work_dir: Path, corpora: Path | None
     verdict = "ERROR"
     steps_passed = 0
     proven = False
+    rep: dict[str, Any] = {}
     if report_path.is_file():
         rep = json.loads(report_path.read_text(encoding="utf-8"))
         proven = bool(rep.get("proven"))
         verdict = "PROVEN" if proven else "NOT_PROVEN"
         steps_passed = sum(1 for st in (rep.get("steps") or []) if st.get("ok"))
     passed = proc.returncode == 0 and (proven if report_path.is_file() else True)
-    return {
+    return result_row(case_info, rep if report_path.is_file() else None, passed, verdict, steps_passed)
+
+
+def result_row(
+    case_info: dict[str, Any], rep: dict[str, Any] | None, passed: bool, verdict: str, steps_passed: int
+) -> dict[str, Any]:
+    """One case's recorded row: the case verdict plus the JCL jobs it proves and fails (`jobs_from_report`)."""
+    row: dict[str, Any] = {
         "case": case_info["case"],
         "corpus": case_info["corpus"],
         "declared_jobs": case_info["declared_jobs"],
         "steps": case_info["steps"],
-        "steps_passed": steps_passed if report_path.is_file() else (case_info["steps"] if passed else 0),
+        "steps_passed": steps_passed if rep is not None else (case_info["steps"] if passed else 0),
         "verdict": verdict,
         "passed": passed,
     }
+    if rep is None:  # no report: the whole case's verdict is all there is
+        row["proven_jobs"] = list(case_info["declared_jobs"]) if passed else []
+        row["failed_jobs"] = [] if passed else list(case_info["declared_jobs"])
+        return row
+    proven, failed = jobs_from_report(case_info, rep)
+    if passed:  # a proven case proves its own name too (a synthetic variant's, filtered later by the census)
+        proven = sorted(set(proven) | set(case_info["declared_jobs"]))
+    row["proven_jobs"] = proven
+    row["failed_jobs"] = failed
+    row["not_reached"] = list((rep.get("ibm_stop") or {}).get("not_reached") or [])
+    row["stopped"] = [f"{st.get('case')}: {st['stopped']}" for st in rep.get("steps") or [] if st.get("stopped")]
+    return row
 
 
 def load(path: Path = RECORD) -> dict[str, list[str]]:
@@ -191,7 +261,8 @@ def main(argv: list[str] | None = None) -> int:
         for info in all_cases:
             res = run_job_case(info, Path(tmp), corpora=args.corpora)
             status = "PASS" if res["passed"] else "FAIL"
-            print(f"[{status}] {res['case']} ({res['verdict']}, {res['steps_passed']}/{res['steps']} steps)")
+            print(f"[{status}] {res['case']} ({res['verdict']}, {res['steps_passed']}/{res['steps']} steps; "
+                  f"jobs proven {res['proven_jobs']}, failed {res['failed_jobs']})")  # fmt: skip
             results.append(res)
 
     payload = build_payload(results, census)

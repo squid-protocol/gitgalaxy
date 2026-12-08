@@ -6,21 +6,21 @@
         "jobs": 55,
         "not_measured": 0,
         "tested": 55,
-        "no_hole": 37,
+        "no_hole": 39,
         "holes_by_kind": {
           "application": 2,
           "build": 6,
           "db2-sql": 1,
           "ftp": 1,
           "runner": 2,
-          "utility": 6
+          "utility": 4
         },
         "flow_matches": 55,
         "flow": {
           "answered": 9,
           "modelled_no_tests": 46
         },
-        "wired_both": 37
+        "wired_both": 39
       },
       "census_jobs": [
         "ACCTFILE",
@@ -94,6 +94,8 @@
         "DEFGDGB",
         "DEFGDGD",
         "DISCGRP",
+        "DUSRSECJ",
+        "ESDSRRDS",
         "INTCALC",
         "INTRDRJ1",
         "INTRDRJ2",

@@ -24,12 +24,18 @@ PROG = """       IDENTIFICATION DIVISION.
 CLOSE = " /F CICSAWSA,'CEMT SET FIL(CARDDAT ) CLO'\n"
 
 
-def _forge(decks: list[str], dds: list[dict] = DDS, programs: tuple = ("POSTIT", "SDSF"), **sdsf) -> BatchForge:
+def _forge(
+    decks: list[str], dds: list[dict] = DDS, programs: tuple = ("POSTIT", "SDSF"), beside: bool = False, **sdsf
+) -> BatchForge:
     steps = [{"step": f"S{n}", "ordinal": n, "line": n, "program": p} for n, p in enumerate(programs, 1)]
     at = programs.index("SDSF") + 1
     steps[at - 1].update(sdsf)
+    jobs = [{"file": FILE, "job": "OPSJOB", "steps": steps}]
+    if beside:  # #10492: a utility job is generated only in an estate that has an application job
+        run = {"step": "RUN", "ordinal": 1, "line": 1, "program": "POSTIT"}
+        jobs.append({"file": "jcl/APP.jcl", "job": "APPJOB", "steps": [run]})
     sections = {
-        "job_steps": {"facts": [{"file": FILE, "job": "OPSJOB", "steps": steps}]},
+        "job_steps": {"facts": jobs},
         "job_dds": {"facts": [{"file": FILE, "ordinal": at, "proc_step": None, **d} for d in dds]},
         "job_sysin": {
             "facts": [{"file": FILE, "ordinal": at, "proc_step": None, "dd": "ISFIN", "body": b} for b in decks]
@@ -138,12 +144,13 @@ def test_only_an_sdsf_step_has_its_own_hole_kind():
 
 
 def test_an_open_sdsf_step_is_its_own_hole_kind_not_utility(tmp_path):
-    """#10493, scanned from JCL: a refused SDSF step counts under "sdsf", a modelled one leaves only its job's kind (the
-    scan must carry ISFIN for that), and a compile job that issues one stays a build."""
+    """#10493, scanned from JCL: a refused SDSF step counts under "sdsf", a modelled one leaves no hole (the scan must
+    carry ISFIN for that), and a compile job that issues one stays a build."""
     deck = "//ISFIN DD *\n /S CICSAWSA\n/*\n"
     shut = "//ISFIN DD *\n /F CICSAWSA,'CEMT SET FIL(CARDDAT ) CLO'\n/*\n"
     for rel, text in {
         "cbl/HELLO.cbl": PROG,
+        "jcl/APP.jcl": "//APPJOB   JOB (A),'X'\n//RUN      EXEC PGM=HELLO\n",
         "jcl/SHUT.jcl": f"//SHUTJOB  JOB (A),'X'\n//CMD      EXEC PGM=SDSF\n{shut}",
         "jcl/OPS.jcl": f"//OPSJOB   JOB (A),'X'\n//CMD      EXEC PGM=SDSF\n{deck}",
         "jcl/CMP.jcl": f"//CMPJOB   JOB (A),'X'\n//COB      EXEC PGM=IGYCRCTL\n//CMD      EXEC PGM=SDSF\n{deck}",
@@ -158,6 +165,24 @@ def test_an_open_sdsf_step_is_its_own_hole_kind_not_utility(tmp_path):
     assert {j.job: (j.kind, j.no_hole, j.hole_kind) for j in result.jobs} == {
         "OPSJOB": ("utility", False, "sdsf"),
         "CMPJOB": ("build", False, ""),
-        "SHUTJOB": ("utility", False, ""),
+        "SHUTJOB": ("utility", True, ""),
+        "APPJOB": ("application", True, ""),
     }
-    assert result.counts()["holes_by_kind"] == {"build": 1, "sdsf": 1, "utility": 1}
+    assert result.counts()["holes_by_kind"] == {"build": 1, "sdsf": 1}
+
+
+@pytest.mark.parametrize(("deck", "method"), [(CLOSE, "ended"), (" /S CICSAWSA\n", "utility")])
+def test_an_sdsf_only_job_is_generated(deck, method):
+    """#10493: SDSF is a modelled utility, so its job is generated; a refused deck is a named utility step in it."""
+    forge = _forge([deck], programs=("SDSF",), beside=True)
+    assert (forge.jobs[0].kind, forge.jobs[0].forged) == ("utility", True)
+    assert f'steps.{method}("S1"' in forge.sources()[("base_pkg", "batch")][forge.jobs[0].cls]
+    assert not _forge([deck], programs=("SDSF",)).jobs[0].forged  # no application job in the estate (#10492)
+
+
+def test_a_step_refused_after_its_deck_was_read_does_not_end_rc_0():
+    """A later refusal (a symbolic in-stream deck inside the PROC) leaves the commands read but the step not run."""
+    forge = _forge([CLOSE])
+    _sdsf(forge).refused = "has an in-stream deck inside its PROC that holds symbols (not substituted here)"
+    assert _sdsf(forge).operator_commands
+    assert 'steps.utility("S2"' in _tasklet(forge)

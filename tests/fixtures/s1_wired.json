@@ -6,19 +6,19 @@
         "jobs": 55,
         "not_measured": 0,
         "tested": 55,
-        "no_hole": 13,
+        "no_hole": 29,
         "holes_by_kind": {
           "application": 3,
           "build": 6,
           "runner": 2,
-          "utility": 31
+          "utility": 15
         },
         "flow_matches": 55,
         "flow": {
           "answered": 9,
           "modelled_no_tests": 46
         },
-        "wired_both": 13
+        "wired_both": 29
       },
       "census_jobs": [
         "ACCTFILE",
@@ -78,11 +78,20 @@
         "XREFFILE"
       ],
       "wired_jobs": [
+        "ACCTFILE",
         "CBEXPORT",
         "CBIMPORT",
         "CBPAUP0J",
+        "COMBTRAN",
         "CREASTMT",
+        "DALYREJS",
+        "DEFCUST",
+        "DEFGDGB",
+        "DEFGDGD",
+        "DISCGRP",
         "INTCALC",
+        "INTRDRJ1",
+        "INTRDRJ2",
         "LOADPADB",
         "MNTTRDB2",
         "POSTTRAN",
@@ -90,7 +99,14 @@
         "READCARD",
         "READCUST",
         "READXREF",
-        "WAITSTEP"
+        "REPTFILE",
+        "SORTTEST",
+        "TCATBALF",
+        "TRANCATG",
+        "TRANIDX",
+        "TRANTYPE",
+        "WAITSTEP",
+        "XREFFILE"
       ]
     },
     "cics-async-api-credit-card-application-example": {

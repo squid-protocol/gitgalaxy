@@ -2330,7 +2330,7 @@ expect = ["app.rb:main -> greeter.rb:initialize"]
 id = "CALL-RB-148"
 kind = "call"
 title = "unscoped Const.new inside a module, a nearer file has a class of the same name in another module"
-shape = "call:const+lexical-scope+no-parens"
+shape = "call:new+no-parens"
 status = "supported"
 expect = ["lib/app.rb:main -> far/alpha.rb:initialize"]
 [case.files]

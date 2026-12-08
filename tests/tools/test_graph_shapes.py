@@ -1103,7 +1103,78 @@ def test_apex_text_that_only_looks_like_a_call_has_no_shape():
     assert _apex_keys(source) == []
 
 
+def _haskell_keys(source):
+    pytest.importorskip("tree_sitter_language_pack")
+    return [s.key for s in sorted(miner.haskell_shapes(source), key=lambda s: (s.line, s.span or s.anchor))]
+
+
+def test_haskell_import_forms_have_their_own_shapes():
+    source = (
+        b"import A\nimport B (b)\nimport C hiding (c)\nimport qualified D as E\nimport F qualified\n"
+        b'import "p" G\nimport {-# SOURCE #-} H\nimport safe I\nimport J\n  ( j )\n#ifdef X\nimport K\n#endif\n'
+    )
+    assert _haskell_keys(source) == [
+        "import:module",
+        "import:module+list",
+        "import:module+hiding",
+        "import:qualified+as",
+        "import:qualified-post",
+        "import:module+package",
+        "import:module+source",
+        "import:module+safe",
+        "import:module+list+multiline",
+        "import:module+in-cpp",
+    ]
+
+
+def test_haskell_call_heads_and_the_scopes_that_hold_them():
+    source = (
+        b"a n = f n\nb n = M.g n\nc n = Box n\nd n = Box { size = n }\ne n = f $ n\nh = f . g\ni m = f <$> m\n"
+        b"j x y = x `f` y\nk n = do\n  act\n  v <- M.act\n  pure v\nl n\n  | f n = 1\nm = \\x -> f x\n"
+        b"o n = p\n  where p = f n\nq n = let p = f n in p\ninstance S T where\n  s x = f x\n"
+        b"t (view f -> v) = v\nu n = f\n  n\n"
+    )
+    assert _haskell_keys(source) == [
+        "call:name",
+        "call:qualified",
+        "call:constructor",
+        "call:record",
+        "call:dollar",
+        "call:composed",
+        "call:composed",
+        "call:operator-arg",
+        "call:infix",
+        "call:do-action+in-do",
+        "call:do-action+in-do",
+        "call:name+in-do",
+        "call:name+in-guard",
+        "call:name+in-lambda",
+        "call:name+in-where",
+        "call:name+in-let",
+        "call:name+in-instance",
+        "call:name",  # a view pattern is an expression inside a pattern
+        "call:name+multiline",
+    ]
+
+
+def test_haskell_text_that_only_looks_like_a_call_has_no_shape():
+    source = (
+        b"{-# INLINE f #-}\nmodule A (T (..), f) where\n-- f 1\n{- g $ 2 -}\ndata T a = T (Maybe a) deriving (Show)\n"
+        b'f :: Maybe a -> [Either a Int] -> IO ()\nf (Just x) (y : _) = "h 1 $ 2"\nx <+> Box y = y\n'
+        b"g v = v\nk r = do\n  p <- act\n  r\n  p\n"
+    )
+    assert _haskell_keys(source) == ["call:do-action+in-do"]  # `act`; the bound `r` and `p` are values
+
+
+def test_a_literate_haskell_file_is_read_without_its_prose():
+    bird = b"Call f x here.\n\n> import A\n> g y = f y\n"
+    latex = b"Call f x here.\n\\begin{code}\nimport A\ng y = f y\n\\end{code}\nmore prose f x\n"
+    assert _haskell_keys(bird) == _haskell_keys(latex) == ["import:module", "call:name"]
+    assert [s.line for s in miner.haskell_shapes(latex)] == [3, 4]
+
+
 CALL_FIXTURES = {
+    "haskell": b"f n = g n\nh = do\n  M.act\n  a `b` c\n  d $ e\n",
     "apex": b"class P {\n  void f() {\n    g();\n    a.b();\n    a.b().c();\n    new G(1);\n    this.g();\n  }\n}\n",
     "fortran": b"subroutine f\n  call g\n  x = h(1)\n  call a%b()\nend\n",
     "tcl": b"proc f {} {\n    g\n    set a [h]\n    ns::i\n    $o j\n    k; l\n}\n",
@@ -1215,6 +1286,10 @@ def test_ruby_words_that_are_not_counted_are_named(tmp_path):
 
 # Every import and decorator form the extractors key, per language: one head token each.
 HEAD_FIXTURES = {
+    "haskell": (
+        b"import A\nimport B (b)\nimport C hiding (c)\nimport qualified D as E\nimport F qualified\n"
+        b'import "p" G\nimport {-# SOURCE #-} H\nimport safe I\n-- import J\n'
+    ),
     "apex": (
         b"class P {\n  void f(String n) {\n    Type.forName('A');\n    TYPE.FORNAME('B');\n"
         b"    type.forname('C');\n    System.Type.forName('D');\n    Type.forName('', 'E');\n"
@@ -1371,6 +1446,12 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
         ("javascript", b"x = import.meta.url;\n", "import/meta_property", "`import.meta` loads no module"),
         ("javascript", b"require.resolve('a');\n", "require/member_expression", "`require` is named, not called"),
         ("typescript", b"import A = B.C;\n", "import/import_alias", "a namespace alias loads no module"),
+        (
+            "haskell",
+            b'foreign import ccall "m" c_m :: Int -> IO ()\n',
+            "import/foreign_import",
+            "a foreign import binds a foreign symbol: it loads no module",
+        ),
         ("dart", b"var part = 1;\n", "part/initialized_identifier", "`part` is a name here, not a directive"),
         (
             "dart",

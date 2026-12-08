@@ -1,0 +1,96 @@
+{
+ "format": "det-sweep-coverage/2",
+ "scenarios": 2,
+ "paragraphs": {
+  "covered": 5,
+  "live": 16
+ },
+ "branches": {
+  "covered": 10,
+  "total": 48
+ },
+ "uncovered": {
+  "paragraphs": [
+   "GET-CURRENT-TIMESTAMP:249",
+   "RETURN-TO-PREV-SCREEN:273",
+   "RECEIVE-BILLPAY-SCREEN:306",
+   "UPDATE-ACCTDAT-FILE:377",
+   "READ-CXACAIX-FILE:408",
+   "STARTBR-TRANSACT-FILE:441",
+   "READPREV-TRANSACT-FILE:472",
+   "ENDBR-TRANSACT-FILE:501",
+   "WRITE-TRANSACT-FILE:510",
+   "CLEAR-CURRENT-SCREEN:552",
+   "INITIALIZE-ALL-FIELDS:560"
+  ],
+  "branches": [
+   "107:true",
+   "112:false",
+   "125:WHEN@126",
+   "125:WHEN@128",
+   "125:WHEN@136",
+   "125:OTHER",
+   "129:true",
+   "129:false",
+   "158:WHEN@159",
+   "169:false",
+   "173:WHEN@174",
+   "173:WHEN@178",
+   "173:OTHER",
+   "197:true",
+   "198:true",
+   "198:false",
+   "208:true",
+   "210:true",
+   "210:false",
+   "275:true",
+   "275:false",
+   "356:WHEN@357",
+   "356:OTHER",
+   "387:WHEN@388",
+   "387:WHEN@390",
+   "387:OTHER",
+   "420:WHEN@421",
+   "420:WHEN@423",
+   "420:OTHER",
+   "451:WHEN@452",
+   "451:WHEN@454",
+   "451:OTHER",
+   "484:WHEN@485",
+   "484:WHEN@487",
+   "484:OTHER",
+   "522:WHEN@523",
+   "522:WHEN@533",
+   "522:OTHER",
+   "paragraph:GET-CURRENT-TIMESTAMP",
+   "paragraph:RETURN-TO-PREV-SCREEN",
+   "paragraph:RECEIVE-BILLPAY-SCREEN",
+   "paragraph:UPDATE-ACCTDAT-FILE",
+   "paragraph:READ-CXACAIX-FILE",
+   "paragraph:STARTBR-TRANSACT-FILE",
+   "paragraph:READPREV-TRANSACT-FILE",
+   "paragraph:ENDBR-TRANSACT-FILE",
+   "paragraph:WRITE-TRANSACT-FILE",
+   "paragraph:CLEAR-CURRENT-SCREEN",
+   "paragraph:INITIALIZE-ALL-FIELDS"
+  ]
+ },
+ "inputs": {
+  "case": "a574d4f71e57ba730cef9ee7e1947c1ab4ae55401be09b48603ba00839dd6db5",
+  "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
+  "harness": "7ff115e108ade7ea134b777f47e67944a9da0bfd476830453528e6bd7a131b68",
+  "oracle": "4c8280098c9d2cc3a64d332bf95add83fc29053e08deceb4cdd911b8ea165a3a",
+  "components": {
+   "harness": {
+    "harness:cics": "2b9abd4a470328abe99664e752889df4abc5efdbdf7db163d3749eeb9c1db4a3",
+    "harness:core": "10f260350d74bbe5161b643a15343061c21800f57b1bcade32b71ae71f6ae678"
+   },
+   "oracle": {
+    "oracle:cics-stub": "c285a28195d430a065adcc2819616cfb3414b754eb0212ffb032620777133380",
+    "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
+    "oracle:le": "46468dd6f770792423212cec6fc5680aaaed969607d92ce1c0ec773ab1aa5394"
+   }
+  }
+ },
+ "measured_at": "d82e45e6f4b0d483622c6a7897b378b9ca858d9b"
+}

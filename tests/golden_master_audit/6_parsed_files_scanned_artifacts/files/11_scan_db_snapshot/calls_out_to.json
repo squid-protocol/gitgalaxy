@@ -105947,10 +105947,8 @@
         "inlineListToJira@84": [
           "fmap"
         ],
-        "mathInlines@294": [
-          "texMathToInlines"
-        ],
         "mathToJira@289": [
+          "texMathToInlines",
           "return"
         ],
         "pandocToJira@65": [
@@ -107146,12 +107144,6 @@
         "isRoot@233": [
           "asks"
         ],
-        "libTs@681": [
-          "mapM",
-          "filter",
-          "allFiles",
-          "libFileName"
-        ],
         "listCabalFiles@662": [
           "map",
           "filter",
@@ -107160,9 +107152,6 @@
         "listFiles@670": [
           "getDirectoryContents",
           "filterM"
-        ],
-        "maybe@537": [
-          "traverse"
         ],
         "mkProc@788": [
           "hPutStrLn",
@@ -107233,6 +107222,10 @@
           "runReaderT"
         ],
         "shouldCompile@679": [
+          "mapM",
+          "filter",
+          "allFiles",
+          "libFileName",
           "getModTime",
           "srcFileName",
           "binFileName",
@@ -107302,7 +107295,9 @@
           "pure"
         ],
         "xmEnvDirs@531": [
-          "Directories"
+          "Directories",
+          "maybe",
+          "traverse"
         ],
         "xmessage@463": [
           "xfork",
@@ -107322,12 +107317,6 @@
           "show",
           "recompile",
           "executeFile"
-        ],
-        "forever@254": [
-          "io",
-          "nextEvent",
-          "rrUpdate",
-          "getEvent"
         ],
         "grab@452": [
           "io",
@@ -107466,7 +107455,11 @@
           "startupHook",
           "xrrQueryExtension",
           "when",
-          "isJust"
+          "isJust",
+          "forever",
+          "nextEvent",
+          "rrUpdate",
+          "getEvent"
         ],
         "mpred@320": [
           "Just",
@@ -107499,9 +107492,6 @@
         ],
         "skip@443": [
           "return"
-        ],
-        "traverse_@453": [
-          "asks"
         ],
         "usage@89": [
           "unlines"
@@ -107672,9 +107662,6 @@
           "allocNamedColor",
           "defaultColormap",
           "defaultScreen"
-        ],
-        "io@710": [
-          "asks"
         ],
         "isClient@618": [
           "withWindowSet",
@@ -107873,6 +107860,7 @@
         ],
         "restart@707": [
           "broadcastMessage",
+          "asks",
           "when",
           "catchIO",
           "executeFile"

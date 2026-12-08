@@ -7118,7 +7118,7 @@
         "Defensive Guards": 3,
         "Generic / Templated Code": 4,
         "Parameter Forwarders": 9,
-        "State Mutators": 5
+        "State Mutators": 4
       },
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": {
         "Callbacks & Closures": 3,
@@ -7166,7 +7166,7 @@
         "Generic / Templated Code": 12,
         "Interface Declarations": 3,
         "Parameter Forwarders": 4,
-        "State Mutators": 26
+        "State Mutators": 24
       },
       "haskell/xmonad_core/src_XMonad_Main.hs": {
         "Compute Cores": 2,
@@ -7174,7 +7174,7 @@
         "I/O & Config Routines": 1,
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 5,
-        "State Mutators": 4,
+        "State Mutators": 2,
         "Type Conversions": 1
       },
       "haskell/xmonad_core/src_XMonad_Operations.hs": {
@@ -7184,7 +7184,7 @@
         "Generic / Templated Code": 4,
         "Interface Declarations": 3,
         "Parameter Forwarders": 8,
-        "State Mutators": 11,
+        "State Mutators": 10,
         "Type Conversions": 10
       },
       "haskell/xmonad_core/tests_Instances.hs": {

@@ -3396,6 +3396,87 @@ def fortran_shapes(source: bytes) -> list[Shape]:
     return shapes
 
 
+# ------------------------------------------------------------------------------------------------ apex
+
+_APEX_CALLS = ("method_invocation", "object_creation_expression", "explicit_constructor_invocation")
+
+
+def _apex_type_loader(node: Any) -> bool:
+    """`Type.forName` / `System.Type.forName` in any letter case: the language's one load form."""
+    receiver = node.child_by_field_name("object")
+    return _text(node.child_by_field_name("name")).lower() == "forname" and "".join(
+        _text(receiver).split()
+    ).lower() in ("type", "system.type")
+
+
+def _apex_import(node: Any) -> tuple[str, str] | None:
+    """(shape key, the class name) of a `Type.forName` whose arguments are string literals, else None."""
+    arguments = node.child_by_field_name("arguments")
+    given = [c for c in arguments.named_children if "comment" not in c.type] if arguments is not None else []
+    if not _apex_type_loader(node) or len(given) not in (1, 2) or any(c.type != "string_literal" for c in given):
+        return None
+    names = [_text(c)[1:-1] for c in given]
+    features = {"namespaced"} if len(names) == 2 else set()
+    if "." in names[-1]:
+        features.add("dotted")
+    return _key("import", "forname", features), names[-1]
+
+
+def _apex_call(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """Java's call shapes plus Apex's own contexts: triggers, property accessors, `System.runAs`, SOQL binds, `?.`."""
+    key, name = _java_call(node, ancestors)
+    head, *features = key.split("+")
+    found = set(features)
+    above = {a.type for a in ancestors}
+    if "accessor_declaration" in above:
+        found.discard("in-field-init")
+        found.add("in-accessor")
+    elif "trigger_declaration" in above and not found - {"multiline", "type-args"}:
+        found.add("in-trigger")
+    if "run_as_statement" in above:
+        found.add("in-run-as")
+    if "bound_apex_expression" in above:
+        found.add("soql-bind")
+    if any(c.type == "safe_navigation_operator" for c in node.children):
+        found.add("safe-nav")
+    return _key("call", head.partition(":")[2], found), name
+
+
+def apex_shapes(source: bytes) -> list[Shape]:
+    """Calls, `new`, constructor chaining and `Type.forName`. DML, SOQL, annotations and the `{...}` initialiser of a
+    platform collection or an array's `new T[n]` call nothing."""
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "apex")
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+    for node, ancestors in _walk(root):
+        if node.type not in _APEX_CALLS:
+            continue
+        line = node.start_point[0] + 1
+        if node.type == "method_invocation":
+            load = _apex_import(node)
+            if load is not None:
+                found.append(Shape(load[0], import_shape(load[1]), line, anchor=_span(node)))
+        key, name = _apex_call(node, ancestors)
+        row = (node.child_by_field_name("arguments") or node).start_point[0]
+        found.append(Shape(key, shape_family(lines[row], name), line, _span(node)))
+    return found
+
+
+def _apex_reason(node: Any, parent: Any) -> str:
+    """Why a `forName` word heads no import, or UNSEEN."""
+    if parent.type != "method_invocation" or parent.child_by_field_name("name") != node:
+        return "`forName` is named, not called"
+    if not _apex_type_loader(parent):
+        return "a `forName` of another receiver loads no class"
+    arguments = parent.child_by_field_name("arguments")
+    if any(c.type != "string_literal" for c in arguments.named_children if "comment" not in c.type):
+        return "an argument is not a string literal: no class is named"
+    return "UNSEEN"
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -3425,6 +3506,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
         (".f", ".F", ".f90", ".F90", ".f77", ".for", ".fpp", ".f95", ".f03", ".f08", ".f18", ".ftn"),
         fortran_shapes,
     ),
+    "apex": ((".cls", ".trigger"), apex_shapes),
 }
 
 
@@ -3441,6 +3523,7 @@ TAGS_QUERIES = {
     "rust": ("rust",),
     "php": ("php",),
     "lua": ("lua",),
+    "apex": ("apex",),
 }
 _TAGS_CALLS = ("reference.call", "reference.class")  # not reference.type / reference.implementation: no call
 
@@ -3487,6 +3570,8 @@ def _skip_reason(node: Any, lang: str) -> str:
         name = _text(node.child_by_field_name("method"))
         if name in _RB_KEYWORDS:
             return f"`{name}` is not counted as a call"
+    if lang == "apex" and node.type == "local_variable_declaration":
+        return "a declared variable's type is not a call"
     return "UNSEEN"
 
 
@@ -3544,6 +3629,7 @@ _HEAD_WORDS = {
     "solidity": frozenset({"import"}),
     "tcl": _TCL_LOADS,
     "fortran": frozenset({"use", "include", "#include", "submodule"}),
+    "apex": frozenset({"forname"}),  # an annotation is metadata, never a decorator: `@` is not a head word
     "scheme": frozenset({"import", "use-modules", "define-module", "require", *_SCM_LOADS}),
 }
 # words that are a name, not a keyword: they head an import only as the thing called
@@ -3577,6 +3663,10 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
         if lang == "tcl":
             if node.type == "simple_word" and _text(node) in words and _tcl_runs(node, ancestors):
                 found.append((_text(node), node, ancestors))
+            continue
+        if lang == "apex":  # case-blind, and only the loader's name
+            if node.type == "identifier" and _text(node).lower() in words:
+                found.append((_text(node).lower(), node, ancestors))
             continue
         if lang == "fortran":  # case-blind: a keyword leaf, or a name spelled like one
             word = _text(node).lower() if node.type == "identifier" or not node.is_named else ""
@@ -3727,6 +3817,8 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return _tcl_reason(node, ancestors)
     if lang == "fortran":
         return _ftn_reason(word, node, ancestors)
+    if lang == "apex":
+        return _apex_reason(node, parent)
     if lang == "shell":
         command = ancestors[-2] if parent.type == "command_name" else parent
         after = [c for c in command.named_children if c.start_byte >= node.end_byte]

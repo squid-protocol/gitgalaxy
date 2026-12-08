@@ -1756,6 +1756,12 @@
       "fsharp/giraffe_web/HttpContextExtensions.fs": [
         "fcall:fsharp/giraffe_web/Helpers.fs"
       ],
+      "fsharp/giraffe_web/HttpStatusCodeHandlers.fs": [
+        "fcall:fsharp/giraffe_web/Core.fs"
+      ],
+      "fsharp/giraffe_web/RequestLimitation.fs": [
+        "fcall:fsharp/giraffe_web/Core.fs"
+      ],
       "fsharp/giraffe_web/Routing.fs": [
         "fcall:fsharp/giraffe_web/Helpers.fs",
         "import:fsharp/giraffe_web/FormatExpressions.fs"

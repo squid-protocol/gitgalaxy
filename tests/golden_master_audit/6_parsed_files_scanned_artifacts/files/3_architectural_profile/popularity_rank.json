@@ -1718,7 +1718,7 @@
     "fsharp/giraffe_web": {
       "fsharp/giraffe_web/Auth.fs": 0,
       "fsharp/giraffe_web/ComputationExpressions.fs": 0,
-      "fsharp/giraffe_web/Core.fs": 0,
+      "fsharp/giraffe_web/Core.fs": 2,
       "fsharp/giraffe_web/Csrf.fs": 0,
       "fsharp/giraffe_web/DateTimeExtensions.fs": 0,
       "fsharp/giraffe_web/EndpointRouting.fs": 0,

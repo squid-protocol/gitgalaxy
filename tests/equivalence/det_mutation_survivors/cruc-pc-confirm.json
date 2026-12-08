@@ -4059,18 +4059,6 @@
    ]
   },
   {
-   "id": "5180ea696c",
-   "op": "LIT",
-   "line": 651,
-   "before": "DetCics.subfields(sub13, \"NAMEOUT\", f21_NAMEOUTL, f24_NAMEOUTA, null, null, CS);",
-   "after": "DetCics.subfields(sub13, \"XAMEOUT\", f21_NAMEOUTL, f24_NAMEOUTA, null, null, CS);",
-   "verdict": "equivalent",
-   "reason": "f21_NAMEOUTL, f24_NAMEOUTA: never holds a cursor (-1) or an attribute byte on any path; the name registers nothing (subfield-unset)",
-   "tried": [
-    "subfield-unset"
-   ]
-  },
-  {
    "id": "4ef50fe57f",
    "op": "DEL",
    "line": 653,
@@ -4104,18 +4092,6 @@
    "reason": "f147_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "00b5e8e6e4",
-   "op": "LIT",
-   "line": 655,
-   "before": "DetCics.subfields(sub13, \"MSG2\", f31_MSG2L, f34_MSG2A, null, null, CS);",
-   "after": "DetCics.subfields(sub13, \"XSG2\", f31_MSG2L, f34_MSG2A, null, null, CS);",
-   "verdict": "equivalent",
-   "reason": "f31_MSG2L, f34_MSG2A: never holds a cursor (-1) or an attribute byte on any path; the name registers nothing (subfield-unset)",
-   "tried": [
-    "subfield-unset"
    ]
   },
   {
@@ -4188,42 +4164,6 @@
    "reason": "line 669 follows an unconditional `if (true) throw new Goback();`: it is never reached (dead-after-throw)",
    "tried": [
     "dead-after-throw"
-   ]
-  },
-  {
-   "id": "f286a99fd7",
-   "op": "LIT",
-   "line": 691,
-   "before": "DetCics.subfields(sub17, \"SUMNAME\", f46_SUMNAMEL, f49_SUMNAMEA, null, null, CS);",
-   "after": "DetCics.subfields(sub17, \"XUMNAME\", f46_SUMNAMEL, f49_SUMNAMEA, null, null, CS);",
-   "verdict": "equivalent",
-   "reason": "f46_SUMNAMEL, f49_SUMNAMEA: never holds a cursor (-1) or an attribute byte on any path; the name registers nothing (subfield-unset)",
-   "tried": [
-    "subfield-unset"
-   ]
-  },
-  {
-   "id": "a1363e5a9a",
-   "op": "LIT",
-   "line": 693,
-   "before": "DetCics.subfields(sub17, \"SUMAMT\", f51_SUMAMTL, f54_SUMAMTA, null, null, CS);",
-   "after": "DetCics.subfields(sub17, \"XUMAMT\", f51_SUMAMTL, f54_SUMAMTA, null, null, CS);",
-   "verdict": "equivalent",
-   "reason": "f51_SUMAMTL, f54_SUMAMTA: never holds a cursor (-1) or an attribute byte on any path; the name registers nothing (subfield-unset)",
-   "tried": [
-    "subfield-unset"
-   ]
-  },
-  {
-   "id": "1a2d152e28",
-   "op": "LIT",
-   "line": 695,
-   "before": "DetCics.subfields(sub17, \"MSG3\", f56_MSG3L, f59_MSG3A, null, null, CS);",
-   "after": "DetCics.subfields(sub17, \"XSG3\", f56_MSG3L, f59_MSG3A, null, null, CS);",
-   "verdict": "equivalent",
-   "reason": "f56_MSG3L, f59_MSG3A: never holds a cursor (-1) or an attribute byte on any path; the name registers nothing (subfield-unset)",
-   "tried": [
-    "subfield-unset"
    ]
   },
   {

@@ -240,18 +240,6 @@
    ]
   },
   {
-   "id": "63efebbc7c",
-   "op": "CON",
-   "line": 82,
-   "before": "private final Field f16_NAMEO = Field.alphanumeric(s_PCM1I, 15, 15, false);",
-   "after": "private final Field f16_NAMEO = Field.alphanumeric(s_PCM1I, 15, 16, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: dead window: no reachable statement or runtime reader reads NAMEO or bytes 15-30 of PCM1I (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
    "id": "997033bb78",
    "op": "CON",
    "line": 84,
@@ -1740,18 +1728,6 @@
    ]
   },
   {
-   "id": "d50a60e48b",
-   "op": "LIT",
-   "line": 589,
-   "before": "DetCics.subfields(sub8, \"MSG1\", f8_MSG1L, f11_MSG1A, null, null, CS);",
-   "after": "DetCics.subfields(sub8, \"XSG1\", f8_MSG1L, f11_MSG1A, null, null, CS);",
-   "verdict": "equivalent",
-   "reason": "f8_MSG1L, f11_MSG1A: never holds a cursor (-1) or an attribute byte on any path; the name registers nothing (subfield-unset)",
-   "tried": [
-    "subfield-unset"
-   ]
-  },
-  {
    "id": "45fe54a356",
    "op": "CON",
    "line": 593,
@@ -1809,42 +1785,6 @@
    "reason": "line 603 follows an unconditional `if (true) throw new Goback();`: it is never reached (dead-after-throw)",
    "tried": [
     "dead-after-throw"
-   ]
-  },
-  {
-   "id": "01115b2c35",
-   "op": "LIT",
-   "line": 626,
-   "before": "DetCics.subfields(sub13, \"NAMEOUT\", f21_NAMEOUTL, f24_NAMEOUTA, null, null, CS);",
-   "after": "DetCics.subfields(sub13, \"XAMEOUT\", f21_NAMEOUTL, f24_NAMEOUTA, null, null, CS);",
-   "verdict": "equivalent",
-   "reason": "f21_NAMEOUTL, f24_NAMEOUTA: never holds a cursor (-1) or an attribute byte on any path; the name registers nothing (subfield-unset)",
-   "tried": [
-    "subfield-unset"
-   ]
-  },
-  {
-   "id": "23e1daa636",
-   "op": "LIT",
-   "line": 628,
-   "before": "DetCics.subfields(sub13, \"AMT\", f26_AMTL, f29_AMTA, null, null, CS);",
-   "after": "DetCics.subfields(sub13, \"XMT\", f26_AMTL, f29_AMTA, null, null, CS);",
-   "verdict": "equivalent",
-   "reason": "f26_AMTL, f29_AMTA: never holds a cursor (-1) or an attribute byte on any path; the name registers nothing (subfield-unset)",
-   "tried": [
-    "subfield-unset"
-   ]
-  },
-  {
-   "id": "61df94ba8a",
-   "op": "LIT",
-   "line": 630,
-   "before": "DetCics.subfields(sub13, \"MSG2\", f31_MSG2L, f34_MSG2A, null, null, CS);",
-   "after": "DetCics.subfields(sub13, \"XSG2\", f31_MSG2L, f34_MSG2A, null, null, CS);",
-   "verdict": "equivalent",
-   "reason": "f31_MSG2L, f34_MSG2A: never holds a cursor (-1) or an attribute byte on any path; the name registers nothing (subfield-unset)",
-   "tried": [
-    "subfield-unset"
    ]
   },
   {

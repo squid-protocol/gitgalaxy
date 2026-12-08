@@ -38,6 +38,9 @@ import java.util.regex.Pattern;
  * <li>DEFINE GENERATIONDATAGROUP catalogs a base (LIMIT 1..255, [NO]SCRATCH, [NO]EMPTY) that holds no generation
  * here; DELETE or REPRO of a base is refused.</li>
  * </ul>
+ * One refusal can be lifted by a caller that states it ({@code run(..., Set.of("IDC1646I"))}, #10496), and the outcome
+ * is then ASSUMED, never IBM's statement (register F4): a key whose record overflows RECORDSIZE keeps the first pointers
+ * that fit, in base order, and BLDINDEX ends with code 4; {@code Result.assumed} names it. By default it is refused.
  * The oracle is this model, not z/OS: docs/language_status/register/F6.md lists what it assumes.
  *
  * <p>{@code main} is the test driver: {@code Idcams spec-file}, a line protocol (see {@link #main}).
@@ -102,7 +105,7 @@ public final class Idcams {
         }
     }
 
-    /** An alternate index over the cluster {@code relate}; only whether BLDINDEX has built it is state. */
+    /** An alternate index over the cluster {@code relate}; the state is whether BLDINDEX built it (and keep). */
     public static final class Aix extends Entry {
         public final String relate;
         public final int keyLen;
@@ -112,6 +115,8 @@ public final class Idcams {
         public final boolean unique;
         public boolean upgrade = true;
         public boolean built;
+        /** Pointers kept per alternate key under the ASSUMED IDC1646I outcome (#10496); 0 = all. */
+        public int keep;
 
         public Aix(String name, String relate, int keyLen, int keyOff, int avg, int max, boolean unique) {
             super(name);
@@ -128,6 +133,7 @@ public final class Idcams {
             Aix a = new Aix(name, relate, keyLen, keyOff, avg, max, unique);
             a.upgrade = upgrade;
             a.built = built;
+            a.keep = keep;
             return a;
         }
     }
@@ -211,6 +217,8 @@ public final class Idcams {
         public Map<String, Entry> catalog;
         public Map<String, Sequential> datasets;
         public List<String> log;
+        /** Outcomes that are ASSUMED, not IBM's: a caller must not count them as proven. */
+        public List<String> assumed;
     }
 
     // ---------------------------------------------------------------------------------------------- parsing
@@ -565,6 +573,8 @@ public final class Idcams {
         int lastcc;
         int maxcc;
         final List<String> log = new ArrayList<>();
+        Set<String> assume = Set.of();
+        final List<String> assumed = new ArrayList<>();
 
         Step(Map<String, Entry> cat, Map<String, Object> dds) {
             for (Map.Entry<String, Entry> e : cat.entrySet()) {
@@ -965,14 +975,26 @@ public final class Idcams {
                     + "the outcome is not modelled)");
             }
             int need = AIX_HEADER + aix.keyLen + pointer * busiest;
+            int cc = 0;
             if (need > aix.max) {
-                throw new Refused("the IDCAMS BLDINDEX record for the busiest key needs " + need
-                    + " bytes, over RECORDSIZE maximum " + aix.max
-                    + " (IDC1646I: IBM keeps the pointers that fit and states no condition code or which pointers; "
-                    + "the outcome is not modelled)");
+                int keep = Math.floorDiv(aix.max - AIX_HEADER - aix.keyLen, pointer);
+                if (!assume.contains("IDC1646I") || keep < 1) { // no pointer fits: nothing to assume
+                    throw new Refused("the IDCAMS BLDINDEX record for the busiest key needs " + need
+                        + " bytes, over RECORDSIZE maximum " + aix.max
+                        + " (IDC1646I: IBM keeps the pointers that fit and states no condition code or which pointers; "
+                        + "the outcome is not modelled)");
+                }
+                aix.keep = keep;
+                cc = 4;
+                long over = groups.values().stream().filter(n -> n > keep).count();
+                String note = "ASSUMED IDC1646I " + aix.name + ": " + over + " keys over RECORDSIZE maximum " + aix.max
+                    + ", the first " + keep + " pointers of each kept in base order, condition code 4 "
+                    + "(not IBM's statement, not proven)";
+                assumed.add(note);
+                log.add(note);
             }
             aix.built = true;
-            end(0, "BLDINDEX " + aix.name + ": " + base.records.size() + " records, " + groups.size() + " keys");
+            end(cc, "BLDINDEX " + aix.name + ": " + base.records.size() + " records, " + groups.size() + " keys");
         }
 
         /** A REPRO endpoint: a Sequential, a Cluster as its records (a path reads as a Sequential), or a Dummy output. */
@@ -1163,7 +1185,17 @@ public final class Idcams {
         }
         List<byte[]> out = new ArrayList<>(b.records);
         out.sort((x, y) -> cmpKey(slice(x, a.keyOff, a.keyLen), slice(y, a.keyOff, a.keyLen)));
-        return out;
+        if (a.keep == 0) {
+            return out;
+        }
+        List<byte[]> kept = new ArrayList<>();
+        Map<String, Integer> seen = new HashMap<>();
+        for (byte[] r : out) {
+            if (seen.merge(hex(slice(r, a.keyOff, a.keyLen)), 1, Integer::sum) <= a.keep) {
+                kept.add(r);
+            }
+        }
+        return kept;
     }
 
     /**
@@ -1172,8 +1204,17 @@ public final class Idcams {
      * argument is changed: the step's effect is in the {@link Result}.
      */
     public static Result run(String sysin, Map<String, Entry> catalog, Map<String, Object> dds) {
+        return run(sysin, catalog, dds, Set.of());
+    }
+
+    /** {@code run} with the refusals named in {@code assume} (only IDC1646I) replaced by their ASSUMED outcome. */
+    public static Result run(String sysin, Map<String, Entry> catalog, Map<String, Object> dds, Set<String> assume) {
+        if (!Set.of("IDC1646I").containsAll(assume)) {
+            throw new IllegalArgumentException("no assumed outcome for " + assume);
+        }
         List<Stmt> stmts = parse(sysin);
         Step st = new Step(catalog, dds);
+        st.assume = assume;
         st.run(stmts);
         Result r = new Result();
         r.rc = st.maxcc;
@@ -1182,6 +1223,7 @@ public final class Idcams {
         r.catalog = st.catalog;
         r.datasets = st.seqs;
         r.log = st.log;
+        r.assumed = st.assumed;
         return r;
     }
 
@@ -1215,7 +1257,7 @@ public final class Idcams {
     /**
      * The test driver. The spec file has one line per item, blank-separated fields:
      * {@code CLUSTER name indexed(1|0) keyLen keyOff avg max hexrecords|-}, {@code SEQ dd lrecl disp hexrecords|-},
-     * {@code VSAM dd cluster}, {@code DUMMY dd}, {@code SYSOUT dd}, and {@code STEP deck-file}: the steps run in order, each against the catalog the step
+     * {@code VSAM dd cluster}, {@code ASSUME message}, {@code DUMMY dd}, {@code SYSOUT dd}, and {@code STEP deck-file}: the steps run in order, each against the catalog the step
      * before left, with the DDs as stated. Per step it prints {@code RC rc lastcc maxcc} or {@code REFUSED message},
      * then {@code LOG}, {@code CAT}, {@code DS} and {@code PATH} lines. {@code RESET} starts a new scenario (an empty catalog
      * and no DDs) and prints {@code --}.
@@ -1223,6 +1265,7 @@ public final class Idcams {
     public static void main(String[] args) throws IOException {
         Map<String, Entry> catalog = new LinkedHashMap<>();
         Map<String, Object> dds = new LinkedHashMap<>();
+        Set<String> assume = new HashSet<>();
         StringBuilder out = new StringBuilder();
         for (String line : Files.readAllLines(Path.of(args[0]), StandardCharsets.UTF_8)) {
             String[] f = line.trim().split(" +");
@@ -1244,7 +1287,9 @@ public final class Idcams {
                 case "VSAM" -> dds.put(f[1], new Vsam(f[2]));
                 case "DUMMY" -> dds.put(f[1], new Dummy());
                 case "SYSOUT" -> dds.put(f[1], new Sysout());
+                case "ASSUME" -> assume.add(f[1]);
                 case "RESET" -> {
+                    assume.clear();
                     catalog = new LinkedHashMap<>();
                     dds = new LinkedHashMap<>();
                     out.append("--\n");
@@ -1252,7 +1297,7 @@ public final class Idcams {
                 default -> {
                     String sysin = Files.readString(Path.of(f[1]), StandardCharsets.UTF_8);
                     try {
-                        Result r = run(sysin, catalog, dds);
+                        Result r = run(sysin, catalog, dds, assume);
                         out.append("RC ").append(r.rc).append(' ').append(r.lastcc).append(' ').append(r.maxcc)
                             .append('\n');
                         for (String l : r.log) {
@@ -1294,7 +1339,8 @@ public final class Idcams {
         }
         if (e instanceof Aix a) {
             return "AIX " + a.name + " " + a.relate + " " + a.keyLen + " " + a.keyOff + " " + a.avg + " " + a.max + " "
-                + a.unique + " " + a.upgrade + " " + a.built;
+                + a.unique + " " + a.upgrade + " " + a.built
+                + (a.keep > 0 ? " ASSUMED-KEEP " + a.keep : "");
         }
         if (e instanceof Gdg g) {
             return "GDG " + g.name + " " + g.limit + " " + g.scratch + " " + g.empty;

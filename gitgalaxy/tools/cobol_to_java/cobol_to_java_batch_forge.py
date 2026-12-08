@@ -67,7 +67,7 @@ BUILD_PROGRAMS = frozenset({
     "ITPENTER", "ITPLL", "IEBUPDTE", "AMBLIST", "IKJEFT1A",
 })  # fmt: skip
 # #10493: SDSF in batch issues the commands of its ISFIN. The one shape modelled is a MODIFY asking a CICS region to
-# open, close, enable or disable one file (register J2): CEMT's minimum abbreviations, as in `CEMT SET FIL(X) CLO`.
+# open, close, enable or disable one file (register X79): CEMT's minimum abbreviations, as in `CEMT SET FIL(X) CLO`.
 SDSF = frozenset({"SDSF"})
 _SDSF_FILE_STATE = re.compile(
     r"/(?:F|MODIFY) +[A-Z0-9$@#]{1,8}, *'CEMT +SET +FI(?:L|LE)?\( *[A-Z0-9$@#]{1,8} *\) *"
@@ -605,7 +605,7 @@ class BatchForge:
     def _sdsf_refusal(self, unit: tuple, ordinal: int, st: Step) -> str | None:
         """#10493: an SDSF step is modelled only while every command of its one in-stream ISFIN asks a CICS region to
         open, close, enable or disable a file: that changes who may use the file and none of its records, and the
-        migrated job has no region to ask (register J2, assumed). Every other command, panel or output dataset is
+        migrated job has no region to ask (register X79, assumed). Every other command, panel or output dataset is
         refused by name."""
         if st.parm:
             return f"codes PARM={st.parm}, which is not modelled"

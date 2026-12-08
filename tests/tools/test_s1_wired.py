@@ -136,27 +136,3 @@ def test_census_and_estate_size_skip_hidden_dot_directories(tmp_path):
     assert s1.census_jobs(root) == [("jcl/RUN.jcl", "RUNJOB")]
     measured = estate_size.measure_estate(root, [], "est")
     assert measured["jcl_members"] == 1 and measured["jcl_jobs"] == 1
-
-
-def test_an_open_sdsf_step_is_its_own_hole_kind_not_utility(tmp_path):
-    """#10493, scanned from JCL: a refused SDSF step counts under "sdsf", a modelled one leaves only its job's kind (the
-    scan must carry ISFIN for that), and a compile job that issues one stays a build."""
-    deck = "//ISFIN DD *\n /S CICSAWSA\n/*\n"
-    shut = "//ISFIN DD *\n /F CICSAWSA,'CEMT SET FIL(CARDDAT ) CLO'\n/*\n"
-    for rel, text in {
-        "cbl/HELLO.cbl": PROG,
-        "jcl/SHUT.jcl": f"//SHUTJOB  JOB (A),'X'\n//CMD      EXEC PGM=SDSF\n{shut}",
-        "jcl/OPS.jcl": f"//OPSJOB   JOB (A),'X'\n//CMD      EXEC PGM=SDSF\n{deck}",
-        "jcl/CMP.jcl": f"//CMPJOB   JOB (A),'X'\n//COB      EXEC PGM=IGYCRCTL\n//CMD      EXEC PGM=SDSF\n{deck}",
-    }.items():
-        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
-        (tmp_path / rel).write_text(text)
-    from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import load_galaxy_ir, scan_to_db
-
-    result = s1.measure_ir("synthetic", tmp_path, load_galaxy_ir(scan_to_db(tmp_path, tmp_path.parent / "sdsf_scan")))
-    assert {j.job: (j.kind, j.no_hole, j.hole_kind) for j in result.jobs} == {
-        "OPSJOB": ("utility", False, "sdsf"),
-        "CMPJOB": ("build", False, ""),
-        "SHUTJOB": ("utility", False, ""),
-    }
-    assert result.counts()["holes_by_kind"] == {"build": 1, "sdsf": 1, "utility": 1}

@@ -224,7 +224,19 @@ def test_a_recorded_first_run_is_complete_and_consistent():
         assert set(scan["fail"]) <= set(pinned), lv["name"]
         tr = fr["translate"]
         assert tr["whole"] + tr["holes"] + tr["refused"] == tr["programs"], lv["name"]
+    for lv in plan["levels"]:
+        now = lv.get("latest_translate")
+        if now:  # development data beside the first-time number (rule 5): it adds up, and it never replaces first_run
+            assert lv["first_run"], lv["name"]
+            assert now["whole"] + now["holes"] + now["refused"] == now["programs"], lv["name"]
+            assert 0 <= now["translated"] <= now["statements"], lv["name"]
+            assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", now["date"]), lv["name"]
+            assert now["date"] >= lv["first_run"]["date"], lv["name"]
+            assert re.fullmatch(r"[0-9a-f]{7,40}", now["engine"]) and re.fullmatch(r"v\d+\.\d+\.\d+", now["key"])
     out = pr.estate_levels(plan, {"horrors": pinned})
+    assert {lv["name"]: lv.get("latest_translate") for lv in out} == {
+        lv["name"]: lv.get("latest_translate") for lv in plan["levels"]
+    }
     assert {lv["name"]: lv["first_run"]["date"] for lv in out if lv["first_run"]} == {
         lv["name"]: lv["first_run"]["date"] for lv in recorded
     }
@@ -394,7 +406,7 @@ def test_the_cics_to_java_readmes_carry_no_hand_written_status_number():
     for rel in READMES:
         text = (REPO / rel).read_text(encoding="utf-8")
         if rel == "README.md":
-            text = _section(text, "## Automated CICS to Java", "\n## ")
+            text = _section(text, "## CICS to Java, built on the scanner", "\n## ")
             # the CICS tile of the hero table (the other tiles are the scanner's numbers, not this status)
             tiles = re.findall(r"<td[^>]*>.*?</td>", (REPO / rel).read_text(encoding="utf-8"), flags=re.S)
             text += "\n".join(t for t in tiles if "CICS" in t)

@@ -117,7 +117,11 @@ def census_jobs(root: Path) -> list[tuple[str, str]]:
 
     out: list[tuple[str, str]] = []
     members = sorted(
-        p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in JCL_EXT and ".git" not in p.parts
+        p
+        for p in root.rglob("*")
+        if p.is_file()
+        and p.suffix.lower() in JCL_EXT
+        and not any(part.startswith(".") for part in p.relative_to(root).parts[:-1])
     )
     for f in members:
         rel = f.relative_to(root).as_posix()

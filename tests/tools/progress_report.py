@@ -372,6 +372,7 @@ def estate_levels(plan: dict[str, Any], baseline: dict[str, Any]) -> list[dict[s
                 "pass": sum(1 for h in hs if horrors[h] == "PASS"),
                 "next": [c["name"] for c in cons if c not in built],
                 "first_run": lv.get("first_run"),
+                "latest_translate": lv.get("latest_translate"),
                 "programs": (lv.get("members_at_pin") or {}).get("cobol", 0),
                 "jobs": (lv.get("members_at_pin") or {}).get("jcl", 0),
             }

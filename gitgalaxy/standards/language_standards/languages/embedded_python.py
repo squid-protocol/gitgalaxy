@@ -116,7 +116,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch (Control Flow / Branching)
-        # Decisions and logical jumps. EXCLUDES raise (bailout_hits).
+        # Decisions and logical jumps. EXCLUDES raise (Error Exits).
         "branch": re.compile(
             r"\b(?:if|elif|for|while)\b|\belse\b(?=[ \t]*:)"  # #9624: ternary `else` is not a decision
             # #8034: `match`/`case` are soft keywords: count only the statement (line start, a subject,
@@ -144,7 +144,7 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 3. structural_boundaries (Structural Keywords)
-        # Structural boundaries. EXCLUDES: _private (encapsulation) and Final (freeze_hits).
+        # Structural boundaries. EXCLUDES: _private (encapsulation) and Final (Immutability).
         "structural_boundaries": re.compile(
             r"\b(def|class|return|import|from|as|with|pass|continue|break|yield|await|assert|del|global|nonlocal|type)\b"
         ),
@@ -167,7 +167,7 @@ DEFINITION: dict[str, Any] = {
         "safety": re.compile(
             r"\b(try|assert|machine\.WDT|isinstance|issubclass|hasattr|alloc_emergency_exception_buf)\b|\bexcept\s+(?!(?:Base)?Exception\b)[A-Za-z_]\w*"
         ),
-        # 7. safety_neg: safety_bypasses (Unsafe Constructs: swallowed errors, wildcard imports, blocking sleeps)
+        # 7. safety_bypasses (Unsafe Constructs: swallowed errors, wildcard imports, blocking sleeps)
         # Bare excepts and blocking the event loop (detrimental in embedded async).
         # #8010: `pass` counts only as `except ...: pass` (the python twin); a bare `pass` is structural.
         "safety_bypasses": re.compile(
@@ -271,7 +271,7 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 19. decorators (Decorators / Annotations)
-        # Generic decorators. (Specific ASM/Viper optimizations moved to heat_triggers/inline_asm).
+        # Generic decorators. (Specific ASM/Viper optimizations moved to Metaprogramming/inline_asm).
         "decorators": re.compile(
             r"^[ \t]*@(?!(?:micropython\.viper|micropython\.asm|micropython\.native))[\w.]+",
             re.M,

@@ -111,12 +111,36 @@ def leg_walls(jobs_by_run: list[list[dict]]) -> dict[tuple[str, str, int], list[
     return out
 
 
+# full-suite-gate.yml drops ubuntu-latest 3.12 from nightly/post-merge main runs (#5953),
+# so its history bucket is empty; fall back to ubuntu-latest 3.11 on the same OS (#10425).
+HISTORY_FALLBACK_PY: dict[tuple[str, str], str] = {
+    ("ubuntu-latest", "3.12"): "3.11",
+}
+
+
+def _seen_walls(
+    os_name: str, py: str, splits: int, history: dict[tuple[str, str, int], list[float]] | None
+) -> list[float]:
+    """Measured walls for `(os_name, py, splits)`, using `HISTORY_FALLBACK_PY` for legs omitted from main runs."""
+    hist = history or {}
+    exact = hist.get((os_name, py, splits), [])
+    if len(exact) >= HISTORY_MIN_OBS:
+        return exact
+    fb_py = HISTORY_FALLBACK_PY.get((os_name, py))
+    if fb_py is not None:
+        fb = hist.get((os_name, fb_py, splits), [])
+        if len(fb) >= HISTORY_MIN_OBS:
+            return fb
+    return exact
+
+
 def step_floor(os_name: str, py: str, splits: int, history: dict[tuple[str, str, int], list[float]] | None) -> int:
     """The lowest step cap (minutes) the planner writes for a leg at `splits` parts; 0 when it has nothing to go on.
 
-    The worst wall is the measured one with HISTORY_MIN_OBS or more observations, else SLOWEST_SEEN_MIN's.
-    gate_leg_margin's `--replan` asks this too, so the report and the plan cannot disagree (#10204)."""
-    seen = (history or {}).get((os_name, py, splits), [])
+    The worst wall is the measured one with HISTORY_MIN_OBS or more observations (falling back to sibling Python
+    versions on the same OS), else SLOWEST_SEEN_MIN's. gate_leg_margin's `--replan` asks this too, so the report
+    and the plan cannot disagree (#10204, #10425)."""
+    seen = _seen_walls(os_name, py, splits, history)
     worst = max(seen) if len(seen) >= HISTORY_MIN_OBS else SLOWEST_SEEN_MIN.get((os_name, py), 0)
     return math.ceil(worst + GATE_MIN_MARGIN_MIN + GATE_MARGIN_SLACK_MIN) if worst else 0
 
@@ -124,9 +148,10 @@ def step_floor(os_name: str, py: str, splits: int, history: dict[tuple[str, str,
 def split_wall(os_name: str, py: str, splits: int, history: dict[tuple[str, str, int], list[float]] | None) -> float:
     """The measured worst wall (minutes) that says whether `splits` parts are too few; 0 with nothing measured.
 
-    HISTORY_MIN_OBS or more observations at `splits` speak for themselves. Otherwise the walls measured at more parts
-    imply `worst x parts / splits` (#10235). SLOWEST_SEEN_MIN is never read here: the table splits nothing."""
-    seen = (history or {}).get((os_name, py, splits), [])
+    HISTORY_MIN_OBS or more observations at `splits` (or a sibling Python on the same OS) speak for themselves.
+    Otherwise the walls measured at more parts imply `worst x parts / splits` (#10235). SLOWEST_SEEN_MIN is never
+    read here: the table splits nothing."""
+    seen = _seen_walls(os_name, py, splits, history)
     if len(seen) >= HISTORY_MIN_OBS:
         return max(seen)
     implied = (
@@ -134,7 +159,18 @@ def split_wall(os_name: str, py: str, splits: int, history: dict[tuple[str, str,
         for (o, p, parts), walls in (history or {}).items()
         if (o, p) == (os_name, py) and parts > splits and len(walls) >= HISTORY_MIN_OBS
     )
-    return max(implied, default=0.0)
+    exact_implied = max(implied, default=0.0)
+    if exact_implied > 0.0:
+        return exact_implied
+    fb_py = HISTORY_FALLBACK_PY.get((os_name, py))
+    if fb_py is None:
+        return 0.0
+    fb_implied = (
+        max(walls) * parts / splits
+        for (o, p, parts), walls in (history or {}).items()
+        if (o, p) == (os_name, fb_py) and parts > splits and len(walls) >= HISTORY_MIN_OBS
+    )
+    return max(fb_implied, default=0.0)
 
 
 def load_history(runs: int = HISTORY_RUNS) -> dict[tuple[str, str, int], list[float]]:
@@ -168,11 +204,13 @@ def smoke_plan(durations: dict[str, float], waiting: int | None = None) -> dict:
     return {"matrix": {"group": list(range(1, n + 1))}, "splits": n, "timeout": t}
 
 
-def e2e_plan(durations: dict[str, float], waiting: int | None = None) -> dict:
+def e2e_plan(durations: dict[str, float], waiting: int | None = None, walls: list[float] | None = None) -> dict:
     """{"matrix": {"group": [1..N]}, "splits": N, "timeout": minutes} for the Equivalence E2E shards."""
     cap = sp.pool_cap(E2E_MAX_SHARDS, waiting)
     n = max(1, sp.shards_for(durations, E2E_SETUP_S, E2E_JOBS, E2E_TARGET_S, cap))
     t = sp.timeout_minutes(durations, n, E2E_SETUP_S, E2E_JOBS, E2E_TIMEOUT_FLOOR, E2E_TIMEOUT_CEILING)
+    if walls:
+        t = sp.measured_timeout_minutes(t, walls, floor=E2E_TIMEOUT_FLOOR, ceiling=E2E_TIMEOUT_CEILING)
     return {"matrix": {"group": list(range(1, n + 1))}, "splits": n, "timeout": t}
 
 
@@ -193,7 +231,7 @@ def gate_plan(
         while n < GATE_MAX_PARTS and split_wall(os_name, py, n, history) > SPLIT_ABOVE_MIN:
             n += 1  # measured too slow at n parts: one more part, not a longer cap
         t = sp.timeout_minutes(weight, n, GATE_SETUP_S, JOBS, GATE_TIMEOUT_FLOOR, GATE_TIMEOUT_CEILING)
-        seen = (history or {}).get((os_name, py, n), [])
+        seen = _seen_walls(os_name, py, n, history)
         worst = max(seen) if len(seen) >= HISTORY_MIN_OBS else SLOWEST_SEEN_MIN.get((os_name, py), 0)
         floor = step_floor(os_name, py, n, history)
         margin_floor = floor + STEP_MARGIN_MIN if floor else 0
@@ -218,15 +256,20 @@ def main(argv: list[str] | None = None) -> int:
         "--history-runs",
         type=int,
         default=0,
-        help="--gate: read this many main runs' measured leg walls (0 = off)",
+        help="--gate / --e2e: read this many recent completed runs' measured shard walls (0 = off)",
     )
     args = ap.parse_args(argv)
     try:
         d = load_durations(args.durations or (E2E_DURATIONS if args.e2e else None))
         if args.gate:
             p = gate_plan(d, args.waiting, load_history(args.history_runs) if args.history_runs else None)
+        elif args.e2e:
+            walls = (
+                sp.recent_job_walls("equivalence-e2e.yml", "shard ", args.history_runs) if args.history_runs else None
+            )
+            p = e2e_plan(d, args.waiting, walls)
         else:
-            p = (smoke_plan if args.smoke else e2e_plan)(d, args.waiting)
+            p = smoke_plan(d, args.waiting)
     except sp.PlanError as e:
         print(f"::error::{e}", file=sys.stderr)
         return 1

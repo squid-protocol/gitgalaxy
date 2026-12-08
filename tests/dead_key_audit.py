@@ -280,7 +280,7 @@ ALLOWLIST = {
     "bidi_layout": "Data dataclass field, written by target_as_dict's vars() (port tickets, #3987)",
     "record_charset": "Data dataclass field, written by target_as_dict's vars() (port tickets, #3987)",
     # --- External user-provided data ---
-    "known_programs": "user-provided IR JSON field, documented as external input (terabyte_log_scanner.py)",
+    "known_programs": "user-provided IR JSON field, documented as external input (log_scanner.py)",
     # --- Regex named-capture-group access, not dict keys ---
     # detector.py's _apply_literal_shield/_slice_by_terminator (#1184) read
     # m.group("comment")/m.groupdict().get("comment") -- a re.Match named

@@ -602,6 +602,31 @@ class Gen:
         binary = it.usage in ("BINARY", "COMP-5", "INDEX") and scale == 0 and e.refmod is None
         return O.Leaf("ITEM", scale, not binary)
 
+    def odo_tables(self, it) -> list:
+        """The OCCURS DEPENDING ON tables inside a group item (not the item itself), outermost first."""
+        return [d for d in it.walk() if d is not it and d.depending]
+
+    def length_of(self, e: E.LengthOf) -> str:
+        """LENGTH OF as a BigDecimal expression. IBM (Enterprise COBOL 6.4 Language Reference, LENGTH OF special
+        register): the length of a group holding an OCCURS DEPENDING ON table is that of the occurrences the ODO
+        object holds when the register is read, not the table's maximum. A table's own element (subscripted) and a
+        group without one stay the declared size (#5076)."""
+        it = self.resolve(e.ref)
+        if e.ref.subscripts:
+            return f"BigDecimal.valueOf({it.size})"  # #5076: an element
+        static = it.size * it.occurs
+        tables = self.odo_tables(it) if it.occurs == 1 and not it.depending else []
+        if not tables:
+            return f"BigDecimal.valueOf({static})"
+        if len(tables) > 1:
+            raise Untranslatable(f"LENGTH OF {it.name}: more than one OCCURS DEPENDING ON inside it (not modelled)")
+        t = tables[0]
+        cnt = self.num(E.Parser(E.tokenize(t.depending)).ref())
+        return (
+            f"BigDecimal.valueOf({static}).subtract(BigDecimal.valueOf({t.size})"
+            f".multiply(BigDecimal.valueOf({t.occurs}).subtract({cnt})))"
+        )
+
     def osvs_length(self, e: E.LengthOf) -> int:
         it = self.resolve(e.ref)
         # #5076: TERM-LINES(1) is one element, not the table
@@ -1310,8 +1335,7 @@ class Gen:
             # ARITHMETIC-OSVS: cobc truncates this intermediate (cob_decimal_align, det/osvs.py)
             return f"Cobol.align({v}, {p[1]})" if p is not None else v
         if isinstance(e, E.LengthOf):
-            it = self.resolve(e.ref)
-            return f"BigDecimal.valueOf({it.size if e.ref.subscripts else it.size * it.occurs})"  # #5076: an element
+            return self.length_of(e)
         if isinstance(e, E.Func):
             return self.func(e)
         raise Untranslatable(f"expression {type(e).__name__}")

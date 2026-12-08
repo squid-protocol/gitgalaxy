@@ -226,5 +226,13 @@ Expected JSON Schema:
     print("=" * 75 + "\n")
 
 
+def main_deprecated():
+    print(
+        "DeprecationWarning: 'terabyte-log-scanner' is deprecated and will be removed in a future release; use 'log-scanner' instead.",
+        file=sys.stderr,
+    )
+    main()
+
+
 if __name__ == "__main__":
     main()

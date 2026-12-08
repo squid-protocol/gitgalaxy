@@ -1,50 +1,61 @@
-# 🌌 GitGalaxy: WebGPU Visualizer ([GitGalaxy.io](https://gitgalaxy.io))
+# The gitgalaxy.io site and WebGPU viewer
 
-**A High-Performance, Local-Only 3D Codebase Cartography Engine.**
+[GitGalaxy](../README.md) / **site**
 
-Modern IDEs present code as a flat list of files, masking the true physical weight, fragility, and blast radius of enterprise architecture. GitGalaxy is a forensic visualizer that solves this by mapping repository telemetry into an interactive, real-time 3D universe. 
+This folder holds the static site served at [gitgalaxy.io](https://gitgalaxy.io), including the WebGPU viewer that draws a scan as a 3D map.
 
-This repository houses the standalone WebGPU presentation layer for the [GitGalaxy blAST Engine](https://github.com/squid-protocol/gitgalaxy). By translating raw static analysis into spatial geometry, it instantly exposes hidden architectural bottlenecks, dependency gravity, and each file's Structural Surface Profile (formerly called risk exposure).
+The viewer reads the `<repo>_galaxy_gpu.json` file that `galaxyscope` writes. It does not need your source code.
 
-🔭 **[Launch the Live Interactive Visualizer at GitGalaxy.io](https://gitgalaxy.io/)**
+## In this folder
 
-## 🔭 Architectural Case Studies
+| Folder | What it holds |
+|---|---|
+| [`js/`](js/README.md) | The viewer's rendering code: `main.js` and the modules under `core/` |
+| [`tools/`](tools/README.md) | Browser-side helpers (poster export, performance tiers, screen-reader tree, search) and the blog and gallery build scripts |
+| [`vendor/`](vendor/README.md) | Third-party files (three.js, tween.js, fonts) served from this folder in place of a CDN |
+| [`blog/posts/`](blog/posts/README.md) | One Markdown file per blog post; `tools/build_blog.py` builds the pages in `blog/` |
+| `css/`, `config/` | Stylesheets and the color configuration (`config/colors.js`) |
+| `museum/` | The gallery of pre-scanned repositories the viewer can open |
+| `deploy/`, `DEPLOY.md` | The nginx configuration and the hand-deploy procedure for the server |
 
-The following demonstrations highlight GitGalaxy mapping hyperscale architectures in real-time. *(Click to watch the full analysis on YouTube)*
+`index.html` is the viewer page. `app.py` is the Flask server for the poster checkout and is not needed to view a galaxy.
 
-| **Ruby on Rails** (Network Topology) | **Pandas** (Dependency Gravity) |
+## Videos
+
+Four recorded walkthroughs on YouTube.
+
+| **Ruby on Rails** (network topology) | **Pandas** (dependencies) |
 | :---: | :---: |
 | [![Ruby on Rails Architecture](https://img.youtube.com/vi/XWWSd8LmoCM/maxresdefault.jpg)](https://youtu.be/XWWSd8LmoCM) | [![Pandas Architecture](https://img.youtube.com/vi/uReG4CdP5KI/maxresdefault.jpg)](https://youtu.be/uReG4CdP5KI) |
-| **Kubernetes** (2M LOC Go Monolith) | **Apache Fineract** (Enterprise Java) |
+| **Kubernetes** (Go) | **Apache Fineract** (Java) |
 | [![Kubernetes Architecture](https://img.youtube.com/vi/3ScQCSUBdZw/maxresdefault.jpg)](https://youtu.be/3ScQCSUBdZw) | [![Apache Fineract Architecture](https://img.youtube.com/vi/ycno7VARKWs/maxresdefault.jpg)](https://youtu.be/ycno7VARKWs) |
 
-## 🚀 Engine Capabilities
+## What the viewer does
 
-This isn't a standard charting library; it's a custom-built, hardware-accelerated 3D environment designed for massive scale.
+* **Rendering.** It is built on `three/webgpu` with shaders written in TSL (Three.js Shading Language). Files are drawn as instanced meshes with packed vertex attributes.
+* **Layout.** Functions are placed around their parent file by golden-angle (Fibonacci) spacing in `js/core/data-parser.js`.
+* **Color overlays.** A shader colors each file by one chosen metric of its Structural Surface Profile, such as [Connectivity](https://squid-protocol.github.io/gitgalaxy/08-14-api-exposure/), [Mutation Surface](https://squid-protocol.github.io/gitgalaxy/08-16-state-flux-exposure/), [Complexity Load](https://squid-protocol.github.io/gitgalaxy/08-05-cognitive-load/) or [Civil War](https://squid-protocol.github.io/gitgalaxy/08-12-civil-war/) (tabs against spaces).
+* **Dependencies.** Selecting a file draws its inbound and outbound dependency lines.
 
-* **Next-Gen WebGPU Rendering:** Built on `three/webgpu` with custom TSL (Three.js Shading Language) nodes. It utilizes bit-packed vertex attributes and instanced meshes to render up to 150,000 files simultaneously at a smooth 60FPS, even on mobile GPUs.
-* **Fibonacci Physics & 3D Phyllotaxis:** Files aren't placed randomly. The engine calculates "Orbital Reach" and distributes satellite functions around parent classes using golden-angle mathematics, creating organic, mathematically sound code constellations.
-* **Multi-Dimensional Forensic Metrics:** The UI provides deep telemetry, visually mapping each file's Structural Surface Profile (formerly called risk exposures) derived from our AST-free regex heuristics. Toggle shader-driven color overlays to instantly identify [Connectivity, formerly API Exposure](https://squid-protocol.github.io/gitgalaxy/08-14-api-exposure.md), [Mutation Surface, formerly State Flux](https://squid-protocol.github.io/gitgalaxy/08-16-state-flux-exposure.md), [Complexity Load, formerly Cognitive Load](https://squid-protocol.github.io/gitgalaxy/08-05-cognitive-load.md), and even [Civil War](https://squid-protocol.github.io/gitgalaxy/08-12-civil-war.md) formatting fractures (tabs vs. spaces) across the entire system.
-* **The Structural RAG Graph:** Visualizes the exact deterministic [Knowledge Graph Context](https://squid-protocol.github.io/gitgalaxy/01-06-the-structural-rag-graph.md) that the core engine feeds to downstream AI agents, allowing humans to audit the precise boundaries of their DevSecOps pipelines.
-* **Interactive Dependency Webs:** Navigate the architecture with hyperspace jumps, isolate single components, and toggle global inbound/outbound dependency rings that arc across the galaxy.
+## Local execution
 
-## 🛡️ Local Execution (No Backend)
+Viewing a galaxy needs no backend. A dropped `<repo>_galaxy_gpu.json` is read by the browser's `FileReader` and parsed and rendered in the page. The viewer code does not upload it.
 
-Your code is your business. This visualizer operates under a **client-side-only architecture with no backend**. 
+## Getting started
 
-When you drop a `your_repo_galaxy_gpu.json` state dump into the interface, **absolutely zero data is transmitted to any server**. All parsing, rendering, data refraction, and spatial calculations happen entirely locally in your browser's memory.
+To view your own repository on gitgalaxy.io:
 
-## 🛠️ Getting Started & Local Development
+1. Install the engine with `pip install gitgalaxy`.
+2. Scan your repository with `galaxyscope /path/to/your/repo`.
+3. Drop the resulting `<repo>_galaxy_gpu.json` onto [gitgalaxy.io](https://gitgalaxy.io).
 
-This visualizer is the front-end counterpart to the core [GitGalaxy Python CLI](https://github.com/squid-protocol/gitgalaxy). To generate your own 3D repository map:
+To run the viewer on your own machine instead, serve this folder with any static HTTP server:
 
-1. Install the core engine: `pip install gitgalaxy`
-2. Scan your local repository: `galaxyscope /path/to/your/repo`
-3. Drop the resulting `<repo>_galaxy_gpu.json` payload directly into [GitGalaxy.io](https://gitgalaxy.io), or spin up this engine locally for completely air-gapped enterprise environments.
+```bash
+cd site
+python3 -m http.server 8000
+```
 
-1. Clone this repository and navigate to the visualizer directory.
-2. Boot a local server from the `site/` directory. Any static HTTP server works for the visualizer:
-   ```bash
-   python3 -m http.server 8000
-   ```
-   then open `http://localhost:8000/index.html`. The included `app.py` is the gitgalaxy.io Flask server (poster checkout through Stripe and Printify); it needs `flask`, `requests`, `stripe` and `python-dotenv` plus their credentials, and serves on port 5000. It is not needed to view a galaxy locally.
+Then open `http://localhost:8000/index.html`. The page loads three.js and its fonts from `vendor/`, so it contacts no third party.
+
+`app.py` is the gitgalaxy.io Flask server (poster checkout through Stripe and Printify). It needs `flask`, `requests`, `stripe` and `python-dotenv` plus their credentials, and serves on port 5000.

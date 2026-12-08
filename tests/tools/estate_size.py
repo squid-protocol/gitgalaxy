@@ -74,6 +74,11 @@ def _members(root: Path) -> dict[str, Path]:
     return out
 
 
+def _in_hidden_dir(path: Path, root: Path) -> bool:
+    """True when `path` sits under any dot-directory inside `root` (e.g. `.git/`, `.expanded/`), matching Aperture."""
+    return any(part.startswith(".") for part in path.relative_to(root).parts[:-1])
+
+
 def measure_estate(root: Path, programs: list[str], estate: str) -> dict[str, Any]:
     from gitgalaxy.core import job_flow
 
@@ -94,10 +99,11 @@ def measure_estate(root: Path, programs: list[str], estate: str) -> dict[str, An
             missing += f is None
             continue
         cb_lines += len(_lines(f))
+    jcl_files = sorted(
+        p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in JCL_EXT and not _in_hidden_dir(p, root)
+    )
     jobs = cond = 0
-    for f in sorted(
-        p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in JCL_EXT and ".git" not in p.parts
-    ):
+    for f in jcl_files:
         rows = job_flow.jcl_job_flow("\n".join(_lines(f)))
         current, has_step, has_test = None, False, False
         for r in [*rows, {"kind": "JOB"}]:  # a sentinel closes the last job
@@ -109,7 +115,7 @@ def measure_estate(root: Path, programs: list[str], estate: str) -> dict[str, An
             elif r["kind"] == "STEP":
                 has_step = True
                 has_test = has_test or bool(r.get("cond") or r.get("if_cond"))
-    n_jcl = sum(1 for p in root.rglob("*") if p.is_file() and p.suffix.lower() in JCL_EXT and ".git" not in p.parts)
+    n_jcl = len(jcl_files)
     case = JCL_CASES.get(estate)
     checked = len(json.loads(case.read_text(encoding="utf-8"))["jobs"]) if case and case.is_file() else 0
     return {

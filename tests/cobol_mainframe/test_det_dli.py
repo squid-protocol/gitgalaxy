@@ -1260,6 +1260,54 @@ def test_command_code_d_on_the_c_ssa_before_a_lower_ssa_answers_the_same_on_both
     assert cobol_db == java_db
 
 
+# #4893: command code N beside D on the C SSA of a get-hold with a lower SSA after it (`EMP *CDN(key)` then SKILL), calls appended
+# to DLICMD (so after Q82). IBM IMS 15.4 APIs, "N command code": N "designates segments that you do not intend to replace", used
+# with D on a get-hold so that a REPL of the path leaves them alone; "C command code": the concatenated key is the SSAs of the
+# path qualified on their keys, so D (and N) on it code the C segment's own level, the EMP. Table 57 marks C, D and N. The path
+# is EMP (N) then SKILL: the REPL changes the SKILL name and leaves the EMP name, which the program also changed, as it was.
+# Written from that text before either runtime ran it (ASSUMPTION in I5: N on a concatenated-key SSA).
+CDN_LOWER_STEPS = [("GHU", "C-CE1DN S-SKL", "IOP", "SHOWP", "[  ] E001/S1CO/")]
+CDN_LOWER_THEN = (
+    "MOVE 'NEWSKL' TO IOP(23:6)",
+    "MOVE 'QQQQQ' TO IOP(5:5)",
+    "MOVE 84 TO W-Q",
+    "CALL 'CBLTDLI' USING F-REPL PCB1 IOP",
+    "PERFORM SHOWP",
+    "MOVE 85 TO W-Q",
+    "MOVE SPACES TO IOA",
+    "CALL 'CBLTDLI' USING F-GU PCB1 IOA C-CE1 S-SKL",
+    "PERFORM SHOW1",
+    "MOVE 86 TO W-Q",
+    "MOVE SPACES TO IOA",
+    "CALL 'CBLTDLI' USING F-GU PCB1 IOA C-CE1",
+    "PERFORM SHOW1",
+)
+CDN_LOWER_EXPECTED = [
+    "Q83 [  ] E001/S1CO/",
+    "Q84 [  ] E001/S1NE/",
+    "Q85 [  ] S1NEWSKL",
+    "Q86 [  ] E001NEWNM",
+]  # E001 was renamed NEWNM at Q67; QQQQQ was not replaced
+
+
+@E2E
+def test_command_code_n_beside_d_on_the_c_ssa_before_a_lower_ssa_answers_the_same_on_both_runtimes(tmp_path):
+    appended = _appended(CDN_LOWER_STEPS, CDN_LOWER_THEN)
+    item = """       01  C-CE1DN.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CDN'.
+           05 FILLER             PIC X(10) VALUE '(D100E001)'.
+"""
+
+    def edit(s: str) -> str:
+        return appended(_swap("       LINKAGE SECTION.", CPATH_ITEMS + item + "       LINKAGE SECTION.")(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CDN_LOWER_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CDN_LOWER_EXPECTED
+    assert cobol_db == java_db
+
+
 # #4893: D on a lower SSA after the C SSA (`EMP *C(key)` then `SKILL *D`) stays refused by name on both runtimes, and so does
 # the C SSA's D on an ISRT.
 @E2E
@@ -1422,6 +1470,60 @@ def test_command_code_l_beside_c_on_an_isrt_answers_the_same_on_both_runtimes(tm
     assert cobol_db == java_db
 
 
+# #4893: L on a parent SSA of an ISRT (`DEPT *-(D200)`, `EMP *L`, then the unqualified object SKILL), calls appended to DLICMD
+# (so after Q82; D200 holds E003 with S1DB2, E004 and E030 with S8X). IBM IMS 15.4 Application Programming APIs: Table 57 allows
+# L on the ISRT call, "L command code": L "indicates that you want to retrieve the last segment occurrence that satisfies the
+# SSA", and the SSAs before an ISRT's object segment are its path to the parent: so the parent is the last EMP under D200 that
+# satisfies the SSA (the walk of a GU's L before the last SSA), and the root disregards L. "Use L with ISRT only when the segment
+# has no key or a non-unique key" is about the object segment (SKILL is unqualified and keyed, so L stays off it). Written from
+# that text before either runtime ran it; whether IBM reads L on a parent SSA of an ISRT this way is register I5's ASSUMPTION.
+L_ISRT_D9 = """       01  C-D9.
+           05 FILLER             PIC X(11) VALUE 'DEPT    *-('.
+           05 FILLER             PIC X(8) VALUE 'DEPTNO'.
+           05 FILLER             PIC X(2) VALUE ' ='.
+           05 FILLER             PIC X(4) VALUE 'D999'.
+           05 FILLER             PIC X VALUE ')'.
+"""
+L_ISRT_STEPS = [
+    ("ISRT", "C-DQ C-EL S-SKL", "N-SK3", "SHOWC", "[  ]"),  # under E030, the last EMP of D200
+    (
+        "GU",
+        "C-DQ C-EL S-SKL",
+        "IOA",
+        "SHOW1",
+        "[  ] S3GO",
+    ),  # E030's first skill is now the new one (S3GO sorts before S8X)
+    ("GU", "C-DQ S-EMP S-SKL", "IOA", "SHOW1", "[  ] S1DB2"),  # E003, the first EMP with a skill, was not touched
+    ("ISRT", "C-DQ C-EL S-SKL", "N-SK3", "SHOWC", "[II]"),  # the same skill under the same parent
+    ("ISRT", "C-DL C-EL S-SKL", "N-SK3", "SHOWC", "[  ]"),  # a root L is disregarded: D100's last EMP (E011) takes it
+    ("GU", "C-DL C-EL S-SKL", "IOA", "SHOW1", "[  ] S3GO"),
+    (
+        "ISRT",
+        "C-DQ C-EQL S-SKL",
+        "N-SK3",
+        "SHOWC",
+        "[  ]",
+    ),  # qualified: the last EMP under D200 below E011 is E004, which had none
+    ("GU", "C-DQ C-EQL S-SKL", "IOA", "SHOW1", "[  ] S3GO"),
+    ("ISRT", "C-D9 C-EL S-SKL", "N-SK3", "SHOWC", "[GE]"),  # no such DEPT
+]
+L_ISRT_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(L_ISRT_STEPS, 83)]
+
+
+@E2E
+def test_command_code_l_on_an_isrts_parent_ssa_answers_the_same_on_both_runtimes(tmp_path):
+    base = _cpath(L_ISRT_STEPS)
+
+    def edit(s: str) -> str:
+        return _swap("       LINKAGE SECTION.", QL + L_ISRT_D9 + "       LINKAGE SECTION.")(base(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + L_ISRT_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + L_ISRT_EXPECTED
+    assert cobol_db == java_db
+
+
 # #4893: *CF on the C SSA of an ISRT, appended to DLICMD (so after Q82). IBM IMS 15.4 Application Programming APIs: Table 57
 # allows C on the ISRT call and F on it too; "F command code": start the search at the first occurrence under the parent. The
 # C SSA names the parent by its whole key path, so it is unique and F changes nothing: each call answers what the same call
@@ -1455,6 +1557,46 @@ def test_command_code_f_beside_c_on_an_isrt_answers_the_same_on_both_runtimes(tm
     java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
     assert _lines(cobol_out) == CMD_EXPECTED + CF_ISRT_EXPECTED
     assert _lines(java_out) == CMD_EXPECTED + CF_ISRT_EXPECTED
+    assert cobol_db == java_db
+
+
+# #4893: U and V on an ISRT's C SSA. APIs Table 57 marks U and V for ISRT; "If you supply a U command code for a qualified SSA,
+# IMS ignores the U" and V on a qualified SSA "is ignored for that level and for any higher level that contains a qualified
+# SSA" (pp.211-212). The C SSA names every level's key (ASSUMPTION in I5: C counts as qualified), so each call answers as the
+# same ISRT with *C. Written before either runtime ran it.
+CUV_ISRT_STEPS = [
+    ("ISRT", "C-UE2 S-SKL", "N-SK3", "SHOWC", "[  ]"),  # E002 had no skill
+    ("GU", "C-CE2 S-SKL", "IOA", "SHOW1", "[  ] S3GO"),
+    ("ISRT", "C-VE2 S-SKL", "N-SK3", "SHOWC", "[II]"),  # the same skill again
+    ("ISRT", "C-VX9 S-SKL", "N-SK3", "SHOWC", "[GE]"),  # no such parent
+]
+CUV_ISRT_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CUV_ISRT_STEPS, 83)]
+CUV_ISRT_ITEMS = """       01  C-UE2.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CU('.
+           05 FILLER             PIC X(8) VALUE 'D100E002'.
+           05 FILLER             PIC X VALUE ')'.
+       01  C-VE2.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CV('.
+           05 FILLER             PIC X(8) VALUE 'D100E002'.
+           05 FILLER             PIC X VALUE ')'.
+       01  C-VX9.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CV('.
+           05 FILLER             PIC X(8) VALUE 'D100E999'.
+           05 FILLER             PIC X VALUE ')'.
+"""
+
+
+@E2E
+def test_command_codes_u_v_on_an_isrt_c_ssa_answer_the_same_on_both_runtimes(tmp_path):
+    base = _cpath(CUV_ISRT_STEPS)
+
+    def edit(s: str) -> str:
+        return _swap("       LINKAGE SECTION.", CL_ITEMS + CUV_ISRT_ITEMS + "       LINKAGE SECTION.")(base(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CUV_ISRT_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CUV_ISRT_EXPECTED
     assert cobol_db == java_db
 
 
@@ -2253,6 +2395,8 @@ def _swaps(*pairs: tuple[str, str]):
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA S-DEPT C-EL", "CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-DL C-EL"),
          "the command code L other than"),  # L on a path SSA of a GNP
         (_swap("IOA S-DEPT C-EL", "IOA C-DL C-EU"), "the command code L other than"),  # L before an SSA with U
+        # L on a parent SSA of an ISRT is modelled (#4893, L_ISRT_STEPS), but not beside D (a path insert)
+        (_swap("F-ISRT PCB1 IOP C-DD S-EMP", "F-ISRT PCB1 IOP C-DD C-EL S-SKL"), "the command code L other than"),
         # a qualified L on an ISRT
         (_swap("F-ISRT PCB1 IOA C-DQ C-EF", "F-ISRT PCB1 IOA C-DQ C-EQL"), "the command code L other than"),
     ],

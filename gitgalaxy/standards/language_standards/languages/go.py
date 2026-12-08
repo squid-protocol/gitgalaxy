@@ -96,7 +96,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch (Control Flow / Branching)
-        # Includes select/case and range-based loops. EXCLUDES panic (bailout_hits).
+        # Includes select/case and range-based loops. EXCLUDES panic (Error Exits).
         "branch": re.compile(r"\b(if|else|switch|case|default|for|select)\b"),
         "short_circuit": re.compile(r"&&|\|\|"),
         # 2. args (Calls & Signatures With Arguments)
@@ -115,7 +115,7 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 3. structural_boundaries (Structural Keywords)
-        # Structural boundaries. EXCLUDES: const/var (freeze_hits) and Capitalization (encapsulation).
+        # Structural boundaries. EXCLUDES: const/var (Immutability) and Capitalization (encapsulation).
         "structural_boundaries": re.compile(
             r"\b(package|import|return|break|continue|fallthrough|type|go|defer|chan|map|interface|struct|goto|range)\b"
         ),
@@ -170,7 +170,7 @@ DEFINITION: dict[str, Any] = {
         # `defer func() { recover() }()` idiom never matched.
         # C2: errors.New constructs. C3: sync.* is concurrency's. C1: context.Context is a type.
         "safety": re.compile(r"err\s*!=\s*nil|\b(?:errors\.(?:Is|As|Join))\b|\brecover\(\)"),
-        # 7. safety_neg: safety_bypasses (Unsafe Constructs: the blank-identifier error discard and dot imports)
+        # 7. safety_bypasses (Unsafe Constructs: the blank-identifier error discard and dot imports)
         # Explicitly ignoring errors via blank identifier.
         # BUG FIX (#2542): the import alternation made the dot OPTIONAL
         # (`import\s+(?:\.[ \t]+)?"`), so EVERY plain quoted import

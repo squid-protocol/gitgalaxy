@@ -1,0 +1,1672 @@
+# Apex import and call shapes (#10127). Every source here is ours.
+
+[[case]]
+id = "IMP-APX-001"
+kind = "import"
+title = "Type.forName with one literal"
+shape = "import:forname"
+status = "supported"
+expect = ["App.cls -> Helper.cls"]
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    Type t = Type.forName('Helper');
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "IMP-APX-002"
+kind = "import"
+title = "System.Type.forName"
+shape = "import:forname"
+status = "supported"
+expect = ["App.cls -> Helper.cls"]
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    Type t = System.Type.forName('Helper');
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "IMP-APX-003"
+kind = "import"
+title = "the loader in another letter case"
+shape = "import:forname"
+status = "supported"
+expect = ["App.cls -> Helper.cls"]
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    Type t = TYPE.FORNAME('Helper');
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "IMP-APX-004"
+kind = "import"
+title = "the class name in another letter case"
+shape = "import:forname"
+status = "gap"
+issue = 10127
+expect = ["App.cls -> Helper.cls"]
+observed = []
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    Type t = Type.forName('helper');
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "IMP-APX-005"
+kind = "import"
+title = "a loader call over two lines"
+shape = "import:forname"
+status = "supported"
+expect = ["App.cls -> Helper.cls"]
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    Type t = Type.forName(
+      'Helper'
+    );
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "IMP-APX-006"
+kind = "import"
+title = "an empty namespace and a class"
+shape = "import:forname+namespaced"
+status = "gap"
+issue = 10127
+expect = ["App.cls -> Helper.cls"]
+observed = []
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    Type t = Type.forName('', 'Helper');
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "IMP-APX-007"
+kind = "import"
+title = "another package's namespace names a class outside the repo"
+shape = "import:forname+namespaced"
+status = "supported"
+expect = []
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    Type t = Type.forName('otherpkg', 'Helper');
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "IMP-APX-008"
+kind = "import"
+title = "an inner class by dotted name"
+shape = "import:forname+dotted"
+status = "gap"
+issue = 10127
+expect = ["App.cls -> Helper.cls"]
+observed = []
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    Type t = Type.forName('Helper.Inner');
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "IMP-APX-009"
+kind = "import"
+title = "a loader in a trigger"
+shape = "import:forname"
+status = "supported"
+expect = ["App.trigger -> Helper.cls"]
+[case.files]
+"App.trigger" = '''
+trigger App on Account (before insert) {
+  Type t = Type.forName('Helper');
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "IMP-APX-010"
+kind = "import"
+title = "a string that holds a loader"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    String s = 'Type.forName(\'Helper\')';
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "IMP-APX-011"
+kind = "import"
+title = "a commented out loader"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    // Type t = Type.forName('Helper');
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "IMP-APX-012"
+kind = "import"
+title = "a block comment that holds a loader"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    /* Type.forName('Helper'); */
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "IMP-APX-013"
+kind = "import"
+title = "another receiver's forName"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    Object o = Registry.forName('Helper');
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "IMP-APX-014"
+kind = "import"
+title = "a qualified static reference is no import"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    Helper.go();
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "IMP-APX-015"
+kind = "import"
+title = "a loader given a variable"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    String n = 'x';
+    Type t = Type.forName(n);
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-001"
+kind = "call"
+title = "static call by class name"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["App.cls:run -> Helper.cls:go"]
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    Helper.go();
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-002"
+kind = "call"
+title = "class name in another letter case"
+shape = "call:selector+in-method"
+status = "gap"
+issue = 10127
+expect = ["App.cls:run -> Helper.cls:go"]
+observed = []
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    HELPER.GO();
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-003"
+kind = "call"
+title = "call over two lines"
+shape = "call:selector+in-method+multiline"
+status = "supported"
+expect = ["App.cls:run -> Helper.cls:go"]
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    Helper.go(
+    );
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-004"
+kind = "call"
+title = "instance call on a typed local"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["App.cls:run -> Helper.cls:work"]
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    Helper h;
+    h.work();
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-005"
+kind = "call"
+title = "bare call in the same class"
+shape = "call:name+in-method"
+status = "supported"
+expect = ["App.cls:run -> App.cls:step"]
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    step();
+  }
+  private void step() {
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-006"
+kind = "call"
+title = "bare call over two lines"
+shape = "call:name+in-method+multiline"
+status = "supported"
+expect = ["App.cls:run -> App.cls:step"]
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    step(
+      1);
+  }
+  private void step(Integer n) {
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-007"
+kind = "call"
+title = "this.method"
+shape = "call:this+in-method"
+status = "supported"
+expect = ["App.cls:run -> App.cls:step"]
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    this.step();
+  }
+  private void step() {
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-008"
+kind = "call"
+title = "super.method"
+shape = "call:super+in-method"
+status = "gap"
+issue = 10127
+expect = ["App.cls:greet -> Base.cls:greet"]
+observed = []
+[case.files]
+"App.cls" = '''
+public class App extends Base {
+  public override void greet() {
+    super.greet();
+  }
+}
+'''
+"Base.cls" = '''
+public virtual class Base {
+  public Base() {
+  }
+  public virtual void greet() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-009"
+kind = "call"
+title = "this(...) constructor chaining"
+shape = "call:this-ctor+in-ctor"
+status = "gap"
+issue = 10127
+expect = ["App.cls:App -> App.cls:App@5"]
+observed = []
+[case.files]
+"App.cls" = '''
+public class App {
+  public App() {
+    this(1);
+  }
+  public App(Integer n) {
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-010"
+kind = "call"
+title = "super(...) constructor chaining"
+shape = "call:super-ctor+in-ctor"
+status = "gap"
+issue = 10127
+expect = ["App.cls:App -> Base.cls:Base"]
+observed = []
+[case.files]
+"App.cls" = '''
+public class App extends Base {
+  public App() {
+    super();
+  }
+}
+'''
+"Base.cls" = '''
+public virtual class Base {
+  public Base() {
+  }
+  public virtual void greet() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-011"
+kind = "call"
+title = "chained call"
+shape = "call:chained+in-method"
+status = "supported"
+expect = ["App.cls:run -> Helper.cls:make", "App.cls:run -> Helper.cls:work"]
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    Helper.make().work();
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-012"
+kind = "call"
+title = "chained call after ?."
+shape = "call:chained+in-method+safe-nav"
+status = "supported"
+expect = ["App.cls:run -> Helper.cls:make", "App.cls:run -> Helper.cls:work"]
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    Helper.make()?.work();
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-013"
+kind = "call"
+title = "safe navigation on a typed local"
+shape = "call:selector+in-method+safe-nav"
+status = "supported"
+expect = ["App.cls:run -> Helper.cls:work"]
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    Helper h;
+    h?.work();
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-014"
+kind = "call"
+title = "call on an indexed element"
+shape = "call:other+in-method"
+status = "supported"
+expect = ["App.cls:run -> Helper.cls:work"]
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    List<Helper> all;
+    all[0].work();
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-015"
+kind = "call"
+title = "new"
+shape = "call:new+in-method"
+status = "supported"
+expect = ["App.cls:run -> Helper.cls:Helper"]
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    Helper h = new Helper();
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-016"
+kind = "call"
+title = "new over two lines"
+shape = "call:new+in-method+multiline"
+status = "supported"
+expect = ["App.cls:run -> Helper.cls:Helper"]
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    Helper h = new Helper(
+    );
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-017"
+kind = "call"
+title = "new of a generic class"
+shape = "call:new+in-method+type-args"
+status = "gap"
+issue = 10127
+expect = ["App.cls:run -> Box.cls:Box"]
+observed = []
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    Box<String> b = new Box<String>();
+  }
+}
+'''
+"Box.cls" = '''
+public class Box<T> {
+  public Box() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-018"
+kind = "call"
+title = "static call in a constructor"
+shape = "call:selector+in-ctor"
+status = "supported"
+expect = ["App.cls:App -> Helper.cls:go"]
+[case.files]
+"App.cls" = '''
+public class App {
+  public App() {
+    Helper.go();
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-019"
+kind = "call"
+title = "bare call in a constructor"
+shape = "call:name+in-ctor"
+status = "supported"
+expect = ["App.cls:App -> App.cls:step"]
+[case.files]
+"App.cls" = '''
+public class App {
+  public App() {
+    step();
+  }
+  private void step() {
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-020"
+kind = "call"
+title = "chained call in a constructor"
+shape = "call:chained+in-ctor"
+status = "supported"
+expect = ["App.cls:App -> Helper.cls:make", "App.cls:App -> Helper.cls:work"]
+[case.files]
+"App.cls" = '''
+public class App {
+  public App() {
+    Helper.make().work();
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-021"
+kind = "call"
+title = "new in a constructor"
+shape = "call:new+in-ctor"
+status = "supported"
+expect = ["App.cls:App -> Helper.cls:Helper"]
+[case.files]
+"App.cls" = '''
+public class App {
+  public App() {
+    Helper h = new Helper();
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-022"
+kind = "call"
+title = "new of a generic class in a constructor"
+shape = "call:new+in-ctor+type-args"
+status = "gap"
+issue = 10127
+expect = ["App.cls:App -> Box.cls:Box"]
+observed = []
+[case.files]
+"App.cls" = '''
+public class App {
+  public App() {
+    Box<String> b = new Box<String>();
+  }
+}
+'''
+"Box.cls" = '''
+public class Box<T> {
+  public Box() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-023"
+kind = "call"
+title = "static call in a property accessor"
+shape = "call:selector+in-accessor"
+status = "gap"
+issue = 10127
+expect = ["App.cls:<module> -> Helper.cls:go"]
+observed = []
+[case.files]
+"App.cls" = '''
+public class App {
+  public String name {
+    get {
+      Helper.go();
+      return name;
+    }
+    set;
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-024"
+kind = "call"
+title = "chained call in a property accessor"
+shape = "call:chained+in-accessor"
+status = "gap"
+issue = 10127
+expect = ["App.cls:<module> -> Helper.cls:make", "App.cls:<module> -> Helper.cls:work"]
+observed = []
+[case.files]
+"App.cls" = '''
+public class App {
+  public String name {
+    get {
+      Helper.make().work();
+      return name;
+    }
+    set;
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-025"
+kind = "call"
+title = "bare call in a property accessor"
+shape = "call:name+in-accessor"
+status = "gap"
+issue = 10127
+expect = ["App.cls:<module> -> App.cls:step"]
+observed = []
+[case.files]
+"App.cls" = '''
+public class App {
+  public String name {
+    get {
+      return step();
+    }
+  }
+  private String step() {
+    return 'a';
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-026"
+kind = "call"
+title = "new in a property accessor"
+shape = "call:new+in-accessor"
+status = "gap"
+issue = 10127
+expect = ["App.cls:<module> -> Helper.cls:Helper"]
+observed = []
+[case.files]
+"App.cls" = '''
+public class App {
+  public String name {
+    get {
+      Helper h = new Helper();
+      return name;
+    }
+    set;
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-027"
+kind = "call"
+title = "new of a generic class in a property accessor"
+shape = "call:new+in-accessor+type-args"
+status = "gap"
+issue = 10127
+expect = ["App.cls:<module> -> Box.cls:Box"]
+observed = []
+[case.files]
+"App.cls" = '''
+public class App {
+  public String name {
+    get {
+      Box<String> b = new Box<String>();
+      return name;
+    }
+    set;
+  }
+}
+'''
+"Box.cls" = '''
+public class Box<T> {
+  public Box() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-028"
+kind = "call"
+title = "new in a field initialiser"
+shape = "call:new+in-field-init"
+status = "gap"
+issue = 10127
+expect = ["App.cls:<module> -> Helper.cls:Helper"]
+observed = []
+[case.files]
+"App.cls" = '''
+public class App {
+  private Helper h = new Helper();
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-029"
+kind = "call"
+title = "new of a generic class in a field initialiser"
+shape = "call:new+in-field-init+type-args"
+status = "gap"
+issue = 10127
+expect = ["App.cls:<module> -> Box.cls:Box"]
+observed = []
+[case.files]
+"App.cls" = '''
+public class App {
+  private Box<String> b = new Box<String>();
+}
+'''
+"Box.cls" = '''
+public class Box<T> {
+  public Box() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-030"
+kind = "call"
+title = "new in a static initialiser"
+shape = "call:new+in-static-init"
+status = "gap"
+issue = 10127
+expect = ["App.cls:<module> -> Helper.cls:Helper"]
+observed = []
+[case.files]
+"App.cls" = '''
+public class App {
+  static {
+    Helper h = new Helper();
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-031"
+kind = "call"
+title = "call inside System.runAs"
+shape = "call:selector+in-method+in-run-as"
+status = "supported"
+expect = ["App.cls:run -> Helper.cls:go"]
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    User u;
+    System.runAs(u) {
+      Helper.go();
+    }
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-032"
+kind = "call"
+title = "call over two lines inside System.runAs"
+shape = "call:selector+in-method+in-run-as+multiline"
+status = "supported"
+expect = ["App.cls:run -> Helper.cls:go"]
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    User u;
+    System.runAs(u) {
+      Helper.go(
+      );
+    }
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-033"
+kind = "call"
+title = "chained call over two lines inside System.runAs"
+shape = "call:chained+in-method+in-run-as+multiline"
+status = "supported"
+expect = ["App.cls:run -> Helper.cls:make", "App.cls:run -> Helper.cls:work"]
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    User u;
+    System.runAs(u) {
+      Helper.make().work(
+      );
+    }
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-034"
+kind = "call"
+title = "method call bound into SOQL"
+shape = "call:selector+in-method+soql-bind"
+status = "supported"
+expect = ["App.cls:run -> Helper.cls:make"]
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    List<Account> a = [SELECT Id FROM Account WHERE Name = :Helper.make()];
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-035"
+kind = "call"
+title = "call in a trigger body"
+shape = "call:selector+in-trigger"
+status = "supported"
+expect = ["AccountWatch.trigger:AccountWatch -> Helper.cls:go"]
+[case.files]
+"AccountWatch.trigger" = '''
+trigger AccountWatch on Account (before insert) {
+  Helper.go();
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-036"
+kind = "call"
+title = "a string that holds a call"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    String s = 'Helper.go()';
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-037"
+kind = "call"
+title = "dynamic SOQL text"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    Database.query('SELECT go() FROM Account');
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-038"
+kind = "call"
+title = "a commented out call"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    // Helper.go();
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-039"
+kind = "call"
+title = "a block comment that holds a call"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    /* Helper.go(); */
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-040"
+kind = "call"
+title = "a variable named like a method"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    Integer go = 1;
+    go = go + 1;
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-041"
+kind = "call"
+title = "an annotation and a DML statement call nothing"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"App.cls" = '''
+public class App {
+  @AuraEnabled(cacheable=true)
+  public static void run(List<Account> a) {
+    insert a;
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
+  }
+  public static void go() {
+  }
+  public static Helper make() {
+    return null;
+  }
+  public void work() {
+  }
+}
+'''
+"Other.cls" = '''
+public class Other {
+  public static void AuraEnabled() {
+  }
+}
+'''

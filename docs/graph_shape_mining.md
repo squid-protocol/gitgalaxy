@@ -3774,3 +3774,51 @@ Import and decorator tokens with no shape: 192.
 | 12 | `submodule/end_submodule_statement` | `end submodule` closes a unit, loads nothing |
 | 5 | `#include/ERROR` | inside a region the grammar could not parse |
 | 3 | `use/block_label_start_expression` | inside a region the grammar could not parse |
+
+## apex
+
+Source: `language-crucible@v1.9.0` (16 files).
+
+31 shapes, 1 uncovered; 579 of 580 occurrences (99.8%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 257 | 257 | 0 | `call:selector+in-method` | receiver-qualified-call | CALL-APX-001, CALL-APX-002, CALL-APX-004 |
+| 71 | 71 | 0 | `call:name+in-method` | bare-name-call | CALL-APX-005 |
+| 56 | 56 | 0 | `call:selector+in-method+multiline` | receiver-qualified-call | CALL-APX-003 |
+| 28 | 28 | 0 | `call:new+in-method` | constructor-call | CALL-APX-015 |
+| 27 | 27 | 0 | `call:chained+in-method` | chained-call | CALL-APX-011 |
+| 23 | 0 | 0 | `call:new+in-method+type-args` | bare-name-call | CALL-APX-017 |
+| 14 | 14 | 0 | `call:selector+in-method+in-run-as` | receiver-qualified-call | CALL-APX-031 |
+| 12 | 9 | 0 | `call:new+in-method+multiline` | constructor-call | CALL-APX-016 |
+| 10 | 10 | 0 | `call:selector+in-ctor` | receiver-qualified-call | CALL-APX-018 |
+| 9 | 9 | 0 | `call:this+in-method` | self-receiver-call | CALL-APX-007 |
+| 8 | 8 | 0 | `call:other+in-method` | bare-name-call | CALL-APX-014 |
+| 7 | 0 | 0 | `call:super-ctor+in-ctor` | bare-name-call | CALL-APX-010 |
+| 7 | 0 | 0 | `call:this-ctor+in-ctor` | bare-name-call | CALL-APX-009 |
+| 6 | 6 | 0 | `call:name+in-method+multiline` | bare-name-call | CALL-APX-006 |
+| 6 | 6 | 0 | `call:selector+in-accessor` | receiver-qualified-call | CALL-APX-023 |
+| 5 | 5 | 0 | `call:name+in-ctor` | bare-name-call | CALL-APX-019 |
+| 5 | 0 | 0 | `call:new+in-ctor+type-args` | constructor-call | CALL-APX-022 |
+| 4 | 4 | 0 | `call:chained+in-ctor` | chained-call | CALL-APX-020 |
+| 4 | 4 | 0 | `call:new+in-field-init` | constructor-call | CALL-APX-028 |
+| 3 | 3 | 0 | `call:chained+in-method+in-run-as+multiline` | bare-name-call | CALL-APX-033 |
+| 3 | 3 | 0 | `call:chained+in-method+safe-nav` | chained-call | CALL-APX-012 |
+| 2 | 2 | 0 | `call:chained+in-accessor` | chained-call | CALL-APX-024 |
+| 2 | 2 | 0 | `call:new+in-accessor` | constructor-call | CALL-APX-026 |
+| 2 | 0 | 0 | `call:new+in-field-init+type-args` | bare-name-call | CALL-APX-029 |
+| 2 | 2 | 0 | `call:selector+in-method+in-run-as+multiline` | receiver-qualified-call | CALL-APX-032 |
+| 2 | 2 | 0 | `call:selector+in-method+safe-nav` | receiver-qualified-call | CALL-APX-013 |
+| 1 | 1 | 0 | `call:name+in-accessor` | bare-name-call | CALL-APX-025 |
+| 1 | 0 | 0 | `call:new+in-accessor+type-args` | constructor-call | CALL-APX-027 |
+| 1 | 1 | 0 | `call:new+in-ctor` | constructor-call | CALL-APX-021 |
+| 1 | 1 | 0 | `call:new+in-static-init` | constructor-call | CALL-APX-030 |
+| 1 | 0 | 0 | `call:new+type-args` | bare-name-call | **UNCOVERED** |
+
+tags.scm call references with no shape: 47.
+
+| count | node structure | why |
+|---:|---|---|
+| 47 | `local_variable_declaration` | a declared variable's type is not a call |
+
+Import and decorator tokens with no shape: 0.

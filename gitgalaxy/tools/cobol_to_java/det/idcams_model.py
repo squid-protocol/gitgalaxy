@@ -70,8 +70,8 @@ from __future__ import annotations
 import copy
 import itertools
 import re
-from dataclasses import dataclass, field
 from collections.abc import Iterable
+from dataclasses import dataclass, field
 from typing import cast
 
 from .dfsort import Refused
@@ -794,6 +794,7 @@ def path_records(catalog: dict[str, Entry], path_name: str) -> list[bytes]:
         raise Refused(
             f"the path {path_name} reads {aix.name}, which BLDINDEX has not built (reading it is not modelled)"
         )
+
     def alternate(r: bytes) -> bytes:
         return r[aix.key_off : aix.key_off + aix.key_len]
 

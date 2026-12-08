@@ -39,7 +39,7 @@ import java.util.regex.Pattern;
  * here; DELETE or REPRO of a base is refused.</li>
  * </ul>
  * One refusal can be lifted by a caller that states it ({@code run(..., Set.of("IDC1646I"))}, #10496), and the outcome
- * is then ASSUMED, never IBM's statement (register F4): a key whose record overflows RECORDSIZE keeps the first pointers
+ * is then ASSUMED, never IBM's statement: a key whose record overflows RECORDSIZE keeps the first pointers
  * that fit, in base order, and BLDINDEX ends with code 4; {@code Result.assumed} names it. By default it is refused.
  * The oracle is this model, not z/OS: docs/language_status/register/F6.md lists what it assumes.
  *

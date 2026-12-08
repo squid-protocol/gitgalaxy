@@ -104930,8 +104930,7 @@
           "Str"
         ],
         "go@366": [
-          "RawInline",
-          "Format"
+          "unpack"
         ],
         "go@399": [
           "Str",
@@ -106488,6 +106487,9 @@
           "evalStateT",
           "runReaderT"
         ],
+        "f'@360": [
+          "f"
+        ],
         "fixNotes@456": [
           "Str"
         ],
@@ -106710,8 +106712,7 @@
           "dropWhile",
           "null",
           "isSpace",
-          "head",
-          "f"
+          "head"
         ],
         "startsWithSpace@462": [
           "stringStartsWithSpace"
@@ -107550,7 +107551,9 @@
         ]
       },
       "haskell/xmonad_core/src_XMonad_Operations.hs": {
-        "adjust@116": [],
+        "adjust@114": [
+          "RationalRect"
+        ],
         "applyAspectHint@884": [
           "or"
         ],
@@ -107739,7 +107742,6 @@
           "withDisplay",
           "isFixedSizeOrTransient",
           "floatLocation",
-          "RationalRect",
           "asks",
           "userCodeDef",
           "Endo",

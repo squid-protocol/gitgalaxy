@@ -2126,7 +2126,7 @@
     "haskell/aeson_core": {
       "haskell/aeson_core/benchmarks_bench_Auto_G_BigRecord.hs": 1,
       "haskell/aeson_core/benchmarks_bench_Compare_BufferBuilder.hs": 0,
-      "haskell/aeson_core/benchmarks_bench_ReadFile.hs": 1,
+      "haskell/aeson_core/benchmarks_bench_ReadFile.hs": 0,
       "haskell/aeson_core/examples_src_Generic.hs": 1,
       "haskell/aeson_core/src_Data_Aeson_Decoding.hs": 9,
       "haskell/aeson_core/src_Data_Aeson_Internal_ByteString-2.hs": 1,

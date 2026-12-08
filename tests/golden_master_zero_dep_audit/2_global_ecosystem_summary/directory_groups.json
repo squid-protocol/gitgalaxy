@@ -2829,11 +2829,11 @@
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 0.0,
-        "tech_debt": 31.02,
+        "tech_debt": 27.87,
         "verification": 15.29
       },
       "file_count": 12,
-      "total_mass": 259.96
+      "total_mass": 259.86
     },
     "haskell/pandoc": {
       "avg_exposures": {
@@ -2861,7 +2861,7 @@
         "cognitive_load": 7.66,
         "concurrency": 0.0,
         "dead_code": 0.0,
-        "documentation": 29.74,
+        "documentation": 29.77,
         "safety_score": 37.28,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -2871,7 +2871,7 @@
         "verification": 65.67
       },
       "file_count": 11,
-      "total_mass": 1881.28
+      "total_mass": 1884.18
     },
     "haskell/xmonad_core": {
       "avg_exposures": {
@@ -2890,7 +2890,7 @@
         "verification": 21.73
       },
       "file_count": 12,
-      "total_mass": 640.02
+      "total_mass": 642.72
     },
     "hcl": {
       "avg_exposures": {

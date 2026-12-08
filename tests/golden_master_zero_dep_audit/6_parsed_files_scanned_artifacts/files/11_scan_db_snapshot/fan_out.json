@@ -30844,6 +30844,7 @@
         "escapeLink@680": 1,
         "escapeText@344": 1,
         "evalMuse@84": 0,
+        "f'@360": 1,
         "fixNotes@456": 0,
         "fixOrEscape@489": 1,
         "fixOrEscapeStr@492": 3,
@@ -30874,7 +30875,7 @@
         "s@374": 1,
         "shouldEscapeText@380": 1,
         "simpleTable@156": 3,
-        "startsWithMarker@355": 1,
+        "startsWithMarker@355": 0,
         "startsWithSpace@462": 1,
         "stringEndsWithSpace@486": 0,
         "stringStartsWithSpace@483": 0,
@@ -31009,7 +31010,7 @@
         "xmonad@62": 2
       },
       "haskell/xmonad_core/src_XMonad_Operations.hs": {
-        "adjust@116": 0,
+        "adjust@114": 0,
         "applyAspectHint@884": 0,
         "applyMaxSizeHint@897": 0,
         "applyResizeIncHint@892": 0,

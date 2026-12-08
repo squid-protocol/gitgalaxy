@@ -30844,6 +30844,7 @@
         "escapeLink@680": 1,
         "escapeText@344": 1,
         "evalMuse@84": 1,
+        "f'@360": 0,
         "fixNotes@456": 0,
         "fixOrEscape@489": 1,
         "fixOrEscapeStr@492": 1,
@@ -31009,7 +31010,7 @@
         "xmonad@62": 1
       },
       "haskell/xmonad_core/src_XMonad_Operations.hs": {
-        "adjust@116": 1,
+        "adjust@114": 1,
         "applyAspectHint@884": 0,
         "applyMaxSizeHint@897": 0,
         "applyResizeIncHint@892": 0,

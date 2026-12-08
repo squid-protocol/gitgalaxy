@@ -2160,7 +2160,7 @@
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": -0.721,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": 0.483,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": -1.118,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": 0.382,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": 0.379,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs": -0.386
     },
     "haskell/xmonad_core": {
@@ -2168,7 +2168,7 @@
       "haskell/xmonad_core/src_XMonad.hs": 0.043,
       "haskell/xmonad_core/src_XMonad_Core.hs": 0.818,
       "haskell/xmonad_core/src_XMonad_Main.hs": 0.094,
-      "haskell/xmonad_core/src_XMonad_Operations.hs": -0.018,
+      "haskell/xmonad_core/src_XMonad_Operations.hs": -0.073,
       "haskell/xmonad_core/tests_Instances.hs": -0.329,
       "haskell/xmonad_core/tests_Properties_Delete.hs": -0.304,
       "haskell/xmonad_core/tests_Properties_Floating.hs": -0.521,

@@ -1,5 +1,5 @@
 {
- "commit": "5b2be198a",
+ "commit": "22a56c3fd",
  "components": {
   "capabilities": {
    "groups": [
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-08T13:41:04Z",
+  "as_of": "2026-12-08T13:44:28Z",
   "core": {
    "closed": 273,
    "open": 16,
@@ -1641,9 +1641,10 @@
       "holes_by_kind": {
        "application": 2,
        "build": 6,
+       "db2-sql": 1,
        "ftp": 1,
        "runner": 2,
-       "utility": 7
+       "utility": 6
       },
       "jobs": 55,
       "no_hole": 37,
@@ -1814,7 +1815,8 @@
       "holes_by_kind": {
        "application": 1,
        "build": 9,
-       "utility": 36
+       "db2-sql": 30,
+       "utility": 6
       },
       "jobs": 46,
       "no_hole": 0,
@@ -1882,7 +1884,8 @@
       "flow_matches": 29,
       "holes_by_kind": {
        "build": 21,
-       "utility": 8
+       "db2-sql": 3,
+       "utility": 5
       },
       "jobs": 29,
       "no_hole": 0,
@@ -2018,7 +2021,7 @@
       "flow_matches": 8,
       "holes_by_kind": {
        "build": 4,
-       "utility": 4
+       "db2-sql": 4
       },
       "jobs": 8,
       "no_hole": 0,

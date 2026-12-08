@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `a2dc11559` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `a71bedcbe` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -44,7 +44,7 @@ Rated per JCL job (a second axis beside L0-L5). Source: S0: the estate's JCL job
 
 | Estate | Jobs | S0 | S1 (wired) | S1 detail (no hole / flow) | S2 (chain) | S3 | S4 |
 |---|---|---|---|---|---|---|---|
-| `aws-mainframe-modernization-carddemo` | 55 | 24 | 20 | 29/55 no hole, 55/55 flow | 11 | not measured | not measured |
+| `aws-mainframe-modernization-carddemo` | 55 | 22 | 22 | 32/55 no hole, 55/55 flow | 11 | not measured | not measured |
 | `cics-async-api-credit-card-application-example` | 0 | 0 | 0 | 0/0 no hole, 0/0 flow | 0 | not measured | not measured |
 | `cics-banking-sample-application-cbsa` | 46 | 46 | 0 | 0/46 no hole, 41/46 flow | 0 | not measured | not measured |
 | `cics-genapp` | 29 | 29 | 0 | 0/29 no hole, 29/29 flow | 0 | not measured | not measured |
@@ -149,11 +149,11 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-08T10:00:19Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-08T10:05:14Z.
 
-- `scope:core`: 17 open, 272 closed.
+- `scope:core`: 16 open, 273 closed.
 - Milestone 28: 0 open, 136 closed.
-- Last 7 days: 8 opened, 5 closed, net -3 closed.
+- Last 7 days: 8 opened, 6 closed, net -2 closed.
 - ETA (open / net closure rate): **not converging**.
 
 ## 5. Gap Atlas

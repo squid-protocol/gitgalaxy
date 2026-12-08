@@ -597,15 +597,15 @@
 <text class="n" x="324" y="631">n=139 imports</text>
 <text class="n" x="324" y="643">repos 1 · files 31</text>
 </g>
-<g><title>haskell callee names: precision 98.5% of 2,460, recall 98.5% of 2,452</title>
+<g><title>haskell callee names: precision 98.5% of 2,471, recall 99.0% of 2,452</title>
 <text class="pr" x="426" y="630.5">Precision</text>
 <rect class="track" x="472" y="623" width="110" height="8" rx="2"/>
 <rect x="472" y="623" width="108.3" height="8" rx="2" fill="#4a3aa7"/>
 <text class="val" x="587" y="631">98.5%</text>
 <text class="pr" x="426" y="642.5">Recall</text>
 <rect class="track" x="472" y="635" width="110" height="8" rx="2"/>
-<rect x="472" y="635" width="108.3" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="643">98.5%</text>
+<rect x="472" y="635" width="108.9" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="643">99.0%</text>
 <text class="n" x="630" y="631">n=2,452 calls</text>
 <text class="n" x="630" y="643">functions 580</text>
 </g>

@@ -2028,6 +2028,24 @@
       "refused_by_name": false,
       "new_class": false,
       "summary": "The DEFGDGD job could not be a job case: both IDCAMS implementations refused DEFINE GENERATIONDATAGROUP, and the harness refused COND= and an IEBGENER step after an IDCAMS step. Fix: both take the GDG define (register F6), and the harness accepts COND=(0,NE) and writes the first generation of a base defined above (no Java side for the copy)."
+    },
+    {
+      "id": "P135",
+      "estate": null,
+      "found_by": "sibling sweep",
+      "after_round": 8,
+      "side": "harness",
+      "class": "commarea-bytes",
+      "programs": [
+        "hcmrestw",
+        "hcprestw",
+        "hctrestw"
+      ],
+      "issue": 9631,
+      "fixed_by": null,
+      "refused_by_name": false,
+      "new_class": false,
+      "summary": "The REST trio's LINK HCM1BI01 COMMAREA(item) LENGTH(32500) over a 7280-byte item read 25076 bytes of adjacent storage in the GnuCOBOL stub (Java holds zeros), so the LINK event compare differed; the stub now reports the item size and the compare reads the item only (register X80). Still blocking the trio: HCM1BU01 is not in the corpus and the case data is not written."
     }
   ]
 }

@@ -811,6 +811,39 @@ def translate_dli(body: str) -> list[str]:
     return out
 
 
+# X80: a LINK's COMMAREA item -> its static size in bytes (an OCCURS DEPENDING ON table at its maximum), for the
+# items of the program being translated; an item that cannot be laid out (a COPY REPLACING, a non-01 item) is absent
+ITEM_BYTES: dict[str, int] = {}
+
+
+def _link_item_bytes(source: str, bodies: list[str], copy_dirs: list[Path]) -> dict[str, int]:
+    """The static size of each COMMAREA item a LINK names. `LENGTH OF` gives an ODO group's CURRENT size, which would
+    narrow the LINK compare to bytes the group does not yet hold, so the size is laid out from the declaration."""
+    import tempfile
+
+    names: list[str] = []
+    for body in bodies:
+        try:
+            opts = dict(_options(body))
+        except Unsupported:
+            continue
+        if body.split(None, 1)[0].upper() == "LINK" and opts.get("COMMAREA") and opts["COMMAREA"] not in names:
+            names.append(opts["COMMAREA"].upper())
+    out: dict[str, int] = {}
+    if not names:
+        return out
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "p.cbl").write_text(source, encoding="utf-8")
+        for name in names:
+            try:
+                fields = common.layout_fields(Path(tmp), "p.cbl", name, [Path(tmp), *copy_dirs], occurrences=True)
+            except (common.LayoutError, OSError, KeyError, ValueError):
+                continue
+            if fields:
+                out[name] = max(f["offset"] + f["bytes"] for f in fields)
+    return out
+
+
 def translate(source: str, copy_dirs: list[Path] | None = None) -> tuple[str, bool]:
     """A fixed-format CICS program -> (the program the stub runtime runs, whether it takes a
     COMMAREA through LINKAGE). Raises Unsupported naming each command it cannot model. #5119 (X56): an OS/VS COBOL
@@ -836,6 +869,8 @@ def translate(source: str, copy_dirs: list[Path] | None = None) -> tuple[str, bo
         raise Unsupported("WITH DEBUGGING MODE: debugging lines compiled as code (not modelled)", ["DEBUGGING MODE"])
     blocks = list(_exec_blocks(lines))
     cics_bodies = [b[3] for b in blocks if not b[3].startswith(_DLI_TAG)]
+    ITEM_BYTES.clear()
+    ITEM_BYTES.update(_link_item_bytes(source, cics_bodies, copy_dirs or []))  # X80
     labels = cics_conditions.handler_labels(cics_bodies)  # #4003: what GG-GOTO indexes, program-wide
     handle_aid = any(re.match(r"\s*HANDLE\s+AID\b", b_, re.I) for b_ in cics_bodies)  # #4007
     eibds = reads_eibds(lines)  # #5126 (X64)

@@ -1,5 +1,5 @@
 {
- "commit": "3c7aab4b6",
+ "commit": "a7e018049",
  "components": {
   "capabilities": {
    "groups": [
@@ -1122,16 +1122,16 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-08T19:41:34Z",
+  "as_of": "2026-12-08T19:55:57Z",
   "core": {
-   "closed": 274,
+   "closed": 275,
    "open": 15,
-   "total": 289
+   "total": 290
   },
   "core_last_window": {
-   "closed": 7,
+   "closed": 8,
    "net_closed": -1,
-   "opened": 8
+   "opened": 9
   },
   "core_milestone": {
    "closed": 136,
@@ -1440,9 +1440,9 @@
     "total": 0
    },
    {
-    "closed": 11,
+    "closed": 12,
     "number": 42,
-    "open": 5,
+    "open": 4,
     "title": "Night Shift \ud83c\udf19 \u2014 CardDemo's nightly in the translation proofs",
     "total": 16
    },

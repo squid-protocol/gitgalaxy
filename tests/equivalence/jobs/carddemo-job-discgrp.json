@@ -1,0 +1,32 @@
+{
+  "kind": "job",
+  "job": "DISCGRP",
+  "corpus": "aws-mainframe-modernization-carddemo",
+  "steps": [
+    {
+      "case": "carddemo-discgrp-idcams",
+      "idcams": {
+        "deck": "@corpus/app/jcl/DISCGRP.jcl",
+        "dds": {
+          "DISCGRP": {
+            "reclen": 50
+          },
+          "DISCVSAM": {
+            "cluster": "AWS.M2.CARDDEMO.DISCGRP.VSAM.KSDS",
+            "reclen": 50,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 16
+              }
+            ]
+          }
+        }
+      },
+      "inputs": {
+        "DISCGRP": "@corpus/app/data/EBCDIC/AWS.M2.CARDDEMO.DISCGRP.PS"
+      }
+    }
+  ],
+  "notes": "#10497: DISCGRP as the JCL ships it, every step IDCAMS, fed the shipped EBCDIC file. No COBOL runs: the oracle is det/idcams_model.py and cobolrt/job/Idcams.java must agree with it. The cluster DD starts as an existing empty cluster (a re-run), so the first-run DELETE of an absent KSDS is not covered."
+}

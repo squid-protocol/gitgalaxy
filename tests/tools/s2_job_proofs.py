@@ -45,9 +45,11 @@ def discover_job_cases(jobs_dir: Path = JOB_CASES, cases_dir: Path = CASES_DIR) 
         if data.get("kind") != "job" or not steps:
             continue
         first_case = cases_dir / steps[0]["case"] / "case.json"
-        if not first_case.is_file():
+        # a job of utility steps only has no step case: it names its corpus itself (#10497)
+        named = json.loads(first_case.read_text(encoding="utf-8")) if first_case.is_file() else data
+        if not named.get("corpus"):
             continue
-        corpus = str(json.loads(first_case.read_text(encoding="utf-8"))["corpus"])
+        corpus = str(named["corpus"])
         declared = {str(s["job"]) for s in steps if s.get("job")}
         if data.get("job"):
             declared.add(str(data["job"]))

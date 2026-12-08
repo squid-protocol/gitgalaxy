@@ -14,9 +14,9 @@
   "chosen": 141,
   "coverage": "proven on 25 scenarios, covering 9/9 paragraphs and 23/24 branches",
   "counts": {
-   "killed": 79,
+   "killed": 83,
    "timeout": 0,
-   "survived": 56,
+   "survived": 52,
    "stillborn": 6,
    "error": 0,
    "pending": 0
@@ -26,6 +26,7 @@
    "09cae2e108",
    "0b9c63c8d8",
    "0cb5040ba0",
+   "0cf7f9bbdf",
    "0f7cb8bc93",
    "1b62bc9de3",
    "1e56520417",
@@ -35,10 +36,12 @@
    "2f4534f404",
    "2f6510c68a",
    "2fef0fe17f",
+   "3244c7c486",
    "33d0a4eaed",
    "387d5995c1",
    "3b060b8548",
    "3b3f85f7f5",
+   "3c3255aa3b",
    "3c43651c03",
    "3f40ee122e",
    "41492d306d",
@@ -81,6 +84,7 @@
    "b036ff3d5b",
    "bc7a716706",
    "bda9cb05c4",
+   "bfbba078a9",
    "c0bd1d49cd",
    "c533c60820",
    "c6cb472429",
@@ -496,30 +500,6 @@
     "after": "if (to > 0) return GOTO | to;"
    },
    {
-    "id": "3c3255aa3b",
-    "op": "LIT",
-    "file": "service/Cotrn01cService.java",
-    "line": 1045,
-    "before": "DetCics.subfields(sub3, \"CURDATE\", f55_CURDATEL, f58_CURDATEA, f184_CURDATEC, f186_CURDATEH, CS);",
-    "after": "DetCics.subfields(sub3, \"XURDATE\", f55_CURDATEL, f58_CURDATEA, f184_CURDATEC, f186_CURDATEH, CS);"
-   },
-   {
-    "id": "bfbba078a9",
-    "op": "LIT",
-    "file": "service/Cotrn01cService.java",
-    "line": 1047,
-    "before": "DetCics.subfields(sub3, \"PGMNAME\", f61_PGMNAMEL, f64_PGMNAMEA, f190_PGMNAMEC, f192_PGMNAMEH, CS);",
-    "after": "DetCics.subfields(sub3, \"XGMNAME\", f61_PGMNAMEL, f64_PGMNAMEA, f190_PGMNAMEC, f192_PGMNAMEH, CS);"
-   },
-   {
-    "id": "3244c7c486",
-    "op": "LIT",
-    "file": "service/Cotrn01cService.java",
-    "line": 1061,
-    "before": "DetCics.subfields(sub3, \"TCATCD\", f103_TCATCDL, f106_TCATCDA, f232_TCATCDC, f234_TCATCDH, CS);",
-    "after": "DetCics.subfields(sub3, \"XCATCD\", f103_TCATCDL, f106_TCATCDA, f232_TCATCDC, f234_TCATCDH, CS);"
-   },
-   {
     "id": "c91426ed47",
     "op": "ROR",
     "file": "service/Cotrn01cService.java",
@@ -550,14 +530,6 @@
     "line": 1265,
     "before": "Cobol.moveFigurative(Figurative.SPACES, f126_TRNAMTI, CS);",
     "after": "/* Cobol.moveFigurative(Figurative.SPACES, f126_TRNAMTI, CS); */"
-   },
-   {
-    "id": "0cf7f9bbdf",
-    "op": "CON",
-    "file": "service/Cotrn01cService.java",
-    "line": 671,
-    "before": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); };",
-    "after": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 1, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); };"
    }
   ],
   "inputs": {
@@ -567,7 +539,7 @@
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
    "harness": "a4061fde6ece2d9fd0036f52b405bbba30b10d3a8258565c0935610ad3188bfc",
    "oracle": "5daaf629f1477f33df62561fab1b5a1a6e46efc25e77072093d5389f3b3e0a09",
-   "survivors": "7aa09f5e5893aac94072278c37caa2fe1ef3f63db784ea3537ff6f16fe6965e2",
+   "survivors": "8d8c5481afb0f241440620ef48a403329dec83dd4cb66cffa7f1a23dbcdcf7a4",
    "runtime": "78995522d9640a8006a5cc64d462793fa0fc18dd5c2e29a76e798e90442dcaed"
   },
   "components": {
@@ -615,6 +587,19 @@
    "stale": [
     "survivors"
    ]
+  },
+  "siblings": {
+   "carddemo-tranview-linked": {
+    "case": "c1b01b26bd01dd5afb731a5344cae868c601f027d0ae32db417f392d72ea37e7",
+    "ran": 56,
+    "killed": [
+     "0cf7f9bbdf",
+     "3244c7c486",
+     "3c3255aa3b",
+     "bfbba078a9"
+    ],
+    "date": "2026-12-08"
+   }
   }
  }
 }

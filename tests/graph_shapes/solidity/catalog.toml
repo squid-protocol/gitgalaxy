@@ -1,0 +1,580 @@
+# The Solidity graph shape catalog (#10127). Format and statuses: tests/graph_shapes/README.md.
+# Run: python tests/tools/graph_shapes.py solidity
+# An id is permanent: never renumber or reuse one. Every fixture is our own code.
+
+[[case]]
+id = "IMP-SOL-001"
+kind = "import"
+title = "import of a sibling file"
+shape = "import:import+relative"
+status = "supported"
+expect = ["contracts/Main.sol -> contracts/Helper.sol"]
+[case.files]
+"contracts/Main.sol" = "import \"./Helper.sol\";\n"
+"contracts/Helper.sol" = "library Helper {}\n"
+
+[[case]]
+id = "IMP-SOL-002"
+kind = "import"
+title = "import through the parent directory"
+shape = "import:import+parent"
+status = "supported"
+expect = ["contracts/app/Main.sol -> contracts/Helper.sol"]
+[case.files]
+"contracts/app/Main.sol" = "import \"../Helper.sol\";\n"
+"contracts/Helper.sol" = "library Helper {}\n"
+
+[[case]]
+id = "IMP-SOL-003"
+kind = "import"
+title = "import from the project root"
+shape = "import:import+bare"
+status = "supported"
+expect = ["contracts/Main.sol -> contracts/Helper.sol"]
+[case.files]
+"contracts/Main.sol" = "import \"contracts/Helper.sol\";\n"
+"contracts/Helper.sol" = "library Helper {}\n"
+
+[[case]]
+id = "IMP-SOL-004"
+kind = "import"
+title = "import of a scoped package that is in the repository"
+shape = "import:import+package"
+status = "supported"
+expect = ["contracts/Main.sol -> lib/Helper.sol"]
+[case.files]
+"contracts/Main.sol" = "import \"@acme/lib/Helper.sol\";\n"
+"lib/package.json" = "{\"name\": \"@acme/lib\"}\n"
+"lib/Helper.sol" = "library Helper {}\n"
+
+[[case]]
+id = "IMP-SOL-005"
+kind = "import"
+title = "import of a package that is not in the repository"
+shape = "import:import+package"
+status = "gap"
+issue = 10127
+expect = []
+observed = ["contracts/Main.sol -> contracts/Helper.sol"]
+[case.files]
+"contracts/Main.sol" = "import \"@vendor/other/Helper.sol\";\n"
+"contracts/Helper.sol" = "library Helper {}\n"
+
+[[case]]
+id = "IMP-SOL-006"
+kind = "import"
+title = "import of a whole file under an alias"
+shape = "import:import+alias+relative"
+status = "supported"
+expect = ["contracts/Main.sol -> contracts/Helper.sol"]
+[case.files]
+"contracts/Main.sol" = "import \"./Helper.sol\" as H;\n"
+"contracts/Helper.sol" = "library Helper {}\n"
+
+[[case]]
+id = "IMP-SOL-007"
+kind = "import"
+title = "import of one named symbol"
+shape = "import:import+named+relative"
+status = "supported"
+expect = ["contracts/Main.sol -> contracts/Helper.sol"]
+[case.files]
+"contracts/Main.sol" = "import {Helper} from \"./Helper.sol\";\n"
+"contracts/Helper.sol" = "library Helper {}\n"
+
+[[case]]
+id = "IMP-SOL-008"
+kind = "import"
+title = "import of several symbols, one renamed"
+shape = "import:import+alias+list+named+relative"
+status = "supported"
+expect = ["contracts/Main.sol -> contracts/Helper.sol"]
+[case.files]
+"contracts/Main.sol" = "import {Helper, Other as O} from \"./Helper.sol\";\n"
+"contracts/Helper.sol" = "library Helper {}\n"
+
+[[case]]
+id = "IMP-SOL-009"
+kind = "import"
+title = "named import over several lines"
+shape = "import:import+list+multiline+named+relative"
+status = "supported"
+expect = ["contracts/Main.sol -> contracts/Helper.sol"]
+[case.files]
+"contracts/Main.sol" = "import {\n    Helper,\n    Other\n} from \"./Helper.sol\";\n"
+"contracts/Helper.sol" = "library Helper {}\n"
+
+[[case]]
+id = "IMP-SOL-010"
+kind = "import"
+title = "star import under a name"
+shape = "import:import+relative+star"
+status = "supported"
+expect = ["contracts/Main.sol -> contracts/Helper.sol"]
+[case.files]
+"contracts/Main.sol" = "import * as H from \"./Helper.sol\";\n"
+"contracts/Helper.sol" = "library Helper {}\n"
+
+[[case]]
+id = "IMP-SOL-011"
+kind = "import"
+title = "two imports on one line"
+shape = "import:import+relative"
+status = "gap"
+issue = 10127
+expect = ["contracts/Main.sol -> contracts/Helper.sol", "contracts/Main.sol -> contracts/Other.sol"]
+observed = ["contracts/Main.sol -> contracts/Helper.sol"]
+[case.files]
+"contracts/Main.sol" = "import \"./Helper.sol\"; import \"./Other.sol\";\n"
+"contracts/Helper.sol" = "library Helper {}\n"
+"contracts/Other.sol" = "library Other {}\n"
+
+[[case]]
+id = "IMP-SOL-012"
+kind = "import"
+title = "import in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"contracts/Main.sol" = "// import \"./Helper.sol\";\n/*\nimport \"./Helper.sol\";\n*/\n"
+"contracts/Helper.sol" = "library Helper {}\n"
+
+[[case]]
+id = "IMP-SOL-013"
+kind = "import"
+title = "import in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"contracts/Main.sol" = "contract Main {\n    string constant S = \"import './Helper.sol';\";\n}\n"
+"contracts/Helper.sol" = "library Helper {}\n"
+
+[[case]]
+id = "IMP-SOL-014"
+kind = "import"
+title = "a function named importFile is no import"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"contracts/Main.sol" = "contract Main {\n    function importFile(string memory path) internal {\n        \n    }\n    function go() public {\n        importFile(\"./Helper.sol\");\n    }\n}\n"
+"contracts/Helper.sol" = "library Helper {}\n"
+
+[[case]]
+id = "CALL-SOL-001"
+kind = "call"
+title = "call of a function in the same contract"
+shape = "call:name+in-function"
+status = "supported"
+expect = ["contracts/Main.sol:go -> contracts/Main.sol:helper"]
+[case.files]
+"contracts/Main.sol" = "contract Main {\n    function helper() internal pure returns (uint) {\n        return 1;\n    }\n    function go() public {\n        helper();\n    }\n}\n"
+
+[[case]]
+id = "CALL-SOL-002"
+kind = "call"
+title = "call split over several lines"
+shape = "call:name+in-function+multiline"
+status = "supported"
+expect = ["contracts/Main.sol:go -> contracts/Main.sol:helper"]
+[case.files]
+"contracts/Main.sol" = "contract Main {\n    function helper() internal pure returns (uint) {\n        return 1;\n    }\n    function go() public {\n        helper(\n        );\n    }\n}\n"
+
+[[case]]
+id = "CALL-SOL-003"
+kind = "call"
+title = "call of an inherited function"
+shape = "call:name+in-function"
+status = "gap"
+issue = 10127
+expect = ["contracts/Main.sol:go -> contracts/Helper.sol:run"]
+observed = []
+[case.files]
+"contracts/Main.sol" = "import \"./Helper.sol\";\n\ncontract Main is Helper {\n    function go() public {\n        run();\n    }\n}\n"
+"contracts/Helper.sol" = "contract Helper {\n    function run() public {\n        \n    }\n}\n"
+
+[[case]]
+id = "CALL-SOL-004"
+kind = "call"
+title = "call of an imported free function"
+shape = "call:name+in-function"
+status = "supported"
+expect = ["contracts/Main.sol:go -> contracts/Helper.sol:run"]
+[case.files]
+"contracts/Main.sol" = "import {run} from \"./Helper.sol\";\n\ncontract Main {\n    function go() public {\n        run();\n    }\n}\n"
+"contracts/Helper.sol" = "function run() pure returns (uint) {\n    return 1;\n}\n"
+
+[[case]]
+id = "CALL-SOL-005"
+kind = "call"
+title = "call through this"
+shape = "call:member+in-function+receiver-this"
+status = "supported"
+expect = ["contracts/Main.sol:go -> contracts/Main.sol:helper"]
+[case.files]
+"contracts/Main.sol" = "contract Main {\n    function helper() public pure returns (uint) {\n        return 1;\n    }\n    function go() public {\n        this.helper();\n    }\n}\n"
+
+[[case]]
+id = "CALL-SOL-006"
+kind = "call"
+title = "call through super"
+shape = "call:member+in-function+receiver-super"
+status = "gap"
+issue = 10127
+expect = ["contracts/Main.sol:go -> contracts/Helper.sol:run"]
+observed = []
+[case.files]
+"contracts/Main.sol" = "import \"./Helper.sol\";\n\ncontract Main is Helper {\n    function go() public {\n        super.run();\n    }\n}\n"
+"contracts/Helper.sol" = "contract Helper {\n    function run() public {\n        \n    }\n}\n"
+
+[[case]]
+id = "CALL-SOL-007"
+kind = "call"
+title = "call of a library function"
+shape = "call:member+in-function+receiver-type"
+status = "supported"
+expect = ["contracts/Main.sol:go -> contracts/Helper.sol:run"]
+[case.files]
+"contracts/Main.sol" = "import \"./Helper.sol\";\n\ncontract Main {\n    function go() public {\n        Helper.run();\n    }\n}\n"
+"contracts/Helper.sol" = "library Helper {\n    function run() internal pure returns (uint) {\n        return 1;\n    }\n}\n"
+
+[[case]]
+id = "CALL-SOL-008"
+kind = "call"
+title = "call attached by using-for"
+shape = "call:member+in-function+receiver-name"
+status = "supported"
+expect = ["contracts/Main.sol:go -> contracts/Helper.sol:twice"]
+[case.files]
+"contracts/Main.sol" = "import \"./Helper.sol\";\n\ncontract Main {\n    using Helper for uint;\n\n    function go(uint x) public {\n        x.twice();\n    }\n}\n"
+"contracts/Helper.sol" = "library Helper {\n    function twice(uint x) internal pure returns (uint) {\n        return x * 2;\n    }\n}\n"
+
+[[case]]
+id = "CALL-SOL-009"
+kind = "call"
+title = "call on a contract variable"
+shape = "call:member+in-function+receiver-name"
+status = "supported"
+expect = ["contracts/Main.sol:go -> contracts/Helper.sol:run"]
+[case.files]
+"contracts/Main.sol" = "import \"./Helper.sol\";\n\ncontract Main {\n    Helper h;\n\n    function go() public {\n        h.run();\n    }\n}\n"
+"contracts/Helper.sol" = "contract Helper {\n    function run() public {\n        \n    }\n}\n"
+
+[[case]]
+id = "CALL-SOL-010"
+kind = "call"
+title = "call on a cast to a contract type"
+shape = "call:member+in-function+receiver-chained"
+status = "gap"
+issue = 10127
+expect = ["contracts/Main.sol:go -> contracts/Helper.sol:run"]
+observed = ["contracts/Main.sol:go -> contracts/Helper.sol:Helper", "contracts/Main.sol:go -> contracts/Helper.sol:run"]
+[case.files]
+"contracts/Main.sol" = "import \"./Helper.sol\";\n\ncontract Main {\n    function go(address a) public {\n        Helper(a).run();\n    }\n}\n"
+"contracts/Helper.sol" = "contract Helper {\n    function run() public {\n        \n    }\n}\n"
+
+[[case]]
+id = "CALL-SOL-011"
+kind = "call"
+title = "call on a struct member"
+shape = "call:member+in-function+receiver-member"
+status = "supported"
+expect = ["contracts/Main.sol:go -> contracts/Helper.sol:run"]
+[case.files]
+"contracts/Main.sol" = "import \"./Helper.sol\";\n\ncontract Main {\n    struct S { Helper h; }\n    S s;\n\n    function go() public {\n        s.h.run();\n    }\n}\n"
+"contracts/Helper.sol" = "contract Helper {\n    function run() public {\n        \n    }\n}\n"
+
+[[case]]
+id = "CALL-SOL-012"
+kind = "call"
+title = "call on an array element"
+shape = "call:member+in-function+receiver-index"
+status = "supported"
+expect = ["contracts/Main.sol:go -> contracts/Helper.sol:run"]
+[case.files]
+"contracts/Main.sol" = "import \"./Helper.sol\";\n\ncontract Main {\n    Helper[] hs;\n\n    function go() public {\n        hs[0].run();\n    }\n}\n"
+"contracts/Helper.sol" = "contract Helper {\n    function run() public {\n        \n    }\n}\n"
+
+[[case]]
+id = "CALL-SOL-013"
+kind = "call"
+title = "call with a value option"
+shape = "call:member+in-function+options+receiver-name"
+status = "supported"
+expect = ["contracts/Main.sol:go -> contracts/Helper.sol:run"]
+[case.files]
+"contracts/Main.sol" = "import \"./Helper.sol\";\n\ncontract Main {\n    Helper h;\n\n    function go() public {\n        h.run{value: 1}();\n    }\n}\n"
+"contracts/Helper.sol" = "contract Helper {\n    function run() public payable {\n        \n    }\n}\n"
+
+[[case]]
+id = "CALL-SOL-014"
+kind = "call"
+title = "new of a contract with a constructor"
+shape = "call:new+in-function"
+status = "gap"
+issue = 10127
+expect = ["contracts/Main.sol:go -> contracts/Helper.sol:constructor"]
+observed = ["contracts/Main.sol:go -> contracts/Helper.sol:Helper"]
+[case.files]
+"contracts/Main.sol" = "import \"./Helper.sol\";\n\ncontract Main {\n    function go() public {\n        new Helper();\n    }\n}\n"
+"contracts/Helper.sol" = "contract Helper {\n    constructor() {}\n}\n"
+
+[[case]]
+id = "CALL-SOL-015"
+kind = "call"
+title = "new of a contract with no constructor"
+shape = "call:new+in-function"
+status = "supported"
+expect = ["contracts/Main.sol:go -> contracts/Helper.sol:Helper"]
+[case.files]
+"contracts/Main.sol" = "import \"./Helper.sol\";\n\ncontract Main {\n    function go() public {\n        new Helper();\n    }\n}\n"
+"contracts/Helper.sol" = "contract Helper {\n    function run() public {\n        \n    }\n}\n"
+
+[[case]]
+id = "CALL-SOL-016"
+kind = "call"
+title = "modifier applied with arguments"
+shape = "call:modifier+args+in-function"
+status = "supported"
+expect = ["contracts/Main.sol:go -> contracts/Main.sol:guard"]
+[case.files]
+"contracts/Main.sol" = "contract Main {\n    modifier guard(uint level) {\n        _;\n    }\n    function go() public guard(1) {\n        \n    }\n}\n"
+
+[[case]]
+id = "CALL-SOL-017"
+kind = "call"
+title = "modifier applied with no parentheses"
+shape = "call:modifier+bare+in-function"
+status = "gap"
+issue = 10127
+expect = ["contracts/Main.sol:go -> contracts/Main.sol:guard"]
+observed = []
+[case.files]
+"contracts/Main.sol" = "contract Main {\n    modifier guard() {\n        _;\n    }\n    function go() public guard {\n        \n    }\n}\n"
+
+[[case]]
+id = "CALL-SOL-018"
+kind = "call"
+title = "base constructor run from the constructor header"
+shape = "call:modifier+args+in-constructor"
+status = "gap"
+issue = 10127
+expect = ["contracts/Main.sol:constructor -> contracts/Helper.sol:constructor"]
+observed = ["contracts/Main.sol:constructor -> contracts/Helper.sol:Helper"]
+[case.files]
+"contracts/Main.sol" = "import \"./Helper.sol\";\n\ncontract Main is Helper {\n    constructor() Helper(1) {}\n}\n"
+"contracts/Helper.sol" = "contract Helper {\n    constructor(uint x) {}\n}\n"
+
+[[case]]
+id = "CALL-SOL-019"
+kind = "call"
+title = "base constructor arguments in the inheritance list"
+shape = "call:base+in-inheritance"
+status = "gap"
+issue = 10127
+expect = ["contracts/Main.sol:<module> -> contracts/Helper.sol:constructor"]
+observed = []
+[case.files]
+"contracts/Main.sol" = "import \"./Helper.sol\";\n\ncontract Main is Helper(1) {\n    uint x;\n}\n"
+"contracts/Helper.sol" = "contract Helper {\n    constructor(uint x) {}\n}\n"
+
+[[case]]
+id = "CALL-SOL-020"
+kind = "call"
+title = "call inside a constructor"
+shape = "call:name+in-constructor"
+status = "supported"
+expect = ["contracts/Main.sol:constructor -> contracts/Main.sol:helper"]
+[case.files]
+"contracts/Main.sol" = "contract Main {\n    function helper() internal pure returns (uint) {\n        return 1;\n    }\n    constructor() {\n        helper();\n    }\n}\n"
+
+[[case]]
+id = "CALL-SOL-021"
+kind = "call"
+title = "call inside a modifier"
+shape = "call:name+in-modifier"
+status = "supported"
+expect = ["contracts/Main.sol:guard -> contracts/Main.sol:helper"]
+[case.files]
+"contracts/Main.sol" = "contract Main {\n    function helper() internal pure returns (uint) {\n        return 1;\n    }\n    modifier guard() {\n        helper();\n        _;\n    }\n}\n"
+
+[[case]]
+id = "CALL-SOL-022"
+kind = "call"
+title = "call inside receive"
+shape = "call:name+in-fallback"
+status = "supported"
+expect = ["contracts/Main.sol:receive -> contracts/Main.sol:helper"]
+[case.files]
+"contracts/Main.sol" = "contract Main {\n    function helper() internal pure returns (uint) {\n        return 1;\n    }\n    receive() external payable {\n        helper();\n    }\n}\n"
+
+[[case]]
+id = "CALL-SOL-023"
+kind = "call"
+title = "call inside fallback"
+shape = "call:name+in-fallback"
+status = "supported"
+expect = ["contracts/Main.sol:fallback -> contracts/Main.sol:helper"]
+[case.files]
+"contracts/Main.sol" = "contract Main {\n    function helper() internal pure returns (uint) {\n        return 1;\n    }\n    fallback() external {\n        helper();\n    }\n}\n"
+
+[[case]]
+id = "CALL-SOL-024"
+kind = "call"
+title = "call in a state variable initializer"
+shape = "call:name+outside-function"
+status = "gap"
+issue = 10127
+expect = ["contracts/Main.sol:<module> -> contracts/Main.sol:helper"]
+observed = []
+[case.files]
+"contracts/Main.sol" = "contract Main {\n    function helper() internal pure returns (uint) {\n        return 1;\n    }\n    uint x = helper();\n}\n"
+
+[[case]]
+id = "CALL-SOL-025"
+kind = "call"
+title = "struct constructor is no function call"
+shape = "call:type-named+in-function"
+status = "supported"
+expect = []
+[case.files]
+"contracts/Main.sol" = "contract Main {\n    struct Point { uint x; }\n\n    function go() public {\n        Point(1);\n    }\n}\n"
+
+[[case]]
+id = "CALL-SOL-026"
+kind = "call"
+title = "call of a function held in an array"
+shape = "call:computed+array-access+in-function"
+status = "supported"
+expect = []
+[case.files]
+"contracts/Main.sol" = "contract Main {\n    function() internal[] ops;\n\n    function helper() internal pure returns (uint) {\n        return 1;\n    }\n    function go() public {\n        ops[0]();\n    }\n}\n"
+
+[[case]]
+id = "CALL-SOL-027"
+kind = "call"
+title = "call in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"contracts/Main.sol" = "contract Main {\n    function helper() internal pure returns (uint) {\n        return 1;\n    }\n    function go() public {\n        // helper();\n        /* helper(); */\n    }\n}\n"
+
+[[case]]
+id = "CALL-SOL-028"
+kind = "call"
+title = "call in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"contracts/Main.sol" = "contract Main {\n    function helper() internal pure returns (uint) {\n        return 1;\n    }\n    function go() public {\n        string memory s = \"helper()\";\n    }\n}\n"
+
+[[case]]
+id = "CALL-SOL-029"
+kind = "call"
+title = "emit of an event is no call"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"contracts/Main.sol" = "contract Main {\n    event log();\n    function log() internal {\n        \n    }\n    function go() public {\n        emit log();\n    }\n}\n"
+
+[[case]]
+id = "CALL-SOL-030"
+kind = "call"
+title = "revert with an error is no call"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"contracts/Main.sol" = "contract Main {\n    error fail();\n    function fail(uint x) internal {\n        \n    }\n    function go() public {\n        revert fail();\n    }\n}\n"
+
+[[case]]
+id = "CALL-SOL-031"
+kind = "call"
+title = "a Yul opcode is no call of the contract function"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"contracts/Main.sol" = "contract Main {\n    function add(uint a, uint b) internal pure returns (uint) {\n        return a + b;\n    }\n    function go() public {\n        assembly {\n            let x := add(1, 2)\n        }\n    }\n}\n"
+
+[[case]]
+id = "CALL-SOL-032"
+kind = "call"
+title = "a built-in type cast is no call"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"contracts/Main.sol" = "contract Main {\n    function uint160x() internal {\n        \n    }\n    function go() public {\n        uint160(1);\n    }\n}\n"
+
+[[case]]
+id = "IMP-SOL-015"
+kind = "import"
+title = "named import through the parent directory"
+shape = "import:import+named+parent"
+status = "supported"
+expect = ["contracts/app/Main.sol -> contracts/Helper.sol"]
+[case.files]
+"contracts/app/Main.sol" = "import {Helper} from \"../Helper.sol\";\n"
+"contracts/Helper.sol" = "library Helper {}\n"
+
+[[case]]
+id = "IMP-SOL-016"
+kind = "import"
+title = "several named symbols through the parent directory"
+shape = "import:import+list+named+parent"
+status = "supported"
+expect = ["contracts/app/Main.sol -> contracts/Helper.sol"]
+[case.files]
+"contracts/app/Main.sol" = "import {Helper, Other} from \"../Helper.sol\";\n"
+"contracts/Helper.sol" = "library Helper {}\n"
+
+[[case]]
+id = "IMP-SOL-017"
+kind = "import"
+title = "named import of a scoped package that is in the repository"
+shape = "import:import+named+package"
+status = "supported"
+expect = ["contracts/Main.sol -> lib/Helper.sol"]
+[case.files]
+"contracts/Main.sol" = "import {Helper} from \"@acme/lib/Helper.sol\";\n"
+"lib/package.json" = "{\"name\": \"@acme/lib\"}\n"
+"lib/Helper.sol" = "library Helper {}\n"
+
+[[case]]
+id = "IMP-SOL-018"
+kind = "import"
+title = "named import from the project root"
+shape = "import:import+bare+named"
+status = "supported"
+expect = ["contracts/Main.sol -> contracts/Helper.sol"]
+[case.files]
+"contracts/Main.sol" = "import {Helper} from \"contracts/Helper.sol\";\n"
+"contracts/Helper.sol" = "library Helper {}\n"
+
+[[case]]
+id = "CALL-SOL-033"
+kind = "call"
+title = "call on a built-in type cast bound by using-for"
+shape = "call:member+in-function+receiver-cast"
+status = "supported"
+expect = ["contracts/Main.sol:go -> contracts/Helper.sol:ping"]
+[case.files]
+"contracts/Main.sol" = "import \"./Helper.sol\";\n\ncontract Main {\n    using Helper for address;\n\n    function go() public {\n        address(this).ping();\n    }\n}\n"
+"contracts/Helper.sol" = "library Helper {\n    function ping(address a) internal pure {\n        \n    }\n}\n"
+
+[[case]]
+id = "CALL-SOL-034"
+kind = "call"
+title = "library call split over several lines"
+shape = "call:member+in-function+multiline+receiver-type"
+status = "supported"
+expect = ["contracts/Main.sol:go -> contracts/Helper.sol:run"]
+[case.files]
+"contracts/Main.sol" = "import \"./Helper.sol\";\n\ncontract Main {\n    function go() public {\n        Helper.run(\n        );\n    }\n}\n"
+"contracts/Helper.sol" = "library Helper {\n    function run() internal pure returns (uint) {\n        return 1;\n    }\n}\n"

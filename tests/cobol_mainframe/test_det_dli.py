@@ -1599,6 +1599,40 @@ def test_command_codes_u_v_on_an_isrt_c_ssa_answer_the_same_on_both_runtimes(tmp
     assert cobol_db == java_db
 
 
+# #4893: P on an ISRT's C SSA. APIs Table 57 lists P and C for ISRT; P on a plain ISRT changes nothing modelled (I5), and the C SSA
+# names the parent by its whole key path, so each call answers as the same ISRT with *C. Written before either runtime ran it.
+CP_ISRT_STEPS = [
+    ("ISRT", "C-PE2 S-SKL", "N-SK3", "SHOWC", "[  ]"),  # E002 had no skill
+    ("GU", "C-CE2 S-SKL", "IOA", "SHOW1", "[  ] S3GO"),
+    ("ISRT", "C-PE2 S-SKL", "N-SK3", "SHOWC", "[II]"),  # the same skill again
+    ("ISRT", "C-PX9 S-SKL", "N-SK3", "SHOWC", "[GE]"),  # no such parent
+]
+CP_ISRT_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CP_ISRT_STEPS, 83)]
+CP_ISRT_ITEMS = """       01  C-PE2.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CP('.
+           05 FILLER             PIC X(8) VALUE 'D100E002'.
+           05 FILLER             PIC X VALUE ')'.
+       01  C-PX9.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CP('.
+           05 FILLER             PIC X(8) VALUE 'D100E999'.
+           05 FILLER             PIC X VALUE ')'.
+"""
+
+
+@E2E
+def test_command_code_p_on_an_isrt_c_ssa_answers_the_same_on_both_runtimes(tmp_path):
+    base = _cpath(CP_ISRT_STEPS)
+
+    def edit(s: str) -> str:
+        return _swap("       LINKAGE SECTION.", CL_ITEMS + CP_ISRT_ITEMS + "       LINKAGE SECTION.")(base(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CP_ISRT_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CP_ISRT_EXPECTED
+    assert cobol_db == java_db
+
+
 # #4893: D on an ISRT's C SSA (`EMP *CD(key)` then the unqualified SKILL), appended to DLICMD (so after Q82). IBM IMS 15.4
 # Application Programming APIs: Table 57 allows C and D on ISRT; "D command code": on a path insert the area holds each D-coded
 # segment, then the last one ("IMS inserts the segments in the path that follow"); the C SSA is the path "qualified on their

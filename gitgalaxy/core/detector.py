@@ -12099,6 +12099,9 @@ class StructuralExtractor:
             # binding there ends `f`. The line's own indent is the keyword's.
             if lang_id == "haskell" and match.group(3) is not None:
                 base_indent = match.start(4) - line_start_idx
+                # an inline `x = let f n = ..`: `f`'s unit starts at its name, the prefix stays the enclosing unit's
+                if safe_code[line_start_idx : match.start(4)].strip() not in ("", "let", "where"):
+                    start_idx = match.start(4)
 
             # #1564 (follow-up): dropped the `base_indent == last_hs_group_indent`
             # requirement this skip used to carry. It assumed every clause of a

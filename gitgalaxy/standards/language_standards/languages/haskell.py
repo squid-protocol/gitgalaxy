@@ -25,6 +25,27 @@ from .._shared_patterns import GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, comment
 # #6454: the lone `=` of a definition. An operator that merely ends or starts on `=` (`.=`, `%=`, `>>=`, `=<<`, `=~`)
 # is an expression, so it must not read as one. `-`, `$` and `\\` may follow it: `x =-1`, `f =\\y -> y` (#10128).
 _HS_DEF_EQ = "(?<![=<>/!#$%&*+.?^|:~@\\-])=(?![=<>~:.|&^*+/?%!])"
+# #10128: a `let` that does not open its line still binds a function: after a bare value binding's `=`, or after
+# `do` / `->` / `$` / `then` / `else` on a line with no earlier `=` (so `foo a = let g b = ..` stays `foo`'s line)
+_HS_INLINE_LET = (
+    "(?:(?:(?:let|where)[ \t]+)?["
+    + SMALL
+    + "]["
+    + ID_CONTINUE
+    + "']*[ \t]*"
+    + _HS_DEF_EQ
+    + "|[^\n=]{0,160}?(?:->|\\$|(?<!["
+    + ID_CONTINUE
+    + "'])(?:do|then|else)))[ \t]*(?<!["
+    + ID_CONTINUE
+    + "'])let[ \t]+"
+    # a one-line `let .. in ..` makes no unit: it would take the `in` body's calls
+    + "(?![^\n]*(?<!["
+    + ID_CONTINUE
+    + "'])in(?!["
+    + ID_CONTINUE
+    + "']))"
+)
 _HS_BACKTICK_OP = re.compile(
     "`[ \t]*(?:[" + CAPITAL + "][" + ID_CONTINUE + "']*\\.){0,4}[" + ID_START + "][" + ID_CONTINUE + "']*[ \t]*`"
 )
@@ -893,7 +914,9 @@ DEFINITION: dict[str, Any] = {
             + r"]["
             + ID_CONTINUE
             + r"\']*)|(\([^)]+\)))(?=(?:[ \t\n]|--[^\n]*\n|\{-(?:[^-]|-(?!\}))*-\})*::)"
-            r"|^([ \t]+)(?:(?:let|where)[ \t]+)?(?!(?:case|class|data|default|deriving|do|else|foreign|if|import|in|infix|infixl|infixr|instance|let|mdo|module|newtype|of|then|type|where)\b)(["
+            r"|^([ \t]+)(?:"
+            + _HS_INLINE_LET
+            + r"|(?:let|where)[ \t]+)?(?!(?:case|class|data|default|deriving|do|else|foreign|if|import|in|infix|infixl|infixr|instance|let|mdo|module|newtype|of|then|type|where)\b)(["
             + SMALL
             + r"]["
             + ID_CONTINUE

@@ -107471,10 +107471,7 @@
           "fromMaybe",
           "focusedBorderColor",
           "hSetBuffering",
-          "take",
-          "max",
           "length",
-          "repeat",
           "new",
           "padToLen",
           "workspaces",
@@ -107517,6 +107514,12 @@
           "not",
           "wa_override_redirect",
           "wa_map_state"
+        ],
+        "padToLen@191": [
+          "take",
+          "max",
+          "length",
+          "repeat"
         ],
         "prehandle@259": [
           "guard",

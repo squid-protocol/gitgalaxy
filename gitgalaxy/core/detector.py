@@ -1476,7 +1476,7 @@ def _is_super_call(text: str, end: int) -> bool:
 
 
 def _call_qualifier(
-    text: str, pos: int, separators: tuple[str, ...] = _QUALIFIER_SEPARATORS, root_scope: bool = False
+    text: str, pos: int, separators: tuple[str, ...] = _QUALIFIER_SEPARATORS, root_scope: bool = False, mark_root: bool = False
 ) -> str:
     """The receiver chain written before the callee name that starts at `pos`.
 
@@ -1490,8 +1490,10 @@ def _call_qualifier(
 
     `root_scope` (Ruby, Crystal; #10123): a `::` with no name touching it on the left is the root scope
     (`::Foo.new`, `x = ::Api::Client.new`), not a join to whatever token precedes it: the walk ends there.
+    `mark_root` (a `new`) keeps it (`::Foo`): the caller's own scope must not rebind a rooted name.
     """
     segments: list[str] = []
+    root = ""
     i = pos
     for _ in range(_QUALIFIER_MAX_SEGMENTS):
         j = i
@@ -1502,6 +1504,7 @@ def _call_qualifier(
             break
         k = j - len(sep)
         if root_scope and sep == "::" and not (k > 0 and (text[k - 1].isalnum() or text[k - 1] in "_$")):
+            root = "::" if mark_root and segments else ""
             break
         if sep == "." and text.startswith("...", k - 2):
             # #3787: `...f()` / `...ns.f()` is a spread (rest of a call or an object), not a
@@ -1522,7 +1525,7 @@ def _call_qualifier(
             break
         segments.append(ident)
         i = start
-    return ".".join(reversed(segments))
+    return root + ".".join(reversed(segments))
 
 
 def _message_receiver(chain: str | None) -> str:
@@ -15068,8 +15071,9 @@ class StructuralExtractor:
                 seen = kept.setdefault(callee, [])
                 if has_qualifiers:
                     name_start = _member_start(safe, m.start(1), self._call_lang())
+                    rubyish = self._call_lang() in _RUBYISH
                     qualifier = _call_qualifier(
-                        safe, name_start, _qualifier_separators(self._call_lang()), self._call_lang() in _RUBYISH
+                        safe, name_start, _qualifier_separators(self._call_lang()), rubyish, callee == "new"
                     )
                     qualifier = _mark_macro_qualifier(self.primary_lang_id, safe, m.end(1), qualifier)
                     # #8161: the rescan marks a scope path as the first scan does (`ns::f()`, Rust `Type::f()`)
@@ -15628,6 +15632,7 @@ class StructuralExtractor:
                             name_start,
                             _qualifier_separators(self._call_lang()),
                             self._call_lang() in _RUBYISH,
+                            callee == "new",
                         )
                     qualifier = _mark_macro_qualifier(
                         self.primary_lang_id, safe_block, callee_pos + len(callee), qualifier

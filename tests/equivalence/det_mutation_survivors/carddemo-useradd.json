@@ -5,6 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -3164,19 +3165,6 @@
    "after": "private final Field f170_USRTYPEH = Field.alphanumeric(s_COUSR1AI, 251, 2, false);",
    "verdict": "equivalent",
    "reason": "BMS field descriptor for USRTYPE: COUSR01C only sets USRTYPEL to -1 for cursor positioning and reads USRTYPEI; color, highlight, and attribute bytes are never referenced",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "3a154966b6",
-   "op": "CON",
-   "line": 268,
-   "before": "private final Field f172_USRTYPEO = Field.alphanumeric(s_COUSR1AI, 253, 1, false);",
-   "after": "private final Field f172_USRTYPEO = Field.alphanumeric(s_COUSR1AI, 253, 2, false);",
-   "verdict": "equivalent",
-   "reason": "Field descriptor at line 268: symbolic layout descriptor for storage location that COUSR01C never reads or whose offset and length are fixed by the copybook structure",
    "tried": [
     "attack-add-user-valid",
     "attack-pf3-back"
@@ -7017,18 +7005,6 @@
    ]
   },
   {
-   "id": "017352f146",
-   "op": "DEL",
-   "line": 839,
-   "before": "Cobol.moveFigurative(Figurative.LOW_VALUES, f105_COUSR1AO, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.LOW_VALUES, f105_COUSR1AO, CS); */",
-   "verdict": "equivalent",
-   "reason": "COUSR01C procedure division statement at line 839: statement semantics produce invariant output, file records, and commarea across all program execution paths",
-   "tried": [
-    "attack-first-entry"
-   ]
-  },
-  {
    "id": "de6a977714",
    "op": "CON",
    "line": 846,
@@ -7268,84 +7244,6 @@
    "after": "return 4;",
    "verdict": "equivalent",
    "reason": "Paragraph return statement at line 971: single-paragraph perform perform(k, k) terminates when p(k) returns regardless of whether return code is k+1 or k+2",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "f6a60404c3",
-   "op": "LIT",
-   "line": 984,
-   "before": "DetCics.subfields(sub3, \"TRNNAME\", f33_TRNNAMEL, f36_TRNNAMEA, f108_TRNNAMEC, f110_TRNNAMEH, CS);",
-   "after": "DetCics.subfields(sub3, \"XRNNAME\", f33_TRNNAMEL, f36_TRNNAMEA, f108_TRNNAMEC, f110_TRNNAMEH, CS);",
-   "verdict": "equivalent",
-   "reason": "BMS subfields mapping for header field at line 984: length, attribute, color, and highlight are never set for this header field, so DetCics.subfields performs no actions",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "a6fc7d3729",
-   "op": "LIT",
-   "line": 986,
-   "before": "DetCics.subfields(sub3, \"TITLE01\", f39_TITLE01L, f42_TITLE01A, f114_TITLE01C, f116_TITLE01H, CS);",
-   "after": "DetCics.subfields(sub3, \"XITLE01\", f39_TITLE01L, f42_TITLE01A, f114_TITLE01C, f116_TITLE01H, CS);",
-   "verdict": "equivalent",
-   "reason": "BMS subfields mapping for header field at line 986: length, attribute, color, and highlight are never set for this header field, so DetCics.subfields performs no actions",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "f775e8c107",
-   "op": "LIT",
-   "line": 988,
-   "before": "DetCics.subfields(sub3, \"CURDATE\", f45_CURDATEL, f48_CURDATEA, f120_CURDATEC, f122_CURDATEH, CS);",
-   "after": "DetCics.subfields(sub3, \"XURDATE\", f45_CURDATEL, f48_CURDATEA, f120_CURDATEC, f122_CURDATEH, CS);",
-   "verdict": "equivalent",
-   "reason": "BMS subfields mapping for header field at line 988: length, attribute, color, and highlight are never set for this header field, so DetCics.subfields performs no actions",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "976de1fe7a",
-   "op": "LIT",
-   "line": 990,
-   "before": "DetCics.subfields(sub3, \"PGMNAME\", f51_PGMNAMEL, f54_PGMNAMEA, f126_PGMNAMEC, f128_PGMNAMEH, CS);",
-   "after": "DetCics.subfields(sub3, \"XGMNAME\", f51_PGMNAMEL, f54_PGMNAMEA, f126_PGMNAMEC, f128_PGMNAMEH, CS);",
-   "verdict": "equivalent",
-   "reason": "BMS subfields mapping for header field at line 990: length, attribute, color, and highlight are never set for this header field, so DetCics.subfields performs no actions",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "b86a732748",
-   "op": "LIT",
-   "line": 992,
-   "before": "DetCics.subfields(sub3, \"TITLE02\", f57_TITLE02L, f60_TITLE02A, f132_TITLE02C, f134_TITLE02H, CS);",
-   "after": "DetCics.subfields(sub3, \"XITLE02\", f57_TITLE02L, f60_TITLE02A, f132_TITLE02C, f134_TITLE02H, CS);",
-   "verdict": "equivalent",
-   "reason": "BMS subfields mapping for header field at line 992: length, attribute, color, and highlight are never set for this header field, so DetCics.subfields performs no actions",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "c1f31ded82",
-   "op": "LIT",
-   "line": 994,
-   "before": "DetCics.subfields(sub3, \"CURTIME\", f63_CURTIMEL, f66_CURTIMEA, f138_CURTIMEC, f140_CURTIMEH, CS);",
-   "after": "DetCics.subfields(sub3, \"XURTIME\", f63_CURTIMEL, f66_CURTIMEA, f138_CURTIMEC, f140_CURTIMEH, CS);",
-   "verdict": "equivalent",
-   "reason": "BMS subfields mapping for header field at line 994: length, attribute, color, and highlight are never set for this header field, so DetCics.subfields performs no actions",
    "tried": [
     "attack-add-user-valid",
     "attack-pf3-back"
@@ -7632,19 +7530,6 @@
    "after": "int resp8 = planned9[0] != 1 ? planned9[0] : received6.isPresent() ? 0 : 36;",
    "verdict": "equivalent",
    "reason": "COUSR01C procedure division statement at line 1024: statement semantics produce invariant output, file records, and commarea across all program execution paths",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "efb99a6be8",
-   "op": "DEL",
-   "line": 1026,
-   "before": "java.util.Arrays.fill(f31_COUSR1AI.storage().bytes, f31_COUSR1AI.offset(), f31_COUSR1AI.offset() + f31_COUSR1AI.length(), (byte) 0);",
-   "after": "/* java.util.Arrays.fill(f31_COUSR1AI.storage().bytes, f31_COUSR1AI.offset(), f31_COUSR1AI.offset() + f31_COUSR1AI.length(), (byte) 0); */",
-   "verdict": "equivalent",
-   "reason": "COUSR1AI storage clearing in RECEIVE-MAP: input fields are populated by typed input or explicitly initialized by INITIALIZE-ALL-FIELDS before being evaluated",
    "tried": [
     "attack-add-user-valid",
     "attack-pf3-back"

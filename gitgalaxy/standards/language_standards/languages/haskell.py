@@ -299,7 +299,9 @@ def _hs_split_head_end(lines: list[str], at: int) -> list[tuple[int, int, int]]:
     for row in range(at, min(len(lines), at + _HS_HEAD_LINES)):
         line = lines[row]
         stripped = line.lstrip(" \t")
-        if not stripped or (row > at and len(line) - len(stripped) <= indent):
+        if not stripped:
+            continue  # #10128: a blank or blanked comment line does not end the head
+        if row > at and len(line) - len(stripped) <= indent:
             return []
         tokens = list(_HS_TOKEN.finditer(line))
         if row == at:
@@ -370,6 +372,22 @@ _HS_LINE_ENDS = frozenset({"->", "<-", "=", "|"})  # at bracket depth 0, ends a 
 _HS_NOT_VIEW = frozenset({"\\", "case", "of", "if", "then", "else", "let", "do", "=", "|", "<-", "::"})
 
 
+def _hs_head_ends_below(lines: list[str], at: int) -> bool:
+    """#10128: line `at` is a clause head whose `=` or `|` opens a later, deeper line."""
+    words = lines[at].split(None, 2)
+    if words[0] in ("where", "let"):
+        words = words[1:]
+    if not words or not words[0][0].islower() or words[0] in _HS_NOT_ATOM:
+        return False
+    indent = len(lines[at]) - len(lines[at].lstrip(" \t"))
+    for i in range(at + 1, min(len(lines), at + _HS_HEAD_LINES)):
+        stripped = lines[i].lstrip(" \t")
+        if stripped:
+            token = _HS_TOKEN.match(stripped)
+            return len(lines[i]) - len(stripped) > indent and token is not None and token.group(0) in ("=", "|")
+    return False
+
+
 def _hs_open_views(text: str) -> str:
     """#10128: `(trim -> path)` in a clause head or an alternative applies the view function and binds a pattern. The
     function stays, its arrow reading as `$`; every other token of the pattern region (the constructors) is blanked.
@@ -406,6 +424,8 @@ def _hs_open_views(text: str) -> str:
                     t.group(0) for t in tokens[first + 1 : i]
                 ):
                     views.append((first, i))
+        if end < 0 and views and _hs_head_ends_below(lines, at):
+            end = len(tokens)
         if end < 0 or not views:
             continue
         kept = {k for first, arrow in views for k in range(first, arrow)}
@@ -424,26 +444,41 @@ _HS_AFTER_PATTERN = re.compile("[ \t\n)\\]]{0,80}(?:<-|->|" + _HS_DEF_EQ + ")")
 _HS_LAYOUT_BRACE = re.compile("(?<![" + ID_CONTINUE + "'])(?:do|mdo|of|where|let|rec)[ \t\n]*$")
 
 
+def _hs_blank_split_pattern(text: str, brace: int, chars: list[str]) -> None:
+    """#10128: blank the constructors before the `{` of a record pattern that closes on a later line."""
+    for token in reversed(list(_HS_TOKEN.finditer(text, text.rfind("\n", 0, brace) + 1, brace))):
+        word = token.group(0)
+        if word in _HS_NOT_PATTERN or (word[0] in _HS_SYMBOLS and not set(word) <= _HS_PATTERN_OPS):
+            return
+        if word.rsplit(".", 1)[-1][:1].isupper():
+            chars[token.start() : token.end()] = " " * len(word)
+
+
 def _hs_field_equals(text: str) -> str:
     """#10128: the `=` of a record construction or update (`x{ a = Just y }`) defines nothing, yet read as a
     definition `=` it turned the constructor before it into a pattern. It becomes `;`. A brace group followed by
-    `=`, `<-` or `->` is a record pattern and keeps its own."""
+    `=`, `<-` or `->` is a record pattern and keeps its own; one spanning lines also loses its constructors."""
     if "{" not in text:
         return text
     chars = list(text)
-    opened: list[tuple[bool, list[int]]] = []  # (a layout block, the `=` offsets)
+    opened: list[tuple[int, bool, list[int]]] = []  # (the `{` offset, a layout block, the `=` offsets)
     for m in _HS_BRACE_OR_WORD.finditer(text):
         word = m.group(0)
         if word == "{":
-            opened.append((bool(_HS_LAYOUT_BRACE.search(text, max(0, m.start() - 40), m.start())), []))
+            layout = bool(_HS_LAYOUT_BRACE.search(text, max(0, m.start() - 40), m.start()))
+            opened.append((m.start(), layout, []))
         elif word == "=":
             if opened:
-                opened[-1][1].append(m.start())
+                opened[-1][2].append(m.start())
         elif opened:
-            layout, equals = opened.pop()
-            if not layout and not _HS_AFTER_PATTERN.match(text, m.end()):
+            brace, layout, equals = opened.pop()
+            if layout:
+                continue
+            if not _HS_AFTER_PATTERN.match(text, m.end()):
                 for offset in equals:
                     chars[offset] = ";"
+            elif text.find("\n", brace, m.start()) >= 0:
+                _hs_blank_split_pattern(text, brace, chars)
     return "".join(chars)
 
 
@@ -865,7 +900,13 @@ DEFINITION: dict[str, Any] = {
             # #10128: guards below head an equation only under a line whose `[` all close: `pure [ x` / `| x <- xs`
             # is a comprehension
             + r"|[ \t]+(?=[^\s={}])(?:[^\n={}\[\]]|\{[^{}\n]{0,200}\}|\[(?:[^\[\]\n]|\[[^\[\]\n]{0,60}\]){0,200}\])+"
-            + r"\n\3[ \t]+\|)",
+            + r"\n\3[ \t]+\|"
+            # #10128: a guard on the head line, its `=` opening the next, deeper line
+            + r"|[ \t]+(?=[^\s={}|])(?:[^\n={}\[\]|]|\[(?:[^\[\]\n]|\[[^\[\]\n]{0,60}\]){0,200}\])+"
+            + _HS_LONE_BAR
+            + r"[^\n]*\n\3[ \t]+"
+            + _HS_DEF_EQ
+            + r")",
             re.M,
         ),
         # class_start: Object / Entity Declarations. Defines structural entities and typeclass boundaries.

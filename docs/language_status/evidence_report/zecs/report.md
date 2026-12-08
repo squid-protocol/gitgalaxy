@@ -4,9 +4,9 @@
 
 > **Burned estate.** Its ports and the translator were developed against this estate, so its numbers describe a development estate, not a blind one.
 
-Translation measured by `cics_census.py survey` at translator commit `c523afa46491cd9d5a7d5fa8cee170654734c28d` (burned + local corpora (no census) + cics-crucible); evidence record status: evidence.py status at build time; coverage: det-sweep coverage ledger, freshness at build time.
+Translation measured by `cics_census.py survey` at translator commit `46b93befaae92360c14f47e65d8f3e8594110545` (burned + local corpora (no census) + cics-crucible); evidence record status: evidence.py status at build time; coverage: det-sweep coverage ledger, freshness at build time.
 
-The translation survey matches the translator in the tree (translator fingerprint `76ebfa79b92f`).
+The translation survey matches the translator in the tree (translator fingerprint `f64cf8063b9f`).
 
 ## How to read this report
 
@@ -44,11 +44,11 @@ The translation survey matches the translator in the tree (translator fingerprin
 | L1 | 0 | 0 |
 | L2 | 0 | 0 |
 | L3 | 0 | 0 |
-| L4 | 6 | 0 |
-| L5 | 1 | 0 |
+| L4 | 6 | 6 |
+| L5 | 1 | 1 |
 
-- stale (`*`, last measured): 0 of 7 programs; the rest are current
-- L2+: 7 (0 awaiting re-check); L3+: 7 (0 awaiting re-check); L4+: 7 (0 awaiting re-check)
+- stale (`*`, last measured): 7 of 7 programs; the rest are current
+- L2+: 7 (7 awaiting re-check); L3+: 7 (7 awaiting re-check); L4+: 7 (7 awaiting re-check)
 
 - programs: 7 (with an EXEC CICS command: 5; source not read: 0)
 - translated whole: 7; refused whole: 0; holes left: 0
@@ -83,17 +83,19 @@ From `tests/equivalence/estate_options/zecs.json`: 3 values found in the corpus,
 
 | program | level | translated / statements | holes | case | det port | scenarios | record | paragraphs | branches (raw) | branches (net of infeasible) | det-port mutation (raw) | det-port mutation | CICS commands oracle-backed |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Source/ZECSNC.asm | L5 | 54/54 | 0 | zecs-zecsnc | equal | 0 | not measured | 13/13 (100.0%) | 10/10 (100.0%) | 10/10 (100.0%) | 50% | raw 50% (240/482 caught; 501 of 501 mutants, seed 0); every survivor accounted for (242) | — |
-| Source/ECS001.cbl | L4 | 105/105 | 0 | zecs-ecs001 | equal | 0 | not measured | 15/15 (100.0%) | 18/20 (90.0%) | 18/18 (100.0%) | 54% | raw 54% (347/648 caught; 667 of 667 mutants, seed 0); 31 of 301 survivors unaccounted | 3/7 |
-| Source/ZECS000.cbl | L4 | 173/173 | 0 | zecs-zecs000 | equal | 0 | not measured | 38/38 (100.0%) | 48/48 (100.0%) | 48/48 (100.0%) | — | not measured (no det_mutation/ entry) | 5/22 |
-| Source/ZECS001.cbl | L4 | 561/561 | 0 | zecs-zecs001 | equal | 0 | not measured | 119/119 (100.0%) | 206/208 (99.0%) | 206/206 (100.0%) | — | not measured (no det_mutation/ entry) | 3/27 |
-| Source/ZECS002.asm | L4 | 511/511 | 0 | zecs-zecs002 | equal | 0 | not measured | 24/24 (100.0%) | 70/242 (28.9%) | 70/70 (100.0%) | — | not measured (no det_mutation/ entry) | — |
-| Source/ZECS003.cbl | L4 | 73/73 | 0 | zecs-zecs003 | equal | 0 | not measured | 21/21 (100.0%) | 30/30 (100.0%) | 30/30 (100.0%) | 51% | raw 51% (454/898 caught; 935 of 935 mutants, seed 0); 28 of 444 survivors unaccounted | 1/12 |
-| Source/ZECSPLT.cbl | L4 | 27/27 | 0 | zecs-zecsplt | equal | 0 | not measured | 11/11 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | 43% | raw 43% (137/322 caught; 341 of 342 mutants, seed 0); 2 of 185 survivors unaccounted | 2/5 |
+| Source/ZECSNC.asm | L5* | 54/54 | 0 | zecs-zecsnc | equal | 0 | not measured | 13/13 (100.0%) | 10/10 (100.0%) | 10/10 (100.0%) | 50% | raw 50% (240/482 caught; 501 of 501 mutants, seed 0); every survivor accounted for (242) | — |
+| Source/ECS001.cbl | L4* | 105/105 | 0 | zecs-ecs001 | equal | 0 | not measured | 15/15 (100.0%) | 18/20 (90.0%) | 18/18 (100.0%) | 54% | raw 54% (347/648 caught; 667 of 667 mutants, seed 0); 31 of 301 survivors unaccounted | 3/7 |
+| Source/ZECS000.cbl | L4* | 173/173 | 0 | zecs-zecs000 | equal | 0 | not measured | 38/38 (100.0%) | 48/48 (100.0%) | 48/48 (100.0%) | — | not measured (no det_mutation/ entry) | 5/22 |
+| Source/ZECS001.cbl | L4* | 561/561 | 0 | zecs-zecs001 | equal | 0 | not measured | 119/119 (100.0%) | 206/208 (99.0%) | 206/206 (100.0%) | — | not measured (no det_mutation/ entry) | 3/27 |
+| Source/ZECS002.asm | L4* | 511/511 | 0 | zecs-zecs002 | equal | 0 | not measured | 24/24 (100.0%) | 70/242 (28.9%) | 70/70 (100.0%) | — | not measured (no det_mutation/ entry) | — |
+| Source/ZECS003.cbl | L4* | 73/73 | 0 | zecs-zecs003 | equal | 0 | not measured | 21/21 (100.0%) | 30/30 (100.0%) | 30/30 (100.0%) | 51% | raw 51% (454/898 caught; 935 of 935 mutants, seed 0); 28 of 444 survivors unaccounted | 1/12 |
+| Source/ZECSPLT.cbl | L4* | 27/27 | 0 | zecs-zecsplt | equal | 0 | not measured | 11/11 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | 43% | raw 43% (137/322 caught; 341 of 342 mutants, seed 0); 2 of 185 survivors unaccounted | 2/5 |
 
 ## Per program
 
-### Source/ZECSNC.asm -- L5
+### Source/ZECSNC.asm -- L5*
+
+- **Stale level:** L5 is the last measurement, stale since `57a9ca5f11f3` (harness, oracle); not yet re-checked
 
 - **Executed equivalent** on the 15 scenarios of zecs-zecsnc against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** 
@@ -109,7 +111,9 @@ From `tests/equivalence/estate_options/zecs.json`: 3 values found in the corpus,
 - **Det-port mutation:** raw 50% (240/482 caught; 501 of 501 mutants, seed 0); every survivor accounted for (242)
 - **Residual risk:** none listed beyond the estate-wide items; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### Source/ECS001.cbl -- L4
+### Source/ECS001.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `901f7bd966c8` (harness, oracle); not yet re-checked
 
 - **Executed equivalent** on the 24 scenarios of zecs-ecs001 against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 54% (347/648 caught; 667 of 667 mutants, seed 0); 31 of 301 survivors unaccounted)
@@ -139,7 +143,9 @@ From `tests/equivalence/estate_options/zecs.json`: 3 values found in the corpus,
 - **Det-port mutation:** raw 54% (347/648 caught; 667 of 667 mutants, seed 0); 31 of 301 survivors unaccounted
 - **Residual risk:** 2 branch outcomes unrun; ASSUMED / DIFFERS entries named: X15, X27, X32, X35, X42; commands without oracle backing: INQUIRE URIMAP, WEB CLOSE, WEB CONVERSE, WEB OPEN; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### Source/ZECS000.cbl -- L4
+### Source/ZECS000.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `901f7bd966c8` (harness, oracle); not yet re-checked
 
 - **Executed equivalent** on the 19 scenarios of zecs-zecs000 against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -182,7 +188,9 @@ From `tests/equivalence/estate_options/zecs.json`: 3 values found in the corpus,
 - **Det-port mutation:** not measured (no det_mutation/ entry)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X14, X18, X19, X22, X27, X32, X33, X35, X36, X42, X46, X52, X60; commands without oracle backing: ASKTIME, DELAY, DELETE, DOCUMENT CREATE, DOCUMENT RETRIEVE, ENQ, FORMATTIME, INQUIRE URIMAP, READ, REWRITE, SYNCPOINT, WEB CLOSE, WEB CONVERSE, WEB OPEN, WEB PARSE URL, WRITE, WRITEQ TD; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### Source/ZECS001.cbl -- L4
+### Source/ZECS001.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `901f7bd966c8` (harness, oracle); not yet re-checked
 
 - **Executed equivalent** on the 79 scenarios of zecs-zecs001 against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -233,7 +241,9 @@ From `tests/equivalence/estate_options/zecs.json`: 3 values found in the corpus,
 - **Det-port mutation:** not measured (no det_mutation/ entry)
 - **Residual risk:** 2 branch outcomes unrun; ASSUMED / DIFFERS entries named: X14, X22, X27, X30, X33, X34, X35, X36, X37, X38, X42, X45, X46, X47, X52, X53; commands without oracle backing: ASKTIME, DELETE, DOCUMENT CREATE, DOCUMENT RETRIEVE, FORMATTIME, FREEMAIN, GET COUNTER, GETMAIN, INQUIRE PROGRAM, READ, REWRITE, SYNCPOINT, SYNCPOINT ROLLBACK, WEB CLOSE, WEB CONVERSE, WEB EXTRACT, WEB OPEN, WEB PARSE URL, WEB READ HTTPHEADER, WEB RECEIVE, WEB SEND, WEB WRITE HTTPHEADER, WRITE, WRITEQ TD; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### Source/ZECS002.asm -- L4
+### Source/ZECS002.asm -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `901f7bd966c8` (harness, oracle); not yet re-checked
 
 - **Executed equivalent** on the 16 scenarios of zecs-zecs002 against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -423,7 +433,9 @@ From `tests/equivalence/estate_options/zecs.json`: 3 values found in the corpus,
 - **Det-port mutation:** not measured (no det_mutation/ entry)
 - **Residual risk:** 172 branch outcomes unrun; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### Source/ZECS003.cbl -- L4
+### Source/ZECS003.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `233632cc82a5` (harness, oracle); not yet re-checked
 
 - **Executed equivalent** on the 36 scenarios of zecs-zecs003 against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 51% (454/898 caught; 935 of 935 mutants, seed 0); 28 of 444 survivors unaccounted)
@@ -456,7 +468,9 @@ From `tests/equivalence/estate_options/zecs.json`: 3 values found in the corpus,
 - **Det-port mutation:** raw 51% (454/898 caught; 935 of 935 mutants, seed 0); 28 of 444 survivors unaccounted
 - **Residual risk:** ASSUMED / DIFFERS entries named: X14, X22, X27, X32, X33, X35, X36, X37, X42; commands without oracle backing: ASKTIME, DELETE, DOCUMENT CREATE, DOCUMENT RETRIEVE, INQUIRE URIMAP, READ, WEB CLOSE, WEB CONVERSE, WEB OPEN, WEB PARSE URL, WEB SEND; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### Source/ZECSPLT.cbl -- L4
+### Source/ZECSPLT.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `48e26d16cb15` (harness, oracle); not yet re-checked
 
 - **Executed equivalent** on the 12 scenarios of zecs-zecsplt against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 43% (137/322 caught; 341 of 342 mutants, seed 0); 2 of 185 survivors unaccounted)
@@ -517,7 +531,7 @@ From the spec entries of the commands the programs use, with the register's stat
 
 ## Reproducibility
 
-- translator commit (the survey's): `c523afa46491cd9d5a7d5fa8cee170654734c28d`
+- translator commit (the survey's): `46b93befaae92360c14f47e65d8f3e8594110545`
 - corpus pin: `zecs` at `6d6bcbbc89c9be086a58cb7ad2ff4d702e873d02`
 - crucible pins: cics `v0.19.0`, estate `v0.11.0`, language `v1.9.0`; cics crucible baseline measured at `v0.19.0 (d0e7ebe9)`; crucible cases per command measured at `v0.5.0`
 - crucible pin manifest: tests/crucible_pins.toml
@@ -527,8 +541,8 @@ From the spec entries of the commands the programs use, with the register's stat
 Regenerate this report and re-run its proofs:
 
 ```sh
-python tests/tools/cics_census.py survey --baseline --sha c523afa46491cd9d5a7d5fa8cee170654734c28d
-python tests/tools/evidence_report.py zecs --baseline --sha c523afa46491cd9d5a7d5fa8cee170654734c28d
+python tests/tools/cics_census.py survey --baseline --sha 46b93befaae92360c14f47e65d8f3e8594110545
+python tests/tools/evidence_report.py zecs --baseline --sha 46b93befaae92360c14f47e65d8f3e8594110545
 python tests/tools/evidence_report.py --refresh
 python tests/tools/proof_sweep.py --det-only --work DIR --cases zecs-ecs001,zecs-zecs000,zecs-zecs001,zecs-zecs002,zecs-zecs003,zecs-zecsnc,zecs-zecsplt
 python tests/tools/evidence.py prove zecs-ecs001 zecs-zecs000 zecs-zecs001 zecs-zecs002 zecs-zecs003 zecs-zecsnc zecs-zecsplt

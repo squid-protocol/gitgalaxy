@@ -20,6 +20,7 @@
 .claude/skills/porting-loop/SKILL.md	tests/tools/test_det_sweep_balance.py
 .claude/skills/rule-contract-audit/SKILL.md	tests/signal_contract_audit.py
 /*.cbl	tests/cobol_mainframe
+/*.jcl	tests/cobol_mainframe
 /*.json	tests/test_golden_store.py,tests/tools/test_gap_prevalence.py
 /*.out	tests/tools/porting_loop.py
 /.bms-scratch	tests/tools/cics_crucible_det.py
@@ -168,6 +169,7 @@
 /include	tests/cobol_mainframe,tests/tools/c_fptr_measure.py
 /java-21-openjdk-amd64	tests/tools/test_equivalence_env.py
 /jcl	tests/cobol_mainframe,tests/tools/test_estate_size.py,tests/tools/test_job_class.py,tests/tools/test_s1_wired.py
+/jobs	tests/cobol_mainframe
 /lib	tests/cobol_mainframe,tests/core_engine
 /libdir	tests/cobol_mainframe
 /locked.dat	tests/security_auditing

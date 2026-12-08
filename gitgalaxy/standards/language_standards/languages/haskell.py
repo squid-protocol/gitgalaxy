@@ -158,7 +158,7 @@ _HS_ARG_START = (
     + ID_START
     + "])|@(?=[(\\['\"]|["
     + ID_START
-    + '])|\\$!?(?:[ \t]|\r?(?m:$))|"[^"\\n]*"[ \t]+\\$[ \t]|"[^"\\n]*"[ \t]*(?m:$)|"[^"\\n]*"[ \t]*[)\\],]'
+    + '])|\\$!?(?:[ \t]|\r?(?m:$))|"[^"\\n]*"[ \t]+\\$[ \t]|"[^"\\n]*"[ \t]*(?m:$)|"[^"\\n]*"[ \t]*[)\\],}]'
     + '|"[^"\\n]*"[ \t]+(?:["'
     + _HS_OPERATOR_CHARS
     + "]|["
@@ -366,6 +366,87 @@ def _hs_blank_patterns(text: str) -> str:
     return "\n".join(lines)
 
 
+_HS_LINE_ENDS = frozenset({"->", "<-", "=", "|"})  # at bracket depth 0, ends a line's pattern region
+_HS_NOT_VIEW = frozenset({"\\", "case", "of", "if", "then", "else", "let", "do", "=", "|", "<-", "::"})
+
+
+def _hs_open_views(text: str) -> str:
+    """#10128: `(trim -> path)` in a clause head or an alternative applies the view function and binds a pattern. The
+    function stays, its arrow reading as `$`; every other token of the pattern region (the constructors) is blanked.
+    A line of a type signature, where the same shape is a function type, is left alone."""
+    if "->" not in text:
+        return text
+    lines = text.split("\n")
+    previous = ""
+    for at, line in enumerate(lines):
+        if not line.strip():
+            continue
+        before, previous = previous, line.rstrip()
+        if "->" not in line or "::" in line or before.endswith(("->", "=>", "::")):
+            continue
+        tokens = list(_HS_TOKEN.finditer(line))
+        opened: list[int] = []  # per open bracket, the index of its last `(`, `[` or `,`
+        views: list[tuple[int, int]] = []  # (that index, the view arrow's index)
+        end = -1
+        for i, token in enumerate(tokens):
+            word = token.group(0)
+            if word in _HS_OPENERS:
+                opened.append(i)
+            elif word in _HS_CLOSERS:
+                if opened:
+                    opened.pop()
+            elif word == "," and opened:
+                opened[-1] = i
+            elif word in _HS_LINE_ENDS and not opened:
+                end = i
+                break
+            elif word == "->":
+                first = opened[-1]
+                if first + 1 < i <= first + _HS_SPAN_TOKENS and _HS_NOT_VIEW.isdisjoint(
+                    t.group(0) for t in tokens[first + 1 : i]
+                ):
+                    views.append((first, i))
+        if end < 0 or not views:
+            continue
+        kept = {k for first, arrow in views for k in range(first, arrow)}
+        chars = list(line)
+        for i, token in enumerate(tokens[:end]):
+            if i not in kept:
+                chars[token.start() : token.end()] = " " * (token.end() - token.start())
+        for _, arrow in views:
+            chars[tokens[arrow].start() : tokens[arrow].end()] = "$ "
+        lines[at] = "".join(chars)
+    return "\n".join(lines)
+
+
+_HS_BRACE_OR_WORD = re.compile("[{}]|" + _HS_DEF_EQ)
+_HS_AFTER_PATTERN = re.compile("[ \t\n)\\]]{0,80}(?:<-|->|" + _HS_DEF_EQ + ")")
+_HS_LAYOUT_BRACE = re.compile("(?<![" + ID_CONTINUE + "'])(?:do|mdo|of|where|let|rec)[ \t\n]*$")
+
+
+def _hs_field_equals(text: str) -> str:
+    """#10128: the `=` of a record construction or update (`x{ a = Just y }`) defines nothing, yet read as a
+    definition `=` it turned the constructor before it into a pattern. It becomes `;`. A brace group followed by
+    `=`, `<-` or `->` is a record pattern and keeps its own."""
+    if "{" not in text:
+        return text
+    chars = list(text)
+    opened: list[tuple[bool, list[int]]] = []  # (a layout block, the `=` offsets)
+    for m in _HS_BRACE_OR_WORD.finditer(text):
+        word = m.group(0)
+        if word == "{":
+            opened.append((bool(_HS_LAYOUT_BRACE.search(text, max(0, m.start() - 40), m.start())), []))
+        elif word == "=":
+            if opened:
+                opened[-1][1].append(m.start())
+        elif opened:
+            layout, equals = opened.pop()
+            if not layout and not _HS_AFTER_PATTERN.match(text, m.end()):
+                for offset in equals:
+                    chars[offset] = ";"
+    return "".join(chars)
+
+
 # #10128: `proc` is System.Process's function, except as arrow notation's keyword (`proc pat -> cmd`).
 _HS_ARROW_PROC = re.compile(
     "(?<![" + ID_CONTINUE + "'.])proc(?=[ \t]+(?:(?!\\b(?:of|then|else)\\b)[^\n$=|\\\\]){0,80}?->)"
@@ -376,7 +457,8 @@ def _hs_calls_out_rewrite(text: str) -> str:
     """`_calls_out_rewrite`: blank the pattern positions, then give the names their primes back."""
     if "proc" in text:
         text = _HS_ARROW_PROC.sub("    ", text)
-    return _hs_restore_primes(_hs_blank_patterns(text))
+    text = _hs_field_equals(_hs_blank_patterns(_hs_open_views(text)))
+    return _hs_restore_primes(_HS_GUARD_BINDER_RE.sub(lambda m: " " * len(m.group(0)), text))
 
 
 # #10128: under a line holding one of these, a deeper line may open a layout item, not continue an application
@@ -408,10 +490,14 @@ def _hs_mark_continued_args(text: str) -> str:
         continued = plain and 0 <= anchor < indent and (first[0].isalpha() and _hs_is_atom(first))
         if continued:
             lines[at] = line[:indent] + "0".rjust(len(first)) + line[indent + len(first) :]
-        if not (_HS_LAYOUT_WORDS.isdisjoint(words) and _hs_is_atom(words[-1])):
+        # #10128: `let f x = g a b` / `where ..` binds at the NAME's column; a deeper line continues its application
+        bound = first in ("let", "where") and len(words) > 3 and "=" in words
+        if not (_HS_LAYOUT_WORDS.isdisjoint(words[1:] if bound else words) and _hs_is_atom(words[-1])):
             anchor = -1
         elif not continued:
-            anchor = indent if at and len(words) > 1 and _hs_is_atom(words[-2]) else -1
+            applies = (at or bound) and len(words) > 1 and _hs_is_atom(words[-2])
+            column = line.index(words[1], indent + len(first)) if bound else indent
+            anchor = column if applies else -1
     return "\n".join(lines)
 
 
@@ -446,7 +532,14 @@ _JUXTAPOSITION = (
     + _HS_ARG_START
     + "|"
     + _HS_REC_BRACE
-    + "))"
+    + ")"
+    # #10128: a constructor compared against (`s /= Just w -> ..`) is an expression, whatever follows on the line
+    + "|(?<=[=/]=[ \t])["
+    + CAPITAL
+    + "]"
+    + _HS_ID
+    + _HS_ARG_START
+    + ")"
     + ")"
 )
 
@@ -454,14 +547,18 @@ _JUXTAPOSITION = (
 # names. It starts a line, optionally after `let` / `where`, and runs to the first single `=` (a `==`
 # or `<=` before it, or a record brace, `$`, lambda or `<-`, means the line is an expression, not a
 # definition, and nothing is masked).
-_HS_BINDER_LHS = (
-    "(?m:^)[ \t]*(?:(?:let|where)[ \t]+)?(?!(?:if|then|else|case|of|do|in)[ \t])["
-    + SMALL
-    + "]"
-    + _HS_ID
-    + "[^\n={}$\\\\<]{0,200}?"
-    + _HS_DEF_EQ
+# #10128: a guard ends the left side too (`f x | ok x = ..`), so the `=` form stops at a lone `|`; the head before a
+# guard is blanked in `_hs_calls_out_rewrite`, after the layout passes (a blanked head leaves a bare `|` line under the
+# line above, which then reads as a clause head). Every bracket before the `|` is closed (a comprehension's `|` is
+# not). The `|` stays, so the guard's call still follows an operator. A `->` is a view pattern, which `_hs_open_views`
+# handles.
+_HS_LONE_BAR = "(?<![|!#$%&*+./<=>?@^~:-])\\|(?![|!#$%&*+./<=>?@^~:\\]-])"
+_HS_GUARD_ATOM = (
+    "(?:[^\n={}$\\\\<|()\\[\\]-]|-(?!>)|\\((?:[^()\n]|\\([^()\n]{0,80}\\)){0,80}\\)|\\[[^\\[\\]|\n]{0,80}\\])"
 )
+_HS_BINDER_HEAD = "(?m:^)[ \t]*(?:(?:let|where)[ \t]+)?(?!(?:if|then|else|case|of|do|in)[ \t])[" + SMALL + "]" + _HS_ID
+_HS_GUARD_BINDER_RE = re.compile(_HS_BINDER_HEAD + _HS_GUARD_ATOM + "{0,200}?(?=" + _HS_LONE_BAR + ")")
+_HS_BINDER_LHS = _HS_BINDER_HEAD + "(?:(?!" + _HS_LONE_BAR + ")(?:[^\n={}$\\\\<-]|-(?!>))){0,200}?" + _HS_DEF_EQ
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -517,11 +614,14 @@ DEFINITION: dict[str, Any] = {
             + r"']*)"
             # #3814: the `\b` it ended on, in the same class -- a name may end on a combining mark
             # (Tamil's virama, a decomposed accent), where `\b` sees no word end
+            # #10128: nor before its prime (`foo' (x)` is no call of `foo`); a primed name ends on the prime
             r"(?:(?<=["
             + ID_CONTINUE
             + r"])(?!["
             + ID_CONTINUE
-            + r"])|(?<!["
+            + r"'])|(?<=')(?!["
+            + ID_CONTINUE
+            + r"'])|(?<!["
             + ID_CONTINUE
             + r"])(?=["
             + ID_CONTINUE
@@ -570,7 +670,7 @@ DEFINITION: dict[str, Any] = {
         # #6454: a type signature (own line or inline `:: T`) names types, not constructor calls; the left
         # side of a definition binds names, it does not call them
         "_calls_out_masked_blocks": re.compile(
-            r"(?m:^)[ \t]*[^\n=()]{0,120}::[^\n]*(?:\n[ \t]+(?:->|=>|::)[^\n]*){0,40}|::[^\n()=,]{0,200}|"
+            r"(?m:^)[ \t]*[^\n=()]{0,120}::[^\n]*(?:(?:(?<=->|=>|::)\n[ \t]+|\n[ \t]+(?:->|=>|::))[^\n]*){0,40}|::[^\n()=,]{0,200}|"
             + _HS_BINDER_LHS
         ),
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
@@ -760,9 +860,12 @@ DEFINITION: dict[str, Any] = {
             + SMALL
             + r"]["
             + ID_CONTINUE
-            + r"\']*)(?=[ \t]+[^\s={}](?:[^\n={}]|\{[^{}\n]{0,200}\})*(?:"
+            + r"\']*)(?=[ \t]+[^\s={}](?:[^\n={}]|\{[^{}\n]{0,200}\})*"
             + _HS_DEF_EQ
-            + r"|\n\3[ \t]+\|))",
+            # #10128: guards below head an equation only under a line whose `[` all close: `pure [ x` / `| x <- xs`
+            # is a comprehension
+            + r"|[ \t]+(?=[^\s={}])(?:[^\n={}\[\]]|\{[^{}\n]{0,200}\}|\[(?:[^\[\]\n]|\[[^\[\]\n]{0,60}\]){0,200}\])+"
+            + r"\n\3[ \t]+\|)",
             re.M,
         ),
         # class_start: Object / Entity Declarations. Defines structural entities and typeclass boundaries.

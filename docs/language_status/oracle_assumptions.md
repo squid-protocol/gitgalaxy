@@ -6398,6 +6398,8 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
 - **IBM (document).** CICS TS, CEMT SET FILE (`ibm.com/docs/en/cics-ts`): OPEN, CLOSED, ENABLED and DISABLED set the
   file's open and enable status. SDSF, issuing system commands in batch through `ISFIN`: a command is a line that
   begins with a slash.
+- **Job cases (#10497).** The CardDemo CARDFILE, CUSTFILE and TRANFILE job cases rest on the same assumption: their
+  SDSF steps run on neither side, and the report lists the commands not issued.
 - **Declared difference.** z/OS issues the command to the region; the generated job does not.
 
 ## Language Environment

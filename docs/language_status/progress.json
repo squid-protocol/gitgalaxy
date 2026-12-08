@@ -1,5 +1,5 @@
 {
- "commit": "0b7e4234a",
+ "commit": "8222de81b",
  "components": {
   "capabilities": {
    "groups": [
@@ -283,7 +283,7 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "18 multi-step job case",
+     "have": "21 multi-step job case",
      "name": "JCL job execution",
      "note": "the programs' steps are wired by the case, not yet run from the JCL",
      "of": null,
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-08T10:50:16Z",
+  "as_of": "2026-12-08T11:32:36Z",
   "core": {
    "closed": 273,
    "open": 16,
@@ -1582,21 +1582,26 @@
     "system": {
      "chain_proven": [
       "ACCTFILE",
+      "CARDFILE",
       "COMBTRAN",
       "CREASTMT",
+      "CUSTFILE",
       "DISCGRP",
       "DUSRSECJ",
       "INTCALC",
       "TCATBALF",
       "TRANCATG",
+      "TRANFILE",
       "TRANREPT",
       "TRANTYPE",
       "XREFFILE"
      ],
      "job_cases": [
       "ACCTFILE",
+      "CARDFILE",
       "CREASTMT",
       "CREASTMT-FORGED",
+      "CUSTFILE",
       "DISCGRP",
       "DUSRSECJ",
       "INTCALC",
@@ -1607,15 +1612,16 @@
       "POSTTRAN-TRANIDX-ONEKEY",
       "TCATBALF",
       "TRANCATG",
+      "TRANFILE",
       "TRANREPT",
       "TRANTYPE",
       "XREFFILE"
      ],
      "jobs": 55,
      "levels": {
-      "S0": 22,
+      "S0": 19,
       "S1": 22,
-      "S2": 11,
+      "S2": 14,
       "S3": null,
       "S4": null
      },

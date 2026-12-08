@@ -24,10 +24,16 @@ A job the test could not run (the scan or the forge raised, the forge saw no suc
 exactly the census (the same job count as `estate_size.jcl_jobs`: JOB statements with at least one step, in files
 with a JCL extension; a PROC / include has no JOB statement and is not a job).
 
+Control members (#10495): a SYSIN that is a member of a control-statement library is read only when the estate ships
+the member and it is named in `forged_utility_refusals.CONTROL_MEMBERS` (one table, shared with that measure), handed to
+the forge as `estate["control_members"]` under its `LIB(MEMBER)` or bare member key. Today it names one:
+`AWS.M2.CARDDEMO.CNTL(REPROCT)` = CardDemo's own `app/ctl/REPROCT.ctl` (IDCAMS REPRO, run by TRANREPT's PROC step;
+the same member `tests/equivalence/jobs/carddemo-nightly.forged.json` supplies). A member not named stays a named
+refusal, which reads as a hole; a named member file the corpus lacks makes the estate `not_measured`.
+
 Not covered, said so in the PR: the forge's Java guard is not replayed here (`test_jcl_forged_job_carddemo.py` does it
-for the CardDemo answers), `control_members` / `catalog_seeds` are not supplied (a SYSIN control deck that is a library
-member stays a named refusal, which reads as a hole), and the DD / GDG half is the forge's own refusal, not an
-IBM answer key.
+for the CardDemo answers), `catalog_seeds` are not supplied (the hole check does not read them), and the DD / GDG half
+is the forge's own refusal, not an IBM answer key.
 
     python tests/tools/s1_wired.py CORPORA [--estate NAME ...] [--json OUT] [--write]
 """
@@ -46,6 +52,9 @@ from typing import Any
 TOOLS = Path(__file__).resolve().parent
 REPO = TOOLS.parents[1]
 sys.path.insert(0, str(REPO))  # before any gitgalaxy import: a shared venv may install another checkout
+sys.path.insert(0, str(TOOLS))
+
+from forged_utility_refusals import CONTROL_MEMBERS  # noqa: E402
 
 RECORD = REPO / "tests" / "fixtures" / "s1_wired.json"
 FORMAT = "s1-wired/1"
@@ -144,7 +153,8 @@ def census_jobs(root: Path) -> list[tuple[str, str]]:
     return out
 
 
-def _forge(ir):
+def _forge(ir, control_members: dict[str, str]):
+    """`control_members`: {`LIB(MEMBER)` or member name: the member's text}."""
     from gitgalaxy.tools.cobol_to_java.cobol_to_java_batch_forge import BatchForge
     from gitgalaxy.tools.cobol_to_java.java_target import load_target
 
@@ -157,7 +167,8 @@ def _forge(ir):
         "job_dds": {"facts": ir.job_dds()},
         "job_sysin": {"facts": ir.job_sysin()},
     }
-    return BatchForge(skeletons, {"sections": sections, "control_members": {}}, "com.gitgalaxy", load_target(None))
+    estate = {"sections": sections, "control_members": control_members}
+    return BatchForge(skeletons, estate, "com.gitgalaxy", load_target(None))
 
 
 def _answers(estate: str, root: Path) -> dict[str, dict]:
@@ -203,8 +214,9 @@ def _flow_of(member: str, name: str, rows: list[dict], answers: dict[str, dict],
     return "modelled_no_tests", "no COND or IF"
 
 
-def measure_ir(estate: str, root: Path, ir) -> Result:
-    """S1 over every censused job of `root`, whose scan is `ir`. The census is read from the JCL, not from the forge."""
+def measure_ir(estate: str, root: Path, ir, members: dict[str, str] | None = None) -> Result:
+    """S1 over every censused job of `root`, whose scan is `ir`. The census is read from the JCL, not from the forge.
+    `members` is {control-member key: path under `root`}; None takes the estate's `CONTROL_MEMBERS` row."""
     from gitgalaxy.core import job_flow
     from gitgalaxy.core.source_text import read_source
 
@@ -215,11 +227,12 @@ def measure_ir(estate: str, root: Path, ir) -> Result:
         records.append(JobS1(member, name, seen[member]))
         seen[member] += 1
     try:
-        forge = _forge(ir)
+        named = CONTROL_MEMBERS.get(estate, {}) if members is None else members
+        forge = _forge(ir, {key: (root / path).read_text(encoding="utf-8") for key, path in named.items()})
         answers = _answers(estate, root)
     except Exception as exc:
         for r in records:
-            r.not_measured = f"forge or answer key raised {type(exc).__name__}: {exc}"[:200]
+            r.not_measured = f"forge, control member or answer key raised {type(exc).__name__}: {exc}"[:200]
         return Result(estate, census, records)
     forged: dict[str, list] = {}
     for j in forge.jobs:

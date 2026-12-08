@@ -507,13 +507,14 @@ def jcl_assembler_instream(code_stream: str) -> str:
 
 def _mark_uncarried(rows: list[dict[str, Any]], concats: list[list[dict[str, Any]]]) -> list[dict[str, Any]]:
     """#4891: `rows` plus an UNCARRIED row, in line order, for each member of a concatenation that has no row naming
-    what it binds while another member has one. A DD_DISP row is a procedure override, not such a member."""
+    what it binds (#10086: a concatenation of such members alone is marked too, not only one mixed with a dataset).
+    A DD_DISP row is a procedure override, not such a member."""
     carried = {r["line"] for r in rows if r["kind"] in ("DD", "DUMMY", "SYSOUT", "TEMP")}
     overrides = {r["line"] for r in rows if r["kind"] == "DD_DISP"}
     marks = [
         m
         for group in concats
-        if len(group) > 1 and any(m["line"] in carried for m in group)
+        if len(group) > 1
         for m in group
         if m["dd_name"] and m["line"] not in carried and m["line"] not in overrides
     ]

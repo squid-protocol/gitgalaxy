@@ -215,21 +215,20 @@
   },
   "haskell": {
     "families": {
-      "fn:?": 3,
+      "fn:?": 2,
       "fn:constructor-call": 1,
-      "fn:engine-attributes-to-another-function": 12,
-      "fn:receiver-qualified-call": 2,
+      "fn:engine-attributes-to-another-function": 11,
       "fp:callback-attribution": 5,
-      "fp:not-a-call-in-ts": 14,
+      "fp:not-a-call-in-ts": 10,
       "fp:outside-ts-function": 25
     },
-    "fn": 18,
-    "fp": 44,
+    "fn": 14,
+    "fp": 40,
     "matched_functions": 580,
     "parse_failures": 0,
-    "precision_pct": 98.2,
-    "recall_pct": 99.3,
-    "tp": 2434
+    "precision_pct": 98.4,
+    "recall_pct": 99.4,
+    "tp": 2438
   },
   "java": {
     "families": {},

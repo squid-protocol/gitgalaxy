@@ -5,6 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -2858,19 +2859,6 @@
    ]
   },
   {
-   "id": "e70f591b3d",
-   "op": "CON",
-   "line": 260,
-   "before": "private final Field f156_FNAMEO = Field.alphanumeric(s_COUSR3AI, 184, 20, false);",
-   "after": "private final Field f156_FNAMEO = Field.alphanumeric(s_COUSR3AI, 184, 21, false);",
-   "verdict": "equivalent",
-   "reason": "BMS symbolic layout descriptor at line 260: field descriptor for symbolic storage location that COUSR03C never reads or whose offset and length are fixed by the copybook",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
    "id": "2dac546703",
    "op": "CON",
    "line": 261,
@@ -2923,19 +2911,6 @@
    ]
   },
   {
-   "id": "40b2f5c42b",
-   "op": "CON",
-   "line": 263,
-   "before": "private final Field f162_LNAMEO = Field.alphanumeric(s_COUSR3AI, 211, 20, false);",
-   "after": "private final Field f162_LNAMEO = Field.alphanumeric(s_COUSR3AI, 211, 21, false);",
-   "verdict": "equivalent",
-   "reason": "BMS symbolic layout descriptor at line 263: field descriptor for symbolic storage location that COUSR03C never reads or whose offset and length are fixed by the copybook",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
    "id": "82ff84e897",
    "op": "CON",
    "line": 264,
@@ -2982,19 +2957,6 @@
    "after": "private final Field f166_USRTYPEH = Field.alphanumeric(s_COUSR3AI, 236, 2, false);",
    "verdict": "equivalent",
    "reason": "BMS field descriptor for USRTYPE: COUSR03C only sets USRTYPEO when displaying looked-up user data; color, highlight, attribute, and input bytes are never evaluated",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "60b6d07cb8",
-   "op": "CON",
-   "line": 266,
-   "before": "private final Field f168_USRTYPEO = Field.alphanumeric(s_COUSR3AI, 238, 1, false);",
-   "after": "private final Field f168_USRTYPEO = Field.alphanumeric(s_COUSR3AI, 238, 2, false);",
-   "verdict": "equivalent",
-   "reason": "BMS symbolic layout descriptor at line 266: field descriptor for symbolic storage location that COUSR03C never reads or whose offset and length are fixed by the copybook",
    "tried": [
     "attack-lookup-valid-user",
     "attack-pf3-back"
@@ -6992,19 +6954,6 @@
    ]
   },
   {
-   "id": "cd19f84691",
-   "op": "DEL",
-   "line": 853,
-   "before": "Cobol.moveFigurative(Figurative.LOW_VALUES, f107_COUSR3AO, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.LOW_VALUES, f107_COUSR3AO, CS); */",
-   "verdict": "equivalent",
-   "reason": "without the first entry's MOVE LOW-VALUES TO COUSR3AO, SEND MAP sends the map's initial image values, which are blanks (0x20) and nulls (0x00); equivalence_cics._same strips trailing blanks and nulls so screen comparison values are identical, all attribute/color/highlight positions in IMAGE_s_COUSR3AI are already 0x00, and USRIDINL is explicitly set to -1 immediately following, making the low-values clear completely unobservable",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
    "id": "a18029b7d1",
    "op": "CON",
    "line": 867,
@@ -7272,110 +7221,6 @@
    "after": "return 5;",
    "verdict": "equivalent",
    "reason": "Paragraph return statement at line 1004: single-paragraph perform perform(k, k) terminates when p(k) returns regardless of whether return code is k+1 or k+2",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "6f609b0744",
-   "op": "LIT",
-   "line": 1017,
-   "before": "DetCics.subfields(sub3, \"TRNNAME\", f41_TRNNAMEL, f44_TRNNAMEA, f110_TRNNAMEC, f112_TRNNAMEH, CS);",
-   "after": "DetCics.subfields(sub3, \"XRNNAME\", f41_TRNNAMEL, f44_TRNNAMEA, f110_TRNNAMEC, f112_TRNNAMEH, CS);",
-   "verdict": "equivalent",
-   "reason": "BMS subfields mapping for header field at line 1017: length, attribute, color, and highlight are never set for this header field, so DetCics.subfields performs no actions",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "c831640af3",
-   "op": "LIT",
-   "line": 1019,
-   "before": "DetCics.subfields(sub3, \"TITLE01\", f47_TITLE01L, f50_TITLE01A, f116_TITLE01C, f118_TITLE01H, CS);",
-   "after": "DetCics.subfields(sub3, \"XITLE01\", f47_TITLE01L, f50_TITLE01A, f116_TITLE01C, f118_TITLE01H, CS);",
-   "verdict": "equivalent",
-   "reason": "BMS subfields mapping for header field at line 1019: length, attribute, color, and highlight are never set for this header field, so DetCics.subfields performs no actions",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "00cd1e1243",
-   "op": "LIT",
-   "line": 1021,
-   "before": "DetCics.subfields(sub3, \"CURDATE\", f53_CURDATEL, f56_CURDATEA, f122_CURDATEC, f124_CURDATEH, CS);",
-   "after": "DetCics.subfields(sub3, \"XURDATE\", f53_CURDATEL, f56_CURDATEA, f122_CURDATEC, f124_CURDATEH, CS);",
-   "verdict": "equivalent",
-   "reason": "BMS subfields mapping for header field at line 1021: length, attribute, color, and highlight are never set for this header field, so DetCics.subfields performs no actions",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "75e70c319e",
-   "op": "LIT",
-   "line": 1023,
-   "before": "DetCics.subfields(sub3, \"PGMNAME\", f59_PGMNAMEL, f62_PGMNAMEA, f128_PGMNAMEC, f130_PGMNAMEH, CS);",
-   "after": "DetCics.subfields(sub3, \"XGMNAME\", f59_PGMNAMEL, f62_PGMNAMEA, f128_PGMNAMEC, f130_PGMNAMEH, CS);",
-   "verdict": "equivalent",
-   "reason": "BMS subfields mapping for header field at line 1023: length, attribute, color, and highlight are never set for this header field, so DetCics.subfields performs no actions",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "ee77608dfe",
-   "op": "LIT",
-   "line": 1025,
-   "before": "DetCics.subfields(sub3, \"TITLE02\", f65_TITLE02L, f68_TITLE02A, f134_TITLE02C, f136_TITLE02H, CS);",
-   "after": "DetCics.subfields(sub3, \"XITLE02\", f65_TITLE02L, f68_TITLE02A, f134_TITLE02C, f136_TITLE02H, CS);",
-   "verdict": "equivalent",
-   "reason": "BMS subfields mapping for header field at line 1025: length, attribute, color, and highlight are never set for this header field, so DetCics.subfields performs no actions",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "4adcfef7da",
-   "op": "LIT",
-   "line": 1027,
-   "before": "DetCics.subfields(sub3, \"CURTIME\", f71_CURTIMEL, f74_CURTIMEA, f140_CURTIMEC, f142_CURTIMEH, CS);",
-   "after": "DetCics.subfields(sub3, \"XURTIME\", f71_CURTIMEL, f74_CURTIMEA, f140_CURTIMEC, f142_CURTIMEH, CS);",
-   "verdict": "equivalent",
-   "reason": "BMS subfields mapping for header field at line 1027: length, attribute, color, and highlight are never set for this header field, so DetCics.subfields performs no actions",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "b287423a3a",
-   "op": "LIT",
-   "line": 1033,
-   "before": "DetCics.subfields(sub3, \"LNAME\", f89_LNAMEL, f92_LNAMEA, f158_LNAMEC, f160_LNAMEH, CS);",
-   "after": "DetCics.subfields(sub3, \"XNAME\", f89_LNAMEL, f92_LNAMEA, f158_LNAMEC, f160_LNAMEH, CS);",
-   "verdict": "equivalent",
-   "reason": "BMS subfields mapping for header field at line 1033: length, attribute, color, and highlight are never set for this header field, so DetCics.subfields performs no actions",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "c4987fb674",
-   "op": "LIT",
-   "line": 1035,
-   "before": "DetCics.subfields(sub3, \"USRTYPE\", f95_USRTYPEL, f98_USRTYPEA, f164_USRTYPEC, f166_USRTYPEH, CS);",
-   "after": "DetCics.subfields(sub3, \"XSRTYPE\", f95_USRTYPEL, f98_USRTYPEA, f164_USRTYPEC, f166_USRTYPEH, CS);",
-   "verdict": "equivalent",
-   "reason": "BMS subfields mapping for header field at line 1035: length, attribute, color, and highlight are never set for this header field, so DetCics.subfields performs no actions",
    "tried": [
     "attack-lookup-valid-user",
     "attack-pf3-back"
@@ -7662,19 +7507,6 @@
    "after": "int resp8 = planned9[0] != 0 ? planned9[0] : received6.isPresent() ? 0 : 37;",
    "verdict": "equivalent",
    "reason": "CICS command execution and condition routing at line 1055: COUSR03C registers no condition handlers, so command completion proceeds directly without branching",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "80a2cdb3b3",
-   "op": "DEL",
-   "line": 1057,
-   "before": "java.util.Arrays.fill(f39_COUSR3AI.storage().bytes, f39_COUSR3AI.offset(), f39_COUSR3AI.offset() + f39_COUSR3AI.length(), (byte) 0);",
-   "after": "/* java.util.Arrays.fill(f39_COUSR3AI.storage().bytes, f39_COUSR3AI.offset(), f39_COUSR3AI.offset() + f39_COUSR3AI.length(), (byte) 0); */",
-   "verdict": "equivalent",
-   "reason": "COUSR3AI storage clearing in RECEIVE-MAP: input fields are populated by typed input or explicitly initialized by INITIALIZE-ALL-FIELDS before being evaluated",
    "tried": [
     "attack-lookup-valid-user",
     "attack-pf3-back"
@@ -8065,45 +7897,6 @@
    "after": "return 11;",
    "verdict": "equivalent",
    "reason": "Paragraph return statement at line 1228: single-paragraph perform perform(k, k) terminates when p(k) returns regardless of whether return code is k+1 or k+2",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "9128385833",
-   "op": "DEL",
-   "line": 1237,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, f88_FNAMEI, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f88_FNAMEI, CS); */",
-   "verdict": "equivalent",
-   "reason": "INITIALIZE-ALL-FIELDS input clearing at line 1237: moving SPACES to symbolic input fields in COUSR3AI; these fields are never read as user input by COUSR03C",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "24d2fd3db7",
-   "op": "DEL",
-   "line": 1238,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, f94_LNAMEI, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f94_LNAMEI, CS); */",
-   "verdict": "equivalent",
-   "reason": "INITIALIZE-ALL-FIELDS input clearing at line 1238: moving SPACES to symbolic input fields in COUSR3AI; these fields are never read as user input by COUSR03C",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "1b9c563894",
-   "op": "DEL",
-   "line": 1239,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, f100_USRTYPEI, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f100_USRTYPEI, CS); */",
-   "verdict": "equivalent",
-   "reason": "INITIALIZE-ALL-FIELDS input clearing at line 1239: moving SPACES to symbolic input fields in COUSR3AI; these fields are never read as user input by COUSR03C",
    "tried": [
     "attack-lookup-valid-user",
     "attack-pf3-back"

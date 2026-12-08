@@ -3477,6 +3477,249 @@ def _apex_reason(node: Any, parent: Any) -> str:
     return "UNSEEN"
 
 
+# ------------------------------------------------------------------------------------------------ haskell
+
+_HS_LATEX = re.compile(rb"^\\begin\{code\}", re.M)
+_HS_BIRD = re.compile(rb"^>[ \t]", re.M)
+_HS_PLAIN = re.compile(rb"^(?:module|import)\b", re.M)
+# subtrees that hold types, patterns or names: nothing in them is a call
+_HS_TYPES = frozenset({"data_type", "newtype", "type_synonym", "type_family", "type_instance", "kind_signature",
+                       "context", "type_patterns", "type_application", "deriving", "exports", "imports",
+                       "foreign_import", "foreign_export", "fixity", "pragma"})  # fmt: skip
+_HS_UNREAD_FIELDS = frozenset({"pattern", "patterns", "type"})
+_HS_SCOPES = {"let": "in-let", "let_in": "in-let", "guards": "in-guard", "lambda": "in-lambda",
+              "lambda_case": "in-lambda", "do": "in-do"}  # fmt: skip
+_HS_APPLY_OPS = {"$": "dollar", "$!": "dollar"}
+# operator -> which side of it is run or applied: -1 the operand on its left, 1 the one on its right
+_HS_FUNCTION_SIDES = {"<$>": (-1,), "<&>": (1,), "&": (1,), "=<<": (-1,), ">>=": (-1, 1), ">>": (-1, 1),
+                      ">=>": (-1, 1), "<=<": (-1, 1)}  # fmt: skip
+
+
+def _hs_source(source: bytes) -> bytes:
+    """A literate file with its prose blanked (line numbers kept); any other file as it is."""
+    latex = _HS_LATEX.search(source) is not None
+    if not latex and (_HS_BIRD.search(source) is None or _HS_PLAIN.search(source) is not None):
+        return source
+    lines, inside = [], False
+    for line in source.split(b"\n"):
+        if latex:
+            marker = line.startswith((b"\\begin{code}", b"\\end{code}"))
+            if marker:
+                inside = line.startswith(b"\\begin")
+            lines.append(line if inside and not marker else b"")
+        else:
+            lines.append(b" " + line[1:] if line.startswith(b">") else b"")
+    return b"\n".join(lines)
+
+
+def _hs_cpp_lines(source: bytes) -> set[int]:
+    """The 1-based lines inside a CPP conditional. The grammar keeps `#if` beside the code, not around it."""
+    depth, found = 0, set()
+    for number, line in enumerate(source.split(b"\n"), 1):
+        word = re.match(rb"#[ \t]*(\w+)", line)
+        if word and word[1] in (b"if", b"ifdef", b"ifndef"):
+            depth += 1
+        elif word and word[1] == b"endif":
+            depth = max(0, depth - 1)
+        elif depth:
+            found.add(number)
+    return found
+
+
+def _hs_import(node: Any, conditional: set[int]) -> tuple[str, str] | None:
+    """(shape key, the module) of one `import` declaration."""
+    module = node.child_by_field_name("module")
+    if module is None:
+        return None
+    words = {c.type: c.start_byte for c in node.children if not c.is_named}
+    head = "module"
+    if "qualified" in words:
+        head = "qualified-post" if words["qualified"] > module.start_byte else "qualified"
+    features = set()
+    if node.child_by_field_name("alias") is not None:
+        features.add("as")
+    if "hiding" in words:
+        features.add("hiding")
+    elif any(c.type == "import_list" for c in node.children):
+        features.add("list")
+    if any(c.type == "import_package" for c in node.children):
+        features.add("package")
+    if any(c.type == "pragma" and "SOURCE" in _text(c) for c in node.children):
+        features.add("source")
+    if "safe" in words or any(c.type == "ERROR" and _text(c) == "safe" for c in node.children):
+        features.add("safe")
+    if node.end_point[0] > node.start_point[0]:
+        features.add("multiline")
+    if node.start_point[0] + 1 in conditional:
+        features.add("in-cpp")
+    return _key("import", head, features), _text(module)
+
+
+def _hs_walk(root: Any) -> Iterator[tuple[Any, list[Any], str | None]]:
+    """(node, its ancestors, its field) for every node of an expression position."""
+    stack: list[tuple[Any, list[Any], str | None]] = [(root, [], None)]
+    while stack:
+        node, ancestors, field = stack.pop()
+        yield node, ancestors, field
+        below = [*ancestors, node]
+        for index, child in enumerate(node.children):
+            name = node.field_name_for_child(index)
+            if child.type in _HS_TYPES or (name in _HS_UNREAD_FIELDS and node.type != "view_pattern"):
+                # a view pattern is the one expression written inside a pattern
+                stack.extend((n, [*below, child], "expression") for n in _hs_views(child))
+                continue
+            if node.type == "function" and name is None and child.type == "infix":
+                continue  # `x <+> y = ...`: the left side of an operator's definition
+            stack.append((child, below, name))
+
+
+def _hs_views(node: Any) -> list[Any]:
+    return [
+        n.child_by_field_name("expression")
+        for n, _ in _walk(node)
+        if n.type == "view_pattern" and n.child_by_field_name("expression") is not None
+    ]
+
+
+def _hs_named(node: Any) -> tuple[str, str] | None:
+    """(head, the last segment of the name) of a variable or constructor, plain or module-qualified."""
+    if node is None:
+        return None
+    if node.type in ("variable", "constructor"):
+        return ("name" if node.type == "variable" else "constructor"), _text(node)
+    if node.type == "qualified" and node.named_children:
+        last = node.named_children[-1]
+        if last.type in ("variable", "constructor"):
+            return ("qualified" if last.type == "variable" else "qualified-constructor"), _text(last)
+    return None
+
+
+def _hs_bound(ancestors: list[Any]) -> set[str]:
+    """The names the enclosing patterns bind: a bare use of one is a value, not a top-level function run by name."""
+    found: set[str] = set()
+    for above in ancestors:
+        patterns = [above.child_by_field_name(f) for f in ("patterns", "pattern")]
+        if above.type == "do":
+            patterns += [c.child_by_field_name("pattern") for c in above.named_children if c.type == "bind"]
+        for pattern in patterns:
+            if pattern is not None:
+                found.update(_text(n) for n, _ in _walk(pattern) if n.type == "variable")
+    return found
+
+
+def _hs_operator(node: Any) -> str:
+    return _text(node.child_by_field_name("operator"))
+
+
+def _hs_beside(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """The operators written just left and right of an operand. The grammar applies no precedence, so an infix
+    chain nests to one side: the neighbour is found in the nearest infix that holds the operand on that side."""
+    sides = ["", ""]
+    child = node
+    for above in reversed(ancestors):
+        if above.type != "infix":
+            break
+        if child == above.child_by_field_name("left_operand"):
+            sides[1] = sides[1] or _hs_operator(above)
+        elif child == above.child_by_field_name("right_operand"):
+            sides[0] = sides[0] or _hs_operator(above)
+        child = above
+    return sides[0], sides[1]
+
+
+def _hs_reference(node: Any, ancestors: list[Any], field: str | None) -> tuple[str, str] | None:
+    """(head, name) of a function run without being written before its arguments: `f $ x`, `x & f`, `f . g`,
+    `f <$> x`, `x >>= f`, a bare action of a `do` block."""
+    named = _hs_named(node)
+    if named is None or not ancestors:
+        return None
+    parent = ancestors[-1]
+    kind, name = named
+    if parent.type == "infix" and field in ("left_operand", "right_operand"):
+        left, right = _hs_beside(node, ancestors)
+        if "." in (left, right):
+            head = "composed"
+        elif right in _HS_APPLY_OPS:
+            return (_HS_APPLY_OPS[right], name)  # a parameter applied with `$` is still a call
+        elif -1 in _HS_FUNCTION_SIDES.get(right, ()) or 1 in _HS_FUNCTION_SIDES.get(left, ()):
+            head = "operator-arg"
+        else:
+            return None
+    elif (
+        len(ancestors) > 1
+        and ancestors[-2].type == "do"
+        and (parent.type == "exp" or (parent.type == "bind" and field == "expression"))
+    ):
+        head = "do-action"
+    else:
+        return None
+    if kind not in ("name", "qualified"):
+        return None  # a bare constructor is a value
+    return None if kind == "name" and name in _hs_bound(ancestors) else (head, name)
+
+
+def _hs_call(node: Any, ancestors: list[Any], field: str | None) -> tuple[str, str] | None:
+    """(head, name) of the call one node writes, else None."""
+    if node.type == "apply":
+        function = node.child_by_field_name("function")
+        if function is None or (field == "function" and ancestors[-1].type == "apply"):
+            return None  # a type, or the inside of a longer application
+        while function.type == "apply":
+            function = function.child_by_field_name("function")
+        return _hs_named(function)
+    if node.type == "record":
+        named = _hs_named(node.child_by_field_name("expression"))
+        return ("record", named[1]) if named and named[0].endswith("constructor") else None
+    if node.type == "infix_id" and node.named_children:
+        named = _hs_named(node.named_children[0])
+        return ("infix", named[1]) if named else None
+    return _hs_reference(node, ancestors, field)
+
+
+def _hs_contexts(node: Any, ancestors: list[Any]) -> set[str]:
+    """The nearest scope the call is written in, and the instance or class that holds it."""
+    found = set()
+    for index in range(len(ancestors) - 1, -1, -1):
+        above = ancestors[index]
+        scope = _HS_SCOPES.get(above.type)
+        if above.type == "local_binds":
+            scope = "in-let" if ancestors[index - 1].type in ("let", "let_in") else "in-where"
+        if scope:
+            found.add(scope)
+            break
+    types = {a.type for a in ancestors}
+    found |= {label for kind, label in (("instance", "in-instance"), ("class", "in-class")) if kind in types}
+    if node.end_point[0] > node.start_point[0]:
+        found.add("multiline")
+    return found
+
+
+def haskell_shapes(source: bytes) -> list[Shape]:
+    """The imports and calls of one Haskell file, plain or literate. A symbolic operator (`<+>`) is not counted,
+    nor a function only passed as a value (`map f xs`)."""
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    source = _hs_source(source)
+    root, _ = _parse(source, "haskell")
+    lines = source.decode("utf-8", "replace").split("\n")
+    conditional = _hs_cpp_lines(source)
+    shapes = []
+    for node, _ancestors in _walk(root):
+        if node.type == "import" and node.is_named:
+            load = _hs_import(node, conditional)
+            if load is not None:
+                line = node.start_point[0] + 1
+                shapes.append(Shape(load[0], import_shape(load[1]), line, anchor=_span(node)))
+    for node, ancestors, field in _hs_walk(root):
+        call = _hs_call(node, ancestors, field)
+        if call is not None:
+            line = node.start_point[0] + 1
+            key = _key("call", call[0], _hs_contexts(node, ancestors))
+            shapes.append(Shape(key, shape_family(lines[line - 1], call[1]), line, _span(node)))
+    return shapes
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -3507,6 +3750,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
         fortran_shapes,
     ),
     "apex": ((".cls", ".trigger"), apex_shapes),
+    "haskell": ((".hs", ".lhs", ".hsc"), haskell_shapes),
 }
 
 
@@ -3630,6 +3874,7 @@ _HEAD_WORDS = {
     "tcl": _TCL_LOADS,
     "fortran": frozenset({"use", "include", "#include", "submodule"}),
     "apex": frozenset({"forname"}),  # an annotation is metadata, never a decorator: `@` is not a head word
+    "haskell": frozenset({"import"}),  # `@` is an as-pattern or a type argument, never a decorator
     "scheme": frozenset({"import", "use-modules", "define-module", "require", *_SCM_LOADS}),
 }
 # words that are a name, not a keyword: they head an import only as the thing called
@@ -3645,6 +3890,8 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
         source = _ps_source(source)
     if lang == "fortran":
         source = _ftn_source(source)
+    if lang == "haskell":
+        source = _hs_source(source)
     root, _ = _parse(source, _GRAMMARS.get(lang, lang))
     words = _HEAD_WORDS[lang]
     found = []
@@ -3663,6 +3910,10 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
         if lang == "tcl":
             if node.type == "simple_word" and _text(node) in words and _tcl_runs(node, ancestors):
                 found.append((_text(node), node, ancestors))
+            continue
+        if lang == "haskell":  # the keyword leaf only: the declaration node has the same type name
+            if not node.is_named and node.type in words:
+                found.append((node.type, node, ancestors))
             continue
         if lang == "apex":  # case-blind, and only the loader's name
             if node.type == "identifier" and _text(node).lower() in words:
@@ -3819,6 +4070,8 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return _ftn_reason(word, node, ancestors)
     if lang == "apex":
         return _apex_reason(node, parent)
+    if lang == "haskell" and parent.type == "foreign_import":
+        return "a foreign import binds a foreign symbol: it loads no module"
     if lang == "shell":
         command = ancestors[-2] if parent.type == "command_name" else parent
         after = [c for c in command.named_children if c.start_byte >= node.end_byte]

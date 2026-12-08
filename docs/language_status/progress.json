@@ -1,5 +1,5 @@
 {
- "commit": "22f9954de",
+ "commit": "307a45ab1",
  "components": {
   "capabilities": {
    "groups": [
@@ -595,7 +595,7 @@
        "MQSTAT (no IBM page read confirms it on z/OS)"
       ],
       "pass": 25,
-      "programs": 31,
+      "programs": 38,
       "region": 3
      },
      {
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-08T08:25:44Z",
+  "as_of": "2026-12-08T08:36:42Z",
   "core": {
    "closed": 272,
    "open": 16,
@@ -1611,8 +1611,8 @@
      ],
      "jobs": 55,
      "levels": {
-      "S0": 34,
-      "S1": 11,
+      "S0": 25,
+      "S1": 20,
       "S2": 10,
       "S3": null,
       "S4": null
@@ -1632,20 +1632,29 @@
        "application": 3,
        "build": 6,
        "runner": 2,
-       "utility": 31
+       "utility": 15
       },
       "jobs": 55,
-      "no_hole": 13,
+      "no_hole": 29,
       "not_measured": 0,
       "tested": 55,
-      "wired_both": 13
+      "wired_both": 29
      },
      "wired_jobs": [
+      "ACCTFILE",
       "CBEXPORT",
       "CBIMPORT",
       "CBPAUP0J",
+      "COMBTRAN",
       "CREASTMT",
+      "DALYREJS",
+      "DEFCUST",
+      "DEFGDGB",
+      "DEFGDGD",
+      "DISCGRP",
       "INTCALC",
+      "INTRDRJ1",
+      "INTRDRJ2",
       "LOADPADB",
       "MNTTRDB2",
       "POSTTRAN",
@@ -1653,7 +1662,14 @@
       "READCARD",
       "READCUST",
       "READXREF",
-      "WAITSTEP"
+      "REPTFILE",
+      "SORTTEST",
+      "TCATBALF",
+      "TRANCATG",
+      "TRANIDX",
+      "TRANTYPE",
+      "WAITSTEP",
+      "XREFFILE"
      ]
     },
     "translated_whole": 42

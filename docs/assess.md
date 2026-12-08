@@ -11,7 +11,7 @@ Python 3.11 or later. You do not need Docker, Db2, a JDK or a compiler.
 
 ```sh
 python -m venv gg && . gg/bin/activate
-pip install "gitgalaxy[translator] @ git+https://github.com/squid-protocol/gitgalaxy@<tag>"   # or from a checkout: pip install -e ".[translator]"
+pip install "gitgalaxy[translator]"          # published on PyPI (or from a checkout: pip install -e ".[translator]")
 gitgalaxy assess --help
 ```
 
@@ -40,6 +40,7 @@ gitgalaxy assess /path/to/estate --redact --out report.json                     
 gitgalaxy assess /path/to/estate --redact --redact-key-file site.key --out report.json   # the same labels every run
 gitgalaxy assess /path/to/estate --options estate_options.json --out report.json
 gitgalaxy assess /path/to/estate --jcl /path/to/compile/jcl --out report.json        # options from your compile JCL
+gitgalaxy assess /path/to/estate --out report.json --summary-md summary.md           # also write a Markdown summary
 ```
 
 - `ESTATE` is a directory holding the programs (`.cbl`, `.cob`, `.cobol`), their copybooks and BMS maps, and any
@@ -58,6 +59,7 @@ gitgalaxy assess /path/to/estate --jcl /path/to/compile/jcl --out report.json   
   - Not read: `PARM.step` overrides on a cataloged compile procedure, and the LE, Db2 and CICS options (use
     `--options` for those).
 - `--out` may not point inside the estate. Without `--out`, the report goes to standard output.
+- `--summary-md` also writes a customer-readable Markdown summary (totals, CICS eras, tells, and top blocker rules); like `--out`, it may not point inside the estate.
 - `--verbose` shows the engine's own scan log on your terminal. That log can name files, and it is never part of the
   report.
 

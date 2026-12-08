@@ -7611,7 +7611,7 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     - MATCHED, Q on the C SSA of a get, alone on a GNP / GHNP or before lower-level SSAs (#4893; APIs 15.4, Table 57 marks Q and C for
       every get; Q "stops another program from updating a segment until your program reaches a commit point" and "IMS
       ignores Q in non-data sharing batch programs"): with one program the call answers as without Q, so both runtimes drop it
-      from the expanded path. Still refused: Q on a lower SSA after C, Q on an ISRT. The proof is `test_det_dli.py`
+      from the expanded path. Q on a lower SSA after C is accepted on a get too (`EMP *C(key)`, `SKILL *Q`: the SSAs after C keep their own codes; proof `CQ_LOWER_STEPS`). Still refused: Q on an ISRT. The proof is `test_det_dli.py`
       (`CQ_STEPS`), expected output written from that text before either runtime ran it.
     - ASSUMPTION, U, V and F on the C SSA of a get (#4893; APIs pp.211-212, "U command code" / "V command code"): "If you supply a
       U command code for a qualified SSA, IMS ignores the U" and V on a qualified SSA "is ignored for that level and for any

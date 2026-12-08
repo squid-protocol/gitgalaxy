@@ -1,5 +1,5 @@
 {
- "commit": "bfe41e731",
+ "commit": "3eb47383e",
  "components": {
   "capabilities": {
    "groups": [
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-08T11:54:07Z",
+  "as_of": "2026-12-08T12:03:09Z",
   "core": {
    "closed": 273,
    "open": 16,
@@ -1619,8 +1619,8 @@
      ],
      "jobs": 55,
      "levels": {
-      "S0": 19,
-      "S1": 22,
+      "S0": 17,
+      "S1": 24,
       "S2": 14,
       "S3": null,
       "S4": null
@@ -1639,22 +1639,26 @@
       "holes_by_kind": {
        "application": 2,
        "build": 6,
+       "ftp": 1,
        "runner": 2,
-       "utility": 13
+       "utility": 7
       },
       "jobs": 55,
-      "no_hole": 32,
+      "no_hole": 37,
       "not_measured": 0,
       "tested": 55,
-      "wired_both": 32
+      "wired_both": 37
      },
      "wired_jobs": [
       "ACCTFILE",
+      "CARDFILE",
       "CBEXPORT",
       "CBIMPORT",
       "CBPAUP0J",
+      "CLOSEFIL",
       "COMBTRAN",
       "CREASTMT",
+      "CUSTFILE",
       "DALYREJS",
       "DEFCUST",
       "DEFGDGB",
@@ -1665,6 +1669,7 @@
       "INTRDRJ2",
       "LOADPADB",
       "MNTTRDB2",
+      "OPENFIL",
       "POSTTRAN",
       "READACCT",
       "READCARD",
@@ -1676,6 +1681,7 @@
       "TCATBALF",
       "TRANBKP",
       "TRANCATG",
+      "TRANFILE",
       "TRANIDX",
       "TRANREPT",
       "TRANTYPE",

@@ -1,5 +1,5 @@
 {
- "commit": "46b93befa",
+ "commit": "47f5cfed1",
  "components": {
   "capabilities": {
    "groups": [
@@ -653,20 +653,20 @@
   "det_mutation": {
    "estates": {
     "aws-mainframe-modernization-carddemo": {
-     "caught": 6102,
-     "closed": 5,
-     "closed_caught": 459,
-     "closed_survived": 242,
+     "caught": 6151,
+     "closed": 6,
+     "closed_caught": 587,
+     "closed_survived": 266,
      "equivalent": 2183,
-     "l5": 5,
+     "l5": 6,
      "measured": 25,
      "mutants": 29964,
      "programs": 44,
-     "raw_pct": 51.3,
+     "raw_pct": 51.7,
      "ready": 0,
      "sampled": 12366,
      "sampled_pct": 41.3,
-     "survived": 5786,
+     "survived": 5737,
      "unreachable": 210
     },
     "cics-async-api-credit-card-application-example": {
@@ -792,20 +792,20 @@
     }
    },
    "total": {
-    "caught": 18894,
-    "closed": 16,
-    "closed_caught": 2742,
-    "closed_survived": 1737,
+    "caught": 18943,
+    "closed": 17,
+    "closed_caught": 2870,
+    "closed_survived": 1761,
     "equivalent": 7228,
-    "l5": 16,
+    "l5": 17,
     "measured": 75,
     "mutants": 97079,
     "programs": 158,
-    "raw_pct": 48.0,
+    "raw_pct": 48.1,
     "ready": 0,
     "sampled": 40560,
     "sampled_pct": 41.8,
-    "survived": 20500,
+    "survived": 20451,
     "unreachable": 1458
    }
   },
@@ -1122,15 +1122,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-08T20:22:42Z",
+  "as_of": "2026-12-08T21:34:44Z",
   "core": {
-   "closed": 275,
-   "open": 15,
+   "closed": 276,
+   "open": 14,
    "total": 290
   },
   "core_last_window": {
-   "closed": 8,
-   "net_closed": -1,
+   "closed": 9,
+   "net_closed": 0,
    "opened": 9
   },
   "core_milestone": {
@@ -1440,9 +1440,9 @@
     "total": 0
    },
    {
-    "closed": 12,
+    "closed": 13,
     "number": 42,
-    "open": 4,
+    "open": 3,
     "title": "Night Shift \ud83c\udf19 \u2014 CardDemo's nightly in the translation proofs",
     "total": 16
    },
@@ -1536,14 +1536,14 @@
     "l2_plus_pct": 95.5,
     "l4_plus": 42,
     "l4_plus_pct": 95.5,
-    "l5": 5,
+    "l5": 6,
     "levels": {
      "L0": 2,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 37,
-     "L5": 5
+     "L4": 36,
+     "L5": 6
     },
     "netted": {
      "infeasible_netted": 157,
@@ -1609,8 +1609,8 @@
      ],
      "jobs": 55,
      "levels": {
-      "S0": 16,
-      "S1": 21,
+      "S0": 14,
+      "S1": 23,
       "S2": 18,
       "S3": null,
       "S4": null
@@ -1627,7 +1627,6 @@
       },
       "flow_matches": 55,
       "holes_by_kind": {
-       "application": 2,
        "build": 6,
        "db2-sql": 1,
        "ftp": 1,
@@ -1636,10 +1635,10 @@
        "utility": 3
       },
       "jobs": 55,
-      "no_hole": 39,
+      "no_hole": 41,
       "not_measured": 0,
       "tested": 55,
-      "wired_both": 39
+      "wired_both": 41
      },
      "wired_jobs": [
       "ACCTFILE",
@@ -1679,6 +1678,8 @@
       "TRANIDX",
       "TRANREPT",
       "TRANTYPE",
+      "UNLDGSAM",
+      "UNLDPADB",
       "WAITSTEP",
       "XREFFILE"
      ]
@@ -2122,14 +2123,14 @@
    "l2_plus_pct": 97.5,
    "l4_plus": 151,
    "l4_plus_pct": 95.6,
-   "l5": 16,
+   "l5": 17,
    "levels": {
     "L0": 4,
     "L1": 0,
     "L2": 3,
     "L3": 0,
-    "L4": 135,
-    "L5": 16
+    "L4": 134,
+    "L5": 17
    },
    "netted": {
     "infeasible_netted": 497,

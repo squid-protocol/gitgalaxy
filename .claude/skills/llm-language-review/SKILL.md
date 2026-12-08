@@ -76,13 +76,13 @@ Read the cited line and its neighbours first. Then:
 | what you find | verdict | action |
 |---|---|---|
 | The reviewer left a plain statement out, or mis-copied a name | `key_correct` | none; counts toward reviewer error |
-| The reviewer answered outside its window (a statement that starts between two windows) | `key_correct` | none |
+| The reviewer answered outside its window (a statement that starts between two windows) | none: `grade` lists it apart | none; a row with the wrong line number still leaves the key's row as a disagreement |
 | The "code" the reviewer read is inside a comment (`/* ... */` that does not nest) | `key_correct` | none |
 | The reviewer read a comment as a parameter (`DYNAMNBR=20 ,COND=(4,LT)`: a blank ends the JCL operand field) | `key_correct` | none |
 | The source is silent and the contract is silent (user function call, DSN member, children without a CSD) | `key_correct` *and* a contract note | write the rule into the contract and the brief; if it changes meaning, file an issue (#9230) |
 | The key is wrong (`USAGE NATIONAL` not read) | `key_fixed` | fix the reader, redraft, test; `sign` re-checks the current key |
 | **Key and engine both wrong, so they agreed** | `key_fixed` | fix both; this is the finding the method exists for |
-| Hundreds of disagreements, one pattern, one file set | **stop** | it is a plan bug, not a result (windows inside `.expanded/` copies: 128 and 44 false rows) |
+| Hundreds of disagreements, one pattern, one file set | **stop** | it is a plan bug, not a result (windows inside `.expanded/` copies: 128 and 44 false rows); `grade` warns when a batch's disagreement rate is far out |
 
 Never mark a real defect `deliberate` to make the ledger green. If a disagreement is a *design* question (do header
 comments belong to the unit above or below), say so in the cause text and leave it open.
@@ -156,6 +156,4 @@ words above, and which batches were scripted.
 
 ## Tooling gaps (not done yet)
 
-- Flag out-of-window answers automatically instead of listing them as disagreements.
-- Report a per-batch reviewer-error rate, so a plan bug stands out.
 - Extend the key / census tooling beyond COBOL-family sources.

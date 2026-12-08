@@ -1,5 +1,5 @@
 {
- "commit": "8d495297c",
+ "commit": "eba2f4337",
  "components": {
   "capabilities": {
    "groups": [
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-08T01:33:58Z",
+  "as_of": "2026-12-08T01:44:57Z",
   "core": {
    "closed": 271,
    "open": 11,
@@ -1462,7 +1462,7 @@
   "title_counts": {
    "cics": {
     "closed": 135,
-    "total": 149
+    "total": 151
    },
    "cobol": {
     "closed": 149,

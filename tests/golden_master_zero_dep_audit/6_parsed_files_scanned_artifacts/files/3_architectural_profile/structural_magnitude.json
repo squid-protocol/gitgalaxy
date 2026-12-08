@@ -2126,7 +2126,7 @@
     "haskell/aeson_core": {
       "haskell/aeson_core/benchmarks_bench_Auto_G_BigRecord.hs": 3.02,
       "haskell/aeson_core/benchmarks_bench_Compare_BufferBuilder.hs": 10.28,
-      "haskell/aeson_core/benchmarks_bench_ReadFile.hs": 9.26,
+      "haskell/aeson_core/benchmarks_bench_ReadFile.hs": 9.16,
       "haskell/aeson_core/examples_src_Generic.hs": 2.62,
       "haskell/aeson_core/src_Data_Aeson_Decoding.hs": 56.6,
       "haskell/aeson_core/src_Data_Aeson_Internal_ByteString-2.hs": 19.72,
@@ -2160,7 +2160,7 @@
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": 158.04,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": 214.14,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": 98.44,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": 449.36,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": 452.26,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs": 296.36
     },
     "haskell/xmonad_core": {
@@ -2168,7 +2168,7 @@
       "haskell/xmonad_core/src_XMonad.hs": 16.5,
       "haskell/xmonad_core/src_XMonad_Core.hs": 204.2,
       "haskell/xmonad_core/src_XMonad_Main.hs": 101.06,
-      "haskell/xmonad_core/src_XMonad_Operations.hs": 233.8,
+      "haskell/xmonad_core/src_XMonad_Operations.hs": 236.5,
       "haskell/xmonad_core/tests_Instances.hs": 5.78,
       "haskell/xmonad_core/tests_Properties_Delete.hs": 16.76,
       "haskell/xmonad_core/tests_Properties_Floating.hs": 16.54,

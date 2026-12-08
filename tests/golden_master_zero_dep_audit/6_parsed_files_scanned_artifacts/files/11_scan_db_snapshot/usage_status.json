@@ -30411,7 +30411,7 @@
         "toJson@53": 0
       },
       "haskell/aeson_core/benchmarks_bench_ReadFile.hs": {
-        "loop@26": 1
+        "loop@26": 0
       },
       "haskell/aeson_core/examples_src_Generic.hs": {
         "main@29": 1
@@ -30844,6 +30844,7 @@
         "escapeLink@680": 0,
         "escapeText@344": 0,
         "evalMuse@84": 0,
+        "f'@360": 0,
         "fixNotes@456": 0,
         "fixOrEscape@489": 0,
         "fixOrEscapeStr@492": 0,
@@ -31009,7 +31010,7 @@
         "xmonad@62": 0
       },
       "haskell/xmonad_core/src_XMonad_Operations.hs": {
-        "adjust@116": 0,
+        "adjust@114": 0,
         "applyAspectHint@884": 0,
         "applyMaxSizeHint@897": 0,
         "applyResizeIncHint@892": 0,

@@ -30844,6 +30844,7 @@
         "escapeLink@680": "Compute Cores",
         "escapeText@344": "State Mutators",
         "evalMuse@84": "Generic / Templated Code",
+        "f'@360": "Compute Cores",
         "fixNotes@456": "State Mutators",
         "fixOrEscape@489": "Compute Cores",
         "fixOrEscapeStr@492": "Compute Cores",
@@ -31009,7 +31010,7 @@
         "xmonad@62": "Parameter Forwarders"
       },
       "haskell/xmonad_core/src_XMonad_Operations.hs": {
-        "adjust@116": "State Mutators",
+        "adjust@114": "Compute Cores",
         "applyAspectHint@884": "Compute Cores",
         "applyMaxSizeHint@897": "Compute Cores",
         "applyResizeIncHint@892": "Compute Cores",

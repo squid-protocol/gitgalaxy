@@ -89,6 +89,11 @@ CATEGORIES = (
              ("an FTP transfer step",),
              "Replace the transfer with the target platform's own (SFTP, a managed file transfer, object storage), "
              "reading its subcommands in the JCL member; take the logon from a secret store, never from the deck."),
+    Category("batch-db2-sql", "Db2 SQL utility steps", "port",
+             ("a Db2 SQL utility step",),
+             "Read the step's SYSIN in the JCL member. An unload (DSNTIAUL) becomes a query that writes the same "
+             "fixed-length records: check CHAR padding and column formats on the target database. Move DDL and GRANT "
+             "statements into the target's schema scripts, and other statements into a step that runs them."),
     Category("open-mode", "DDs without an OPEN mode", "fact-gap",
              ("no OPEN mode",),
              "Add the JCL step that runs the program (or state the mode); the access methods are generated from it."),

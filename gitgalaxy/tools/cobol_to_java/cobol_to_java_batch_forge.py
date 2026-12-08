@@ -19,7 +19,8 @@
 #                 job when every step runs a modelled utility (MODELLED_UTILITIES) and
 #                 the estate has an application job; a step whose deck is refused is a
 #                 named TODO. Otherwise listed, not generated. #10493: a PGM=FTP step is
-#                 refused by name (a remote transfer is not modelled), so its job is listed;
+#                 refused by name (a remote transfer is not modelled), so its job is listed; likewise a
+#                 DSNTIAUL / DSNTEP2 / DSNTEP4 / DSNTIAD step (DB2_SAMPLES);
 #   build         compilers, linkers, CSD updates, tooling -- listed, not generated.
 #
 # The listing is resources/batch/jcl-jobs.json. An application job becomes one
@@ -81,6 +82,14 @@ _SDSF_FILE_STATE = re.compile(
 # #10493: z/OS's batch FTP client moves files to or from a remote server. Not modelled: no oracle runs the server, and the
 # subcommands (SYSIN / INPUT) carry the logon, so the refusal quotes nothing the step codes.
 FTP = frozenset({"FTP"})
+# #10493: Db2's supplied programs that DSN RUN starts on SYSIN (SQL statements, or DSNTIAUL's table names). Not
+# modelled: no oracle runs them, and the target database need not be Db2 (its SQL can give other bytes).
+DB2_SAMPLES = {
+    "DSNTIAUL": "unloads rows to the SYSRECnn datasets",
+    "DSNTEP2": "runs the SQL statements of SYSIN",
+    "DSNTEP4": "runs the SQL statements of SYSIN",
+    "DSNTIAD": "runs the SQL statements of SYSIN",
+}
 RUNNERS = frozenset({"IKJEFT01", "IKJEFT1A", "IKJEFT1B", "DFSRRC00", "DFSRRC0"})
 COPY = frozenset({"IEBGENER", "ICEGENER"})
 IDCAMS = frozenset({"IDCAMS"})  # #4268: a REPRO INFILE/OUTFILE step is a record copy
@@ -141,6 +150,8 @@ class Step:
         """#10493: the S1 hole kind of a step that has one of its own, "" for the job's kind."""
         if self.program in FTP:
             return "ftp"
+        if self.program in DB2_SAMPLES and not self.key:  # an estate program of the same name is run
+            return "db2-sql"
         return "sdsf" if self.program in SDSF else ""
 
 
@@ -1284,6 +1295,9 @@ class BatchForge:
         if p in FTP:
             return (f"TODO: {st.jcl} runs FTP, which transfers files to or from a remote server (not modelled) "
                     "-- not run: an FTP transfer step")  # fmt: skip
+        if p in DB2_SAMPLES and not st.key:
+            return (f"TODO: {st.jcl} runs {p}, a Db2 program that {DB2_SAMPLES[p]} (not modelled) "
+                    "-- not run: a Db2 SQL utility step")  # fmt: skip
         if p in SDSF:
             if st.refused:
                 return f"TODO: {st.jcl} runs SDSF, which {st.refused} -- not run: an SDSF operator command step"

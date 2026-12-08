@@ -9,7 +9,8 @@ from memory, not re-read offline: ASSUMED, recorded with the register row):
   IMS's region controller, so the whole string is IMS's own: the application is never handed it as a PARM (IMS passes
   the PSB's PCBs through the CALL's USING list instead, `det/program.py` `dli_pcbs`).
 * Positions 4 on are IMS region options (buffers, IMSID, DBRC, ...). The oracle has no IMS control region, so they are
-  refused by name rather than dropped, as is any other region type and a symbolic (`&NAME`) value.
+  refused by name rather than dropped, as is any other region type and a symbolic (`&NAME`) value. The exception is an
+  option listed in `_ACCEPTED` by exact region type, position and value (below).
 * The PSB and the region type are recorded, not compared: no PSB / DBD is read here (the DL/I model's own PCBs are the
   program's input, `I1`-`I6`).
 """
@@ -24,6 +25,13 @@ from .dfsort import Refused
 _NAME = re.compile(r"[A-Z0-9@#$]{1,8}")
 _REGIONS = frozenset({"DLI", "DBB", "BMP"})
 
+# #10494: (region type, position, value) of the options that change no DL/I call the program makes. Read in IBM IMS 15.5
+# System Definition: the PARM= list of the DLIBATCH (p.642) and DBBBATCH (p.615) procedures has &DBRC at position 14
+# (&SPIE&TEST&EXCPVR&RST is one position), and "DBRC= parameter for procedures" (p.543) says N runs without database
+# recovery control. Under DBRC=FORCE in DFSIDEF0 IBM instead ends a run that is not a batch backout with a message and a
+# nonzero return code: FORCE is ASSUMED not set (register F4). Position 14 of BMP (IMSBATCH, p.663) is &IMSID.
+_ACCEPTED = frozenset({("DLI", 14, "N"), ("DBB", 14, "N")})
+
 
 @dataclass(frozen=True)
 class Region:
@@ -33,7 +41,7 @@ class Region:
 
 
 def parse(parm: str | None) -> Region:
-    """The region type, program and PSB of a DFSRRC00 PARM; anything beyond them is refused by name."""
+    """The region type, program and PSB of a DFSRRC00 PARM; any other value not in `_ACCEPTED` is refused by name."""
     if parm is None or not parm.strip():
         raise Refused("no DFSRRC00 PARM (the region type and program come from it)")
     if "&" in parm:
@@ -49,7 +57,7 @@ def parse(parm: str | None) -> Region:
     if psb is not None and not _NAME.fullmatch(psb):
         raise Refused(f"the DFSRRC00 PSB ({psb}) is not a name")
     for n, extra in enumerate(parts[3:], start=4):
-        if extra:
+        if extra and (region, n, extra) not in _ACCEPTED:
             raise Refused(
                 f"the DFSRRC00 PARM position {n} ({extra[:12]!r}), an IMS region option the oracle has no model of"
             )

@@ -8,6 +8,7 @@
 # of this project, or at https://polyformproject.org/licenses/noncommercial/1.0.0/
 # ==============================================================================
 
+from bisect import bisect_left
 from typing import Any
 
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
@@ -19,6 +20,193 @@ from .._shared_patterns import (
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
 )
+
+# --- #10128: regex and quote-like bodies are not code for the `calls_out` scan ------------------------------------
+# The shield after this pass pairs `'` and `"` only. One quote inside a regex (`/'/`, `tr/"//`) or a punctuation
+# variable (`$'`, `$"`) flipped the pairing for the rest of the sub (code blanked, string text read as code), and a
+# regex body's own words were calls (`m{^/usr(/local)?}` -> `usr`). One left-to-right pass, so whatever opens first
+# owns its span. Same length, same line breaks.
+_PERL_LITERAL = re.compile(
+    "|".join(
+        (
+            r"(?P<heredoc><<~?(?:[ \t]*([\x27\"`])(?P<quoted>\w+)\2|(?P<bare_tag>[A-Za-z_]\w*)))",
+            r"(?P<shift><<(?=[ \t]+[A-Za-z_]))",  # a bare heredoc tag takes no space: `$y << SHIFT`
+            r"(?P<pod>^=[A-Za-z])",
+            r"(?P<punct>\$[#\x27\"`/\\])",
+            r"(?P<escape>\\.)",
+            r"(?P<comment>#[^\n]*)",
+            r"(?P<string>\"[^\"\\]*(?:\\[\s\S][^\"\\]*)*\"|\x27[^\x27\\]*(?:\\[\s\S][^\x27\\]*)*\x27)",
+            r"(?P<backtick>`)",
+            # `$s`, `@y`, `->m(`, `-s $f`, `&q(`, `A::y(` and `sub s {` are names; `s => 1` and `{y}` have no delimiter.
+            r"(?<![\w$@%&:>.-])(?<!\bsub )(?P<op>q[rqwx]?|tr|[msy])" + r"(?P<open>[/!|\[<#\x27\"~^%@]|[ \t]*[{(])",
+            r"(?P<slash>/)",
+            r"(?P<newline>\n)",
+        )
+    ),
+    re.MULTILINE,
+)
+_PERL_BRACKETS = {"{": "}", "(": ")", "[": "]", "<": ">"}
+_PERL_BRACKET_TOKEN = re.compile(r"\\[\s\S]|[{}()\[\]<>]")
+_PERL_POD_END = re.compile(r"^=cut\b[^\n]*", re.MULTILINE)
+_PERL_FLAGS = re.compile(r"[a-z]*")
+_PERL_GAP = re.compile(r"(?:\s|#[^\n]*)*")
+# A bare `/` opens a regex where a value is expected; after a name, `)`, `]` or `}` it divides.
+_PERL_BEFORE_REGEX = frozenset("(,;{!&|=?:~<>")
+_PERL_WORD_BEFORE_REGEX = re.compile(r"(?<![\w$@%&>])(?:split|if|unless|and|or|not|while|until|return|grep|map|when)\Z")
+
+
+def _perl_bracket_pairs(text: str) -> dict[int, int]:
+    """Opener offset -> closer offset, one stack per bracket kind (so an unclosed opener costs nothing later)."""
+    stacks: dict[str, list[int]] = {closer: [] for closer in _PERL_BRACKETS.values()}
+    pairs: dict[int, int] = {}
+    for token in _PERL_BRACKET_TOKEN.finditer(text):
+        char = token.group()
+        if char in _PERL_BRACKETS:
+            stacks[_PERL_BRACKETS[char]].append(token.start())
+        elif stacks.get(char):
+            pairs[stacks[char].pop()] = token.start()
+    return pairs
+
+
+class _PerlLiterals:
+    """One `_perl_calls_out_pre_shield` pass over one block."""
+
+    def __init__(self, text: str) -> None:
+        self.text = text
+        self.out = list(text)
+        self.pairs: dict[int, int] | None = None
+        self.unclosed: set[str] = set()  # delimiters with no closer further on: never searched for again
+        self.closers: set[int] = set()  # the closer of a kept `s///e` replacement opens nothing
+        self.lines: dict[str, list[int]] | None = None
+
+    def blank(self, start: int, end: int) -> None:
+        for i in range(start, end):
+            if self.out[i] != "\n":
+                self.out[i] = " "
+
+    def closer(self, opener: int, one_line: bool = False) -> int:
+        """The offset closing the delimiter at `opener`, or -1."""
+        delim = self.text[opener]
+        if delim in _PERL_BRACKETS:
+            if self.pairs is None:
+                self.pairs = _perl_bracket_pairs(self.text)
+            return self.pairs.get(opener, -1)
+        if delim in self.unclosed:
+            return -1
+        stop = re.escape(delim) + r"\\" + (r"\n" if one_line else "")
+        found = re.compile(f"[^{stop}]*(?:\\\\.[^{stop}]*)*{re.escape(delim)}", re.DOTALL).match(self.text, opener + 1)
+        if found:
+            return found.end() - 1
+        if not one_line:
+            self.unclosed.add(delim)
+        return -1
+
+    def delimit(self, opener: int, closer: int) -> None:
+        """Blank a literal's body; a quote or `#` delimiter is renamed so the next shield does not open on it."""
+        self.blank(opener + 1, closer)
+        for i in (opener, closer):
+            if self.text[i] in '\x27"`#':
+                self.out[i] = "!"
+
+    def quote_like(self, op: str, opener: int) -> int:
+        """`m qr q qq qw qx` have one body, `s tr y` two. Returns where to read on."""
+        end = self.closer(opener)
+        if end < 0:
+            return opener
+        self.delimit(opener, end)
+        if op not in ("s", "tr", "y"):
+            return end + 1
+        second = end
+        if self.text[opener] in _PERL_BRACKETS:
+            gap = _PERL_GAP.match(self.text, end + 1)
+            second = gap.end() if gap else end + 1
+            if second >= len(self.text):
+                return end + 1
+        last = self.closer(second)
+        if last < 0:
+            return end + 1
+        flags = _PERL_FLAGS.match(self.text, last + 1)
+        if op == "s" and flags and "e" in flags.group():  # the replacement is code
+            for i in (second, last):
+                if self.text[i] in '\x27"`#':
+                    self.out[i] = "!"
+            self.closers.add(last)
+            return second + 1
+        self.delimit(second, last)
+        return last + 1
+
+    def bare_regex(self, opener: int) -> int:
+        text = self.text
+        if opener in self.closers or text.startswith("//", opener):  # defined-or, or an empty pattern
+            return opener + (1 if opener in self.closers else 2)
+        before = opener - 1
+        while before >= 0 and text[before] in " \t\r\n":
+            before -= 1
+        expects_value = before < 0 or text[before] in _PERL_BEFORE_REGEX
+        if not expects_value and not _PERL_WORD_BEFORE_REGEX.search(text, max(0, before - 7), before + 1):
+            return opener + 1
+        # only an `/x` pattern that opens its line spans lines
+        spans = text[opener + 1 : opener + 3].startswith(("\n", "\r\n"))
+        end = self.closer(opener, one_line=not spans)
+        if end < 0:
+            return opener + 1
+        self.delimit(opener, end)
+        return end + 1
+
+    def heredocs(self, start: int, tags: list[tuple[str, int]]) -> int:
+        """Blank the bodies that begin at `start`. A tag with no terminator line is a shift: nothing is blanked, and its
+        `<<` is rewritten so the next shield does not open a body that never closes."""
+        if self.lines is None:
+            self.lines = {}
+            offset = 0
+            for line in self.text.split("\n"):
+                self.lines.setdefault(line.strip(), []).append(offset)
+                offset += len(line) + 1
+        for tag, opener in tags:
+            ends = self.lines.get(tag, [])
+            at = bisect_left(ends, start)
+            if at < len(ends):
+                self.blank(start, ends[at])
+                after = self.text.find("\n", ends[at])
+                start = len(self.text) if after < 0 else after + 1
+            else:
+                self.out[opener] = self.out[opener + 1] = "+"
+        return start
+
+    def run(self) -> str:
+        pos = 0
+        tags: list[tuple[str, int]] = []
+        while found := _PERL_LITERAL.search(self.text, pos):
+            kind, start, pos = found.lastgroup, found.start(), found.end()
+            if kind == "heredoc":
+                tags.append((found.group("quoted") or found.group("bare_tag"), start))
+            elif kind == "shift":
+                self.out[start : start + 2] = "++"  # the next shield must not open a body here
+            elif kind == "newline" and tags:
+                pos = self.heredocs(pos, tags)
+                tags = []
+            elif kind == "pod":
+                cut = _PERL_POD_END.search(self.text, pos)
+                pos = cut.end() if cut else len(self.text)
+                self.blank(start, pos)
+            elif kind == "punct":
+                self.out[start + 1] = "_"  # `$#a`, `$\x27`, `$"`: not a comment or a string opener
+            elif kind == "backtick":
+                end = self.closer(start)
+                if end >= 0:
+                    self.delimit(start, end)
+                    pos = end + 1
+            elif kind == "open":
+                pos = self.quote_like(found.group("op"), pos - 1)
+            elif kind == "slash":
+                pos = self.bare_regex(start)
+        return "".join(self.out)
+
+
+def _perl_calls_out_pre_shield(text: str) -> str:
+    """Module-level, not a lambda: spawn-start pool workers pickle each language's rules (#3913, #7852)."""
+    return _PerlLiterals(text).run()
+
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -80,6 +268,7 @@ DEFINITION: dict[str, Any] = {
         "_scope_filters": {"branch": "perl_literals", "decorators": "perl_literals", "bitwise_ops": "perl_literals"},
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_PERL,  # #6433: paren-less calls
+        "_calls_out_pre_shield": _perl_calls_out_pre_shield,  # #10128: regex / quote-like bodies are not code
         "_calls_out_ignore": frozenset(
             {
                 "my",

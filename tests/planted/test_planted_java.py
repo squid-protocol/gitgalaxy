@@ -38,7 +38,6 @@ ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
 
 
 XFAIL: dict[tuple[str, str], str] = {
-    ("args", "p9_oq"): "#9890 anonymous function literal / lambda parameters get no functions[] entry (args arity)",
     ("closures", "p9_oq"): "owner-question: does a method reference (String::length) open an anonymous callable?",
     ("closures", "p10_oq"): "owner-question: does an anonymous inner class count as an inline callback?",
     (

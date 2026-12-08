@@ -99,9 +99,10 @@ SOURCES = {
     "fresh": "docs/language_status/estate_journey/journey.json, tests/cobol_mainframe/trials.json, "
     "docs/language_status/estate4_candidates.json (count only)",
     "system": "S0: the estate's JCL jobs (estate_size.py jcl_jobs); S1: s1_wired.py (tests/fixtures/s1_wired.json, "
-    "no_hole and flow_matches); S2: s2_job_proofs.py (tests/fixtures/s2_job_proofs.json, passing job cases in "
-    "tests/equivalence/jobs/*.json intersected with the JCL census); S1-S4 count the operating jobs only (job_class.py, "
-    "tests/fixtures/job_class.json) and are cumulative (S2 needs S1); S3 and S4 are not measured yet (#8888)",
+    "no_hole and flow_matches); S2: s2_job_proofs.py (tests/fixtures/s2_job_proofs.json, per JCL job: its steps and "
+    "every step before them equal in a job case of tests/equivalence/jobs/*.json and unequal in none, intersected "
+    "with the JCL census); S1-S4 count the operating jobs only (job_class.py, tests/fixtures/job_class.json) and are "
+    "cumulative (S2 needs S1); S3 and S4 are not measured yet (#8888)",
 }
 
 
@@ -135,8 +136,9 @@ def job_cases(jobs_dir: Path = JOB_CASES, cases_dir: Path = CASES_DIR) -> dict[s
         if job.get("kind") != "job" or not steps:
             continue
         case = cases_dir / steps[0]["case"] / "case.json"
-        if case.is_file():
-            out.setdefault(_load(case)["corpus"], []).append(str(job.get("job") or f.stem))
+        corpus = (_load(case) if case.is_file() else job).get("corpus")  # utility steps only: the job's own (#10497)
+        if corpus:
+            out.setdefault(corpus, []).append(str(job.get("job") or f.stem))
     return {k: sorted(set(v)) for k, v in out.items()}
 
 
@@ -159,8 +161,8 @@ def system_ladder(
     keys) the bar's total (`of`) is the operating jobs and `denominator` is "operating"; without them it falls back to
     every job (`denominator` "all jobs").
 
-    `proven` holds real census JCL jobs proven by passing job cases (`s2_job_proofs.py`, job names); a written job case
-    alone moves nothing. `wired` holds S1-wired job names (or count) from `s1_wired.py`, or None when S1 is not
+    `proven` holds real census JCL jobs whose steps a job case proved (`s2_job_proofs.py`, per job since #10496); a
+    written job case alone moves nothing. `wired` holds S1-wired job names (or count) from `s1_wired.py`, or None when S1 is not
     measured (then S2 is shown as measured: S1 unmeasured is not S1 failed). `jobs` None: not measured."""
     proven_list = sorted(set(proven or []))
     proven_set = set(proven_list)

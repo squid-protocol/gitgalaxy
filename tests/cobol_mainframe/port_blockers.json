@@ -1958,6 +1958,105 @@
       "refused_by_name": false,
       "new_class": false,
       "summary": "A model-written port cannot take a planned SQL fault: the CICS harness's sqlFaultPlan reached a fault only through the det runtime's cobolrt.sql.DetSql (by reflection), which a model port's generated project does not carry, and the port ticket named no hook. Every scenario with a planned SQL fault (-913, -904, -803, +100 at a named statement) therefore failed as `faults fired differ or none fired` with java [] however correct the port (the Blind 1 model leg, #8372). Fix: the Db2 forge generates repository.db2.Db2Faults (withFaults / at(PROGRAM, line), the gitgalaxy.sqlfaults.* properties for batch), a Db2 program's ticket carries the rule to call it before every EXEC SQL, and the harness hands the plan to either hook and counts a service calling Db2Faults.at as having the seam. Sibling gaps: DL/I faults (DetDli) and MQ (DetMq) have the same det-only hook; no burned-estate model port needs them yet."
+    },
+    {
+      "id": "P130",
+      "estate": "example-health-apis",
+      "after_round": 9,
+      "side": "runtime",
+      "class": "cics-command",
+      "programs": [
+        "hcitdb01",
+        "hct1bi01",
+        "hct1pl01",
+        "hcv1pl01"
+      ],
+      "issue": 10483,
+      "fixed_by": "#10502",
+      "refused_by_name": false,
+      "new_class": false,
+      "summary": "A porting rule named a generated class the ticket's project did not have. Rule 8 writes DISPLAY as Sysout.display(...) (batch/Sysout.java), but a CICS-only project got no batch package, so a model-written port either failed to compile on the import or left DISPLAY out and differed on SYSOUT (the Blind 1 model leg, #8372). Fix: Sysout, CobolAbend and MainframeClock are generated for every project with a program."
+    },
+    {
+      "id": "P131",
+      "estate": "aws-mainframe-modernization-carddemo",
+      "after_round": 3,
+      "side": "harness",
+      "class": "vsam",
+      "programs": [],
+      "issue": 10497,
+      "fixed_by": "#10521",
+      "refused_by_name": false,
+      "new_class": false,
+      "summary": "The DUSRSECJ job could not be a job case: the harness ran no IEFBR14 or IEBGENER step, and both IDCAMS implementations refused DEFINE CLUSTER with REUSE or a cluster-level CISZ. Fix: leading utility steps carry sequential datasets by DSN into the IDCAMS steps, and the two parameters are accepted (an alternate index over a REUSE cluster stays refused)."
+    },
+    {
+      "id": "P132",
+      "estate": "aws-mainframe-modernization-carddemo",
+      "after_round": 3,
+      "side": "harness",
+      "class": "vsam",
+      "programs": [],
+      "issue": null,
+      "fixed_by": "#10523",
+      "refused_by_name": false,
+      "new_class": false,
+      "summary": "The CARDFILE, CUSTFILE and TRANFILE jobs could not be job cases: the harness refused their two SDSF steps, which close and re-open CICS files around the IDCAMS load. Fix: an SDSF step of CEMT SET FILE state commands runs on neither side and is reported as not issued (register X79, assumed); any other SDSF step is still refused."
+    },
+    {
+      "id": "P133",
+      "estate": "aws-mainframe-modernization-carddemo",
+      "after_round": 3,
+      "side": "harness",
+      "class": "vsam",
+      "programs": [],
+      "issue": null,
+      "fixed_by": "#10534",
+      "refused_by_name": false,
+      "new_class": false,
+      "summary": "The ESDSRRDS job could not be a job case: both IDCAMS implementations refused DEFINE CLUSTER NUMBERED, and the harness needed a key on every cluster DD, one dataset per DD name and one JCL step per sequential DD. Fix: NUMBERED is a fixed-length RRDS (register F6, record placement assumed), an ESDS or RRDS DD declares its organization, a DD can be declared per step, and a sequential DD no step changes may serve two steps."
+    },
+    {
+      "id": "P134",
+      "estate": "aws-mainframe-modernization-carddemo",
+      "after_round": 3,
+      "side": "harness",
+      "class": "vsam",
+      "programs": [],
+      "issue": null,
+      "fixed_by": "#10543",
+      "refused_by_name": false,
+      "new_class": false,
+      "summary": "The DEFGDGD job could not be a job case: both IDCAMS implementations refused DEFINE GENERATIONDATAGROUP, and the harness refused COND= and an IEBGENER step after an IDCAMS step. Fix: both take the GDG define (register F6), and the harness accepts COND=(0,NE) and writes the first generation of a base defined above (no Java side for the copy)."
+    },
+    {
+      "id": "P135",
+      "estate": "aws-mainframe-modernization-carddemo",
+      "after_round": 3,
+      "side": "harness",
+      "class": "oracle-model",
+      "programs": [],
+      "issue": 8888,
+      "fixed_by": null,
+      "refused_by_name": true,
+      "new_class": false,
+      "summary": "#10497: INTRDRJ1 and INTRDRJ2 are not job cases. Both read AWS.M2.CARDEMO.FTP.TEST (INTRDRJ2 through the copy INTRDRJ1 makes), for which the estate ships no data and states no record length; a case would invent both. INTRDRJ1 also submits INTRDRJ2 with IEBGENER to SYSOUT=(A,INTRDR), and neither the harness nor the Java side models the internal reader. The harness now refuses any DD of a job-case deck routed to INTRDR by name; INTRDRJ2's JCL has no such DD, so nothing refuses it: it lacks only its input. Not fixed."
+    },
+    {
+      "id": "P136",
+      "estate": "aws-mainframe-modernization-carddemo",
+      "after_round": 3,
+      "side": "transaction-forge",
+      "class": "ims-mq",
+      "programs": [
+        "DBUNLDGS",
+        "PAUDBUNL"
+      ],
+      "issue": 10494,
+      "fixed_by": "#10573",
+      "refused_by_name": true,
+      "new_class": false,
+      "summary": "CardDemo's UNLDGSAM and UNLDPADB steps forged as utility holes: their DFSRRC00 PARM has N at position 14, and det/ims_region.py refused every value past the PSB. Position 14 of a DLI / DBB region is DBRC= (IMS 15.5 System Definition pp.615, 642, 543). Fix: that exact value is accepted by name (register F4); BMP position 14 (IMSID) and every other option stay refused."
     }
   ]
 }

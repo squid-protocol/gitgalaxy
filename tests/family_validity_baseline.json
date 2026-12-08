@@ -26355,26 +26355,26 @@
      "P6_interface_abstract": "pass",
      "P7_generic_main": "pass",
      "P8_nested_class": "pass",
-     "P9_lambda_params": "fail"
+     "P9_lambda_params": "pass"
     },
     "extra": 0,
-    "hits": 49,
+    "hits": 51,
     "n_fakeouts": 8,
     "n_mixed": 3,
     "n_plants": 10,
     "precision": 1.0,
     "precision_ci": [
-     0.927,
+     0.93,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.961,
+    "recall": 1.0,
     "recall_ci": [
-     0.868,
-     0.989
+     0.93,
+     1.0
     ],
-    "score": 0.961,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "bitwise_ops": {
     "added_after_run": 1,

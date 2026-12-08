@@ -13,7 +13,7 @@ from typing import Any
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTINUE, ID_START
 
-from .._shared_patterns import CALLS_OUT_C_STYLE, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, commented_keyword_statement
+from .._shared_patterns import CALLS_OUT_FSHARP, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, commented_keyword_statement
 
 _NAME = r"([" + ID_START + r"][" + ID_CONTINUE + r"']*)"
 _MODS = (
@@ -79,7 +79,7 @@ DEFINITION: dict[str, Any] = {
     # #10126: `open` names a declared module, never a file (core/fsharp_modules.py).
     "imports_follow_fsharp_declarations": True,
     "rules": {
-        "calls_out": CALLS_OUT_C_STYLE,
+        "calls_out": CALLS_OUT_FSHARP,
         # Keywords that take a parenthesised operand: never calls.
         "_calls_out_ignore": frozenset(
             {

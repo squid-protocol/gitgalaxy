@@ -145,9 +145,11 @@ from cross_verify import (  # noqa: E402
     FIXED_FORMAT_RULES,
     answer_method,
     load_key,
+    mark_run,
     method_mix,
     model_id,
     parse_answers,
+    rates_md,
     review_record,
     truth_path,
     write_batch,
@@ -3333,6 +3335,8 @@ def grade(truth: dict[str, Any], answers: dict[str, Any], repo: Path) -> dict[st
         else reviewer_facts(answers, repo)
     )
     out: dict[str, Any] = {"tasks": {}, "disagreements": []}
+    # #9240: the line-window suites (lineage, plimoves) ask only about statements that start inside a window.
+    bounds = {_wid(w): (w["from"], w["to"]) for w in truth.get("windows", [])}
     for task, per_file in truth["facts"].items():
         if task in CORPUS_WIDE and not truth.get("wide"):
             continue
@@ -3340,6 +3344,14 @@ def grade(truth: dict[str, Any], answers: dict[str, Any], repo: Path) -> dict[st
         agree = asked = 0
         for p in sorted(paths):
             want, have = set(per_file.get(p, [])), got[task].get(p, set())
+            if p in bounds:
+                # A reviewer-only row on a line outside the window was never asked. A key row is never set
+                # aside, nor is a row with no line (L0).
+                lo, hi = bounds[p]
+                outside = {i for i in have - want if _line_of(i) and not lo <= _line_of(i) <= hi}
+                have = have - outside
+                for item in sorted(outside):
+                    out.setdefault("out_of_window", []).append({"id": f"{task}:{p}::{item}", "task": task})
             for item in sorted(want | have):
                 asked += 1
                 if item in want and item in have:
@@ -3865,7 +3877,7 @@ def main() -> int:
     answers = parse_answers((args.dir / "answers.json").read_text(encoding="utf-8"))
     answer_method(answers)
     if args.cmd == "grade":
-        g = grade(truth, answers, root)
+        g = mark_run(grade(truth, answers, root), truth)
         (args.dir / "grade.json").write_text(json.dumps(g, indent=2) + "\n", encoding="utf-8")
         lines = [
             f"# Section census: {corpus['name']} batch {truth['batch']}",
@@ -3876,7 +3888,10 @@ def main() -> int:
         lines += [f"| {t} | {v['agree']} | {v['asked']} |" for t, v in g["tasks"].items()]
         lines += ["", f"**{len(g['disagreements'])} disagreement(s)**:", ""]
         lines += [f"- `{d['id']}` -- key: {d['key']}, reviewer: {d['reviewer']}" for d in g["disagreements"]]
-        md = "\n".join(lines) + "\n"
+        if g.get("out_of_window"):
+            lines += ["", f"**{len(g['out_of_window'])} outside the window** (not asked, no ruling needed):", ""]
+            lines += [f"- `{d['id']}`" for d in g["out_of_window"]]
+        md = "\n".join(lines) + "\n" + rates_md(args.dir, g)
         (args.dir / "grade.md").write_text(md, encoding="utf-8")
         print(md)
         return 0 if not g["disagreements"] else 1

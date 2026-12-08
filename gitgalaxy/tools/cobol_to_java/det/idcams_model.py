@@ -16,8 +16,9 @@ The model (IBM z/OS DFSMS Access Method Services Commands, SC23-6846-60: "REPRO"
 * DELETE entryname [CLUSTER | ALTERNATEINDEX (absent entry only)] [PURGE | NOPURGE] [ERASE | NOERASE]: removes the cluster and its records (code 0); an
   entry not in the catalog is code 8 (entry not found). The model has no retention period, so PURGE / NOPURGE change
   nothing, and ERASE overwrites data nothing can read afterwards.
-* DEFINE CLUSTER (NAME(n) RECORDSIZE(avg max) [KEYS(length offset)] [INDEXED | NONINDEXED] ...): INDEXED (the
-  default) is a KSDS, NONINDEXED an ESDS. A name already in the catalog is code 12 (duplicate data set name) and the
+* DEFINE CLUSTER (NAME(n) RECORDSIZE(avg max) [KEYS(length offset)] [INDEXED | NONINDEXED | NUMBERED] ...): INDEXED
+  (the default) is a KSDS, NONINDEXED an ESDS, NUMBERED a fixed-length relative record data set (RRDS; no KEYS, and
+  average = maximum), which the log line says (`DEFINE CLUSTER n NUMBERED`). A name already in the catalog is code 12 (duplicate data set name) and the
   catalog is unchanged. Allocation (VOLUMES, CYLINDERS, TRACKS, RECORDS, MEGABYTES, KILOBYTES, SHAREOPTIONS, FREESPACE,
   SPEED, RECOVERY, UNIQUE, SUBALLOCATION) always succeeds and has no effect the model reads.
 * DEFINE ALTERNATEINDEX (NAME(n) RELATE(base) KEYS(length offset) [UNIQUEKEY | NONUNIQUEKEY] [UPGRADE] RECORDSIZE(avg
@@ -31,17 +32,26 @@ The model (IBM z/OS DFSMS Access Method Services Commands, SC23-6846-60: "REPRO"
 * REPRO INFILE(dd) | INDATASET(cluster)  OUTFILE(dd) | OUTDATASET(cluster): copies every record, fixed length. A KSDS
   is read, and a sequential or ESDS source is loaded into an EMPTY KSDS, in ascending key order (a source out of order
   or holding a duplicate key is refused: IBM reports an error the model does not state); an ESDS is read in arrival
-  order and appended to; a sequential output dataset is rewritten from its start. An output DD that is DUMMY (or
+  order and appended to; a sequential or VSAM source is loaded into an EMPTY RRDS, which holds the records as relative
+  records 1..n in input order (ASSUMED, register F6), and an RRDS is read in that order; a sequential output dataset is
+  rewritten from its start. An output DD that is DUMMY (or
   DSN=NULLFILE) takes every record with no I/O (JCL Reference, "Parameters on DD DUMMY statements") and the
   command ends with code 0; the source is checked as usual and no record length is compared.
+
+* DEFINE GENERATIONDATAGROUP | GDG (NAME(n) LIMIT(1..255) [SCRATCH | NOSCRATCH] [EMPTY | NOEMPTY]) catalogs a generation
+  data group base (`Gdg`; defaults NOSCRATCH, NOEMPTY; SC23-6846-60, "DEFINE GENERATIONDATAGROUP"); a name already
+  cataloged is code 12. The base holds no generation here: writing one is the job's step, not IDCAMS's.
 
 Everything else is refused by name (Refused): NOUPGRADE, an alternate index whose RELATE or PATHENTRY is not in the
 catalog, a path over anything but an alternate index, BLDINDEX by DD / of an empty base / of a built index / of UNIQUEKEY
 over duplicate keys / whose busiest key's record overflows RECORDSIZE, reading a path whose index is not built, REPRO
 onto a path or a base cluster that has an alternate index, DELETE of an alternate index, a path or a base that has an
 index; every other command (ALTER, LISTCAT, PRINT, ...), DEFINE of anything but
-a CLUSTER, ALTERNATEINDEX or PATH, a component other than DATA / INDEX with NAME(...) (and CISZ), a NUMBERED /
-LINEAR / REUSE / SPANNED cluster, INDEXED without KEYS, no
+a CLUSTER, ALTERNATEINDEX, PATH or generation data group, every other generation data group operand (EXTENDED, FIFO,
+LIFO, PURGE, FOR / TO, OWNER, a component, allocation), DELETE or REPRO of a generation data group base, a component other than DATA / INDEX with NAME(...) (and CISZ), a LINEAR /
+SPANNED cluster, NUMBERED with KEYS or with average != maximum (a variable-length RRDS), REPRO onto a non-empty RRDS,
+an alternate index over an RRDS, an alternate index over a REUSE cluster (REUSE and a cluster-level CISZ are otherwise
+accepted and change nothing here), INDEXED without KEYS, no
 RECORDSIZE, a key outside the shortest record, DELETE of an entry list, a password or quoted string, `SET LASTCC`, a
 value over 16, REPRO FROMKEY / TOKEY / SKIP / COUNT / REPLACE / REUSE and the other parameters, REPRO of variable-length
 records, of zero records (a DUMMY input is one), onto a non-empty KSDS, or between two datasets of different record length, a SYSOUT DD (no spool),
@@ -70,23 +80,33 @@ _COMPARE = {"=": "=", "EQ": "=", "^=": "!", "NE": "!", ">": ">", "GT": ">", ">="
 _COMPARE[chr(0xAC) + "="] = "!"
 _MAX_SET = 16
 _HANDLED = ("REPRO", "DELETE", "DEFINE", "SET", "IF", "BLDINDEX")
-_KIND = {"AIX": "ALTERNATEINDEX"}
+_KIND = {"AIX": "ALTERNATEINDEX", "GDG": "GENERATIONDATAGROUP"}
 # DEFINE operands by entry kind: the ones that carry a value, and the flag groups (flag -> (group, canonical flag))
 _VALUED = {"CLUSTER": ("NAME", "KEYS", "RECORDSIZE"), "ALTERNATEINDEX": ("NAME", "RELATE", "KEYS", "RECORDSIZE"),
-           "PATH": ("NAME", "PATHENTRY")}  # fmt: skip
+           "PATH": ("NAME", "PATHENTRY"), "GENERATIONDATAGROUP": ("NAME", "LIMIT")}  # fmt: skip
 _ORG = "organisation"
 _UNIQ = "key uniqueness"
+_REUSE = "reuse"
 _FLAGS = {
     "CLUSTER": {"INDEXED": (_ORG, "INDEXED"), "IXD": (_ORG, "INDEXED"),
-                "NONINDEXED": (_ORG, "NONINDEXED"), "NIXD": (_ORG, "NONINDEXED")},
+                "NONINDEXED": (_ORG, "NONINDEXED"), "NIXD": (_ORG, "NONINDEXED"),
+                "NUMBERED": (_ORG, "NUMBERED"), "NUMD": (_ORG, "NUMBERED"),
+                "REUSE": (_REUSE, "REUSE"), "RUS": (_REUSE, "REUSE"),
+                "NOREUSE": (_REUSE, "NOREUSE"), "NRUS": (_REUSE, "NOREUSE")},
     "ALTERNATEINDEX": {"UNIQUEKEY": (_UNIQ, "UNIQUEKEY"), "UNQK": (_UNIQ, "UNIQUEKEY"),
                        "NONUNIQUEKEY": (_UNIQ, "NONUNIQUEKEY"), "NUNQK": (_UNIQ, "NONUNIQUEKEY"),
                        "UPGRADE": ("upgrade", "UPGRADE"), "UPG": ("upgrade", "UPGRADE"),
                        "NOUPGRADE": ("upgrade", "NOUPGRADE"), "NUPG": ("upgrade", "NOUPGRADE")},
     "PATH": {"UPDATE": ("update", "UPDATE"), "UPD": ("update", "UPDATE"), "NOUPDATE": ("update", "NOUPDATE"),
              "NUPD": ("update", "NOUPDATE")},
+    "GENERATIONDATAGROUP": {"SCRATCH": ("scratch", "SCRATCH"), "SCR": ("scratch", "SCRATCH"),
+                            "NOSCRATCH": ("scratch", "NOSCRATCH"), "NSCR": ("scratch", "NOSCRATCH"),
+                            "EMPTY": ("empty", "EMPTY"), "EMP": ("empty", "EMPTY"),
+                            "NOEMPTY": ("empty", "NOEMPTY"), "NEMP": ("empty", "NOEMPTY")},
 }  # fmt: skip
 _BASE_PTR = 4  # an ESDS base is pointed at by its 4-byte RBA (a KSDS base by its primary key)
+_MAX_LIMIT = 255  # LIMIT without EXTENDED
+_LIMIT = "LIMIT"
 _AIX_HEADER = 5  # bytes ahead of the alternate key in an alternate index record (ASSUMED, register F6)
 # DEFINE CLUSTER / ALTERNATEINDEX allocation: accepted, no effect the model reads (abbreviation -> keyword)
 _ALLOC = {"VOLUMES": "VOLUMES", "VOL": "VOLUMES", "CYLINDERS": "CYLINDERS", "CYL": "CYLINDERS", "TRACKS": "TRACKS",
@@ -101,7 +121,8 @@ _REPRO = {"INFILE": "INFILE", "IFILE": "INFILE", "OUTFILE": "OUTFILE", "OFILE": 
 
 @dataclass
 class Cluster:
-    """A VSAM cluster in the catalog. A KSDS holds its records in key order, an ESDS in arrival order."""
+    """A VSAM cluster in the catalog. A KSDS holds its records in key order, an ESDS in arrival order, an RRDS
+    (`numbered`) in relative record number order from 1 with no empty slot (the model only loads an empty one)."""
 
     name: str
     indexed: bool
@@ -110,6 +131,8 @@ class Cluster:
     avg: int
     max: int
     records: list[bytes] = field(default_factory=list)
+    reusable: bool = False  # DEFINE CLUSTER REUSE: bars an alternate index; no step here opens it with reset
+    numbered: bool = False  # DEFINE CLUSTER NUMBERED: an RRDS (never with `indexed`)
 
     def key(self, rec: bytes) -> bytes:
         return rec[self.key_off : self.key_off + self.key_len]
@@ -138,6 +161,19 @@ class Path:
     name: str
     aix: str
     update: bool = True
+
+
+@dataclass(frozen=True)
+class Gdg:
+    """A generation data group base (DEFINE GENERATIONDATAGROUP): its roll-off limit and options."""
+
+    name: str
+    limit: int
+    scratch: bool = False
+    empty: bool = False
+
+
+Entry = Cluster | Aix | Path | Gdg  # what the catalog holds
 
 
 @dataclass
@@ -171,7 +207,7 @@ class Result:
     rc: int  # the step's return code: MAXCC at its end
     lastcc: int
     maxcc: int
-    catalog: dict[str, Cluster | Aix | Path]
+    catalog: dict[str, Entry]
     datasets: dict[str, Sequential]  # the step's sequential DDs after the step
     log: list[str] = field(default_factory=list)
 
@@ -314,10 +350,10 @@ def _parse(sysin: str) -> list[object]:
 
 
 class _Step:
-    def __init__(self, catalog: dict[str, Cluster | Aix | Path], dds: dict[str, Sequential | Vsam | Dummy | Sysout]):
+    def __init__(self, catalog: dict[str, Entry], dds: dict[str, Sequential | Vsam | Dummy | Sysout]):
         self.catalog = copy.deepcopy(catalog)
         self.seqs: dict[str, Sequential] = {}
-        self.vsam: dict[str, Cluster | Aix | Path] = {}
+        self.vsam: dict[str, Entry] = {}
         self.no_dataset: dict[str, Dummy | Sysout] = {}
         for dd, d in dds.items():
             if isinstance(d, Vsam):
@@ -375,6 +411,8 @@ class _Step:
             raise Refused(
                 f"the IDCAMS DELETE ALTERNATEINDEX of {name}, an entry in the catalog (only an absent one is modelled)"
             )
+        if isinstance(ent, Gdg):
+            raise Refused(f"the IDCAMS DELETE of {name}, a generation data group base (not modelled)")
         if ent is not None and not isinstance(ent, Cluster):
             raise Refused(f"the IDCAMS DELETE of {name}, an alternate index or path (its dependents are not modelled)")
         if ent is not None and any(isinstance(e, Aix) and e.relate == name for e in self.catalog.values()):
@@ -390,7 +428,7 @@ class _Step:
         names: list[str] = []
         seen: set[str] = set()
         for op in ops:
-            if kind == "PATH" or op.name not in ("DATA", "INDEX"):
+            if kind in ("PATH", "GENERATIONDATAGROUP") or op.name not in ("DATA", "INDEX"):
                 raise Refused(
                     f"the IDCAMS DEFINE {kind} operand {op.name} outside {kind}(...) (only DATA / INDEX with "
                     "NAME(...) is modelled)"
@@ -411,7 +449,7 @@ class _Step:
         flags: dict[str, str] = {}
         for op in args:
             key = _ALLOC.get(op.name, op.name)
-            key = "RECORDSIZE" if key == "RECSZ" else key
+            key = {"RECSZ": "RECORDSIZE", "LIM": "LIMIT"}.get(key, key)
             if key in _FLAGS[kind]:
                 group, flag = _FLAGS[kind][key]
                 if group in flags or op.args is not None:
@@ -421,7 +459,9 @@ class _Step:
                 if key in got:
                     raise Refused(f"the IDCAMS DEFINE {kind} {key} parameter twice")
                 got[key] = op.args
-            elif kind != "PATH" and key in _ALLOC.values():
+            elif (kind in ("CLUSTER", "ALTERNATEINDEX") and key in _ALLOC.values()) or (
+                kind == "CLUSTER" and _is_cisz(op)
+            ):
                 continue
             else:
                 raise Refused(f"the IDCAMS DEFINE {kind} {op.name} parameter")
@@ -433,14 +473,17 @@ class _Step:
         kind = _KIND.get(ops[0].name, ops[0].name) if ops else ""
         if kind not in _VALUED:
             raise Refused(
-                f"the IDCAMS DEFINE {ops[0].name if ops else '(nothing)'} (only DEFINE CLUSTER, ALTERNATEINDEX and PATH "
-                "are modelled)"
+                f"the IDCAMS DEFINE {ops[0].name if ops else '(nothing)'} (only DEFINE CLUSTER, ALTERNATEINDEX and PATH"
+                ", plus GENERATIONDATAGROUP, are modelled)"
             )
         comps = self._components(ops[1:], kind)
         got, flags = self._scan(kind, ops[0].args or [])
         name = _entry(got["NAME"][0].name, f"DEFINE {kind} NAME")
         if kind == "PATH":
             self._define_path(name, got, flags)
+            return
+        if kind == "GENERATIONDATAGROUP":
+            self._define_gdg(name, got, flags)
             return
         if "RECORDSIZE" not in got:
             raise Refused(f"the IDCAMS DEFINE {kind} without RECORDSIZE (the default is not modelled)")
@@ -450,7 +493,8 @@ class _Step:
         if kind == "ALTERNATEINDEX":
             self._define_aix(name, got, flags, avg, mx, comps)
             return
-        indexed = flags.get(_ORG, "INDEXED") == "INDEXED"
+        org = flags.get(_ORG, "INDEXED")
+        indexed, numbered = org == "INDEXED", org == "NUMBERED"
         key_len = key_off = 0
         if indexed:
             if "KEYS" not in got:
@@ -461,13 +505,29 @@ class _Step:
                     f"the IDCAMS DEFINE CLUSTER KEYS({key_len} {key_off}) is not inside the shortest record ({avg})"
                 )
         elif "KEYS" in got:
-            raise Refused("the IDCAMS DEFINE CLUSTER NONINDEXED with KEYS")
+            raise Refused(f"the IDCAMS DEFINE CLUSTER {org} with KEYS")
+        if numbered and avg != mx:
+            raise Refused(f"the IDCAMS DEFINE CLUSTER NUMBERED RECORDSIZE({avg} {mx}): a variable-length RRDS")
         if name in self.catalog:
             self.end(12, f"DEFINE CLUSTER {name}: duplicate data set name")
             return
         self._components_free(name, comps)
-        self.catalog[name] = Cluster(name, indexed, key_len, key_off, avg, mx)
-        self.end(0, f"DEFINE CLUSTER {name}")
+        self.catalog[name] = Cluster(
+            name, indexed, key_len, key_off, avg, mx, reusable=flags.get(_REUSE) == "REUSE", numbered=numbered
+        )
+        self.end(0, f"DEFINE CLUSTER {name}" + (" NUMBERED" if numbered else ""))
+
+    def _define_gdg(self, name: str, got: dict[str, list[_Op]], flags: dict[str, str]) -> None:
+        if _LIMIT not in got or len(got[_LIMIT]) != 1 or got[_LIMIT][0].args is not None:
+            raise Refused("the IDCAMS DEFINE GENERATIONDATAGROUP without a single LIMIT")
+        limit = _num(got[_LIMIT][0].name, _LIMIT)
+        if not 1 <= limit <= _MAX_LIMIT:
+            raise Refused(f"the IDCAMS DEFINE GENERATIONDATAGROUP LIMIT({limit}) outside 1..{_MAX_LIMIT}")
+        if name in self.catalog:
+            self.end(12, f"DEFINE GDG {name}: duplicate data set name")
+            return
+        self.catalog[name] = Gdg(name, limit, flags.get("scratch") == "SCRATCH", flags.get("empty") == "EMPTY")
+        self.end(0, f"DEFINE GDG {name}")
 
     def _components_free(self, name: str, comps: list[str]) -> None:
         if len(set(comps)) != len(comps) or name in comps or any(c in self.catalog for c in comps):
@@ -493,6 +553,10 @@ class _Step:
             )
         if not isinstance(base, Cluster):
             raise Refused(f"the IDCAMS DEFINE ALTERNATEINDEX RELATE({relate}) is not a cluster")
+        if base.reusable or base.numbered:
+            raise Refused(
+                f"the IDCAMS DEFINE ALTERNATEINDEX RELATE({relate}) is a REUSE cluster or an RRDS (its code is not stated)"
+            )
         if key_len < 1 or key_off + key_len > base.avg:
             raise Refused(
                 f"the IDCAMS DEFINE ALTERNATEINDEX KEYS({key_len} {key_off}) is not inside the base's shortest record "
@@ -595,6 +659,8 @@ class _Step:
                     f"REPRO {kind}({name}) is not a cluster in the catalog (a cataloged sequential is not modelled)"
                 )
             ent = self.catalog[name]
+        if isinstance(ent, Gdg):
+            raise Refused(f"REPRO {kind}({name}) is a generation data group base (not modelled)")
         if isinstance(ent, Aix):
             raise Refused(f"REPRO {kind}({name}) is an alternate index (its records are not modelled)")
         if isinstance(ent, Path):
@@ -654,6 +720,10 @@ class _Step:
             if any(a >= b for a, b in itertools.pairwise(keys)):
                 raise Refused("the IDCAMS REPRO into a KSDS from a source out of key order or with a duplicate key")
             dst.records = recs
+        elif dst.numbered:
+            if dst.records:
+                raise Refused("the IDCAMS REPRO onto a non-empty RRDS (where its records are placed is not modelled)")
+            dst.records = recs
         else:
             dst.records = dst.records + recs
         self.end(0, f"REPRO {len(recs)} records")
@@ -688,7 +758,7 @@ def _pair(args: list[_Op], what: str) -> tuple[int, int]:
     return _num(args[0].name, what), _num(args[1].name, what)
 
 
-def path_records(catalog: dict[str, Cluster | Aix | Path], path_name: str) -> list[bytes]:
+def path_records(catalog: dict[str, Entry], path_name: str) -> list[bytes]:
     """The records read through a path: the base cluster's records in alternate-key order, records sharing a key in the
     order the base holds them (key order for a KSDS, arrival order for an ESDS), as BLDINDEX orders them. An alternate
     index BLDINDEX has not built is refused (reading it is not modelled)."""
@@ -714,7 +784,7 @@ def parse_check(sysin: str) -> None:
 
 def run(
     sysin: str,
-    catalog: dict[str, Cluster | Aix | Path],
+    catalog: dict[str, Entry],
     dds: dict[str, Sequential | Vsam | Dummy | Sysout] | None = None,
 ) -> Result:
     """Run the commands of `sysin`. `catalog` is the clusters that exist when the step starts and `dds` the step's DDs

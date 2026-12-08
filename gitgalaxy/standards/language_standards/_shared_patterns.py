@@ -752,6 +752,33 @@ CALLS_OUT_PHP = re.compile(
     r")"
 )
 
+# #10126: F# applies a function without parentheses. Only the forms whose syntax alone proves an application are
+# read beside `name(`: the right operand of `|>` / `||>` / `|||>`; the head of an expression before `<|`; and a
+# function WITH an argument after `do!` / `return!` / `yield!` / `match!` / `let!` / `use!` / `and!`. Plain
+# juxtaposition (`f a b`) is not read: `a b` alone does not say which name is applied. Group 1 is the last segment of
+# the callee, so detector.py treats it like CALLS_OUT_C_STYLE. Every repetition is bounded.
+_FS_NAME = rf"(?!_(?![{ID_CONTINUE}']))[{ID_START}][{ID_CONTINUE}']{{0,127}}"
+_FS_QUAL = rf"(?:{_FS_NAME}\.){{0,8}}"
+_FS_END = rf"(?![{ID_CONTINUE}'.])"
+_FS_OP = r"!$%&*+\-./<=>?@^|~:"
+_FS_PIPE = rf"(?<![{_FS_OP}])\|{{1,3}}>(?![{_FS_OP}])[ \t]*(?:\r?\n[ \t]*)?"
+_FS_BANG = (
+    rf"(?<![{ID_CONTINUE}'])(?:(?:do|return|yield|match)![ \t]+"
+    r"|(?:let|use|and)![ \t]+[^=\n]{1,100}=[ \t]*(?:\r?\n[ \t]*)?)"
+)
+# Where an expression starts: the line, `=` (not `<=` / `>=`), `(`, `[`, `;`, `->`, `then`, `else`.
+_FS_HEAD = r"(?:^|(?<=(?<![<>!])=)|(?<=[(\[;])|(?<=->)|(?<=\bthen)|(?<=\belse))[ \t]*"
+# An argument, not the keyword that closes the expression. `{` is left out: `return! task { .. }` is a builder.
+_FS_ARGUMENT = rf"""(?!(?:with|then|else|in|do|when|and|or)(?![{ID_CONTINUE}']))[{ID_CONTINUE}"'(\[@$]"""
+CALLS_OUT_FSHARP = re.compile(
+    rf"(?=(?:{_FS_PIPE}|{_FS_BANG}|{_FS_HEAD})?{_FS_QUAL}({_FS_NAME}))"
+    rf"(?:{_FS_PIPE}{_FS_QUAL}{_FS_NAME}{_FS_END}"
+    rf"|{_FS_BANG}{_FS_QUAL}{_FS_NAME}{_FS_END}[ \t]+(?={_FS_ARGUMENT})"
+    rf"|{_FS_HEAD}{_FS_QUAL}{_FS_NAME}{_FS_END}[ \t]*<\|{{1,3}}(?![{_FS_OP}])"
+    rf"|\b[{ID_START}][{ID_CONTINUE}]*\s*\()",
+    re.M,
+)
+
 # The invocation patterns detector.py treats as the C-style family: group 1 is
 # the callee, the receiver chain before it is its qualifier (#3329), and a
 # capture on a nested `func_start` header is a declaration (#3360).
@@ -773,6 +800,7 @@ QUALIFIED_CALLS_OUT_PATTERNS = (
     CALLS_OUT_GO,
     CALLS_OUT_PYTHON,
     CALLS_OUT_LUA,
+    CALLS_OUT_FSHARP,
 )
 
 # Unsupported / AST-Required (Shell, Markup, Data, Config)

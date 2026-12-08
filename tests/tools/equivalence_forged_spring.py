@@ -8,8 +8,9 @@ a real `JobRepository` (in-memory H2) and `TaskExecutorJobLauncher`. Each step's
 
 The forge here is the REAL one for the estate: skeletons only for the estate's own COBOL programs, `job_steps` /
 `job_dds` / `job_sysin` from a scan of the JCL. IDCAMS, SORT and IEFBR14 are the utilities they are, not estate programs
-(slice 1's stand-in gave every program name a skeleton, so a utility-only job was forged there; it is NOT generated
-here: "listed, not generated", `BatchForge.jobs[].kind == "utility"`, and the report says so per step).
+(slice 1's stand-in gave every program name a skeleton, so a utility-only job was forged there). Here a utility-only
+job is generated when every step runs a utility the forge models (#10492, `Job.forged`); one with any other step is
+"listed, not generated" and the report says so per step.
 
 What is stood in, named in the result: a program step calls a stub service whose `runBatch` returns the chain's COBOL
 return code for that step (the proven ports are not linked into THIS javac build: it has no JPA stack; #8886 slice 22
@@ -307,7 +308,11 @@ def forge_estate(
 
 
 def _kind(job) -> str:
-    return "utility (forged)" if getattr(job, "forged_utility", False) else job.kind
+    return (
+        "utility (forged)"
+        if getattr(job, "forged_utility", False) or (job.kind == "utility" and job.forged)
+        else job.kind
+    )
 
 
 def _service_class(key: str) -> str:
@@ -514,7 +519,7 @@ def compare_run(forge, spec: dict, rcs: dict, ran: set[str], run: dict) -> list[
         row = {"case": cname, "job": m["job"], "jcl_steps": m["jcl_steps"], "kind": _kind(job), "modes": {}}
         for mode in ("strict", "skip"):
             issues: list[str] = []
-            if job.kind != "application":
+            if not job.forged:
                 issues.append(f"no forged job: {m['job']} is a {job.kind} job ({job.reason}), listed not generated")
                 row["modes"][mode] = {"status": "no forged job", "issues": issues, "got": {}}
                 continue

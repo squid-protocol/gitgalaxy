@@ -14,9 +14,9 @@
   "chosen": 141,
   "coverage": "proven on 35 scenarios, covering 16/16 paragraphs and 46/48 branches",
   "counts": {
-   "killed": 91,
+   "killed": 92,
    "timeout": 0,
-   "survived": 47,
+   "survived": 46,
    "stillborn": 3,
    "error": 0,
    "pending": 0
@@ -33,6 +33,7 @@
    "0e905d5649",
    "0eb353dff5",
    "0ee09bb108",
+   "0f11e39d14",
    "110b35cdd4",
    "11a2336017",
    "16d5dc5f2f",
@@ -487,14 +488,6 @@
     "line": 1180,
     "before": "Cobol.store(f389_EIBRESP, BigDecimal.valueOf(resp11), false, CS);",
     "after": "/* Cobol.store(f389_EIBRESP, BigDecimal.valueOf(resp11), false, CS); */"
-   },
-   {
-    "id": "0f11e39d14",
-    "op": "DEL",
-    "file": "service/Cobil00cService.java",
-    "line": 640,
-    "before": "DetCics.loadCommarea(s_DFHCOMMAREA, raw);",
-    "after": "/* DetCics.loadCommarea(s_DFHCOMMAREA, raw); */"
    }
   ],
   "inputs": {
@@ -550,6 +543,16 @@
    "survivors_rerun": 0,
    "fresh": 1,
    "stale": []
+  },
+  "siblings": {
+   "carddemo-billpay-linked": {
+    "case": "a574d4f71e57ba730cef9ee7e1947c1ab4ae55401be09b48603ba00839dd6db5",
+    "ran": 47,
+    "killed": [
+     "0f11e39d14"
+    ],
+    "date": "2026-12-08"
+   }
   }
  }
 }

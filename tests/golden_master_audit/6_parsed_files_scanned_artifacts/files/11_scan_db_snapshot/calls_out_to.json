@@ -91479,7 +91479,10 @@
           "AuthorizeAsync"
         ],
         "authorizeRequest@47": [],
-        "challenge@18": [],
+        "challenge@18": [
+          "ChallengeAsync",
+          "next"
+        ],
         "evaluateUserPolicy@62": [
           "authorizeRequest"
         ],
@@ -91492,7 +91495,10 @@
         "requiresRoleOf@96": [
           "authorizeUser"
         ],
-        "signOut@32": []
+        "signOut@32": [
+          "SignOutAsync",
+          "next"
+        ]
       },
       "fsharp/giraffe_web/ComputationExpressions.fs": {
         "Bind@13": [
@@ -91509,16 +91515,30 @@
         ]
       },
       "fsharp/giraffe_web/Core.fs": {
-        "bindForm@372": [],
-        "bindJson@341": [],
-        "bindModel@468": [],
+        "bindForm@372": [
+          "f"
+        ],
+        "bindJson@341": [
+          "f"
+        ],
+        "bindModel@468": [
+          "f"
+        ],
         "bindQuery@422": [],
         "choose@141": [
           "map"
         ],
-        "chooseHttpFunc@121": [],
-        "compose@100": [],
-        "handleContext@76": [],
+        "chooseHttpFunc@121": [
+          "func"
+        ],
+        "compose@100": [
+          "handler2",
+          "handler1"
+        ],
+        "handleContext@76": [
+          "contextMap",
+          "next"
+        ],
         "htmlFile@564": [],
         "htmlString@573": [],
         "htmlView@605": [],
@@ -91542,7 +91562,8 @@
           "Redirect",
           "FromResult",
           "GetLogger",
-          "LogWarning"
+          "LogWarning",
+          "defaultValue"
         ],
         "setBody@500": [],
         "setBodyFromString@508": [],
@@ -91559,9 +91580,13 @@
       },
       "fsharp/giraffe_web/Csrf.fs": {
         "validateCsrfTokenExt@39": [
+          "IsRequestValidAsync",
+          "next",
           "GetLogger",
           "LogWarning",
-          "FromResult"
+          "FromResult",
+          "defaultValue",
+          "handler"
         ]
       },
       "fsharp/giraffe_web/DateTimeExtensions.fs": {
@@ -91614,14 +91639,17 @@
         ],
         "MapSingleEndpoint@353": [
           "Map",
+          "configureEndpoint",
           "MapMethods",
-          "ToString"
+          "ToString",
+          "ignore"
         ],
         "UseGiraffe@431": [
           "UseEndpoints",
           "MapGiraffeEndpoints"
         ],
         "addMetadata@342": [
+          "configureEndpoint",
           "WithMetadata"
         ],
         "applyAfter@328": [
@@ -91642,7 +91670,8 @@
           "GetRouteData",
           "map",
           "KeyValuePair",
-          "StringValues"
+          "StringValues",
+          "Dictionary"
         ],
         "configureEndpoint@335": [
           "SimpleEndpoint",
@@ -91654,11 +91683,13 @@
         "convertToRouteTemplate@38": [
           "convert",
           "tryFindIndex",
+          "splitAt",
           "c",
           "Some",
           "Concat",
           "ofList",
           "ToString",
+          "ofSeq",
           "tryGetParser",
           "decodeSlashes",
           "Replace",
@@ -91666,21 +91697,27 @@
           "convertToTuple",
           "map",
           "parseFn",
+          "toArray",
           "GetType",
           "MakeTuple",
           "RequestDelegate",
           "handleResult",
           "SetStatusCode",
           "createRequestDelegate",
+          "func",
+          "wrapDelegate",
           "createTokenizedRequestDelegate",
           "GetRouteData",
+          "tokenizedHandler",
           "applyHttpVerbToEndpoint",
           "SimpleEndpoint",
           "TemplateEndpoint",
           "NestedEndpoint",
+          "MultiEndpoint",
           "applyHttpVerbToEndpoints",
           "applyHttpVerbsToEndpoints",
           "forVerbs",
+          "distinct",
           "routeWithExtensions",
           "route",
           "routefWithExtensions",
@@ -91704,18 +91741,27 @@
         "convert@70": [
           "ToString"
         ],
-        "convertToRegexPatternAndFormatChars@69": [],
+        "convertToRegexPatternAndFormatChars@69": [
+          "convert",
+          "ofSeq"
+        ],
         "decodeSlashes@13": [
           "Replace"
         ],
         "formatRegex@84": [],
         "parseGuid@25": [],
         "tryMatchInput@103": [
+          "Escape",
+          "convertToRegexPatternAndFormatChars",
           "Match",
+          "cast",
+          "skip",
           "map2",
+          "toArray",
           "map",
           "GetType",
-          "MakeTuple"
+          "MakeTuple",
+          "Some"
         ],
         "tryMatchInputExact@150": [
           "validateFormat",
@@ -91748,12 +91794,16 @@
           "GetEncodedUrl"
         ],
         "WriteBytesAsync@387": [
+          "is1xxStatusCode",
+          "is2xxStatusCode",
           "SetHttpHeader",
           "WriteAsync"
         ],
         "WriteHtmlFileAsync@487": [
           "GetWebHostEnvironment",
-          "Combine"
+          "Combine",
+          "readFileAsStringAsync",
+          "WriteStringAsync"
         ],
         "WriteHtmlStringAsync@509": [],
         "WriteHtmlViewAsync@537": [],
@@ -91765,7 +91815,8 @@
         ],
         "WriteTextAsync@424": [],
         "WriteXmlAsync@474": [
-          "GetXmlSerializer"
+          "GetXmlSerializer",
+          "WriteBytesAsync"
         ]
       },
       "fsharp/giraffe_web/HttpStatusCodeHandlers.fs": {
@@ -91880,16 +91931,20 @@
         "Invoke@29": [
           "Invoke",
           "GetTimestamp",
+          "func",
           "double",
           "LogDebug",
           "ToString"
         ],
         "Invoke@63": [
           "Invoke",
+          "errorHandler",
           "LogError",
           "EventId"
         ],
-        "UseGiraffe@99": [],
+        "UseGiraffe@99": [
+          "ignore"
+        ],
         "UseGiraffeErrorHandler@109": []
       },
       "fsharp/giraffe_web/ModelParser.fs": {
@@ -91937,6 +91992,7 @@
           "unionName",
           "GetTypeInfo",
           "MakeGenericType",
+          "GetConverter",
           "ConvertFromString",
           "rawValue"
         ]
@@ -91951,7 +92007,8 @@
           "NegotiateWithAsync"
         ],
         "NegotiateWithAsync@104": [
-          "GetTypedHeaders"
+          "GetTypedHeaders",
+          "head"
         ],
         "negotiate@177": [],
         "negotiateWith@162": [
@@ -91990,14 +92047,16 @@
           "ifNotSpecified",
           "iter",
           "Nullable",
-          "CutOffMs"
+          "CutOffMs",
+          "ValidateIfMatch"
         ],
         "bind@134": [],
         "ifNotSpecified@146": [],
         "validatePreconditions@209": [
           "ValidatePreconditions",
           "PreconditionFailedResponse",
-          "NotModifiedResponse"
+          "NotModifiedResponse",
+          "next"
         ]
       },
       "fsharp/giraffe_web/RequestLimitation.fs": {
@@ -92016,7 +92075,9 @@
           "notAcceptable",
           "ofObj",
           "map",
-          "ToString"
+          "ToString",
+          "ofSeq",
+          "intersect"
         ]
       },
       "fsharp/giraffe_web/ResponseCaching.fs": {
@@ -92040,14 +92101,21 @@
       },
       "fsharp/giraffe_web/Routing.fs": {
         "getNextPartOfPath@15": [],
-        "getSavedPartialPath@10": [],
+        "getSavedPartialPath@10": [
+          "string",
+          "strOption"
+        ],
         "route@74": [],
         "routeBind@210": [
           "Replace",
+          "sprintf",
           "Regex",
           "Match",
           "GetGroupNames",
-          "map"
+          "skip",
+          "map",
+          "dict",
+          "tryParse"
         ],
         "routeCi@88": [
           "Equals"
@@ -92073,7 +92141,11 @@
         "routeStartsWithf@278": [
           "options"
         ],
-        "routeWithPartialPath@20": [],
+        "routeWithPartialPath@20": [
+          "defaultValue",
+          "handler",
+          "ignore"
+        ],
         "routef@167": [
           "Exact"
         ],
@@ -92091,6 +92163,7 @@
           "StartsWith"
         ],
         "subRoutef@373": [
+          "take",
           "fold",
           "subPath"
         ]
@@ -92098,18 +92171,23 @@
       "fsharp/giraffe_web/ShortGuid.fs": {
         "fromGuid@32": [
           "ToByteArray",
+          "ToBase64String",
           "Replace",
           "Substring"
         ],
         "fromUInt64@77": [
+          "ToBase64String",
           "Remove",
           "Replace"
         ],
         "toGuid@42": [
-          "Replace"
+          "Replace",
+          "FromBase64String",
+          "Guid"
         ],
         "toUInt64@94": [
           "Replace",
+          "FromBase64String",
           "ToUInt64"
         ]
       },
@@ -92133,6 +92211,7 @@
           "RangeUnit",
           "SetHttpHeader",
           "Seek",
+          "ignore",
           "Nullable",
           "CopyToAsync",
           "Abort"
@@ -100461,6 +100540,8 @@
           "shouldAcceptForUpgradedProperty",
           "AcceptedApiChange",
           "error",
+          "relativePathToMainApiChanges",
+          "prettyPrintJson",
           "stripIndent"
         ],
         "getCurrentVersion@212": [
@@ -100908,6 +100989,7 @@
       },
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildEventsListenerIntegrationTest.groovy": {
         "\"can ignore unsupported build events listener\"@138": [
+          "nonServiceTaskListener",
           "TaskListener",
           "onTaskCompletion",
           "configurationCacheRun",
@@ -100917,6 +100999,7 @@
           "outputDoesNotContain"
         ],
         "\"can use build service provider as build events listener\"@30": [
+          "taskListenerService",
           "registerIfAbsent",
           "onTaskCompletion",
           "configurationCacheRun",
@@ -100926,6 +101009,8 @@
         ],
         "\"cannot use #object as build events listener in builds without work\"@103": [
           "buildFile",
+          "nonServiceTaskListener",
+          "taskListenerService",
           "TaskListener",
           "registerIfAbsent",
           "onTaskCompletion",
@@ -100933,12 +101018,14 @@
           "assertUnsupportedListenerReported"
         ],
         "\"cannot use custom listener objects as build events listener\"@82": [
+          "nonServiceTaskListener",
           "TaskListener",
           "onTaskCompletion",
           "configurationCacheFails",
           "assertUnsupportedListenerReported"
         ],
         "\"cannot use mapped build service provider as build events listener\"@60": [
+          "taskListenerService",
           "registerIfAbsent",
           "onTaskCompletion",
           "configurationCacheFails",
@@ -101077,15 +101164,19 @@
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheClassLoaderCachingIntegrationTest.groovy": {
         "\"reuses cached ClassLoaders\"@55": [
           "file",
+          "toURI",
           "outputContains"
         ],
         "\"reuses strict ClassLoaders but discards scripts with non-strict ones\"@124": [
+          "endsWith",
+          "toURI",
           "withEagerClassLoaderCreationCheckDisabled",
           "outputContains"
         ],
         "buildscriptWithCustomClasspath@181": [
           "file",
-          "jarWithClasses"
+          "jarWithClasses",
+          "toURI"
         ],
         "configurationCacheRun@189": [
           "run"
@@ -101101,6 +101192,7 @@
           "newConfigurationCacheFixture",
           "file",
           "jarWithPrintTask",
+          "toURI",
           "contains",
           "assertStateStored",
           "assertStateLoaded"
@@ -101258,6 +101350,7 @@
           "newConfigurationCacheFixture",
           "buildFile",
           "settingsFile",
+          "name",
           "file",
           "configurationCacheRun",
           "assertStateStored",
@@ -101374,10 +101467,12 @@
         ],
         "withLavaLampPluginFor@209": [],
         "withLavaLampServicePluginFor@305": [
-          "scriptFileFor"
+          "scriptFileFor",
+          "applyPluginUsing"
         ],
         "withSimpleLavaLampPluginFor@226": [
-          "scriptFileFor"
+          "scriptFileFor",
+          "applyPluginUsing"
         ]
       },
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheGradlePropertiesFileIntegrationTest.groovy": {
@@ -103774,7 +103869,10 @@
           "readLines",
           "startsWith",
           "join",
-          "trim"
+          "trim",
+          "testEvents",
+          "succeeded",
+          "list"
         ],
         "\"multiple tables joined\"@70": [],
         "\"multiple tables with top border\"@84": [],
@@ -103790,14 +103888,20 @@
           "readLines",
           "startsWith",
           "join",
-          "trim"
+          "trim",
+          "testEvents",
+          "succeeded",
+          "list"
         ],
         "\"only single data providers are combined - part 2\"@244": [
           "stripIndent",
           "readLines",
           "startsWith",
           "join",
-          "trim"
+          "trim",
+          "testEvents",
+          "succeeded",
+          "list"
         ],
         "\"single column\"@37": [],
         "\"type coercion for data variable values with own coercion\"@507": [
@@ -104384,7 +104488,6 @@
           "listValue"
         ],
         "toParseJSON@60": [
-          "Parser",
           "iparse",
           "tojson",
           "failure",
@@ -104888,7 +104991,9 @@
           "groupBy",
           "isPlaintext"
         ],
-        "fromMd@657": [],
+        "fromMd@657": [
+          "Str"
+        ],
         "getLevel@526": [
           "Min"
         ],
@@ -104904,8 +105009,7 @@
           "Str"
         ],
         "go@366": [
-          "RawInline",
-          "Format"
+          "unpack"
         ],
         "go@399": [
           "Str",
@@ -104938,7 +105042,7 @@
         ],
         "go@751": [],
         "go@768": [
-          "Just"
+          "checkPathSeperator"
         ],
         "handleItem@680": [
           "Plain",
@@ -105016,7 +105120,8 @@
           "formatTime",
           "msum",
           "map",
-          "parsetimeWith"
+          "parsetimeWith",
+          "parseTimeM"
         ],
         "normalizeDate@276": [
           "fmap"
@@ -105039,8 +105144,7 @@
         ],
         "rejectBadYear@283": [
           "toGregorian",
-          "Just",
-          "parseTimeM"
+          "Just"
         ],
         "removeFormatting@344": [
           "query",
@@ -105060,7 +105164,6 @@
           "return"
         ],
         "splitAt'@155": [
-          "splitAt",
           "charWidth"
         ],
         "splitBy@126": [
@@ -105093,8 +105196,7 @@
         ],
         "stripFirstAndLast@210": [
           "uncons",
-          "unsnoc",
-          "Just"
+          "unsnoc"
         ],
         "stripTrailingNewlines@174": [
           "dropWhileEnd"
@@ -105120,7 +105222,9 @@
           "isAllowedPunct",
           "map"
         ],
-        "toMd@667": [],
+        "toMd@667": [
+          "rawMd"
+        ],
         "toRomanNumeral@237": [],
         "tolist@695": [],
         "trim@187": [
@@ -105320,6 +105424,7 @@
         ],
         "secInfoToContext@146": [
           "Context",
+          "fromList",
           "SimpleVal",
           "literal",
           "stringify",
@@ -105336,6 +105441,7 @@
         ],
         "tocTreeToContext@139": [
           "Context",
+          "fromList",
           "MapVal",
           "secInfoToContext",
           "ListVal",
@@ -105355,6 +105461,7 @@
           "chunkedChunks",
           "chunkUp",
           "chunkedTOC",
+          "Node",
           "buildTOC",
           "writeHtml5String",
           "runWithDefaultPartials",
@@ -105398,7 +105505,6 @@
           "last"
         ],
         "blockToDocBook@174": [
-          "Div",
           "null",
           "Para",
           "tshow",
@@ -105475,7 +105581,9 @@
           "filter",
           "map"
         ],
-        "fixNS'@419": [],
+        "fixNS'@419": [
+          "Just"
+        ],
         "getStartLvl@50": [
           "writerTopLevelDivision"
         ],
@@ -105519,6 +105627,7 @@
           "convertMath",
           "pack",
           "ppcElement",
+          "fixNS",
           "removeAttr",
           "texMathToInlines",
           "useShortEmptyTags",
@@ -105795,6 +105904,7 @@
         ],
         "blockToOutput@212": [
           "return",
+          "Just",
           "Stream",
           "Source",
           "breakLines",
@@ -105933,6 +106043,7 @@
           "Str"
         ],
         "imageToJira@251": [
+          "stringify",
           "imageWithParams",
           "Parameter",
           "map",
@@ -105941,8 +106052,7 @@
         ],
         "imageWithParams@255": [
           "Image",
-          "URL",
-          "stringify"
+          "URL"
         ],
         "inlineListToJira@84": [
           "fmap"
@@ -106220,7 +106330,6 @@
           "ColNumber"
         ],
         "multicolumnDescriptor@388": [
-          "ColumnCount",
           "fromIntegral",
           "length",
           "sum",
@@ -106272,6 +106381,7 @@
         ],
         "toColDescriptor@162": [
           "pack",
+          "printf",
           "unpack",
           "alignCommand"
         ],
@@ -106283,6 +106393,7 @@
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": {
         "alignHeader@95": [],
         "blockFor@46": [
+          "not",
           "lblock",
           "cblock",
           "rblock"
@@ -106315,8 +106426,8 @@
           "writerColumns",
           "length",
           "sum",
-          "asks",
           "not",
+          "asks",
           "all",
           "fromIntegral",
           "const",
@@ -106455,7 +106566,12 @@
           "evalStateT",
           "runReaderT"
         ],
-        "fixNotes@456": [],
+        "f'@360": [
+          "f"
+        ],
+        "fixNotes@456": [
+          "Str"
+        ],
         "fixOrEscape@489": [
           "fixOrEscapeStr"
         ],
@@ -106537,6 +106653,7 @@
           "escapeLink",
           "local",
           "urlEscapeBrackets",
+          "stripPrefix",
           "Image",
           "dimension",
           "tshow",
@@ -106674,8 +106791,7 @@
           "dropWhile",
           "null",
           "isSpace",
-          "head",
-          "f"
+          "head"
         ],
         "startsWithSpace@462": [
           "stringStartsWithSpace"
@@ -106827,7 +106943,10 @@
         "expand@106": [
           "singleton"
         ],
-        "fixMarkers@469": [],
+        "fixMarkers@469": [
+          "shouldFix",
+          "Str"
+        ],
         "hpipeBlocks@242": [
           "hcat",
           "vfill",
@@ -106968,7 +107087,9 @@
         "taskListItemToOrg@333": [
           "handleTaskListItem"
         ],
-        "toOrg@336": [],
+        "toOrg@336": [
+          "Str"
+        ],
         "writeOrg@50": [
           "WriterState",
           "evalStateT",
@@ -107051,7 +107172,7 @@
         "copyBinary@721": [
           "readProc",
           "return",
-          "Right",
+          "trim",
           "copyBinaryFrom"
         ],
         "copyBinaryFrom@769": [
@@ -107158,6 +107279,8 @@
           "unwords",
           "hFlush",
           "return",
+          "proc",
+          "Just",
           "UseHandle"
         ],
         "pureLayout@316": [
@@ -107279,6 +107402,7 @@
           "gets"
         ],
         "xdgDirs@552": [
+          "for",
           "getXdgDirectory",
           "createDirectoryIfMissing"
         ],
@@ -107324,8 +107448,7 @@
         ],
         "grab@459": [
           "io",
-          "grabButton",
-          "grabModeAsync"
+          "grabButton"
         ],
         "handle@284": [
           "withDisplay",
@@ -107427,10 +107550,7 @@
           "fromMaybe",
           "focusedBorderColor",
           "hSetBuffering",
-          "take",
-          "max",
           "length",
-          "repeat",
           "new",
           "padToLen",
           "workspaces",
@@ -107474,6 +107594,12 @@
           "wa_override_redirect",
           "wa_map_state"
         ],
+        "padToLen@191": [
+          "take",
+          "max",
+          "length",
+          "repeat"
+        ],
         "prehandle@259": [
           "guard",
           "ev_event_type",
@@ -107507,7 +107633,9 @@
         ]
       },
       "haskell/xmonad_core/src_XMonad_Operations.hs": {
-        "adjust@116": [],
+        "adjust@114": [
+          "RationalRect"
+        ],
         "applyAspectHint@884": [
           "or"
         ],
@@ -107557,7 +107685,6 @@
           "when"
         ],
         "containedIn@341": [
-          "Rectangle",
           "and",
           "fromIntegral"
         ],
@@ -107632,6 +107759,7 @@
           "asks",
           "member",
           "peek",
+          "Just",
           "windows",
           "focusWindow",
           "view"
@@ -107696,7 +107824,6 @@
           "withDisplay",
           "isFixedSizeOrTransient",
           "floatLocation",
-          "RationalRect",
           "asks",
           "userCodeDef",
           "Endo",
@@ -107709,9 +107836,7 @@
         ],
         "maybeShow@656": [
           "Just",
-          "show",
-          "mapLayout",
-          "mapMaybe"
+          "show"
         ],
         "mkAdjust@851": [
           "withDisplay",
@@ -107733,7 +107858,9 @@
           "keycodeToKeysym",
           "delete",
           "fromListWith",
-          "zip"
+          "zip",
+          "pure",
+          "keysymToKeycodes"
         ],
         "modifyWindowSet@233": [
           "modify",
@@ -107812,9 +107939,6 @@
           "rect_y",
           "rect_height"
         ],
-        "pure@472": [
-          "keysymToKeycodes"
-        ],
         "readStateFile@669": [
           "asks",
           "io",
@@ -107882,7 +108006,6 @@
         ],
         "scaleRationalRect@254": [
           "Rectangle",
-          "RationalRect",
           "scale"
         ],
         "screenWorkspace@603": [
@@ -134704,7 +134827,6 @@
           "extra_data",
           "already_wrapped",
           "body",
-          "E",
           "uniq"
         ],
         "_extract_multi_selects@1232": [
@@ -135758,8 +135880,6 @@
           "_setup_symbols"
         ],
         "_prevent_unsafe_response@315": [
-          "ml",
-          "c",
           "correct_urlbase",
           "usage_mode",
           "referer",
@@ -136609,8 +136729,6 @@
           "GetTagTable",
           "keys",
           "GetTagInfo",
-          "b",
-          "Doc",
           "push",
           "defined",
           "GroupMatches",
@@ -136906,7 +137024,6 @@
           "NewGUID",
           "gettimeofday",
           "Warn",
-          "SHA",
           "SplitFileName",
           "length",
           "WindowsLongPath",
@@ -137085,7 +137202,6 @@
           "wantarray",
           "sprintf",
           "ord",
-          "MIE",
           "push",
           "shift",
           "join"
@@ -137156,7 +137272,6 @@
           "defined",
           "SetFoundTags",
           "undef",
-          "Group",
           "GetGroup",
           "GetDescriptions"
         ],
@@ -137252,7 +137367,6 @@
           "Tell",
           "Seek",
           "Read",
-          "AXS",
           "undef"
         ],
         "ImageInfo@2382": [
@@ -137300,7 +137414,6 @@
         "IsUTF8@4650": [
           "pos",
           "ord",
-          "G",
           "length",
           "substr"
         ],
@@ -137357,7 +137470,6 @@
           "shift",
           "exists",
           "keys",
-          "Group",
           "ref",
           "defined",
           "delete",
@@ -137431,7 +137543,6 @@
           "Get8u",
           "push",
           "pos",
-          "G",
           "Get32u",
           "Get16u",
           "Get_ue7",
@@ -137599,7 +137710,6 @@
           "shift",
           "push",
           "keys",
-          "bfile",
           "Warn",
           "defined",
           "grep",
@@ -137608,7 +137718,6 @@
           "CopyAltInfo",
           "scalar",
           "RemoveTagsFromList",
-          "Group",
           "ref",
           "GetGroup",
           "GetTagName",
@@ -137900,7 +138009,10 @@
           "lc",
           "defined",
           "IsUTF8",
-          "EncodeBase64"
+          "EncodeBase64",
+          "sprintf",
+          "ord",
+          "FixUTF8"
         ],
         "Exit@333": [
           "print",
@@ -137924,7 +138036,6 @@
           "lc",
           "split",
           "scalar",
-          "G",
           "join",
           "uc"
         ],
@@ -137982,11 +138093,55 @@
           "keys",
           "SetAlternateFile",
           "lc",
-          "ExifTool",
-          "Array",
-          "hex",
+          "EFile",
+          "ImageInfo",
+          "Infile",
+          "InsertTagValues",
+          "chomp",
+          "Progress",
+          "delete",
+          "push",
+          "Rename",
+          "OpenOutputFile",
+          "SetImageInfo",
+          "GetInfo",
+          "PrintErrors",
           "close",
-          "Unlink"
+          "Unlink",
+          "FileNotFound",
+          "EscapeHTML",
+          "new",
+          "GetValue",
+          "shift",
+          "GetGroup",
+          "GetDescription",
+          "GetTagName",
+          "LengthUTF8",
+          "sprintf",
+          "Printable",
+          "printf",
+          "IsEqual",
+          "join",
+          "scalar",
+          "pop",
+          "AddPoints",
+          "CleanXML",
+          "AddGroups",
+          "ref",
+          "EscapeJSON",
+          "MyConvertFileName",
+          "ConvertBinary",
+          "SerializeStruct",
+          "SuggestedExtension",
+          "FixUTF8",
+          "GetTagID",
+          "FullEscapeXML",
+          "GetTableName",
+          "GetTagIndex",
+          "FormatXML",
+          "unpack",
+          "FormatJSON",
+          "ord"
         ],
         "HasWildcards@4180": [
           "shift"
@@ -138186,7 +138341,6 @@
           "pop",
           "unshift",
           "FoundTag",
-          "all",
           "SetNewValuesFromFile",
           "binmode",
           "GetNewValues",
@@ -138235,11 +138389,9 @@
           "close"
         ],
         "SuggestedExtension@4560": [
-          "x0cjP",
           "defined",
           "GetValue",
-          "lc",
-          "ftyp"
+          "lc"
         ],
         "Warn@349": [
           "delete",
@@ -138660,7 +138812,6 @@
           "trim_mark",
           "tag_end",
           "line_start",
-          "E",
           "split",
           "splice",
           "_trim",
@@ -139072,7 +139223,12 @@
           "pop"
         ],
         "html_tests@846": [
-          "exists"
+          "exists",
+          "put_results",
+          "defined",
+          "canon_uri",
+          "encode",
+          "push"
         ],
         "html_text@966": [
           "encode",
@@ -139080,7 +139236,6 @@
           "push",
           "length",
           "html_font_invisible",
-          "b",
           "display_text"
         ],
         "html_uri@404": [
@@ -139234,9 +139389,7 @@
           "get_macro",
           "set_macro",
           "macro_ref",
-          "get_expanded_macro",
-          "usr",
-          "opt"
+          "get_expanded_macro"
         ],
         "_set_macro_PERL_BIN@703": [
           "get_macro",
@@ -139261,8 +139414,6 @@
         "_set_macro_SYMLINK@784": [
           "get_macro",
           "symlink",
-          "splitpath",
-          "die",
           "set_macro",
           "join",
           "macro_ref"
@@ -139271,15 +139422,11 @@
           "get_macro",
           "set_macro",
           "macro_ref",
-          "get_expanded_macro",
-          "usr",
-          "opt"
+          "get_expanded_macro"
         ],
         "bool@25": [
           "undef",
-          "defined",
-          "N",
-          "Y"
+          "defined"
         ],
         "clean_MY_globals@403": [
           "shift",
@@ -139289,8 +139436,7 @@
           "sprintf"
         ],
         "get_expanded_macro@503": [
-          "get_macro",
-          "E"
+          "get_macro"
         ],
         "get_macro@489": [],
         "get_macro_name_from_line@479": [],
@@ -139315,8 +139461,7 @@
         ],
         "repository@536": [],
         "set_EQ_from_line@409": [
-          "defined",
-          "S"
+          "defined"
         ],
         "set_macro@518": [],
         "yesno@35": [
@@ -139342,7 +139487,6 @@
           "substr",
           "splice",
           "new",
-          "E",
           "length",
           "push",
           "chomp",
@@ -139482,7 +139626,6 @@
         ],
         "get_pristine_header@481": [
           "defined",
-          "n",
           "get_header",
           "wantarray"
         ],
@@ -139713,6 +139856,8 @@
           "bless"
         ],
         "pack_eval_args@1224": [
+          "push",
+          "defined",
           "undef"
         ],
         "pack_eval_method@1219": [
@@ -139725,7 +139870,6 @@
           "defined",
           "shift",
           "index",
-          "version",
           "lc",
           "pop",
           "handle_conditional",
@@ -139844,7 +139988,6 @@
           "is_fqdn_valid",
           "idn_to_ascii",
           "trim_domain",
-          "b",
           "reverse_ip_address"
         ],
         "_get_added_headers@1208": [
@@ -139855,7 +139998,6 @@
           "exists",
           "get_score_set",
           "dbg",
-          "bautolearn_",
           "_get_autolearn_testtype",
           "sprintf"
         ],
@@ -139918,8 +140060,6 @@
         ],
         "_replace_tags@1601": [
           "shift",
-          "_",
-          "ADDEDHEADER",
           "get_tag_raw",
           "ref",
           "encode",
@@ -140247,7 +140387,6 @@
           "undef",
           "can",
           "defined",
-          "shift",
           "chomp",
           "push"
         ],
@@ -140279,8 +140418,6 @@
           "get_pristine_header",
           "defined",
           "_replace_tags",
-          "Q",
-          "t",
           "_get_added_headers",
           "exists",
           "lc",
@@ -140291,7 +140428,6 @@
           "time",
           "int",
           "rand",
-          "E",
           "get_header",
           "_fixup_report_line_endings"
         ],
@@ -140652,7 +140788,11 @@
           "time_method",
           "get_mbox_separator",
           "dbg",
-          "get_header"
+          "get_header",
+          "split",
+          "get_pristine_body",
+          "splice",
+          "join"
         ],
         "report_as_spam@970": [
           "init",
@@ -150848,6 +150988,9 @@
           "Get-Content",
           "ForEach-Object",
           "SuppressMessageAttribute",
+          "New-Guid",
+          "ToString",
+          "ToUpper",
           "Set-Content"
         ],
         "Generate-FileList@7": [
@@ -173610,24 +173753,7 @@
         ],
         "command@42": [
           "find",
-          "command_name",
-          "returns",
-          "must",
-          "start_with?",
-          "include?",
-          "new",
-          "params",
-          "proc",
-          "bind",
-          "void",
-          "let",
-          "nilable",
-          "const_set",
-          "class_of",
-          "freeze",
-          "class",
-          "parser",
-          "parse"
+          "command_name"
         ],
         "command_name@32": [
           "require",
@@ -173640,22 +173766,7 @@
         ],
         "dev_cmd?@45": [
           "must",
-          "start_with?",
-          "returns",
-          "include?",
-          "new",
-          "params",
-          "proc",
-          "bind",
-          "void",
-          "let",
-          "nilable",
-          "const_set",
-          "class_of",
-          "freeze",
-          "class",
-          "parser",
-          "parse"
+          "start_with?"
         ],
         "initialize@69": [
           "freeze",
@@ -173665,32 +173776,10 @@
           "parse"
         ],
         "parser@51": [
-          "new",
-          "params",
-          "proc",
-          "bind",
-          "void",
-          "let",
-          "nilable",
-          "const_set",
-          "class_of"
+          "new"
         ],
         "ruby_cmd?@48": [
-          "include?",
-          "returns",
-          "new",
-          "params",
-          "proc",
-          "bind",
-          "void",
-          "let",
-          "nilable",
-          "const_set",
-          "class_of",
-          "freeze",
-          "class",
-          "parser",
-          "parse"
+          "include?"
         ],
         "run@77": [],
         "run@84": []
@@ -188526,6 +188615,7 @@
           "handleAcknowledgements",
           "handle",
           "releaseSession",
+          "whenComplete",
           "debug",
           "info",
           "processShareAcknowledgeResponse"

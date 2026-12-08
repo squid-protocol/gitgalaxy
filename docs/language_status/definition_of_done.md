@@ -63,8 +63,10 @@ are at L2, so neither ladder implies the other. An estate's S level is the share
 
 The oracle is the same as for L2+ (GnuCOBOL plus the stubs and models, Db2 for Linux), not z/OS. S1 is recorded by
 `tests/tools/s1_wired.py` (`tests/fixtures/s1_wired.json`, reporting `no_hole` and `flow_matches` apart) and S2 is
-recorded by `tests/tools/s2_job_proofs.py` (`tests/fixtures/s2_job_proofs.json`, intersecting passing job cases with
-each estate's JCL census). A written job case alone counts nothing, and a level with no measure yet (S3, S4) reads
+recorded by `tests/tools/s2_job_proofs.py` (`tests/fixtures/s2_job_proofs.json`, intersecting the jobs job cases prove with
+each estate's JCL census). S2 is per job (#10496): a case proves a job when every step of that job, and every step
+before it, ran equal (a step IBM itself bypasses counts as IBM's outcome); a later job's refusal in the same case does
+not take it away, and a job with an unequal step in any case is not proven. A written job case alone counts nothing, and a level with no measure yet (S3, S4) reads
 "not measured", never 0 (the progress page and slide, `progress_report.system_ladder`).
 
 **Decided (owner 2026-12-07, #10208):** the S levels are **cumulative** like L0-L5: a job is at S2 only if it is also
@@ -73,6 +75,8 @@ counts below S2 until it is. **S1 and up count the operating jobs only**: `tests
 (`tests/fixtures/job_class.json`) sorts every job into operating, build (compile, link, bind, CSD, allocation, Db2 DDL,
 security) or unclassified (a step its rule cannot read), with a named reason per step. S0 counts every job; the build
 and unclassified counts sit beside the S bar, never in it, and unclassified is never folded into either side.
+
+**Decided (owner, 2026-12-08, #10496):** count S2 chain proof per JCL job, even if a later job in the same run fails.
 
 **Decided (#8888):** the default promise adds **S2** for every batch job in scope, next to the program promise above.
 

@@ -44,7 +44,7 @@ for the same metrics tracked over time across pushes to main.
 | Fortran | 100.0% | 100.0% | 100.0% | 93.3% |
 | Fsharp | 74.3% | 97.0% | N/A | 0.0% |
 | Go | 100.0% | 100.0% | 100.0% | 100.0% |
-| Haskell | 93.8% | 99.2% | 98.4% | 75.0% |
+| Haskell | 94.1% | 99.4% | 98.4% | 75.0% |
 | Html | 100.0% | 100.0% | N/A | N/A |
 | Java | 100.0% | 100.0% | 100.0% | 100.0% |
 | Javascript | 100.0% | 98.1% | 100.0% | 100.0% |

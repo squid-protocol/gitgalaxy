@@ -194,6 +194,8 @@ def forge_units() -> list[Unit]:
     ]  # fmt: skip
     for name, text in sorted(batch._RUNTIME.items()):
         variants = (FORGE_BATCH,) if name in SPRING_ONLY else (FORGE_BATCH, FORGE_FILES)
+        if name in batch._PROGRAM_RUNTIME:  # #10483: in every project with a program
+            variants += (FORGE_ALWAYS,)
         units.append(Unit(origin(batch), text.replace("{pkg}", f"{pkg}.{batch.SUBPACKAGE}"), variants))
     return units
 

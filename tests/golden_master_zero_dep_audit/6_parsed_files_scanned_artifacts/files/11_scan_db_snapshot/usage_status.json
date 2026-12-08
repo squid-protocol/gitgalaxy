@@ -29310,8 +29310,8 @@
         "isInject@88": 1,
         "isNewOrRemoved@66": 1,
         "isOverride@124": 0,
-        "prettyPrintJson@203": 1,
-        "relativePathToMainApiChanges@216": 1
+        "prettyPrintJson@203": 0,
+        "relativePathToMainApiChanges@216": 0
       },
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractSuperClassChangesRule.groovy": {
         "AbstractSuperClassChangesRule@28": 0,
@@ -29471,8 +29471,8 @@
         "\"cannot use custom listener objects as build events listener\"@82": 1,
         "\"cannot use mapped build service provider as build events listener\"@60": 1,
         "assertUnsupportedListenerReported@209": 0,
-        "nonServiceTaskListener@180": 1,
-        "taskListenerService@169": 1,
+        "nonServiceTaskListener@180": 0,
+        "taskListenerService@169": 0,
         "withBuildEventsListenerRegistryPlugin@191": 1
       },
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildFeatureIntegrationTest.groovy": {
@@ -29572,7 +29572,7 @@
         "'#scriptTarget action can use build service registered #beforeOrAfter prior to the service being closed'@94": 1,
         "'#target #injectionStyle with #parameter can react to build work result'@23": 1,
         "'#target #injectionStyle with #parameter can react to configuration failure'@71": 1,
-        "applyPluginUsing@357": 1,
+        "applyPluginUsing@357": 0,
         "getFileName@270": 1,
         "getTargetType@274": 1,
         "scriptFileFor@372": 0,
@@ -30411,7 +30411,7 @@
         "toJson@53": 0
       },
       "haskell/aeson_core/benchmarks_bench_ReadFile.hs": {
-        "loop@26": 1
+        "loop@26": 0
       },
       "haskell/aeson_core/examples_src_Generic.hs": {
         "main@29": 1
@@ -30844,6 +30844,7 @@
         "escapeLink@680": 0,
         "escapeText@344": 0,
         "evalMuse@84": 0,
+        "f'@360": 0,
         "fixNotes@456": 0,
         "fixOrEscape@489": 0,
         "fixOrEscapeStr@492": 0,
@@ -31002,6 +31003,7 @@
         "launch@154": 0,
         "mpred@320": 0,
         "ok@434": 0,
+        "padToLen@191": 0,
         "prehandle@259": 0,
         "scan@428": 0,
         "skip@443": 0,
@@ -31009,7 +31011,7 @@
         "xmonad@62": 0
       },
       "haskell/xmonad_core/src_XMonad_Operations.hs": {
-        "adjust@116": 0,
+        "adjust@114": 0,
         "applyAspectHint@884": 0,
         "applyMaxSizeHint@897": 0,
         "applyResizeIncHint@892": 0,
@@ -31036,7 +31038,7 @@
         "killWindow@138": 0,
         "manage@107": 1,
         "maybeRead@697": 0,
-        "maybeShow@656": 1,
+        "maybeShow@656": 0,
         "mkAdjust@851": 1,
         "mkGrabs@458": 1,
         "modifyWindowSet@233": 0,
@@ -31048,7 +31050,6 @@
         "nubScreens@351": 0,
         "pointScreen@759": 0,
         "pointWithin@766": 0,
-        "pure@472": 0,
         "readStateFile@669": 1,
         "readStrict@701": 0,
         "replace@567": 0,

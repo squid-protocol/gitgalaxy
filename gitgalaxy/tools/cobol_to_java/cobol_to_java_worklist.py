@@ -81,6 +81,24 @@ CATEGORIES = (
              ("a utility step to port",),
              "Replace the utility with its Spring Batch equivalent (SORT -> a sorting step, IDCAMS REPRO -> a copy, "
              "a TSO / IMS runner -> the program's runBatch), reading its control statements in SYSIN."),
+    Category("batch-sdsf", "SDSF operator command steps", "port",
+             ("an SDSF operator command step",),
+             "Decide what each operator command is for (the TODO names it) and give the migrated job that effect, "
+             "or drop the step if the target platform has no counterpart."),
+    Category("batch-ftp", "FTP transfer steps", "port",
+             ("an FTP transfer step",),
+             "Replace the transfer with the target platform's own (SFTP, a managed file transfer, object storage), "
+             "reading its subcommands in the JCL member; take the logon from a secret store, never from the deck."),
+    Category("batch-db2-sql", "Db2 SQL utility steps", "port",
+             ("a Db2 SQL utility step",),
+             "Read the step's SYSIN in the JCL member. An unload (DSNTIAUL) becomes a query that writes the same "
+             "fixed-length records: check CHAR padding and column formats on the target database. Move DDL and GRANT "
+             "statements into the target's schema scripts, and other statements into a step that runs them."),
+    Category("batch-ims-utility", "IMS database utility steps", "port",
+             ("an IMS database utility step",),
+             "Decide what the step is for on the target database: an unload or reload becomes an export or import of "
+             "the migrated tables, a reorganization or image copy the database's own maintenance and backup. Check "
+             "which later jobs read the data set it writes: its layout is IMS's."),
     Category("open-mode", "DDs without an OPEN mode", "fact-gap",
              ("no OPEN mode",),
              "Add the JCL step that runs the program (or state the mode); the access methods are generated from it."),

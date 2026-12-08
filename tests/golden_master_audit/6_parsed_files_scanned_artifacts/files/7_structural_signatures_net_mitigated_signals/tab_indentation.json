@@ -3484,7 +3484,7 @@
       "powershell/nvda/licenseCheck.ps1": 5,
       "powershell/nvda/setBuildVersionVars.ps1": 26,
       "powershell/nvda/setSconsArgs.ps1": 3,
-      "powershell/nvda/sign.ps1": 6,
+      "powershell/nvda/sign.ps1": 20,
       "powershell/nvda/systemTests.ps1": 10,
       "powershell/nvda/translationCheck.ps1": 7,
       "powershell/nvda/typeCheck.ps1": 1,

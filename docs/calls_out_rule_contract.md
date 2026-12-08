@@ -88,6 +88,10 @@ variable, so `const Icon = props.icon; <Icon />` draws nothing. A dotted tag of 
 a bare tag imported from a declared package or `node:` resolves like a bare call (#10145). Known misses: a name
 shadowed anywhere in the file, a tag after `//`, `/*` or a backtick in JSX text, and an opening tag over 2000
 characters.
+A call inside a string's interpolation hole is a call (#3641), also in a multi-line literal that prism blanks as data:
+a groovy triple-double-quoted GString's `${...}` and a PowerShell `@"` here-string's `$(...)` stay in the code stream
+(`template_holes.blank_keeping_multiline_holes`, #10126). Open: PHP heredoc `{$o->m()}` and Python triple-quoted
+f-strings are still blanked whole.
 Ruby and Crystal write a construction as `Const.new` (#3641): the recorded callee stays `new`, and the
 resolver reads it as a call to the class when every segment of `Const` names a repository class or module,
 so it reaches `initialize`, else the class. It draws nothing for a variable or unknown receiver, an
@@ -102,8 +106,12 @@ instance method is an instance-method call and draws no construction. Known miss
 variable named `new`, and an owner that is a module (a module and a class cannot be told apart).
 Classes of one name in different modules are told apart by their full module path (#10123): `Alpha::Widget.new`
 reaches `Alpha::Widget`, written nested or as `class Alpha::Widget`, when exactly one class has that path and no
-longer path ends in it. An unscoped or partly scoped name, a path declared in two files, two such classes in one
-file, and a message sent to the object built are not told apart.
+longer path ends in it. An unscoped or partly scoped name (`Widget.new`, `Inner::Widget.new`) is looked up from
+where the call is written (#10123): the innermost enclosing module or class that declares it wins (Ruby: the nesting
+as written; Crystal: every namespace of the path), and when that class cannot be pinned no other one is picked. A
+rooted `::Widget.new` is never rebound this way. A path declared in two files, two such classes in one file, a name
+found only through an ancestor or at top level, a call inside `class << self`, and a message sent to the object built
+are not told apart.
 A *pattern* is not a call, even though it is spelled like one (#3641, decided by Joe
 2026-09-25): rust `Data::Struct(x) =>` and `Ok(t) =>` in a `match`, and any destructuring
 pattern that only tests or binds, construct nothing. The same `Ok(t)` in an expression is a
@@ -128,7 +136,10 @@ closing `)` `]` `}` or a literal) and a space precede the name on its line; it c
 A Scala 3 colon argument (#10126) is read when deeper-indented lines follow: `xs.foreach:` and `xs.map: x =>` call
 `foreach` / `map`; a receiver-less `locally:` only in this block form (`self: Base =>` is a self type). A `:` that ends a
 template head, a parent list or a name inside `(` / `[` is not a call, and neither is the one-line `xs.map: x => x`
-(a type ascription). Infix `xs map:`, a `{` on the next line and a bare
+(a type ascription). The `{` may open on the next line, and the receiver's `.` may end an earlier line
+(`xs.` / `map {..}`; #10126). One newline before the `{` is an argument block, as the language reads it; a blank or
+comment-only line between them is not read, nor is a `{` after a declaration head, a parent list or a return type, or
+under a line ending in `,` or `:`. A type path split after its dot stays split. Infix `xs map:` and a bare
 call after a line ending in `,` are not read. A leading infix word on a continuation line is told apart by its deeper
 indent; one written at the same indent is read as a call.
 
@@ -137,6 +148,12 @@ Lua also calls without parentheses when the one argument is a string or a table 
 reserved word (`return {`, `or ""`). An argument on the next line is not read. Groovy's command syntax (`sh 'ls'`,
 `println "x"`) and trailing closures (`xs.each {`, `node {`) are not read (#10126): the first needs statement-position
 and declaration rules, and the tree-sitter-groovy reference cannot score the second.
+
+F# applies a function without parentheses (#10126). Beside `f(`, only the forms whose syntax alone proves an
+application are read: the right operand of `|>`, `||>` and `|||>` (`xs |> List.map g` calls `map`); the name that
+starts an expression before `<|`, `<||` or `<|||`; and a function with an argument after `do!`, `return!`, `yield!`,
+`match!`, `let! p =`, `use! p =` or `and! p =`. Plain application (`f a b`), the name in `a b <| c`, a bare
+`return! task`, `>>` / `<<` operands and custom operators such as `<|>` or `|>>` are not read.
 
 **C4 · A transfer is not a call.** An unconditional jump that does not return (`goto`, COBOL
 `GO TO`, assembly `jmp`, AGC `TC Q` used as a return) is not an invocation. The branch contract
@@ -245,6 +262,7 @@ the engine extracts into a persisted per-file fact bumps that language's number,
 |---|---|---|
 | C-style | `CALLS_OUT_C_STYLE` `\b(name)\s*\(` | the C-family languages, from ada to zig |
 | Ruby | `CALLS_OUT_RUBY`: `obj.name`, `name(`, `name?`/`name!`, a statement-opening command (`puts x`), a bare name given a block (`run do`, `wrap {}`, #3641); never any other bare word (#3377) | ruby |
+| F# | `CALLS_OUT_FSHARP`: `name(`, the operand of a pipe, a function with an argument after a bang keyword (#10126) | fsharp |
 | CALL verb | `CALLS_OUT_CALL_VERB` | assembly, fortran, pli, rexx, db2_sql |
 | command position | `CALLS_OUT_COMMAND_POSITION` + a keyword `_calls_out_ignore` | tcl, powershell, livecode |
 | lisp | `CALLS_OUT_LISP_FAMILY` | scheme |

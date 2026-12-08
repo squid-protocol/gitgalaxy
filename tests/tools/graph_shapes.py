@@ -49,6 +49,7 @@ LANG_CODES = {
     "c": "C",
     "cpp": "CPP",
     "csharp": "CS",
+    "objective-c": "OC",
     "kotlin": "KT",
     "swift": "SW",
     "scala": "SCA",
@@ -59,6 +60,10 @@ LANG_CODES = {
     "scheme": "SC",
     "shell": "SH",
     "powershell": "PS",
+    "solidity": "SOL",
+    "tcl": "TCL",
+    "fortran": "FTN",
+    "apex": "APX",
 }
 KINDS = {"import": "IMP", "call": "CALL"}
 STATUSES = ("supported", "gap", "out-of-contract", "truth-bug")

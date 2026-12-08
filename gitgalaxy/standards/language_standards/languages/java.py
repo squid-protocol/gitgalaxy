@@ -39,6 +39,13 @@ _JAVA_CAST_TYPE = (
 # stays as the second alternative. Not a newline, `;`, `{`, `}` or `=` inside the brackets: a comparison is never a type.
 _JAVA_RETURN_TYPE = r"(?:(?:[\w\[\]?.]|<(?:[^<>()\n;{}=]|<(?:[^<>()\n;{}=]|<[^<>()\n;{}=]*>)*>)*>)+|[\w<>\[\]?.,]+)"
 
+# #9890: a switch label still open at the lookback's end (`case A, `, `case Point`, `case X x when x.ok`): the arrow after
+# it is the arm's, not a lambda's. Parentheses must balance, so a lambda inside a `when` guard's call is still read.
+_JAVA_OPEN_CASE_LABEL = (
+    r"\bcase\b(?:[^;{}:()\-]|::|-(?!>)"
+    r"|\((?:[^;{}()]|\([^;{}()]*\))*\))*\Z"
+)
+
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -844,5 +851,18 @@ DEFINITION: dict[str, Any] = {
         # primitive; java.util.prefs writes the app's own preference tree
         # (state_mutation's territory, not shared infrastructure).
         "system_config_mutation": None,
+        # #9890: a lambda is no unit, so its parameters are in no `functions[].args`; detector.py lists each as
+        # `anonymous_literals`. Two forms, one group each: a parenthesised list (nested two deep for annotation
+        # arguments and record patterns) and a bare name. `default ->` and `case ... ->` are switch arms; a list holds no
+        # `->` of its own (a `when` guard's `any(e -> ..) ->`), and a blanked `case 'c' ->` leaves `case` before the arrow.
+        "_anonymous_literals": {
+            "pattern": re.compile(
+                r"\(((?:[^()\-]|-(?!>)|\((?:[^()]|\([^()]*\))*\))*)\)(?=[ \t\r\n]*->)"
+                r"|(?<![" + ID_CONTINUE + r"$.])(?!(?:case|default)(?![" + ID_CONTINUE + r"$]))"
+                r"([" + ID_START + r"$][" + ID_CONTINUE + r"$]{0,100})(?=[ \t\r\n]*->)"
+            ),
+            "reject_before": re.compile(_JAVA_OPEN_CASE_LABEL),
+            "angle": True,
+        },
     },
 }

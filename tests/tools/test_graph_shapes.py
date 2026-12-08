@@ -685,6 +685,57 @@ def test_every_entry_shape_is_one_the_miner_reports_for_its_own_files(lang):
     assert unseen == []
 
 
+def test_objective_c_keys_cover_imports_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b'#import <A/A.h>\n#import "b.h"\n#import HDR\n#include <c.h>\n#include "d.h"\n@import E;\n@import F.G;\n'
+        b"@implementation P\n- (void)f {\n  g();\n  s.cb();\n  p->cb();\n  h(1)(2);\n  (*fp)(3);\n  [self a];\n"
+        b"  [super b];\n  [Foo c];\n  [obj d];\n  [self.x e];\n  [[Foo alloc] init];\n  [mk() i];\n"
+        b'  [@"s" length];\n  [obj j:1 k:2];\n  [obj j:1\n        k:2];\n  run(\n    1);\n'
+        b"  go(^{ [self l]; });\n}\n@end\n"
+    )
+    assert [s.key for s in sorted(miner.objc_shapes(source), key=lambda s: (s.line, s.span or s.anchor))] == [
+        "import:import-sys",
+        "import:import-local",
+        "import:import+dynamic",
+        "import:include-sys",
+        "import:include-local",
+        "import:module",
+        "import:module+submodule",
+        "call:name+in-fn",
+        "call:selector+dot+in-fn",
+        "call:selector+arrow+in-fn",
+        "call:name+in-fn",  # `h(1)` of `h(1)(2)`, which starts where the chain does and ends first
+        "call:chained+in-fn",
+        "call:other+in-fn",
+        "call:send-self+in-fn",
+        "call:send-super+in-fn",
+        "call:send-class+in-fn",
+        "call:send-name+in-fn",
+        "call:send-member+in-fn",
+        "call:send-chained+in-fn",  # the outer send, which starts before the one inside it
+        "call:send-class+in-fn",  # `[Foo alloc]`
+        "call:send-other+in-fn",
+        "call:name+in-fn",  # `mk()`
+        "call:send-other+in-fn",
+        "call:send-name+in-fn+keyword",
+        "call:send-name+in-fn+keyword+multiline",
+        "call:name+in-fn+multiline",
+        "call:name+in-fn",
+        "call:send-self+in-block+in-fn",
+    ]
+
+
+def test_objective_c_text_that_only_looks_like_a_call_or_import_has_no_shape():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b"@class A;\n@protocol B;\n@interface C : D <B>\n@property (nonatomic) int x;\n- (void)f:(int)a;\n@end\n"
+        b"@implementation C\n- (void)f:(int)a {\n  SEL s = @selector(f:);\n  int y = self.x;\n"
+        b'  // [self g];\n  NSString *t = @"[self g] #import <z.h>";\n}\n@end\n'
+    )
+    assert miner.objc_shapes(source) == []
+
+
 def test_mining_a_tree_reports_uncovered_shapes(tmp_path):
     pytest.importorskip("tree_sitter_language_pack")
     (tmp_path / "a.py").write_text("import os\nx = table[0](1)\n", encoding="utf-8")
@@ -802,7 +853,262 @@ def test_powershell_keys_cover_loads_and_every_call_head():
     ]
 
 
+def _solidity_keys(source):
+    return [s.key for s in sorted(miner.solidity_shapes(source), key=lambda s: (s.line, s.span or s.anchor))]
+
+
+def test_solidity_keys_cover_imports_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    imports = (
+        b'import "./A.sol";\nimport "../B.sol" as B;\nimport {C} from "@s/p/C.sol";\nimport {D, E as F} from "d/D.sol";\n'
+        b'import * as G from "./G.sol";\nimport {\n    H\n} from "../H.sol";\n'
+    )
+    assert _solidity_keys(imports) == [
+        "import:import+relative",
+        "import:import+alias+parent",
+        "import:import+named+package",
+        "import:import+alias+bare+list+named",
+        "import:import+relative+star",
+        "import:import+multiline+named+parent",
+    ]
+    calls = (
+        b"contract P is Q(1) {\n    uint v = init();\n    constructor() R(2) {}\n    modifier m() { check(); _; }\n"
+        b"    fallback() external { f(); }\n    function g() external m onlyRole(K) {\n"
+        b"        a();\n        this.b();\n        super.c();\n        lib.d();\n        Lib.e();\n        s.t.u();\n"
+        b"        x().y();\n        z[0].w();\n        address(this).h();\n        string.concat(p);\n"
+        b"        ok || super.i();\n        t.call{value: 1}(p);\n        new Foo{salt: k}();\n        IToken(o);\n"
+        b"        ops[0]();\n        run(\n            1);\n    }\n}\n"
+    )
+    body = "in-function"
+    assert _solidity_keys(calls) == [
+        "call:base+in-inheritance",
+        "call:name+outside-function",
+        "call:modifier+args+in-constructor",
+        "call:name+in-modifier",
+        "call:name+in-fallback",
+        "call:modifier+bare+in-function",
+        "call:modifier+args+in-function",
+        f"call:name+{body}",
+        f"call:member+{body}+receiver-this",
+        f"call:member+{body}+receiver-super",
+        f"call:member+{body}+receiver-name",
+        f"call:member+{body}+receiver-type",
+        f"call:member+{body}+receiver-member",
+        f"call:name+{body}",  # `x()`, then the call on its result
+        f"call:member+{body}+receiver-chained",
+        f"call:member+{body}+receiver-index",
+        f"call:member+{body}+receiver-cast",
+        f"call:member+{body}+receiver-type",
+        f"call:member+{body}+receiver-super",
+        f"call:member+{body}+options+receiver-name",
+        f"call:new+{body}+options",
+        f"call:type-named+{body}",
+        f"call:computed+array-access+{body}",
+        f"call:name+{body}+multiline",
+    ]
+
+
+def test_solidity_text_that_only_looks_like_a_call_or_import_has_no_shape():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b'// import "./a.sol"; f();\ncontract P {\n    string s = "f()";\n    function g() external returns (uint) {\n'
+        b"        emit Moved(1);\n        revert Denied(2);\n        uint256(1);\n        address(this);\n"
+        b"        payable(o);\n        type(P).max;\n        new uint[](3);\n        new bytes(3);\n"
+        b"        assembly { let r := add(mload(0), 2) }\n    }\n}\n"
+    )
+    assert miner.solidity_shapes(source) == []
+
+
+def _tcl_keys(source):
+    return [s.key for s in miner.tcl_shapes(source)]
+
+
+def test_tcl_keys_cover_every_load_form():
+    source = (
+        b"package require a\npackage require b 1.0\npackage require -exact c 2\nsource d.tcl\n"
+        b"source -encoding utf-8 e.tcl\nsource [file join [file dirname [info script]] f.tcl]\nsource $dir/g.tcl\n"
+        b"load ./h.so\nif {[catch {package require i}]} {}\nproc p {} {\n    package require j\n}\n"
+        b"source $whole\npackage require $name\npackage provide k 1\nnamespace import ::l::*\n"
+    )
+    assert [k for k in _tcl_keys(source) if k.startswith("import:")] == [
+        "import:package-require",
+        "import:package-require+version",
+        "import:package-require+exact+version",
+        "import:source+literal",
+        "import:source+encoding+literal",
+        "import:source+file-join",
+        "import:source+interpolated",
+        "import:load+literal",
+        "import:package-require+in-catch+in-expr",
+        "import:package-require+in-proc",
+    ]
+
+
+def test_tcl_keys_cover_every_call_head():
+    source = (
+        b'proc f {} {\n    a $x; b\n    set v [c]\n    puts "[d]"\n    if {[e]} { g }\n    ns::h\n    ::i::j\n    ::k\n'
+        b"    my l\n    next\n    $obj m\n    $cmd\n    {*}$cmd\n    [n] o\n    .w configure\n    Box new\n"
+        b"    catch {\n        q \\\n            1\n    }\n}\noo::class create C {\n    method r {} {\n        s\n    }\n}\n"
+    )
+    body = "in-proc"
+    assert _tcl_keys(source) == [
+        f"call:command+{body}",
+        f"call:command+after-semicolon+{body}",
+        f"call:command+{body}+in-substitution",  # `[c]`
+        f"call:command+{body}",  # `puts`
+        f"call:command+{body}+in-quotes+in-substitution",
+        f"call:command+in-expr+{body}+in-substitution",
+        f"call:command+{body}+one-line-body",
+        f"call:qualified+{body}",
+        f"call:qualified+absolute+{body}",
+        f"call:absolute+{body}",
+        f"call:my+{body}",
+        f"call:next+{body}",
+        f"call:object-method+{body}",
+        f"call:variable+{body}",
+        f"call:expand+{body}",
+        f"call:computed-receiver+{body}",
+        f"call:command+{body}+in-substitution",  # `[n]`
+        f"call:widget-path+{body}",
+        f"call:instance+{body}+new",
+        f"call:command+in-catch+{body}+multiline",
+        "call:qualified",  # `oo::class create`
+        f"call:command+{body}",
+    ]
+
+
+def test_tcl_text_that_only_looks_like_a_command_has_no_shape():
+    source = (
+        b"# a [b]\nset c {[d] e}\nset f 1 ;# source g.tcl\nproc h {a {b 2}} {}\nnamespace eval i {}\n"
+        b'set j "source k.tcl"\nforeach {l m} {n o} {}\nset p [expr {1 + 2}]\n'
+    )
+    assert miner.tcl_shapes(source) == []
+    arms = b"switch -- $x {\n    a - b {}\n    {c d} {}\n    default {}\n}\n"
+    assert miner.tcl_shapes(arms) == []
+
+
+def _fortran_keys(source: bytes) -> list[str]:
+    pytest.importorskip("tree_sitter_language_pack")
+    return [shape.key for shape in sorted(miner.fortran_shapes(source), key=lambda s: (s.line, s.key))]
+
+
+def test_fortran_keys_cover_every_load_form_in_any_letter_case():
+    source = (
+        b"#include <a.h>\nsubmodule (b:c) d\n  USE e\n  use, intrinsic :: f, only: g\n  Use h, i => j\n"
+        b"  use k, only: operator(+)\n  INCLUDE 'l.inc'\nend submodule d\n"
+    )
+    assert _fortran_keys(source) == [
+        "import:#include+system",
+        "import:submodule+nested-parent",
+        "import:use",
+        "import:use+double-colon+intrinsic+only",
+        "import:use+rename",
+        "import:use+only+operator",
+        "import:include",
+    ]
+
+
+def test_fortran_keys_cover_every_call_head():
+    source = (
+        b"subroutine s\n  type t\n    integer :: n\n  end type t\n  call a\n  call b(1)\n  call o%c(1)\n"
+        b"  call o%p%d()\n  call q(1)%e(2)\n  x = f(2)\n  y = o%g(3)\n  z = t(4)\n  if (x > 0) call h(x)\n"
+        b"end subroutine s\n"
+    )
+    assert _fortran_keys(source) == [
+        "call:subroutine+in-subroutine+no-args",
+        "call:subroutine+in-subroutine",
+        "call:type-bound+in-subroutine",
+        "call:type-bound+chained+in-subroutine+no-args",
+        "call:type-bound+element-receiver+in-subroutine",
+        "call:function+in-subroutine",
+        "call:member-reference+in-subroutine",
+        "call:constructor+in-subroutine",
+        "call:subroutine+in-if+in-subroutine",
+    ]
+
+
+def test_fortran_array_uses_and_intrinsics_are_no_calls():
+    source = (
+        b"subroutine s\n  real :: a(4)\n  integer, dimension(4) :: b\n  real, allocatable :: c(:)\n"
+        b"  common /k/ d(3)\n  data (h(i), i=1,2) /1, 2/\n  x = a(1) + b(2) + c(3) + d(1)\n  y = name(1:2) // m(1)(2:3)\n  e(1) = 0\n"
+        b"  read(*,*) g(1)\n  z = sqrt(abs(x)) + size(c)\nend subroutine s\n"
+    )
+    assert _fortran_keys(source) == []
+
+
+def test_fortran_fixed_form_comments_and_continuations_are_read_as_such():
+    source = (
+        b"C     USE A\n*     CALL B\n      SUBROUTINE S\nc     INCLUDE 'd'\n      CALL E(1,\n     $     2)\n      END\n"
+    )
+    assert _fortran_keys(source) == ["call:subroutine+in-subroutine+multiline"]
+    assert _fortran_keys(b"c = f(1)\n") == ["call:function"]  # free form: `c` in column 1 is a variable
+
+
+def _apex_keys(source: bytes) -> list[str]:
+    pytest.importorskip("tree_sitter_language_pack")
+    return [shape.key for shape in sorted(miner.apex_shapes(source), key=lambda s: (s.line, s.key))]
+
+
+def test_apex_keys_cover_every_load_form_in_any_letter_case():
+    source = (
+        b"class A {\n  void f() {\n    Type.forName('B');\n    TYPE.FORNAME('C');\n    System.Type.forName('D');\n"
+        b"    Type.forName('ns', 'E');\n    Type.forName('F.G');\n    Type.forName(name);\n"
+        b"    Registry.forName('H');\n  }\n}\n"
+    )
+    assert [key for key in _apex_keys(source) if key.startswith("import:")] == [
+        "import:forname",
+        "import:forname",
+        "import:forname",
+        "import:forname+namespaced",
+        "import:forname+dotted",
+    ]
+
+
+def test_apex_keys_cover_every_call_head_and_context():
+    source = (
+        b"class A {\n  B b = new B();\n  static { c(); }\n  public A() {\n    this(1);\n  }\n"
+        b"  public A(Integer n) {\n    super();\n  }\n  String name {\n    get { return d(); }\n  }\n"
+        b"  void f() {\n    e();\n    o.g();\n    this.h();\n    super.i();\n    o.j().k();\n    o?.l();\n"
+        b"    all[0].m();\n    new Box<String>();\n    System.runAs(u) {\n      n();\n    }\n"
+        b"    List<C> r = [SELECT Id FROM C WHERE Name = :p()];\n  }\n}\n"
+    )
+    assert _apex_keys(source) == [
+        "call:new+in-field-init",
+        "call:name+in-static-init",
+        "call:this-ctor+in-ctor",
+        "call:super-ctor+in-ctor",
+        "call:name+in-accessor",
+        "call:name+in-method",
+        "call:selector+in-method",
+        "call:this+in-method",
+        "call:super+in-method",
+        "call:chained+in-method",
+        "call:selector+in-method",
+        "call:selector+in-method+safe-nav",
+        "call:other+in-method",
+        "call:new+in-method+type-args",
+        "call:name+in-method+in-run-as",  # `System.runAs(u) { }` is a statement, not a call
+        "call:name+in-method+soql-bind",
+    ]
+    assert _apex_keys(b"trigger T on Account (before insert) {\n  a();\n}\n") == ["call:name+in-trigger"]
+
+
+def test_apex_text_that_only_looks_like_a_call_has_no_shape():
+    source = (
+        b"@IsTest(SeeAllData=false)\nclass A {\n  // b();\n  /* Type.forName('C'); */\n"
+        b"  @AuraEnabled(cacheable=true)\n  void f(List<Account> a) {\n    String s = 'd() Type.forName(1)';\n"
+        b"    List<Account> q = [SELECT COUNT(Id) FROM Account];\n    List<String> l = new List<String>{'e'};\n"
+        b"    Integer[] n = new Integer[3];\n    insert a;\n    update a;\n    delete a;\n  }\n}\n"
+    )
+    assert _apex_keys(source) == []
+
+
 CALL_FIXTURES = {
+    "apex": b"class P {\n  void f() {\n    g();\n    a.b();\n    a.b().c();\n    new G(1);\n    this.g();\n  }\n}\n",
+    "fortran": b"subroutine f\n  call g\n  x = h(1)\n  call a%b()\nend\n",
+    "tcl": b"proc f {} {\n    g\n    set a [h]\n    ns::i\n    $o j\n    k; l\n}\n",
+    "solidity": b"contract P {\n    function f() public {\n        g();\n        a.b();\n    }\n}\n",
+    "objective-c": b"@implementation P\n- (void)f {\n    g();\n    [self a];\n}\n@end\n",
     "powershell": b"function f {\n    Get-Thing\n    $a.b()\n    [A]::c()\n    Run-It `\n        1\n}\n",
     "shell": b"f() {\n    g\n}\n",
     "python": b"f()\na.b()\na.b().c()\nFoo(1)\nrun(\n    1,\n)\n",
@@ -909,6 +1215,26 @@ def test_ruby_words_that_are_not_counted_are_named(tmp_path):
 
 # Every import and decorator form the extractors key, per language: one head token each.
 HEAD_FIXTURES = {
+    "apex": (
+        b"class P {\n  void f(String n) {\n    Type.forName('A');\n    TYPE.FORNAME('B');\n"
+        b"    type.forname('C');\n    System.Type.forName('D');\n    Type.forName('', 'E');\n"
+        b"    Type.forName('ns', 'F');\n    Type.forName('G.H');\n    Type.forName(\n      'I');\n  }\n}\n"
+    ),
+    "fortran": (
+        b'#include "a.h"\n#include <b.h>\nsubmodule (c) d\n  use e\n  use, intrinsic :: f\n  use g, only: h\n'
+        b"  USE i, j => k\n  include 'l.inc'\ncontains\n  subroutine m\n    use n\n  end subroutine m\n"
+        b"end\n"
+    ),
+    "tcl": (
+        b"package require a\npackage require b 1.0\npackage require -exact c 2\nsource d.tcl\n"
+        b"source -encoding utf-8 e.tcl\nsource [file join $dir f.tcl]\nload ./h.so\n"
+        b"if {1} {\n    package require i\n}\ncatch {package require j}\n"
+    ),
+    "objective-c": (
+        b'#import <A/A.h>\n#import "b.h"\n#import "../c.h"\n#import HDR\n#include <d.h>\n#include "e.h"\n'
+        b"#include HDR2\n@import F;\n@import G.H;\n#if __has_include(<i.h>)\n#import <i.h>\n#endif\n"
+        b'@class J;\n@protocol K;\nstatic NSString *s = @"#import l";\n// @import M;\n'
+    ),
     "powershell": (
         b"#Requires -Modules A\nusing module ./b.psm1\nusing namespace C.D\nusing assembly e.dll\nImport-Module F\n"
         b'ipmo ./g.psm1\n. ./h.ps1\n. $PSScriptRoot/i.ps1\n. "$PSScriptRoot/j.ps1"\n'
@@ -992,6 +1318,10 @@ HEAD_FIXTURES = {
     "java": (
         b"import a.B;\nimport static a.B.c;\nimport a.*;\nimport static a.B.*;\nimport a.b.C;\nimport a.b.*;\n"
         b"import static a.b.C.d;\nimport static a.b.*;\nclass P {}\n"
+    ),
+    "solidity": (
+        b'import "./A.sol";\nimport "../B.sol" as B;\nimport {C} from "@s/p/C.sol";\nimport {D, E as F} from "d/D.sol";\n'
+        b'import * as G from "./G.sol";\nimport {\n    H\n} from "../H.sol";\nimport "I.sol"; import "J.sol";\ncontract P {}\n'
     ),
     "go": (
         b'package p\nimport "a"\nimport b "b/c"\nimport . "d"\nimport _ "e"\nimport `f`\nimport "C"\n'
@@ -1138,6 +1468,12 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
             "./command_invokation_operator",
             "a script block runs in the current scope: no file is loaded",
         ),
+        (
+            "fortran",
+            b"submodule (a) b\nend submodule b\n",
+            "submodule/end_submodule_statement",
+            "`end submodule` closes a unit, loads nothing",
+        ),
     ],
 )
 def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tmp_path):
@@ -1177,6 +1513,11 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
             b"# use A;\nmy $s = 'require B;';\nmy %h = (use => 1, no => 2, do => 3);\n$o->require(1);\n"
             b"=pod\n\nuse C;\n\n=cut\n__END__\nuse D;\n",
         ),
+        (
+            "solidity",
+            b'// import "./a.sol";\n/* import "./b.sol"; */\ncontract P {\n    string s = "import \'./c.sol\';";\n    uint importCount;\n}\n',
+        ),
+        ("tcl", b'# source a.tcl\nset s "package require b"\nputs source\nset load 1\ndict get $d require\n'),
         ("go", b'package p\n// import "a"\nvar x = "import \\"b\\""\nvar y = `import "c"`\nvar importPath = 1\n'),
         (
             "shell",
@@ -1188,6 +1529,7 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
             b"# . ./a.ps1\n<#\nImport-Module b\n#>\n$s = 'ipmo c'\n$t = @'\n. ./d.ps1\n'@\n$o.using(1)\n"
             b"./e.ps1 -x\nImport-ModuleHelper f\n",
         ),
+        ("fortran", b"! use a\nC     include 'b'\nx = 'use c'\ny = \"#include d\"\nreused = 1\n"),
     ],
 )
 def test_strings_comments_and_property_names_hold_no_head_token(lang, source):

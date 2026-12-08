@@ -42,7 +42,7 @@ for the same metrics tracked over time across pushes to main.
 | Embedded_Python | 100.0% | 100.0% | 100.0% | 100.0% |
 | Erlang | 100.0% | 100.0% | 0.0% | N/A |
 | Fortran | 100.0% | 100.0% | 100.0% | 93.3% |
-| Fsharp | 74.3% | 97.0% | N/A | 0.0% |
+| Fsharp | 100.0% | 97.8% | N/A | 0.0% |
 | Go | 100.0% | 100.0% | 100.0% | 100.0% |
 | Haskell | 94.1% | 99.4% | 98.4% | 75.0% |
 | Html | 100.0% | 100.0% | N/A | N/A |

@@ -1685,6 +1685,37 @@ def test_command_code_d_on_a_lower_ssa_after_an_isrts_c_answers_the_same_on_both
     assert cobol_db == java_db
 
 
+# #4893: L on the last lower SSA after an ISRT's C SSA (`DEPT *C(key)`, `EMP *D`, `SKILL *L`), appended to DLICMD (so after Q82). IBM IMS
+# 15.4 Application Programming APIs, Table 57 marks L for ISRT ("L command code": the segment goes in as the last occurrence of its
+# type under its parent); "C command code": the SSAs after the C SSA keep their own codes. The skill key is unique, so the call
+# answers as the same path insert without L (the D-after-C proof, CD_LOW_ISRT_STEPS). Written from that text before either runtime ran it.
+CL_LOW_ISRT_STEPS = [
+    ("ISRT", "C-DC1 S-EMPD S-SKM", "N-CDS", "SHOWC", "[  ]"),
+    ("GU", "C-CE2 S-SKL", "IOA", "SHOW1", "[  ] S4ND"),
+    ("ISRT", "C-DC1 S-EMPD S-SKM", "N-CDS", "SHOWC", "[II]"),
+]
+CL_LOW_ISRT_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CL_LOW_ISRT_STEPS, 83)]
+
+
+@E2E
+def test_command_code_l_on_a_lower_ssa_after_an_isrts_c_answers_the_same_on_both_runtimes(tmp_path):
+    base = _cpath(CL_LOW_ISRT_STEPS)
+    item = """       01  S-EMPD.
+           05 FILLER             PIC X(11) VALUE 'EMP     *D '.
+"""
+
+    def edit(s: str) -> str:
+        return _swap("       LINKAGE SECTION.", CD_ISRT_ITEMS + item + CLL_LOWER_ITEM + "       LINKAGE SECTION.")(
+            base(s)
+        )
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CL_LOW_ISRT_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CL_LOW_ISRT_EXPECTED
+    assert cobol_db == java_db
+
+
 # #4893: command code C after unqualified D SSAs on a GNP / GHNP, calls appended to DLICMD (so after Q82). IBM IMS 15.4
 # Application Programming APIs, "C command code": "To return segments to your program in the path to the segment specified by
 # the concatenated key, you can use unqualified SSA containing the D command code" (`PATIENT *D` then `ILLNESS *C(key)`);
@@ -2082,9 +2113,17 @@ def test_command_code_c_with_l_before_a_lower_ssa_answers_the_same_on_both_runti
 
 
 @E2E
-def test_command_code_l_on_a_lower_ssa_beside_c_of_an_isrt_is_refused_by_the_java_runtime_and_ggdli(tmp_path):
-    edit = _cl(steps=[], then=("CALL 'CBLTDLI' USING F-ISRT PCB1 IOA C-CE2 C-SKL",))
-    why = "the command code C beside another SSA with a command code"
+def test_a_qualified_command_code_l_on_a_lower_ssa_beside_c_of_an_isrt_is_refused_by_the_java_runtime_and_ggdli(
+    tmp_path,
+):
+    inner = _cl(
+        steps=[], then=("CALL 'CBLTDLI' USING F-ISRT PCB1 IOA C-CE2 C-EQL",)
+    )  # #4893: a qualified L on an ISRT's object segment stays refused (the L rule, not the C one)
+    why = "the command code L other than on an SSA of a GU or an ISRT's parent"
+
+    def edit(s: str) -> str:
+        return _swap("       LINKAGE SECTION.", QL + "       LINKAGE SECTION.")(inner(s))
+
     with pytest.raises(AssertionError, match=why):
         _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
     with pytest.raises(subprocess.CalledProcessError) as e:
@@ -2830,7 +2869,7 @@ def _swaps(*pairs: tuple[str, str]):
         # (C-DD before a C naming an EMP is now accepted, #4893: CPATH_D_STEPS) a D SSA that is not an ancestor of the C segment, or is qualified
         (_swap("IOA S-DEPT S-EMP C-SKL", "IOA C-ED C-CE2"), "the command code C other than"),
         (_swap("IOA S-DEPT S-EMP C-SKL", "IOA C-DDQ C-CE2"), "the command code C other than"),
-        (_swap("USING F-GU PCB1 IOA S-DEPT C-EL", "USING F-ISRT PCB1 IOA C-CE2 C-EL"), "the command code C beside another SSA with a command code"),
+        # (C-CE2 then an unqualified L on an ISRT's object segment is accepted now, #4893: CL_LOW_ISRT_STEPS)
         (_swap("F-ISRT PCB1 IOA C-DQ C-EF", "F-ISRT PCB1 IOA C-CE2"), "the command code C on an ISRT's object segment"),
         # L before the last SSA is modelled on a GU and a GN from the start (#4893), not on a GNP, and not beside U / V
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA S-DEPT C-EL", "CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-DL C-EL"),

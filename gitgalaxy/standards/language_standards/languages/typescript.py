@@ -1004,6 +1004,11 @@ DEFINITION: dict[str, Any] = {
             r"|\b" + _LOADER_CALL + r"[ \t\n]*\(" + _ARG_GAP + r"[ \t\n]*['\"]([^'\"]+)['\"]"
             r"|(?<![^\n;{}])[ \t]*import\b[ \t\n]{0,200}['\"]([^'\"\s]+)['\"]"
             r"|\b" + _LOADER_CALL + r"[ \t\n]{0,200}\(" + _ARG_GAP + r"[ \t\n]{0,200}`([^`$\s]+)`[ \t\n]{0,200}[,)]"
+            # #10124: the test framework's loaders read a file at run time: `jest.requireActual('./m')`,
+            # `jest.requireMock`, `vi.importActual`, `vi.importMock`, `vi.requireActual`. (`jest.mock` only names one.)
+            r"|(?<![\w$#.])(?:jest\.(?:requireActual|requireMock)|vi\.(?:importActual|importMock|requireActual))[ \t\n]{0,200}\("
+            + _ARG_GAP
+            + r"[ \t\n]{0,200}['\"]([^'\"]+)['\"]"
             # #10124: a worker is a file load with no import keyword: `new Worker(new URL('./w.js', import.meta.url))`
             # (and SharedWorker), and `importScripts('./w.js')` inside one. A bare specifier is read as written.
             r"|\bnew[ \t\n]+(?:Shared)?Worker[ \t\n]*\([ \t\n]*new[ \t\n]+URL[ \t\n]*\("

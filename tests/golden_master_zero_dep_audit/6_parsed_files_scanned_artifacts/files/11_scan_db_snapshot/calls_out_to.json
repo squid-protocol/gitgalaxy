@@ -220368,9 +220368,7 @@
         "extend@839": [
           "isLeft",
           "right",
-          "f",
-          "fromPredicate_",
-          "fromOption_"
+          "f"
         ],
         "filter@286": [
           "isLeft",
@@ -220430,9 +220428,7 @@
         "map@470": [
           "isLeft",
           "right",
-          "f",
-          "dual",
-          "as_"
+          "f"
         ],
         "mapLeft@750": [
           "isLeft",
@@ -220573,9 +220569,7 @@
         "cbResolver@1487": [
           "resolve",
           "left",
-          "right",
-          "apply",
-          "concat"
+          "right"
         ],
         "chainTaskOptionKW@408": [
           "flatMap"
@@ -220651,7 +220645,9 @@
         "taskify@1479": [],
         "taskify@1482": [
           "call",
-          "Promise"
+          "Promise",
+          "apply",
+          "concat"
         ],
         "traverseArray@1673": [
           "traverseReadonlyArrayWithIndex",
@@ -220673,7 +220669,13 @@
           "map"
         ],
         "traverseReadonlyNonEmptyArrayWithIndexSeq@1624": [
-          "tail"
+          "tail",
+          "then",
+          "isLeft",
+          "f",
+          "push",
+          "head",
+          "map"
         ],
         "traverseSeqArray@1702": [
           "traverseReadonlyArrayWithIndexSeq",

@@ -34839,7 +34839,6 @@
         "fn:computed-callee-call+generic": 1,
         "fn:engine-attributes-to-another-function": 26,
         "fn:receiver-qualified-call": 4,
-        "fp:callback-attribution": 10,
         "fp:nested-named-function": 5,
         "fp:outside-ts-function": 6
       },

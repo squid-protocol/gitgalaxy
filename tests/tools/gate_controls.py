@@ -386,6 +386,7 @@ NOT_GATES.update(
         "main-watch.yml": "reports another workflow's red run on main as an issue (its own control is #7155 part 2)",
         "mirror-tag-sync.yml": "manual: aligns the mirrors' tags",
         "post-merge.yml": "dispatches other workflows on main",
+        "redos-recheck-sweep.yml": "weekly sweep of every existing regex pattern (#10127); gates no change, its red run is Main Watch's issue",
         "release-crucible-archive.yml": "archives release scan output",
         "shepherd-reconcile.yml": "the shepherd's own pass, which posts ci-gate (owner-only, #6694)",
         "tree-sitter-accuracy-history.yml": "appends measurements to the generated branch",

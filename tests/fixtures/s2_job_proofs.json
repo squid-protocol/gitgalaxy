@@ -1,6 +1,6 @@
 {
   "format": "s2-job-proofs/1",
-  "commit": "694c7c098",
+  "commit": "dc5e42b81",
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
@@ -17,6 +17,9 @@
         "INTRDRJ1",
         "INTRDRJ2",
         "POSTTRAN",
+        "READCARD",
+        "READCUST",
+        "READXREF",
         "REPRTEST",
         "SORTTEST",
         "TCATBALF",
@@ -44,6 +47,9 @@
         "carddemo-job-posttran-intcalc",
         "carddemo-job-posttran-intcalc-forged",
         "carddemo-job-posttran-tranidx-onekey",
+        "carddemo-job-readcard",
+        "carddemo-job-readcust",
+        "carddemo-job-readxref",
         "carddemo-job-reprtest",
         "carddemo-job-sorttest",
         "carddemo-job-tcatbalf",
@@ -373,6 +379,57 @@
       "passed": true,
       "proven_jobs": [
         "POSTTRAN-TRANIDX-ONEKEY"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
+      "case": "carddemo-job-readcard",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "READCARD"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true,
+      "proven_jobs": [
+        "READCARD"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
+      "case": "carddemo-job-readcust",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "READCUST"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true,
+      "proven_jobs": [
+        "READCUST"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
+      "case": "carddemo-job-readxref",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "READXREF"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true,
+      "proven_jobs": [
+        "READXREF"
       ],
       "failed_jobs": [],
       "not_reached": [],

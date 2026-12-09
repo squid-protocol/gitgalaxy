@@ -548,7 +548,7 @@ def linked_programs(case: dict[str, Any], corpus: Path, project: Path, sources: 
         # #4047: on --reuse the project's file is the earlier run's translation, not the stub: translate the kept stub
         kept = project.parent / GENERATED_KEEP / rel
         stub = (kept if kept.is_file() else project / "src/main/java" / PKG_DIR / rel).read_text(encoding="utf-8")
-        r = P.translate(corpus / extra["program_source"], dirs, stub, PKG, P.estate_files(project), project,
+        r = P.translate(common.program_file(case, corpus, extra["program_source"]), dirs, stub, PKG, P.estate_files(project), project,
                         options=common.effective_options(case, program=extra["program"]).layers,
                         layouts=common.engine_layouts(project, corpus, extra["program_source"]))  # fmt: skip
         out = work / "linked" / rel

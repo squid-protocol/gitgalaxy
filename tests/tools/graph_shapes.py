@@ -72,6 +72,7 @@ LANG_CODES = {
     "fsharp": "FS",
     "r": "R",
     "groovy": "GV",
+    "matlab": "MAT",
 }
 KINDS = {"import": "IMP", "call": "CALL"}
 STATUSES = ("supported", "gap", "out-of-contract", "truth-bug")

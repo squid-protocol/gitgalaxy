@@ -1595,7 +1595,59 @@ def test_groovy_load_words_that_load_nothing_have_no_import_shape():
     assert [k for k in _groovy_keys(source) if k.startswith("import:")] == []
 
 
+def _matlab_keys(source):
+    pytest.importorskip("tree_sitter_language_pack")
+    return [s.key for s in sorted(miner.matlab_shapes(source), key=lambda s: (s.line, s.span or s.anchor))]
+
+
+def test_matlab_import_forms_have_their_own_shapes():
+    source = (
+        b"import a.B\nimport a.b.*\nimport c.D e.F\nimport g.H; import i.J\n"
+        b"function f()\n  import k.L\n  import m.N o.*\nend\n"
+    )
+    assert _matlab_keys(source) == [
+        "import:import",
+        "import:import+star",
+        "import:import+multi",
+        "import:import",
+        "import:import",
+        "import:import+in-function",
+        "import:import+in-function+multi+star",
+    ]
+
+
+def test_matlab_call_heads_and_the_places_that_hold_them():
+    source = (
+        b"function f(o)\n  a(1);\n  o.b(2);\n  p.q.c(3);\n  d(1).e(2);\n  g = @(t) h(t);\n"
+        b"  j(1, ...\n    2);\n  obj = obj@K(4);\nend\n"
+    )
+    assert _matlab_keys(source) == [
+        "call:name",
+        "call:method",
+        "call:method+dotted",
+        "call:name",
+        "call:method+chained",
+        "call:name+in-lambda",
+        "call:name+multiline",
+        "call:superclass",
+    ]
+
+
+def test_matlab_indexes_commands_and_text_that_only_looks_like_a_call_have_no_shape():
+    source = (
+        b"function f(c, s)\n  v = c{1};\n  w = c{1}(2);\n  x = s.(c)(3);\n  hold on\n  disp hello\n  k = o.run;\n"
+        b"  % i(1)\n  t = 'j(2)';\nend\n"
+    )
+    assert _matlab_keys(source) == []
+
+
+def test_matlab_an_import_command_with_no_operand_and_other_commands_have_no_import_shape():
+    source = b"import\nhold on\nimportant = 1;\nx = 'import a.B';\n% import c.D\n"
+    assert [k for k in _matlab_keys(source) if k.startswith("import:")] == []
+
+
 CALL_FIXTURES = {
+    "matlab": b"function f(o)\n  a(1);\n  o.b(2);\n  p.q.c(3);\n  d(1).e(2);\n  g = @(t) h(t);\n  j(1, ...\n    2);\nend\n",
     "groovy": b"class K {\n  def f() {\n    a(1)\n    this.b(2)\n    P.c(3)\n    new D(4)\n    x.each { e(it) }\n    g(\n      5)\n  }\n}\n",
     "r": b"f <- function() {\n  a(1)\n  B::c(2)\n  x$d(3)\n  y |> e()\n  library(g)\n  h(\n    4)\n}\n",
     "fsharp": b"let f () =\n  a 1 2\n  B.c 2\n  3 |> d\n  new E(1)\n  g\n    4\n",
@@ -1715,6 +1767,7 @@ def test_ruby_words_that_are_not_counted_are_named(tmp_path):
 
 # Every import and decorator form the extractors key, per language: one head token each.
 HEAD_FIXTURES = {
+    "matlab": b"import a.B\nimport a.b.*\nimport c.D e.F\nimport l.M; import n.O\nimport P\nfunction f()\n  import g.H\n  import q.R s.*\nend\nimportant = 1;\n% import i.J\n",
     "groovy": (
         b'import a.B\nimport static a.C.d\nimport a.E as F\n// import a.G\ndef s = "import a.H"\n'
         b'evaluate(new File("j.groovy"))\nloadScript(new File("k.groovy"))\nrunScript(new File("l.groovy"))\n'
@@ -1981,6 +2034,7 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
             "using/using_statement",
             "a `using` statement or declaration disposes a resource, loads no file",
         ),
+        ("matlab", b"import\n", "import/command", "no operand: no class or package is named"),
         ("groovy", b"def load = 1\n", "load/unit", "`load` loads a file only as a statement with a literal path"),
         ("r", b"library <- 1\n", "library/binary_operator", "`library` is named, not called"),
         ("r", b"f(source = 2)\n", "source/argument", "`source` is named, not called"),
@@ -2078,6 +2132,7 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
             b"./e.ps1 -x\nImport-ModuleHelper f\n",
         ),
         ("erlang", b'%% -include("a").\nf(import) -> {include, behaviour, "-include_lib(b)", include_row()}.\n'),
+        ("matlab", b"% import a.B\ns = 'import c.D';\nimporter = 1;\nimport_all(1);\nx = @import;\n"),
         ("groovy", b"// import a.B\ns = \"load 'b.groovy'\"\nimporter = 1\n"),
         ("r", b'# library(a)\ns <- "source(b)"\nopened <- 1\n'),
         ("fsharp", b'// open A\n(* open B *)\nlet s = "open C"\nlet opened = 1\n'),

@@ -4882,6 +4882,87 @@ def _gv_reason(word: str, node: Any, ancestors: list[Any]) -> str:
     return "no `new File(...)` given: no script file is named"
 
 
+# ------------------------------------------------------------------------------------------------ matlab
+
+_MAT_LOADS = frozenset({"import"})  # `addpath`, `run` and `load` are calls: the engine reads only the `import` command
+
+
+def _mat_import(node: Any, ancestors: list[Any]) -> tuple[set[str], str] | None:
+    """(features, first token) of an `import` command, or None when it is another command or names nothing."""
+    name = next((c for c in node.named_children if c.type == "command_name"), None)
+    args = [_text(c) for c in node.named_children if c.type == "command_argument"]
+    if name is None or _text(name) not in _MAT_LOADS or not args:
+        return None
+    features: set[str] = set()
+    if len(args) > 1:
+        features.add("multi")
+    if any(a.endswith(".*") for a in args):
+        features.add("star")
+    if any(a.type == "function_definition" for a in ancestors):
+        features.add("in-function")
+    return features, args[0].removesuffix(".*")
+
+
+def _mat_call(node: Any, ancestors: list[Any]) -> tuple[str, str, set[str]] | None:
+    """(head, callee name, features) of a `function_call`, or None for an index or a callee that is no name."""
+    if any(c.type == "{" for c in node.children):
+        return None  # `v{i}` is a cell index (C3)
+    first = node.named_children[0] if node.named_children else None
+    if first is None or first.type != "identifier":
+        return None  # `c{1}(3)` and `s.(f)(3)`: the callee is an expression
+    features: set[str] = set()
+    parent = ancestors[-1] if ancestors else None
+    second = node.named_children[1] if len(node.named_children) > 1 else None
+    if second is not None and second.type == "superclass":
+        return "superclass", _text(second), features  # `obj@Base(x)` calls the superclass constructor
+    head = "name"
+    if parent is not None and parent.type == "field_expression":
+        before = parent.named_children[: parent.named_children.index(node)]
+        if before:
+            head = "method"
+            if before[0].type == "function_call":
+                features.add("chained")
+            elif len(before) > 1:
+                features.add("dotted")
+    if any(a.type == "lambda" for a in ancestors):
+        features.add("in-lambda")
+    return head, _text(first), features
+
+
+def matlab_shapes(source: bytes) -> list[Shape]:
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "matlab")
+    lines = source.decode("utf-8", "replace").split("\n")
+    shapes: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type == "command":
+            found = _mat_import(node, ancestors)
+            if found is not None:
+                shapes.append(
+                    Shape(_key("import", "import", found[0]), import_shape(found[1]), line, anchor=_span(node))
+                )
+        elif node.type == "function_call":
+            call = _mat_call(node, ancestors)
+            if call is None:
+                continue
+            head, name, features = call
+            if node.start_point[0] != node.end_point[0]:
+                features.add("multiline")
+            shapes.append(Shape(_key("call", head, features), shape_family(lines[line - 1], name), line, _span(node)))
+    return shapes
+
+
+def _mat_reason(node: Any, ancestors: list[Any]) -> str:
+    """Why a MATLAB `import` command heads no import, or UNSEEN."""
+    command = ancestors[-1]
+    if _mat_import(command, ancestors[:-1]) is not None:
+        return "UNSEEN"
+    return "no operand: no class or package is named"
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -4920,6 +5001,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "fsharp": ((".fs", ".fsi", ".fsx"), fsharp_shapes),
     "r": ((".r", ".R"), r_shapes),
     "groovy": ((".groovy", ".gradle"), groovy_shapes),
+    "matlab": ((".m",), matlab_shapes),
 }
 
 
@@ -5063,6 +5145,7 @@ _HEAD_WORDS = {
     "fsharp": _FS_HEAD_WORDS,  # the anonymous `open` leaf
     "r": _R_LOADS,  # `@` is a slot access, never a decorator
     "groovy": _GV_LOADS,  # `@Annotation` is no import
+    "matlab": _MAT_LOADS,  # `@` is a function handle, never a decorator
     "ocaml": _ML_HEAD_WORDS,  # the anonymous keyword leaf; `@`, `[@` are attributes, never decorators here
 }
 # words that are a name, not a keyword: they head an import only as the thing called
@@ -5106,6 +5189,10 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
         if lang == "haskell":  # the keyword leaf only: the declaration node has the same type name
             if not node.is_named and node.type in words:
                 found.append((node.type, node, ancestors))
+            continue
+        if lang == "matlab":  # `import` is the name of a command: a call named `import` is no leaf of that type
+            if node.type == "command_name" and _text(node) in words:
+                found.append((_text(node), node, ancestors))
             continue
         if lang == "elixir":  # the directive is an identifier: an `alias` node is a module name
             if node.type == "identifier" and _text(node) in words:
@@ -5316,6 +5403,8 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return _r_reason(word, node, ancestors)
     if lang == "groovy":
         return _gv_reason(word, node, ancestors)
+    if lang == "matlab":
+        return _mat_reason(node, ancestors)
     if lang == "haskell" and parent.type == "foreign_import":
         return "a foreign import binds a foreign symbol: it loads no module"
     if lang == "shell":

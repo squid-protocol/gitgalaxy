@@ -57,6 +57,11 @@ value over 16, REPRO FROMKEY / TOKEY / SKIP / COUNT / REPLACE / REUSE and the ot
 records, of zero records (a DUMMY input is one), onto a non-empty KSDS, or between two datasets of different record length, a SYSOUT DD (no spool),
 a DD that is not a dataset of the step or whose cluster was deleted in the step, and DISP=MOD on an output.
 
+One refusal can be lifted by a caller that states it (`run(..., assume={"IDC1646I"})`, #10496, owner 2026-12-08), and
+what it then does is ASSUMED, never IBM's statement (register F4): a key whose record overflows RECORDSIZE keeps the
+first pointers that fit, in the order the base holds the records, and BLDINDEX ends with code 4. `Result.assumed` names
+each such outcome; a caller must not count it as proven. By default the step is refused.
+
 The oracle is this model, not z/OS: the register entry (docs/language_status/register/) lists what it assumes.
 """
 
@@ -65,6 +70,7 @@ from __future__ import annotations
 import copy
 import itertools
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import cast
 
@@ -108,6 +114,7 @@ _BASE_PTR = 4  # an ESDS base is pointed at by its 4-byte RBA (a KSDS base by it
 _MAX_LIMIT = 255  # LIMIT without EXTENDED
 _LIMIT = "LIMIT"
 _AIX_HEADER = 5  # bytes ahead of the alternate key in an alternate index record (ASSUMED, register F6)
+ASSUMABLE = frozenset({"IDC1646I"})  # refusals `run(assume=...)` may replace with an ASSUMED outcome
 # DEFINE CLUSTER / ALTERNATEINDEX allocation: accepted, no effect the model reads (abbreviation -> keyword)
 _ALLOC = {"VOLUMES": "VOLUMES", "VOL": "VOLUMES", "CYLINDERS": "CYLINDERS", "CYL": "CYLINDERS", "TRACKS": "TRACKS",
           "TRK": "TRACKS", "RECORDS": "RECORDS", "REC": "RECORDS", "MEGABYTES": "MEGABYTES", "MB": "MEGABYTES",
@@ -141,7 +148,7 @@ class Cluster:
 @dataclass
 class Aix:
     """An alternate index (DEFINE ALTERNATEINDEX) over the cluster `relate`. Its entries are derived from the base's
-    records when it is read through a path, so only whether BLDINDEX has built it is state."""
+    records when it is read through a path, so the state is whether BLDINDEX has built it (and `keep`)."""
 
     name: str
     relate: str
@@ -152,6 +159,7 @@ class Aix:
     unique: bool
     upgrade: bool = True
     built: bool = False
+    keep: int = 0  # pointers kept per alternate key under the ASSUMED IDC1646I outcome (#10496); 0 = all
 
 
 @dataclass(frozen=True)
@@ -210,6 +218,7 @@ class Result:
     catalog: dict[str, Entry]
     datasets: dict[str, Sequential]  # the step's sequential DDs after the step
     log: list[str] = field(default_factory=list)
+    assumed: list[str] = field(default_factory=list)  # outcomes that are ASSUMED, not IBM's: never proven (#10496)
 
 
 @dataclass
@@ -371,6 +380,8 @@ class _Step:
         self.lastcc = 0
         self.maxcc = 0
         self.log: list[str] = []
+        self.assume: frozenset[str] = frozenset()  # the refusals the caller replaced with an assumption (`run`)
+        self.assumed: list[str] = []
 
     def end(self, cc: int, note: str) -> None:
         self.lastcc = cc
@@ -624,14 +635,23 @@ class _Step:
                 "first pointer and states no condition code; the outcome is not modelled)"
             )
         need = _AIX_HEADER + aix.key_len + pointer * max(groups.values())
+        cc = 0
         if need > aix.max:
-            raise Refused(
-                f"the IDCAMS BLDINDEX record for the busiest key needs {need} bytes, over RECORDSIZE maximum {aix.max} "
-                "(IDC1646I: IBM keeps the pointers that fit and states no condition code or which pointers; "
-                "the outcome is not modelled)"
-            )
+            keep = (aix.max - _AIX_HEADER - aix.key_len) // pointer
+            if "IDC1646I" not in self.assume or keep < 1:  # no pointer fits: nothing to assume
+                raise Refused(
+                    f"the IDCAMS BLDINDEX record for the busiest key needs {need} bytes, over RECORDSIZE maximum "
+                    f"{aix.max} (IDC1646I: IBM keeps the pointers that fit and states no condition code or which "
+                    "pointers; the outcome is not modelled)"
+                )
+            aix.keep, cc = keep, 4
+            over = sum(n > keep for n in groups.values())
+            note = (f"ASSUMED IDC1646I {aix.name}: {over} keys over RECORDSIZE maximum {aix.max}, the first {keep} "
+                    "pointers of each kept in base order, condition code 4 (not IBM's statement, not proven)")  # fmt: skip
+            self.assumed.append(note)
+            self.log.append(note)
         aix.built = True
-        self.end(0, f"BLDINDEX {aix.name}: {len(base.records)} records, {len(groups)} keys")
+        self.end(cc, f"BLDINDEX {aix.name}: {len(base.records)} records, {len(groups)} keys")
 
     # -- REPRO -------------------------------------------------------------------------------------------------
     def _endpoint(self, kind: str, name: str, side: str) -> Sequential | Cluster | Dummy:
@@ -761,7 +781,8 @@ def _pair(args: list[_Op], what: str) -> tuple[int, int]:
 def path_records(catalog: dict[str, Entry], path_name: str) -> list[bytes]:
     """The records read through a path: the base cluster's records in alternate-key order, records sharing a key in the
     order the base holds them (key order for a KSDS, arrival order for an ESDS), as BLDINDEX orders them. An alternate
-    index BLDINDEX has not built is refused (reading it is not modelled)."""
+    index BLDINDEX has not built is refused (reading it is not modelled). An index built under the ASSUMED IDC1646I
+    outcome gives only the first `keep` records of each alternate key."""
     path = catalog.get(path_name)
     if not isinstance(path, Path):
         raise Refused(f"{path_name} is not a path in the catalog")
@@ -773,7 +794,12 @@ def path_records(catalog: dict[str, Entry], path_name: str) -> list[bytes]:
         raise Refused(
             f"the path {path_name} reads {aix.name}, which BLDINDEX has not built (reading it is not modelled)"
         )
-    return sorted(base.records, key=lambda r: r[aix.key_off : aix.key_off + aix.key_len])
+
+    def alternate(r: bytes) -> bytes:
+        return r[aix.key_off : aix.key_off + aix.key_len]
+
+    ordered = sorted(base.records, key=alternate)
+    return [r for _, same in itertools.groupby(ordered, alternate) for r in itertools.islice(same, aix.keep or None)]
 
 
 def parse_check(sysin: str) -> None:
@@ -786,11 +812,17 @@ def run(
     sysin: str,
     catalog: dict[str, Entry],
     dds: dict[str, Sequential | Vsam | Dummy | Sysout] | None = None,
+    assume: Iterable[str] = (),
 ) -> Result:
     """Run the commands of `sysin`. `catalog` is the clusters that exist when the step starts and `dds` the step's DDs
     (a `Sequential` dataset, a `Vsam` naming a catalog cluster, or `Dummy` / `Sysout`). Neither argument is changed: the step's effect is
-    in the `Result`, whose `rc` is the step's return code."""
+    in the `Result`, whose `rc` is the step's return code. `assume` names refusals to replace with an ASSUMED outcome
+    (`ASSUMABLE`; see the module docstring)."""
+    wanted = frozenset(assume)
+    if wanted - ASSUMABLE:
+        raise ValueError(f"no assumed outcome for {sorted(wanted - ASSUMABLE)}")
     stmts = _parse(sysin)
     st = _Step(catalog, dds or {})
+    st.assume = wanted
     st.run(stmts)
-    return Result(st.maxcc, st.lastcc, st.maxcc, st.catalog, st.seqs, st.log)
+    return Result(st.maxcc, st.lastcc, st.maxcc, st.catalog, st.seqs, st.log, st.assumed)

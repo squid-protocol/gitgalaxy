@@ -69,6 +69,13 @@ before it, ran equal (a step IBM itself bypasses counts as IBM's outcome); a lat
 not take it away, and a job with an unequal step in any case is not proven. A written job case alone counts nothing, and a level with no measure yet (S3, S4) reads
 "not measured", never 0 (the progress page and slide, `progress_report.system_ladder`).
 
+**Decided (owner 2026-12-07, #10208):** the S levels are **cumulative** like L0-L5: a job is at S2 only if it is also
+wired (S1), S3 only if at S2. A passing job case on a job that is not wired is listed by name on the progress page and
+counts below S2 until it is. **S1 and up count the operating jobs only**: `tests/tools/job_class.py`
+(`tests/fixtures/job_class.json`) sorts every job into operating, build (compile, link, bind, CSD, allocation, Db2 DDL,
+security) or unclassified (a step its rule cannot read), with a named reason per step. S0 counts every job; the build
+and unclassified counts sit beside the S bar, never in it, and unclassified is never folded into either side.
+
 **Decided (owner, 2026-12-08, #10496):** count S2 chain proof per JCL job, even if a later job in the same run fails.
 
 **Decided (#8888):** the default promise adds **S2** for every batch job in scope, next to the program promise above.

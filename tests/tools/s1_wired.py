@@ -302,6 +302,8 @@ def fixture_payload(results: list[Result]) -> dict[str, Any]:
             "counts": r.counts(),
             "census_jobs": sorted({name for _, name in r.census}),
             "wired_jobs": sorted({j.job for j in r.jobs if j.no_hole and j.flow in FLOW_MET}),
+            # file#ordinal per wired job: a job name repeats across files (GenApp's five GENACSD), the key does not
+            "wired_keys": sorted(f"{j.file}#{j.ordinal}" for j in r.jobs if j.no_hole and j.flow in FLOW_MET),
         }
     return {"format": FORMAT, "estates": estates}
 

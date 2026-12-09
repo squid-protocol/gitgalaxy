@@ -2060,6 +2060,24 @@
     },
     {
       "id": "P137",
+      "estate": "example-health-apis",
+      "after_round": 9,
+      "side": "harness",
+      "class": "commarea-bytes",
+      "programs": [
+        "HCAPDB01",
+        "HCAPDB02",
+        "HCATDB01",
+        "HCAVDB01"
+      ],
+      "issue": 10580,
+      "fixed_by": "#10584",
+      "refused_by_name": false,
+      "new_class": false,
+      "summary": "A model-written port passed a COMMAREA that is not base64 and the CICS harness raised binascii.Error: no report, so four programs of the #8372 model leg were booked not judged. Fix: a COMMAREA the harness cannot read (not base64, bytes with no form in the data page, a JSON array / number / boolean) fails its scenario with the reason."
+    },
+    {
+      "id": "P138",
       "estate": "aws-mainframe-modernization-carddemo",
       "after_round": 3,
       "side": "harness",

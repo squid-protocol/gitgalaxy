@@ -21,6 +21,7 @@ from gitgalaxy.core.aperture import DET_PORT_MARKER
 from gitgalaxy.tools.cobol_to_java.det import bll as B
 from gitgalaxy.tools.cobol_to_java.det import cics as C
 from gitgalaxy.tools.cobol_to_java.det import cics_filecontrol as FC
+from gitgalaxy.tools.cobol_to_java.det import companions as COMP
 from gitgalaxy.tools.cobol_to_java.det import dli as DLI
 from gitgalaxy.tools.cobol_to_java.det import dyncall
 from gitgalaxy.tools.cobol_to_java.det import expr as E
@@ -311,19 +312,21 @@ def _terminal_goto_targets(proc: S.Procedure) -> set[str]:
 
 
 def structurable(proc: S.Procedure) -> bool:
-    """Whether paragraphs can be plain methods called in order: no non-terminal GO TO (nor ALTER), no EXEC CICS
-    HANDLE (its exits transfer control like a GO TO), no SECTION. Terminal GO TOs to paragraphs ending in
-    GOBACK / STOP RUN / EXIT PROGRAM are emitted as direct tail calls in structured mode."""
+    """Whether paragraphs (and SECTIONs) can be plain methods called in order: no non-terminal GO TO (nor ALTER),
+    no EXEC CICS HANDLE / SQL WHENEVER ... GO TO, no EXIT SECTION, and no cyclic PERFORM (C20 depth guard).
+    Terminal GO TOs to paragraphs ending in GOBACK / STOP RUN / EXIT PROGRAM are emitted as direct tail calls."""
+    if performs_cyclically(proc):
+        return False
     terminal = _terminal_goto_targets(proc)
     for p in proc.paragraphs:
-        if p.section == p.name:
-            return False
         for s in S.walk(p.body):
             if s.kind == "GOTO":
                 t = s.data.get("targets") or []
                 if s.data.get("depending") is not None or len(t) != 1 or t[0] not in terminal:
                     return False
                 continue
+            if s.kind in ("EXIT", "HOLE") and re.match(r"(?i)^\s*EXIT\s+SECTION\b", s.text):
+                return False
             if s.kind == "EXEC" and re.search(r"(?is)\bHANDLE\b|\bWHENEVER\b.*\bGO\s*TO\b", s.text):
                 return False
             if s.kind == "ALTER" or (s.kind == "HOLE" and re.match(r"(?i)\s*ALTER\b", s.text)):
@@ -476,11 +479,23 @@ class SqlcaBytesRead(Exception):
     the program held big-endian, so the bytes are z/OS's (register C7)."""
 
 
+def _attach_companions(res: Result, package: str) -> Result:
+    """Emit `<Service>Port` interface and `<Service>Codec` helper class as companion `Result` entries."""
+    port, updated_java = COMP.build_port_interface(res.service, package, res.java)
+    codec = COMP.build_codec_class(res.service, package)
+    res.java = updated_java
+    res.extra.append(Result(port.java, port.name, {"companion": port.kind, "for": res.service}))
+    res.extra.append(Result(codec.java, codec.name, {"companion": codec.kind, "for": res.service}))
+    res.stats["companions"] = [port.name, codec.name]
+    return res
+
+
 def translate(program: Path, copy_dirs: list[Path], stub: str, package: str,
               estate: dict[str, str] | None = None, project: Path | None = None,
               style: str = "dispatch", typed: bool = False, groups: bool = False,
               options: list[str] | None = None, unit: str | None = None, strict_copy: bool = False,
-              layouts: Any = None, zos_comp5: bool | None = None) -> Result:  # fmt: skip
+              layouts: Any = None, zos_comp5: bool | None = None,
+              emit_companions: bool = False) -> Result:  # fmt: skip
     """`zos_comp5` (#7646, register C7; default None = True since slice 5, #7709, owner ruling B): hold COMP-5 items
     big-endian as z/OS does (the VALUE image, Cobol.swapZosComp5 in every entry) and lift the refusals of a COMP-5 item's bytes: the oracle's bytes are the reverse, a declared
     difference the proof must state. Left at the default, the switch acts only on a program that holds a COMP-5 item of
@@ -505,13 +520,15 @@ def translate(program: Path, copy_dirs: list[Path], stub: str, package: str,
     auto_token = COMP5_AUTO.set(auto)
     try:
         try:
-            return _translate_retry(program, copy_dirs, stub, package, estate, project, style, typed, groups, options,
-                                    unit, strict_copy, layouts, set())  # fmt: skip
+            res = _translate_retry(program, copy_dirs, stub, package, estate, project, style, typed, groups, options,
+                                   unit, strict_copy, layouts, set())  # fmt: skip
+            return _attach_companions(res, package) if emit_companions else res
         except SqlcaBytesRead:
             hold = SQLCA_HOLD.set(True)  # #7646: repeat held big-endian; a refusal below falls back as any program does
             try:
-                return _translate_retry(program, copy_dirs, stub, package, estate, project, style, typed, groups,
-                                        options, unit, strict_copy, layouts, set())  # fmt: skip
+                res = _translate_retry(program, copy_dirs, stub, package, estate, project, style, typed, groups,
+                                       options, unit, strict_copy, layouts, set())  # fmt: skip
+                return _attach_companions(res, package) if emit_companions else res
             except ValueError as e:
                 if not str(e).startswith("COMP-5 held big-endian (zos_comp5):"):
                     raise
@@ -524,8 +541,9 @@ def translate(program: Path, copy_dirs: list[Path], stub: str, package: str,
         # are the runtime's, little-endian): it keeps the oracle's order as before; an explicit True refuses (#7709)
         COMP5_AUTO.set(False)
         L.COMP5_BIG.set(False)
-        return _translate_retry(program, copy_dirs, stub, package, estate, project, style, typed, groups, options, unit,
-                                strict_copy, layouts, set())  # fmt: skip
+        res = _translate_retry(program, copy_dirs, stub, package, estate, project, style, typed, groups, options, unit,
+                               strict_copy, layouts, set())  # fmt: skip
+        return _attach_companions(res, package) if emit_companions else res
     finally:
         COMP5_AUTO.reset(auto_token)
         L.COMP5_BIG.reset(token)

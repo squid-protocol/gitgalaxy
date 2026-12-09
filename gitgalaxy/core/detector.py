@@ -5005,6 +5005,71 @@ def _ts_is_signature(safe: str, closer: int) -> bool:
     return False
 
 
+def _ts_js_block_walker(safe: str, typed: bool) -> Callable[[int], list | None]:
+    """A function giving the innermost block open at a position of the brace-safe stream `safe`, None at top level.
+
+    Positions are asked in ascending order: one pass over the braces, shared by all of them, so the cost stays linear.
+    A block is [is a class body, is an object literal, paren cursor, paren depth, may hold signatures, may hold members].
+    """
+    braces = re.finditer(r"[{};]", safe)
+    brace = next(braces, None)
+    class_opens = _ts_js_body_opens(safe, _TS_JS_CLASS_WORD)
+    interface_opens = _ts_js_body_opens(safe, _TS_INTERFACE_WORD) if typed else set()
+    open_blocks: list[list] = []
+    statement_start = 0
+
+    def enclosing(pos: int) -> list | None:
+        nonlocal brace, statement_start
+        while brace is not None and brace.start() < pos:
+            if brace.group() == "{":
+                is_class = brace.start() in class_opens
+                is_literal = holds_signatures = holds_members = False
+                if not is_class:
+                    head = safe[max(statement_start, brace.start() - 200) : brace.start()]
+                    case_label = head.rstrip().endswith(":") and _TS_JS_CASE_LABEL.match(head)
+                    if _TS_JS_LITERAL_OPENER.search(head) and not case_label:
+                        is_literal = True
+                    elif head.rstrip().endswith(":") and open_blocks and open_blocks[-1][1]:
+                        is_literal = True  # a property value inside a literal, not a label
+                    type_opener = head.rstrip().endswith(_TS_TYPE_OPENERS) and not case_label
+                    holds_signatures = typed and (is_literal or type_opener or brace.start() in interface_opens)
+                    # #10124: `a || {`, `a && {` and `c ? a : {` open literals too (javascript included)
+                    holds_members = is_literal or holds_signatures or type_opener
+                open_blocks.append([is_class, is_literal, brace.end(), 0, holds_signatures, is_class or holds_members])
+            elif brace.group() == "}" and open_blocks:
+                open_blocks.pop()
+            statement_start = brace.end()
+            brace = next(braces, None)
+        return open_blocks[-1] if open_blocks else None
+
+    return enclosing
+
+
+# #10124: statement words that are also legal member names, so the func_start and args rules match them
+# (`catch(e)` with its `{` on the next line, `with(o) {`, `case (A): {`). `if`, `for`, `while` and `switch` are
+# excluded by the rules themselves.
+_TS_JS_STATEMENT_HEAD = re.compile(r"\s*(?:catch|return|throw|with|case|do|else|await|void|yield)(?![\w$])\s*[(<]")
+
+
+def _ts_js_drop_statements(matches: list[re.Match[str]], safe: str, lang_id: str) -> list[re.Match[str]]:
+    """`matches` (in file order) without the control statements read as declarations (#10124).
+
+    A match that starts with a statement word, with no modifier before it, declares a member only when its block can
+    hold members: a class body, object literal, interface or type literal. `safe` is the brace-safe stream.
+    """
+    enclosing: Callable[[int], list | None] | None = None
+    kept: list[re.Match[str]] = []
+    for match in matches:
+        head = _TS_JS_STATEMENT_HEAD.match(safe, match.start())
+        if head:
+            enclosing = enclosing or _ts_js_block_walker(safe, lang_id == "typescript")
+            block = enclosing(head.end() - 1)
+            if block is None or not block[5]:
+                continue
+        kept.append(match)
+    return kept
+
+
 def _ts_js_keyword_methods(safe: str, lang_id: str) -> list[tuple[re.Match[str], str]]:
     """(match, parameter text) for each keyword-named method directly in a class body or an object literal,
     and for each typescript signature of one in a class, interface or type literal.
@@ -5014,38 +5079,11 @@ def _ts_js_keyword_methods(safe: str, lang_id: str) -> list[tuple[re.Match[str],
     """
     typed = lang_id == "typescript"
     found: list[tuple[re.Match[str], str]] = []
-    braces = re.finditer(r"[{};]", safe)
-    brace = next(braces, None)
-    class_opens = _ts_js_body_opens(safe, _TS_JS_CLASS_WORD)
-    interface_opens = _ts_js_body_opens(safe, _TS_INTERFACE_WORD) if typed else set()
-    # per open block: [is a class body, is an object literal, paren cursor, paren depth, may hold signatures]
-    open_blocks: list[list] = []
-    statement_start = 0
+    enclosing = _ts_js_block_walker(safe, typed)
     for match in _TS_JS_KEYWORD_METHOD.finditer(safe):
-        while brace is not None and brace.start() < match.start(1):
-            if brace.group() == "{":
-                is_class = brace.start() in class_opens
-                is_literal = holds_signatures = False
-                if not is_class:
-                    head = safe[max(statement_start, brace.start() - 200) : brace.start()]
-                    case_label = head.rstrip().endswith(":") and _TS_JS_CASE_LABEL.match(head)
-                    if _TS_JS_LITERAL_OPENER.search(head) and not case_label:
-                        is_literal = True
-                    elif head.rstrip().endswith(":") and open_blocks and open_blocks[-1][1]:
-                        is_literal = True  # a property value inside a literal, not a label
-                    holds_signatures = typed and (
-                        is_literal
-                        or (head.rstrip().endswith(_TS_TYPE_OPENERS) and not case_label)
-                        or brace.start() in interface_opens
-                    )
-                open_blocks.append([is_class, is_literal, brace.end(), 0, holds_signatures])
-            elif brace.group() == "}" and open_blocks:
-                open_blocks.pop()
-            statement_start = brace.end()
-            brace = next(braces, None)
-        if not open_blocks:
+        top = enclosing(match.start(1))
+        if top is None:
             continue
-        top = open_blocks[-1]
         is_class, is_literal, holds_signatures = top[0], top[1], top[4]
         if not (is_class or is_literal or holds_signatures):
             continue
@@ -8392,6 +8430,14 @@ class StructuralExtractor:
                         if class_methods and _TS_JS_KEYWORD_METHOD.search(seg_code):
                             safe_seg = self._build_brace_safe_stream(seg_code, seg_lang)
                             matches = _ts_js_merge_matches(matches, _ts_js_keyword_methods(safe_seg, seg_lang))
+                        # #10124: drop control statements, as the slicer does; `args` counts them too.
+                        if (
+                            rule_name in ("func_start", "args")
+                            and seg_lang in ("javascript", "typescript")
+                            and any(_TS_JS_STATEMENT_HEAD.match(seg_code, m.start()) for m in matches)
+                        ):
+                            safe_seg = self._build_brace_safe_stream(seg_code, seg_lang)
+                            matches = _ts_js_drop_statements(matches, safe_seg, seg_lang)
                         member_starts: dict[int, int] = {}
                         if class_methods and _JS_LINE_DECORATOR.search(seg_code):
                             safe_seg = self._build_brace_safe_stream(seg_code, seg_lang)
@@ -10559,7 +10605,7 @@ class StructuralExtractor:
         object_owners: _TsJsObjectOwners | None = None  # #10124: built at the first object member
         if lang_id in ("javascript", "typescript"):
             keyword_methods = _ts_js_keyword_methods(safe_code, lang_id)
-            matches = _ts_js_merge_matches(matches, keyword_methods)
+            matches = _ts_js_drop_statements(_ts_js_merge_matches(matches, keyword_methods), safe_code, lang_id)
             keyword_params = {m.end(1): params for m, params in keyword_methods}
         member_starts: dict[int, int] = {}  # #10124: same-line decorated members, by where the name ends
         member_safe = safe_code

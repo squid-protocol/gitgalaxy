@@ -1,5 +1,5 @@
 {
- "commit": "2e2cd336d",
+ "commit": "55cbdd7b1",
  "components": {
   "capabilities": {
    "groups": [
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-09T15:45:17Z",
+  "as_of": "2026-12-09T15:47:37Z",
   "core": {
    "closed": 279,
    "open": 13,
@@ -1134,10 +1134,10 @@
    "opened": 9
   },
   "core_milestone": {
-   "closed": 131,
+   "closed": 121,
    "number": 28,
    "open": 0,
-   "total": 131
+   "total": 121
   },
   "epics": {
    "4890": "open",
@@ -1154,10 +1154,10 @@
    "total": 236
   },
   "frontier_milestone": {
-   "closed": 23,
+   "closed": 19,
    "number": 30,
    "open": 25,
-   "total": 48
+   "total": 44
   },
   "infra": {
    "closed": 565,
@@ -1195,11 +1195,11 @@
     "total": 22
    },
    {
-    "closed": 63,
+    "closed": 58,
     "number": 6,
     "open": 0,
     "title": "Side Quests \ud83d\uddfa\ufe0f",
-    "total": 63
+    "total": 58
    },
    {
     "closed": 170,
@@ -1335,25 +1335,25 @@
     "total": 27
    },
    {
-    "closed": 294,
+    "closed": 282,
     "number": 28,
     "open": 0,
     "title": "Training Montage \ud83c\udfcb\ufe0f \u2014 Prepping to one-shot our 4th CICS to Java translation attempt",
-    "total": 294
+    "total": 282
    },
    {
-    "closed": 2,
+    "closed": 1,
     "number": 29,
     "open": 0,
     "title": "Open World \ud83d\uddfa\ufe0f \u2014 leaving the starter zone",
-    "total": 2
+    "total": 1
    },
    {
-    "closed": 23,
+    "closed": 18,
     "number": 30,
     "open": 25,
     "title": "Gap Atlas \ud83d\uddfa\ufe0f \u2014 mapped, not yet built",
-    "total": 48
+    "total": 43
    },
    {
     "closed": 51,
@@ -1447,25 +1447,25 @@
     "total": 0
    },
    {
-    "closed": 15,
+    "closed": 26,
     "number": 44,
-    "open": 20,
+    "open": 21,
     "title": "Runtimes \u2699\ufe0f \u2014 cobolrt, the COBOL Runtime for Java",
-    "total": 35
+    "total": 47
    },
    {
-    "closed": 19,
+    "closed": 23,
     "number": 45,
     "open": 2,
     "title": "Translator \ud83d\udd04 \u2014 COBOL \u2192 Java Code",
-    "total": 21
+    "total": 25
    },
    {
-    "closed": 51,
+    "closed": 59,
     "number": 46,
-    "open": 18,
+    "open": 17,
     "title": "Mainframe Coverage \ud83d\udda5\ufe0f \u2014 Dialects, Subsystems & Eras",
-    "total": 69
+    "total": 76
    }
   ],
   "sweep": {

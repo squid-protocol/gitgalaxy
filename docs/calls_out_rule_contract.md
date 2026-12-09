@@ -201,6 +201,8 @@ A Ruby/Crystal self-directed message (`m()`, `self.m`, `self.class.m`) from a cl
 
 A Ruby/Crystal unscoped core class name (`Hash`, `File`, `Set`, ...) is a repository class only where a module the caller is written in declares it (`module Foo; class Hash`, #10123): `Hash.new`, `Hash.m` and a local bound by `Hash.new` reach `Foo::Hash` from inside `Foo`, and from anywhere else (or from another module) draw nothing, since that name is the core class (CALL-RB-159, 160).
 
+A Ruby/Crystal `Name.new` where a repository `module` (or Crystal `lib`) is named `Name`, unscoped, scoped (`Foo::Name`), rooted or through a local bound by it, constructs nothing and draws no edge (#10123, CALL-RB-161, 162); a message to the module (`Name.helper`) and a class of another name still resolve (CALL-RB-163). When a module and a class share a leaf in different namespaces the unscoped `Name.new` is not guessed, so it draws nothing.
+
 **C7 · Strings and comments are not calls, and blind is declared, not guessed.**
 `calls_out` is the one rule that runs after `_apply_literal_shield`, so a name inside a string
 literal is not a call. This is a documented exception to STREAM_CONTRACT corollary 1, and tcl's
